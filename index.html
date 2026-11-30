@@ -104,7 +104,7 @@ section { padding-block: clamp(48px, 8vw, 88px); border-top: 1px solid var(--lin
 .scene figcaption { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 14px; background: var(--surface); border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
 .scene .lbl { font-family: var(--font-data); font-size: 10px; fill: var(--ink); }
 .scene .lbl-m { font-family: var(--font-data); font-size: 9px; fill: var(--muted); }
-.rotor { transform-box: fill-box; transform-origin: center; }
+.rotor { transform-origin: 0 0; }
 .iss { offset-path: path("M -10 70 Q 200 -10 410 70"); offset-rotate: 0deg; }
 @media (prefers-reduced-motion: no-preference) {
   .rotor { animation: spin 2.2s linear infinite; }
@@ -275,10 +275,10 @@ ul.plain { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
         <path d="M205 132 Q225 112 245 132 L236 128 L228 136 L220 127 L212 136 Z" style="fill:var(--snow)"/>
         <path d="M88 222 Q100 206 114 222 Z" style="fill:var(--land-2)"/>
         <path d="M330 220 Q342 205 356 220 Z" style="fill:var(--land-2)"/>
-        <line x1="100" y1="210" x2="100" y2="180" style="stroke:var(--basalt-ink);stroke-width:2"/>
-        <g class="rotor" transform="translate(100 180)"><g style="fill:var(--basalt-ink)"><rect x="-1.5" y="-18" width="3" height="18" rx="1.5"/><rect x="-1.5" y="-18" width="3" height="18" rx="1.5" transform="rotate(120)"/><rect x="-1.5" y="-18" width="3" height="18" rx="1.5" transform="rotate(240)"/><circle r="2.5"/></g></g>
-        <line x1="22" y1="240" x2="22" y2="214" style="stroke:var(--basalt-ink);stroke-width:2"/>
-        <g class="rotor slow" transform="translate(22 214)"><g style="fill:var(--basalt-ink)"><rect x="-1.2" y="-14" width="2.4" height="14" rx="1.2"/><rect x="-1.2" y="-14" width="2.4" height="14" rx="1.2" transform="rotate(120)"/><rect x="-1.2" y="-14" width="2.4" height="14" rx="1.2" transform="rotate(240)"/></g></g>
+        <line x1="100" y1="212" x2="100" y2="180" style="stroke:var(--ink);stroke-width:2"/>
+        <g transform="translate(100 180)"><g class="rotor" style="fill:var(--ink)"><rect x="-1.5" y="-18" width="3" height="18" rx="1.5"/><rect x="-1.5" y="-18" width="3" height="18" rx="1.5" transform="rotate(120)"/><rect x="-1.5" y="-18" width="3" height="18" rx="1.5" transform="rotate(240)"/><circle r="2.5"/></g></g>
+        <line x1="22" y1="240" x2="22" y2="214" style="stroke:var(--ink);stroke-width:2"/>
+        <g transform="translate(22 214)"><g class="rotor slow" style="fill:var(--ink)"><rect x="-1.2" y="-14" width="2.4" height="14" rx="1.2"/><rect x="-1.2" y="-14" width="2.4" height="14" rx="1.2" transform="rotate(120)"/><rect x="-1.2" y="-14" width="2.4" height="14" rx="1.2" transform="rotate(240)"/><circle r="2"/></g></g>
         <rect class="wave" x="0" y="246" width="400" height="60" style="fill:var(--sea)"/>
         <text class="lbl" x="318" y="44">우주 400km</text>
         <text class="lbl-m" x="318" y="56">우주 집(ISS)</text>
