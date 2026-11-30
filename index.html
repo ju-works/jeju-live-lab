@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="제주 3대 성장엔진(에너지·우주·바이오)을 실시간 공공데이터와 AI로 체험하는 초등 탐구 프로그램 기획안">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>제주 라이브랩</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: 관측 기록지 같은 기획서. 세 성장엔진은 각자 고유 색(감귤·우주 청·숲 초록)으로만 구분하고, 나머지는 현무암 잉크와 안개 바탕으로 조용하게 */
+:root {
+  --bg: #F1F4F3;
+  --surface: #FFFFFF;
+  --ink: #192024;
+  --muted: #56636A;
+  --line: #D3DADB;
+  --energy: #C9500C;
+  --space: #2F45C4;
+  --bio: #2A7449;
+  --basalt: #1C2327;
+  --basalt-ink: #EEF2F1;
+  --basalt-muted: #9FAEB3;
+  --font-display: "Black Han Sans", "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --step--1: 0.82rem;
+  --step-0: 1rem;
+  --step-1: 1.2rem;
+  --step-2: 1.55rem;
+  --step-3: 2.1rem;
+  --step-4: clamp(2.6rem, 7vw, 4.6rem);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111518; --surface: #1A2025; --ink: #E7ECEC; --muted: #9AA7AC; --line: #2C353B;
+    --energy: #F28A4A; --space: #8798FF; --bio: #62BE89;
+    --basalt: #0A0D0F; --basalt-ink: #EEF2F1; --basalt-muted: #8FA0A6;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111518; --surface: #1A2025; --ink: #E7ECEC; --muted: #9AA7AC; --line: #2C353B;
+  --energy: #F28A4A; --space: #8798FF; --bio: #62BE89;
+  --basalt: #0A0D0F; --basalt-ink: #EEF2F1; --basalt-muted: #8FA0A6;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-3);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+h3 { font-size: var(--step-1); line-height: 1.4; font-weight: 700; }
+p { margin: 0; }
+.eyebrow {
+  font-family: var(--font-data);
+  font-size: var(--step--1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.lead { font-size: var(--step-1); color: var(--muted); max-width: 62ch; }
+.muted { color: var(--muted); }
+.data { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+
+section { padding-block: clamp(48px, 8vw, 88px); border-top: 1px solid var(--line); }
+.sec-head { display: grid; gap: 12px; margin-bottom: 36px; max-width: 70ch; }
+
+/* ---------- Hero ---------- */
+.hero { padding-block: clamp(40px, 7vw, 80px) clamp(48px, 8vw, 88px); }
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 56px);
+  align-items: center;
+}
+.hero h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-4);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-block: 14px 18px;
+}
+.hero h1 .en {
+  display: block;
+  font-family: var(--font-data);
+  font-size: var(--step--1);
+  letter-spacing: 0.3em;
+  color: var(--muted);
+  margin-top: 10px;
+}
+.tagline { font-size: var(--step-2); font-weight: 700; line-height: 1.4; margin-bottom: 14px; }
+.engines { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 24px; }
+.engine-tag { display: inline-flex; align-items: center; gap: 8px; font-size: var(--step--1); font-weight: 500; }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.dot.e { background: var(--energy); } .dot.s { background: var(--space); } .dot.b { background: var(--bio); }
+.meta {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0;
+  margin-top: 28px; border-top: 1px solid var(--line);
+}
+.meta div { padding: 12px 12px 0 0; display: grid; gap: 2px; min-width: 0; }
+.meta dt { font-family: var(--font-data); font-size: 0.72rem; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+.meta dd { margin: 0; font-weight: 700; font-size: 0.95rem; }
+
+/* Mission mock */
+.mock {
+  background: var(--basalt);
+  color: var(--basalt-ink);
+  border-radius: 18px;
+  padding: 22px;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.mock-top { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+.chip {
+  font-family: var(--font-data); font-size: 0.72rem; letter-spacing: 0.06em;
+  padding: 3px 9px; border-radius: 999px; border: 1px solid currentColor;
+}
+.chip.energy { color: var(--energy); }
+.chip.ex { color: var(--basalt-muted); }
+.mock-q { font-size: 1.25rem; font-weight: 700; line-height: 1.4; }
+.readout {
+  display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: baseline;
+  padding: 14px; border-radius: 12px; background: color-mix(in srgb, var(--basalt-ink) 7%, transparent);
+}
+.readout .num { font-family: var(--font-data); font-size: 2rem; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+.readout .unit { font-family: var(--font-data); color: var(--basalt-muted); }
+.readout .say { grid-column: 1 / -1; color: var(--basalt-muted); font-size: 0.9rem; }
+.choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.choice {
+  text-align: center; padding: 10px 6px; border-radius: 10px; font-size: 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--basalt-ink) 22%, transparent);
+}
+.choice.on { border-color: var(--energy); color: var(--energy); font-weight: 700; }
+.grade-line { display: flex; justify-content: space-between; gap: 12px; font-size: 0.85rem; color: var(--basalt-muted); flex-wrap: wrap; }
+.bar { height: 6px; border-radius: 6px; background: color-mix(in srgb, var(--basalt-ink) 14%, transparent); overflow: hidden; }
+.bar span { display: block; height: 100%; width: 62%; background: var(--energy); }
+
+/* ---------- Problem ---------- */
+.problems { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.problem { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.problem .big { font-family: var(--font-display); font-size: var(--step-3); line-height: 1; }
+.problem .big small { font-family: var(--font-body); font-size: 0.9rem; color: var(--muted); margin-left: 6px; }
+
+/* ---------- Insight ---------- */
+.insight-quote {
+  font-family: var(--font-display); font-size: clamp(1.6rem, 4vw, 2.5rem); line-height: 1.35; max-width: 24ch;
+}
+.flow { display: grid; gap: 0; margin-top: 36px; border-top: 1px solid var(--line); }
+.flow-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 12px; align-items: center; padding-block: 16px; border-bottom: 1px solid var(--line);
+}
+.flow-row .arrow { color: var(--muted); text-align: center; font-family: var(--font-data); }
+.flow-row .nature { font-weight: 700; }
+.flow-row .engine { font-weight: 700; }
+.flow-row .policy { color: var(--muted); font-size: 0.92rem; }
+.c-e { color: var(--energy); } .c-s { color: var(--space); } .c-b { color: var(--bio); }
+
+/* ---------- Labs ---------- */
+.labs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.lab {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+  padding: 22px; display: grid; gap: 14px; align-content: start; min-width: 0;
+  border-top: 5px solid var(--lab);
+}
+.lab.e { --lab: var(--energy); } .lab.s { --lab: var(--space); } .lab.b { --lab: var(--bio); }
+.lab-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.lab-head h3 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); color: var(--lab); }
+.weight { font-family: var(--font-data); font-size: 0.72rem; letter-spacing: 0.06em; color: var(--muted); }
+.lab ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.lab li { display: grid; gap: 2px; }
+.lab li b { font-weight: 700; }
+.lab li span { color: var(--muted); font-size: 0.9rem; }
+.lab-foot { border-top: 1px dashed var(--line); padding-top: 12px; display: grid; gap: 4px; font-size: 0.88rem; }
+.lab-foot .k { font-family: var(--font-data); font-size: 0.7rem; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+
+/* ---------- Innovations ---------- */
+.innov { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px;
+  display: grid; gap: 12px; align-content: start; min-width: 0;
+}
+.card .tag { font-family: var(--font-data); font-size: 0.72rem; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+.card.wide { grid-column: 1 / -1; }
+.toggle { display: flex; flex-wrap: wrap; gap: 6px; }
+.toggle button {
+  font: inherit; font-size: 0.88rem; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+  background: transparent; color: var(--ink); border: 1px solid var(--line);
+}
+.toggle button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.toggle button:focus-visible { outline: 2px solid var(--space); outline-offset: 2px; }
+.translate { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px; align-items: stretch; }
+.raw, .said { border-radius: 12px; padding: 16px; min-width: 0; }
+.raw { border: 1px dashed var(--line); display: grid; gap: 6px; align-content: center; }
+.raw .data { font-size: 0.95rem; }
+.said { background: var(--bg); font-size: 1.08rem; line-height: 1.6; display: grid; align-content: center; }
+
+/* ---------- Loop ---------- */
+.loop { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; counter-reset: step; }
+.step { padding: 0 18px 0 0; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.step .n { font-family: var(--font-data); font-size: 0.8rem; color: var(--muted); }
+.step h3 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); }
+.step .line { height: 2px; background: var(--ink); margin-block: 4px 6px; position: relative; }
+.step:last-child .line { background: linear-gradient(90deg, var(--ink), transparent); }
+.where { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
+.where div { border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 4px; min-width: 0; }
+.where .bonus { border-style: dashed; }
+
+/* ---------- Tables ---------- */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; min-width: 640px; font-size: 0.93rem; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-data); font-weight: 500; font-size: 0.74rem; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; }
+tr:last-child td { border-bottom: none; }
+td.after { font-weight: 700; }
+.pill { display: inline-block; font-family: var(--font-data); font-size: 0.72rem; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+
+/* ---------- Architecture ---------- */
+.arch { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, 1fr); align-items: stretch; gap: 8px; }
+.node { border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 16px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.node.core { background: var(--basalt); color: var(--basalt-ink); border-color: var(--basalt); }
+.node.core .muted { color: var(--basalt-muted); }
+.node h3 { font-size: 1rem; }
+.node ul { margin: 0; padding-left: 1.1em; font-size: 0.88rem; display: grid; gap: 2px; }
+.harrow { display: grid; place-items: center; color: var(--muted); font-family: var(--font-data); }
+
+/* ---------- Scenario ---------- */
+.timeline { display: grid; gap: 0; border-left: 2px solid var(--line); margin-left: 6px; }
+.t-item { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; padding: 0 0 22px 22px; position: relative; }
+.t-item::before { content: ""; position: absolute; left: -7px; top: 8px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--ink); }
+.t-item .when { font-family: var(--font-data); font-size: 0.85rem; color: var(--muted); padding-top: 2px; }
+
+/* ---------- Roadmap ---------- */
+.road { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.phase { border-top: 3px solid var(--ink); padding-top: 14px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.phase.later { border-top-style: dashed; border-top-color: var(--muted); }
+.phase ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; font-size: 0.93rem; }
+
+/* ---------- Effects ---------- */
+.effects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.diff { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.diff > div { padding: 20px; display: grid; gap: 8px; align-content: start; min-width: 0; border-right: 1px solid var(--line); }
+.diff > div:last-child { border-right: none; background: var(--basalt); color: var(--basalt-ink); }
+.diff > div:last-child .muted { color: var(--basalt-muted); }
+.diff h3 { font-size: 1rem; }
+
+.sources { font-size: 0.82rem; color: var(--muted); display: grid; gap: 6px; }
+.sources a { color: inherit; }
+.sources ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+footer { padding-block: 40px 56px; border-top: 1px solid var(--line); }
+
+a { color: var(--space); }
+
+@media (max-width: 860px) {
+  .hero-grid, .problems, .labs, .innov, .road, .effects, .where, .diff { grid-template-columns: minmax(0, 1fr); }
+  .diff > div { border-right: none; border-bottom: 1px solid var(--line); }
+  .diff > div:last-child { border-bottom: none; }
+  .loop { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; }
+  .arch { grid-template-columns: minmax(0, 1fr); }
+  .harrow { transform: rotate(90deg); height: 24px; }
+  .translate { grid-template-columns: minmax(0, 1fr); }
+  .flow-row { grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr); }
+  .flow-row .policy { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .meta { grid-template-columns: minmax(0, 1fr); }
+  .loop { grid-template-columns: minmax(0, 1fr); }
+  .t-item { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .choices { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bar span { animation: fill 2.4s ease-out both; }
+  @keyframes fill { from { width: 8%; } to { width: 62%; } }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">제주콘텐츠 AX · 교육 기획안</p>
+      <h1>제주 라이브랩<span class="en">JEJU LIVE LAB</span></h1>
+      <p class="tagline">오늘의 제주가 오늘의 교과서가 된다</p>
+      <p class="lead">제주 3대 성장엔진인 에너지·우주·바이오를 실시간 공공데이터와 AI로 체험하는 초등 탐구 프로그램이에요. 아이가 예측하고, 자연이 채점해요.</p>
+      <div class="engines" aria-label="제주 3대 성장엔진">
+        <span class="engine-tag"><span class="dot e"></span>에너지 랩</span>
+        <span class="engine-tag"><span class="dot s"></span>우주 랩</span>
+        <span class="engine-tag"><span class="dot b"></span>바이오 랩</span>
+      </div>
+      <dl class="meta">
+        <div><dt>대상</dt><dd>초등 3~6학년 · 교사</dd></div>
+        <div><dt>형태</dt><dd>웹앱 + 체험 미션</dd></div>
+        <div><dt>AX 포인트</dt><dd>살아있는 교재</dd></div>
+      </dl>
+    </div>
+
+    <figure class="mock" aria-label="예측 미션 화면 예시" style="margin:0">
+      <div class="mock-top">
+        <span class="chip energy">에너지 랩 · 예측 미션</span>
+        <span class="chip ex">예시 화면</span>
+      </div>
+      <p class="mock-q">1시간 뒤, 신창 풍차해안의 바람은 어떻게 될까?</p>
+      <div class="readout">
+        <span class="num">6.8</span><span class="unit">m/s · 지금 풍속</span>
+        <span class="say">“나뭇가지가 흔들리고, 바람개비가 쌩쌩 도는 바람이에요”</span>
+      </div>
+      <div class="choices" aria-label="예측 선택지">
+        <span class="choice on">더 세진다</span>
+        <span class="choice">비슷하다</span>
+        <span class="choice">약해진다</span>
+      </div>
+      <div class="grade-line"><span>15:00 기상청 관측값으로 자동 채점</span><span class="data">37분 남음</span></div>
+      <div class="bar" aria-hidden="true"><span></span></div>
+    </figure>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">왜 지금인가</p>
+        <h2>교과서는 멈춰 있고, 제주의 미래는 교실에 없다</h2>
+      </div>
+      <div class="problems">
+        <div class="problem">
+          <p class="big">1년 내내<small>같은 그림</small></p>
+          <h3>교과서는 멈춰 있어요</h3>
+          <p class="muted">날씨, 에너지, 우주 단원도 1년 내내 같은 그림으로 배워요. 바람이 세게 부는 날에도 교과서 속 바람은 그대로예요.</p>
+        </div>
+        <div class="problem">
+          <p class="big">3대<small>성장엔진</small></p>
+          <h3>제주의 미래산업이 아이들에게 안 보여요</h3>
+          <p class="muted">정부의 5극3특 전략에서 제주 성장엔진으로 재생에너지·소형위성·청정바이오가 확정됐어요. 그런데 이 산업을 아이들이 직접 만날 통로가 없어요.</p>
+        </div>
+        <div class="problem">
+          <p class="big data">7.7%</p>
+          <h3>체험학습은 교사에게 부담이에요</h3>
+          <p class="muted">서울 초등학교의 수련회·수학여행 실시율은 7.7%로 보도됐어요. 안전 판단과 준비를 교사 혼자 떠안는 구조라서 체험학습이 줄고 있어요.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="eyebrow">핵심 통찰</p>
+      <p class="insight-quote" style="margin-top:14px">제주는 매 순간 데이터를 만들어요. 그 자연이 곧 미래산업의 원료예요.</p>
+      <div class="flow" role="table" aria-label="제주 자연과 성장엔진의 연결">
+        <div class="flow-row" role="row">
+          <span class="nature" role="cell">🌬️ 바람 · ☀️ 햇빛</span><span class="arrow" aria-hidden="true">→</span>
+          <span class="engine c-e" role="cell">에너지 랩</span>
+          <span class="policy" role="cell">재생에너지 융복합시스템</span>
+        </div>
+        <div class="flow-row" role="row">
+          <span class="nature" role="cell">🌌 하늘 · 별 · 위성</span><span class="arrow" aria-hidden="true">→</span>
+          <span class="engine c-s" role="cell">우주 랩</span>
+          <span class="policy" role="cell">소형위성시스템</span>
+        </div>
+        <div class="flow-row" role="row">
+          <span class="nature" role="cell">🌿 식물 · 💧 화산이 거른 물</span><span class="arrow" aria-hidden="true">→</span>
+          <span class="engine c-b" role="cell">바이오 랩</span>
+          <span class="policy" role="cell">청정바이오 웰니스</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">솔루션</p>
+        <h2>성장엔진 하나에 연구소 하나</h2>
+        <p class="lead">세 연구소 모두 실시간 데이터로 움직여요. 데이터가 가장 풍부한 에너지와 우주를 중심에 두고, 바이오는 체험 미션으로 함께 엮어요.</p>
+      </div>
+      <div class="labs">
+        <article class="lab e">
+          <div class="lab-head"><h3>에너지 랩</h3><span class="weight">메인</span></div>
+          <p>바람과 햇빛이 전기가 되는 과정을 몸으로 겪어요.</p>
+          <ul>
+            <li><b>바람 사냥꾼</b><span>바람개비를 들고 지금 풍속으로 “발전기 1대가 교실 몇 개를 밝힐까?” 계산</span></li>
+            <li><b>햇빛 배터리</b><span>미니 태양광 패널로 양지와 그늘, 구름 낀 순간 비교</span></li>
+            <li><b>돌담의 비밀</b><span>옛날엔 바람을 막았고, 지금은 바람으로 전기를 만들어요</span></li>
+          </ul>
+          <div class="lab-foot"><span class="k">실시간 데이터</span><span>풍속, 일사량, 일출·일몰</span><span class="k">진로 카드</span><span>풍력 엔지니어 · 에너지 저장 연구원</span></div>
+        </article>
+        <article class="lab s">
+          <div class="lab-head"><h3>우주 랩</h3><span class="weight">메인</span></div>
+          <p>하늘 위에서 제주를 보는 눈을 가져요.</p>
+          <ul>
+            <li><b>우주 집을 찾아라</b><span>“오늘 밤 7시 42분, 남서쪽 하늘!” 국제우주정거장을 맨눈으로 찾기</span></li>
+            <li><b>위성 사진 탐정</b><span>방금 찍힌 천리안 위성 사진에서 우리가 있는 곳 찾기</span></li>
+            <li><b>장수의 별</b><span>서귀포에서 노인성 옛이야기와 별 관측</span></li>
+          </ul>
+          <div class="lab-foot"><span class="k">실시간 데이터</span><span>ISS 위치, 위성 통과 예보, 위성 영상</span><span class="k">진로 카드</span><span>위성 개발자 · 위성 관제사</span></div>
+        </article>
+        <article class="lab b">
+          <div class="lab-head"><h3>바이오 랩</h3><span class="weight">체험 미션</span></div>
+          <p>제주 자연 속에 숨은 건강 비밀을 과학자의 눈으로 봐요.</p>
+          <ul>
+            <li><b>자외선 탐정</b><span>햇빛에 색이 변하는 구슬 팔찌와 실시간 자외선 지수 비교</span></li>
+            <li><b>식물 슈퍼파워 찾기</b><span>동백, 녹차를 찍으면 AI가 “이 식물이 바닷바람을 버티는 힘”을 알려 줘요</span></li>
+          </ul>
+          <div class="lab-foot"><span class="k">실시간 데이터</span><span>자외선 지수, 미세먼지</span><span class="k">진로 카드</span><span>식물 자원 연구원 · 물 과학자</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">핵심 혁신</p>
+        <h2>라이브랩만 할 수 있는 네 가지</h2>
+      </div>
+      <div class="innov">
+        <article class="card">
+          <span class="tag">혁신 · 채점</span>
+          <h3>자연이 채점하는 예측 미션</h3>
+          <p class="muted">아이가 예측을 제출하면, 정해진 시각에 서버가 기상청과 위성 데이터를 다시 불러와 자동으로 채점해요. 정답을 정하는 건 선생님이 아니라 오늘의 제주예요.</p>
+        </article>
+        <article class="card">
+          <span class="tag">교사 AX · 수업 준비</span>
+          <h3>매일 새로 쓰이는 학습지</h3>
+          <p class="muted">교사가 단원과 학년을 고르면, AI가 오늘의 실제 데이터로 학습지와 퀴즈를 만들어요. 어제와 오늘의 학습지가 달라요.</p>
+        </article>
+        <article class="card wide">
+          <span class="tag">혁신 · 눈높이</span>
+          <h3>AI 눈높이 엔진: 같은 데이터, 다른 말</h3>
+          <div class="toggle" role="group" aria-label="학년 선택">
+            <button type="button" id="g3" data-g="g3" aria-pressed="true">3학년</button>
+            <button type="button" id="g6" data-g="g6" aria-pressed="false">6학년</button>
+            <button type="button" id="gt" data-g="gt" aria-pressed="false">선생님</button>
+          </div>
+          <div class="translate">
+            <div class="raw">
+              <span class="eyebrow">기상청 원본 데이터</span>
+              <span class="data">WSD = 9.0 m/s</span>
+              <span class="data">VEC = 250°</span>
+            </div>
+            <p class="said" id="said" aria-live="polite">“우산이 홀딱 뒤집힐 만큼 센 바람이 서쪽에서 불어와요! 풍력발전기 날개가 신나게 돌고 있을 거예요.”</p>
+          </div>
+        </article>
+        <article class="card wide">
+          <span class="tag">교사 AX · 안전</span>
+          <h3>오늘 안전 신호등</h3>
+          <p class="muted">기상특보, 풍속, 자외선, 미세먼지를 모아 체험 가능 여부를 초록·노랑·빨강으로 보여 줘요. 위험하면 실내 대체 미션을 제안하고, 어떤 근거로 판단했는지 기록을 남겨요. 교사가 혼자 떠안던 안전 판단을 데이터가 함께 들어 줘요.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">학습 설계</p>
+        <h2>이론은 나중에, 놀라움이 먼저</h2>
+        <p class="lead">이론을 먼저 가르치지 않아요. 아이가 궁금해진 순간에 이론이 답으로 나와요.</p>
+      </div>
+      <div class="loop">
+        <div class="step"><span class="n">1</span><div class="line"></div><h3>예측</h3><p class="muted">“바람이 2배 세지면 전기는 몇 배?” 아이: “2배!”</p></div>
+        <div class="step"><span class="n">2</span><div class="line"></div><h3>관찰</h3><p class="muted">현장이나 동네에서 바람개비와 실시간 데이터로 직접 확인</p></div>
+        <div class="step"><span class="n">3</span><div class="line"></div><h3>놀람</h3><p class="muted">“어? 8배나 늘었어!” 예측이 빗나가는 순간</p></div>
+        <div class="step"><span class="n">4</span><div class="line"></div><h3>이름 붙이기</h3><p class="muted">AI 선생님: “과학자들은 이걸 바람의 에너지라고 불러”</p></div>
+      </div>
+      <div class="where">
+        <div><h3>교실</h3><p class="muted">실시간 데이터와 예측 미션은 어디서나 똑같이 작동해요.</p></div>
+        <div><h3>우리 동네</h3><p class="muted">바람개비, 그림자 시계, 창밖의 우주정거장. 비용 없이 가능해요.</p></div>
+        <div class="bonus"><h3>제주 현장</h3><p class="muted">풍차해안, 항공우주박물관, 천문대. 가면 더 즐거운 보너스 미션이에요.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">AX 전환</p>
+        <h2>무엇이 달라지나</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>장면</th><th>지금</th><th>라이브랩 이후</th></tr></thead>
+          <tbody>
+            <tr><td>수업 자료</td><td class="muted">해마다 같은 교과서 그림</td><td class="after">오늘의 제주 데이터로 매일 새로 생성</td></tr>
+            <tr><td>학생 탐구</td><td class="muted">정답이 정해진 문제 풀이</td><td class="after">예측하고 자연이 채점하는 미션</td></tr>
+            <tr><td>설명 수준</td><td class="muted">한 가지 설명을 반 전체에</td><td class="after">AI가 학년별 눈높이로 번역</td></tr>
+            <tr><td>체험 안전 판단</td><td class="muted">교사가 일기예보를 보고 혼자 결정</td><td class="after">안전 신호등 + 대체 미션 + 판단 기록</td></tr>
+            <tr><td>미래산업 진로</td><td class="muted">교과서 밖 이야기</td><td class="after">성장엔진별 미션과 진로 카드로 연결</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">시스템 구조</p>
+        <h2>공공데이터가 수업이 되기까지</h2>
+      </div>
+      <div class="arch">
+        <div class="node">
+          <h3>공공·우주 API</h3>
+          <ul><li>기상청 · 에어코리아</li><li>한국천문연구원</li><li>천리안 위성 · ISS</li></ul>
+        </div>
+        <div class="harrow" aria-hidden="true">→</div>
+        <div class="node">
+          <h3>데이터 허브</h3>
+          <ul><li>10분 주기 수집</li><li>캐시 · 장애 대비</li><li>API 키 보호</li></ul>
+        </div>
+        <div class="harrow" aria-hidden="true">→</div>
+        <div class="node core">
+          <h3>AI 엔진</h3>
+          <ul><li>눈높이 번역</li><li>예측 자동 채점</li><li>학습지 생성</li><li>안전 판단</li></ul>
+        </div>
+        <div class="harrow" aria-hidden="true">→</div>
+        <div class="node">
+          <h3>화면</h3>
+          <ul><li>학생 앱 (닉네임 · 학급 코드)</li><li>교사 화면</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">연동 API</p>
+        <h2>실제로 호출하는 데이터</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>데이터</th><th>제공</th><th>쓰이는 곳</th></tr></thead>
+          <tbody>
+            <tr><td>초단기실황 · 단기예보 (풍속, 기온, 강수)</td><td>기상청 · 공공데이터포털</td><td><span class="pill c-e">에너지</span> 예측 미션 · 안전</td></tr>
+            <tr><td>종관기상관측 시간자료 (일사량)</td><td>기상청 · 공공데이터포털</td><td><span class="pill c-e">에너지</span> 햇빛 배터리</td></tr>
+            <tr><td>기상특보</td><td>기상청 · 공공데이터포털</td><td>안전 신호등</td></tr>
+            <tr><td>생활기상지수 (자외선)</td><td>기상청 · 공공데이터포털</td><td><span class="pill c-b">바이오</span> 자외선 탐정 · 안전</td></tr>
+            <tr><td>실시간 대기오염 (미세먼지)</td><td>에어코리아</td><td>안전 신호등</td></tr>
+            <tr><td>출몰시각 · 월령</td><td>한국천문연구원</td><td><span class="pill c-e">에너지</span> <span class="pill c-s">우주</span> 일몰 · 별 관측</td></tr>
+            <tr><td>천리안 2A 위성 영상</td><td>기상청 API허브</td><td><span class="pill c-s">우주</span> 위성 사진 탐정</td></tr>
+            <tr><td>국제우주정거장 실시간 위치</td><td>Where the ISS at</td><td><span class="pill c-s">우주</span> 우주 집 지도</td></tr>
+            <tr><td>위성 관측 가능 시각</td><td>N2YO</td><td><span class="pill c-s">우주</span> 우주 집 알리미</td></tr>
+            <tr><td>언어 모델 · 이미지 인식</td><td>Claude API</td><td>눈높이 번역 · 채점 해설 · 학습지 · 식물 인식</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">사용 시나리오</p>
+        <h2>서귀포 ○○초 5학년 2반의 하루</h2>
+      </div>
+      <div class="timeline">
+        <div class="t-item"><span class="when">전날 · 교실</span><p>위성 구름 사진을 보고 “내일 오후 풍차해안 바람은 몇 m/s?” 예측을 제출해요.</p></div>
+        <div class="t-item"><span class="when">당일 08:30</span><p>선생님 화면의 안전 신호등이 초록불. 판단 근거가 자동으로 기록돼요.</p></div>
+        <div class="t-item"><span class="when">11:00 · 현장</span><p>풍차해안에 도착하면 바람 사냥꾼 미션이 열려요. 어제 예측이 실제 관측값으로 채점돼요.</p></div>
+        <div class="t-item"><span class="when">14:00 · 박물관</span><p>항공우주박물관에서 위성 사진 탐정 미션. “지금 우리 위 구름이 사진에 보여!”</p></div>
+        <div class="t-item"><span class="when">19:42 · 집</span><p>우주 집 알리미가 울려요. 각자 집 창문에서 국제우주정거장을 찾아요.</p></div>
+        <div class="t-item"><span class="when">다음 날 · 교실</span><p>연구 노트로 AI가 보고서 초안을 만들고, 아이들이 고쳐서 발표해요. 진로 카드를 받아요.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">범위와 로드맵</p>
+        <h2>작게 시작해서 확실하게 돌아가게</h2>
+      </div>
+      <div class="road">
+        <div class="phase">
+          <h3>MVP · 지금 만드는 것</h3>
+          <ul>
+            <li>데이터 허브 + AI 눈높이 엔진</li>
+            <li>오늘의 연구실 (3개 랩 실시간 카드)</li>
+            <li>자연이 채점하는 예측 미션</li>
+            <li>바람·햇빛 발전 계산기</li>
+            <li>우주 집 알리미</li>
+            <li>교사 안전 신호등</li>
+          </ul>
+        </div>
+        <div class="phase later">
+          <h3>2단계 · 학교 밖으로</h3>
+          <ul>
+            <li>가족 주말 탐구 모드</li>
+            <li>교외체험학습 보고서 초안</li>
+            <li>육지 초등 고학년 수학여행 패키지</li>
+            <li>위치 기반 현장 미션</li>
+          </ul>
+        </div>
+        <div class="phase later">
+          <h3>3단계 · 지역 생태계</h3>
+          <ul>
+            <li>지역 대학생 선배 연구원 (교육봉사·실습)</li>
+            <li>중·고등 진로 탐구 여행</li>
+            <li>바이오 랩 확장 (수목원·감귤 연계)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">차별성</p>
+        <h2>보여 주는 콘텐츠에서, 참여하는 콘텐츠로</h2>
+      </div>
+      <div class="diff">
+        <div><h3>기존 교육 앱</h3><p class="muted">한 번 만든 콘텐츠를 반복해서 보여 줘요. 지역과 상관없이 같아요.</p></div>
+        <div><h3>제주 관광 콘텐츠</h3><p class="muted">명소를 보여 주고 방문을 유도해요. 대상은 여행자예요.</p></div>
+        <div><h3>제주 라이브랩</h3><p class="muted">매일 바뀌는 제주의 실제 데이터로 아이가 예측하고 확인해요. 제주 미래산업과 교실을 직접 이어요.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">기대 효과</p>
+        <h2>세 사람에게 생기는 변화</h2>
+      </div>
+      <div class="effects">
+        <div class="card"><h3>학생</h3><p class="muted">자연 현상을 예측하고 데이터로 확인하는 습관이 생겨요. 제주 미래산업 직업을 구체적으로 알게 돼요.</p></div>
+        <div class="card"><h3>교사</h3><p class="muted">수업 자료 준비와 체험 안전 판단에 드는 시간이 줄어요. 체험학습을 다시 시도할 근거가 생겨요.</p></div>
+        <div class="card"><h3>제주</h3><p class="muted">3대 성장엔진에 관심을 가진 미래 인재가 자라요. 매일 쌓이는 공공데이터가 교육 자원이 돼요.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap sources">
+    <p><b>참고 자료</b> · 수치와 정책은 언론 보도 기준이며, 제출 전 공식 자료로 다시 확인이 필요해요.</p>
+    <ol>
+      <li><a href="http://www.ihalla.com/article.php?aid=1787728732789735073" target="_blank" rel="noopener">정부, 제주 3대 성장엔진에 ‘에너지·우주·바이오’ 선정 (한라일보)</a></li>
+      <li><a href="https://jejuzine.com/6026" target="_blank" rel="noopener">제주 미래산업 3대 성장엔진 확정 (제주진)</a></li>
+      <li><a href="https://www.khan.co.kr/article/202605281726001" target="_blank" rel="noopener">현장체험학습·학교안전법 관련 보도 (경향신문)</a></li>
+      <li><a href="https://www.twig24.com/news/travel-news/2026/07/15/20260715500075" target="_blank" rel="noopener">제주 안심수학여행 서비스 이용 현황 (트윅24)</a></li>
+      <li><a href="https://www.khan.co.kr/article/202512022136005" target="_blank" rel="noopener">한화시스템 제주우주센터 준공 (경향신문)</a></li>
+    </ol>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var lines = {
+    g3: "“우산이 홀딱 뒤집힐 만큼 센 바람이 서쪽에서 불어와요! 풍력발전기 날개가 신나게 돌고 있을 거예요.”",
+    g6: "“지금 서남서쪽에서 초속 9m 바람이 불어요. 1초에 9m를 가는 빠르기라서, 풍력발전기가 전기를 많이 만들기 좋은 바람이에요.”",
+    gt: "풍속 9.0 m/s, 풍향 250°(서남서). 풍력 발전량은 풍속의 세제곱에 비례하므로, 6학년 ‘에너지’ 탐구에서 4.5 m/s일 때와 비교하면 약 8배 차이를 보여 줄 수 있어요."
+  };
+  var buttons = document.querySelectorAll(".toggle button");
+  var said = document.getElementById("said");
+  buttons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      buttons.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      said.textContent = lines[b.dataset.g];
+    });
+  });
+})();
+</script>
+</body>
+</html>
