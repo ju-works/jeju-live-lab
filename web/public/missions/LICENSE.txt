@@ -1,0 +1,2 @@
+web/public/missions/*.svg — 제주 라이브랩 저장소에서 코드(api/tools/make_mission_art.py)로 직접 그린 그림입니다.
+다른 사람의 저작물을 쓰지 않았으며, CC0 1.0 (퍼블릭 도메인)으로 누구나 자유롭게 사용할 수 있습니다.

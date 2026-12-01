@@ -2,6 +2,7 @@
 
 // 오늘의 제주 (홈): 왼쪽은 살아 숨 쉬는 3D 제주, 오른쪽은 수직 사다리 카드.
 // 데이터는 hooks/useNow → lib/api.ts → 서버 /now 로만 받습니다.
+import Link from "next/link";
 import { useCallback, useState, useSyncExternalStore } from "react";
 import JejuSceneView, { type Quality } from "@/components/JejuSceneView";
 import LadderPanel from "@/components/LadderPanel";
@@ -40,7 +41,12 @@ export default function Home() {
           <p className="font-mono text-xs tracking-widest text-muted">JEJU LIVE LAB</p>
           <h1 className="text-2xl font-bold">지금, 제주는</h1>
         </div>
-        {data && <p className="text-sm text-muted">서버가 데이터를 모은 시각 {data.updated_at.slice(11, 16)}</p>}
+        <div className="flex flex-wrap items-center gap-3">
+          {data && <p className="text-sm text-muted">서버가 데이터를 모은 시각 {data.updated_at.slice(11, 16)}</p>}
+          <Link href="/missions" className="rounded-pill bg-ink px-3 py-1.5 text-sm text-white">
+            탐구 미션 20개 →
+          </Link>
+        </div>
       </header>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
