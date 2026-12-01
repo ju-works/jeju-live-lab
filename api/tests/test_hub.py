@@ -1,0 +1,69 @@
+"""데이터 허브와 /now 주소 테스트. 진짜 API 대신 가짜 함수를 끼웁니다."""
+
+from datetime import datetime
+
+from fastapi.testclient import TestClient
+
+import main
+from services import hub
+
+NOW = datetime(2026, 12, 1, 9, 50, tzinfo=hub.KST)
+
+
+def fake_jobs(fail: set[str] = frozenset()):
+    values = {
+        "coast": {"temp": 16.2, "wind": 2.6},
+        "hallasan": {"temp": 6.3, "wind": 2.2},
+        "tide": {"tide_cm": 90.0, "trend": "falling", "observed_at": "2026-12-01 09:00", "predicted": []},
+        "water_temp": {"water_temp": 18.6, "observed_at": "2026-12-01 09:00:00"},
+        "riseset": {"sunrise": "07:19", "sunset": "17:26", "moonrise": None, "moonset": "12:49"},
+        "moon": {"moon_age": 22.2},
+        "iss": {"lat": 10.0, "lon": 20.0, "altitude_km": 418.7},
+    }
+
+    def make(name):
+        def job():
+            if name in fail:
+                raise RuntimeError("일부러 실패")
+            return values[name]
+        return job
+
+    return {name: make(name) for name in values}
+
+
+def test_one_failure_keeps_other_layers():
+    results, errors = hub.run_jobs(fake_jobs(fail={"tide", "iss"}))
+    value = hub.assemble(results, errors, NOW)
+    layers = value["layers"]
+    assert layers["space"] is None
+    assert layers["sea"]["tide_cm"] is None          # 조위만 실패
+    assert layers["sea"]["water_temp"] == 18.6       # 수온은 그대로
+    assert layers["hallasan"]["temp"] == 6.3
+    assert set(value["errors"]) == {"tide", "iss"}
+
+
+def test_error_message_hides_key(monkeypatch):
+    monkeypatch.setattr(hub.settings, "data_go_kr_key", "SECRET123")
+
+    def leaky():
+        raise RuntimeError("url?serviceKey=SECRET123 failed")
+
+    _, errors = hub.run_jobs({"coast": leaky})
+    assert "SECRET123" not in errors["coast"]
+
+
+def test_now_route(monkeypatch):
+    monkeypatch.setattr(hub, "build_jobs", lambda http, key, now: fake_jobs())
+    monkeypatch.setitem(hub._cache, "value", None)
+    client = TestClient(main.app)
+    body = client.get("/now").json()
+    assert body["layers"]["coast"]["place"] == "제주시"
+    assert body["layers"]["hallasan"]["height_m"] == 1947
+    assert body["layers"]["sky"]["moon_age"] == 22.2
+
+
+def test_status_never_returns_key(monkeypatch):
+    monkeypatch.setattr(main.settings, "data_go_kr_key", "SECRET123")
+    body = TestClient(main.app).get("/status").json()
+    assert "SECRET123" not in str(body)
+    assert body["data_go_kr_key"] is True

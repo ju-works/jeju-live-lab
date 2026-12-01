@@ -1,0 +1,56 @@
+"""기상청 단기예보 조회서비스 — 초단기실황(지금 관측값).
+
+응답 모양은 2026-12-01 실제 호출로 확인했습니다 (tests/fixtures/kma_ultra_hallasan.json).
+  category: T1H 기온(℃) · WSD 풍속(m/s) · VEC 풍향(도) · REH 습도(%) · RN1 1시간 강수량(mm) · PTY 강수 형태
+"""
+
+from datetime import datetime, timedelta
+
+URL = "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getUltraSrtNcst"
+
+# 기상청 강수 형태 코드 → 한글
+PTY_LABEL = {0: "없음", 1: "비", 2: "비/눈", 3: "눈", 5: "빗방울", 6: "빗방울눈날림", 7: "눈날림"}
+
+
+def base_time(now: datetime) -> tuple[str, str]:
+    """물어볼 발표 시각. 매시 정시 자료가 40분쯤 뒤에 나오므로, 45분 전이면 한 시간 전 정시를 씁니다."""
+    at = now if now.minute >= 45 else now - timedelta(hours=1)
+    return at.strftime("%Y%m%d"), at.strftime("%H00")
+
+
+def _number(text) -> float | None:
+    try:
+        return float(text)
+    except (TypeError, ValueError):
+        return None
+
+
+def parse_ultra(data: dict) -> dict:
+    """응답 JSON → {temp, wind, wind_dir, humidity, rain_1h, pty, pty_label, observed_at}"""
+    header = data["response"]["header"]
+    if header.get("resultCode") != "00":
+        raise ValueError(f"기상청 응답 오류: {header.get('resultMsg')}")
+    items = data["response"]["body"]["items"]["item"]
+    values = {item["category"]: item["obsrValue"] for item in items}
+    first = items[0]
+    pty = _number(values.get("PTY"))
+    return {
+        "temp": _number(values.get("T1H")),
+        "wind": _number(values.get("WSD")),
+        "wind_dir": _number(values.get("VEC")),
+        "humidity": _number(values.get("REH")),
+        "rain_1h": _number(values.get("RN1")),
+        "pty": int(pty) if pty is not None else None,
+        "pty_label": PTY_LABEL.get(int(pty)) if pty is not None else None,
+        "observed_at": f"{first['baseDate'][:4]}-{first['baseDate'][4:6]}-{first['baseDate'][6:]} "
+                       f"{first['baseTime'][:2]}:{first['baseTime'][2:]}",
+    }
+
+
+def fetch_ultra(http, key: str, grid: tuple[int, int], now: datetime) -> dict:
+    date, time = base_time(now)
+    params = {"serviceKey": key, "pageNo": 1, "numOfRows": 20, "dataType": "JSON",
+              "base_date": date, "base_time": time, "nx": grid[0], "ny": grid[1]}
+    response = http.get(URL, params=params)
+    response.raise_for_status()
+    return parse_ultra(response.json())

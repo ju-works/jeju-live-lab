@@ -1,0 +1,32 @@
+"""환경변수(.env)를 한 곳에서 읽습니다.
+
+비밀 값은 코드에 적지 않고 api/.env 파일에 둡니다. (.env 는 git 에 올라가지 않습니다)
+처음에는 .env.example 을 .env 로 복사해서 값을 채우세요.
+"""
+
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+# 어디서 실행하든 api/.env 를 읽도록 이 파일 위치를 기준으로 찾습니다.
+load_dotenv(Path(__file__).parent / ".env")
+
+
+def _env(name: str, default: str = "") -> str:
+    return os.getenv(name, default).strip()
+
+
+class Settings:
+    # 공공데이터포털 인증키(Decoding). 기상청 · 천문연구원 · 해양조사원 API 를 모두 이 키로 부릅니다.
+    data_go_kr_key = _env("DATA_GO_KR_KEY")
+
+    # Gemini. 없으면 AI 없이 문장 사전으로만 답합니다. (CLAUDE.md 11장)
+    gemini_api_key = _env("GEMINI_API_KEY")
+    gemini_model = _env("GEMINI_MODEL", "gemini-3.8-flash")
+
+    # 이 서버를 불러도 되는 화면 주소들(쉼표로 구분)
+    allowed_origins = [o.strip() for o in _env("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
+
+
+settings = Settings()

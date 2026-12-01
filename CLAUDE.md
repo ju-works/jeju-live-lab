@@ -277,3 +277,16 @@ MVP에 먼저 필요한 것 ★
 
 ### 키
 - Gemini 키는 Google AI Studio 에서 받음. 무료 등급의 한도·데이터 이용 조건은 키 받을 때 AI Studio 화면에서 확인 (아직 확인 안 함 ⏳)
+
+## 12. 개발 진행 기록
+### 2026-12-01 — 서버 데이터 허브 (api/)
+- 구조: 수업 자료와 같은 FastAPI. `routers/now.py`(주소) → `services/hub.py`(모으기) → `services/kma.py · kasi.py · khoa.py · iss.py`(API 하나씩)
+- 실행: `cd api` → `.venv/Scripts/uvicorn main:app --reload` → http://localhost:8000/docs
+- 테스트: `.venv/Scripts/python -m pytest` — 16개 통과 ✅ (실제 응답을 `tests/fixtures/` 에 저장해 씀, 키 없이 돌아감)
+- 실제 호출 ✅: `/now` 한 번에 7곳 모두 성공, 약 2초. 10분 캐시, 한 곳이 실패해도 나머지는 돌려줌, 오류 글의 키는 가림
+- 실제 호출로 확인한 사실 (추측 아님)
+  - 한라산 칸(53,35) 6.3℃ vs 제주시 칸(53,38) 16.2℃ → **1안(단기예보 격자) 됨**. 산악예보는 지금 안 씀. 단, 값은 정상 한 점이 아니라 5km 칸 값
+  - 해양조사원 주소 끝 기능 이름: `.../surveyTideLevel/GetSurveyTideLevelApiService`, `.../surveyWaterTemp/GetSurveyWaterTempApiService` (상세 페이지 본문에 없어서 페이지 소스에서 찾음)
+  - 조위: `bscTdlvHgt` = 실측(지금까지만 값 있음), `tdlvHgt` = 예측(하루 내내 값 있음)
+  - 관측소 코드: DT_0004 제주, DT_0010 서귀포, DT_0022 성산포, DT_0023 모슬포
+- 아직 안 한 것 ⏳: 부이 파고(관측소 코드 모름), 웹 화면, 3D, 문장 사전, Gemini 연결, 서버 배포
