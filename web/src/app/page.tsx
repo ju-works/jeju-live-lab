@@ -1,0 +1,86 @@
+"use client";
+
+// 오늘의 제주 (홈): 왼쪽은 살아 숨 쉬는 3D 제주, 오른쪽은 수직 사다리 카드.
+// 데이터는 hooks/useNow → lib/api.ts → 서버 /now 로만 받습니다.
+import { useCallback, useState } from "react";
+import JejuSceneView from "@/components/JejuSceneView";
+import LadderPanel from "@/components/LadderPanel";
+import { useNow } from "@/hooks/useNow";
+import { num, tideTrendLabel } from "@/lib/format";
+import { VIEWPOINTS, type ViewpointId } from "@/lib/scene";
+
+const ORDER: ViewpointId[] = ["sea", "oreum", "hallasan", "space"];
+
+export default function Home() {
+  const now = useNow();
+  const [viewpoint, setViewpoint] = useState<ViewpointId>("oreum");
+  const [no3d, setNo3d] = useState(false);
+  const onUnsupported = useCallback(() => setNo3d(true), []);
+  const data = now.status === "ready" ? now.data : null;
+
+  return (
+    <main className="mx-auto grid max-w-6xl gap-4 px-4 py-5">
+      <header className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p className="font-mono text-xs tracking-widest text-muted">JEJU LIVE LAB</p>
+          <h1 className="text-2xl font-bold">지금, 제주는</h1>
+        </div>
+        {data && <p className="text-sm text-muted">서버가 데이터를 모은 시각 {data.updated_at.slice(11, 16)}</p>}
+      </header>
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <section className="grid gap-2">
+          <div className="relative h-[420px] overflow-hidden rounded-card border border-line bg-surface md:h-[540px]">
+            {no3d ? (
+              <p className="flex h-full items-center justify-center p-6 text-center text-sm text-muted">
+                이 컴퓨터에서는 3D 화면을 보여 줄 수 없어요. 오른쪽 카드로 지금의 제주를 볼 수 있어요.
+              </p>
+            ) : (
+              <JejuSceneView data={data} viewpoint={viewpoint} onUnsupported={onUnsupported} className="h-full" />
+            )}
+            <div className="absolute inset-x-2 bottom-2 flex flex-wrap gap-1.5" role="group" aria-label="어디에서 볼까요">
+              {ORDER.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setViewpoint(id)}
+                  aria-pressed={viewpoint === id}
+                  className={`rounded-pill border px-3 py-1.5 text-sm backdrop-blur ${
+                    viewpoint === id ? "border-ink bg-ink text-white" : "border-line bg-surface/85 text-ink"
+                  }`}
+                >
+                  {VIEWPOINTS[id].label} <span className="font-mono text-xs opacity-70">{VIEWPOINTS[id].altitude}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          {data && (
+            <ul className="grid gap-1 text-xs text-muted sm:grid-cols-2">
+              <li>🌀 풍차 빠르기 = 제주시 바람 {num(data.layers.coast?.wind, " m/s")}</li>
+              <li>🌊 바다 높이 = 제주항 조위 {num(data.layers.sea?.tide_cm, " cm", 0)} · {tideTrendLabel(data.layers.sea?.tide_trend)}</li>
+              <li>☀️🌙 해·달 자리 = 지금 시각으로 계산 · 달 모양 = 달 나이 {num(data.layers.sky?.moon_age, "일")}</li>
+              <li>❄️ 한라산 눈 = 한라산 기온이 영하일 때 (지금 {num(data.layers.hallasan?.temp, "℃")})</li>
+              <li className="sm:col-span-2">풍력발전기는 실제 풍력단지가 있는 지역(행원·가시리·신창)의 대략적 위치에 세웠어요.</li>
+            </ul>
+          )}
+        </section>
+
+        <aside className="rounded-card border border-line bg-surface p-4">
+          <h2 className="mb-3 font-bold">바다에서 우주까지, 지금 값</h2>
+          {now.status === "loading" && <p role="status" className="text-sm text-muted">제주 데이터를 불러오는 중이에요...</p>}
+          {now.status === "error" && (
+            <p role="alert" className="text-sm text-muted">
+              서버에서 데이터를 받지 못했어요. 서버(api)가 켜져 있는지 확인해 주세요.
+            </p>
+          )}
+          {data && <LadderPanel data={data} />}
+        </aside>
+      </div>
+
+      <footer className="grid gap-1 border-t border-line pt-3 text-xs text-muted">
+        <p>데이터: 기상청 · 국립해양조사원 · 한국천문연구원 (공공데이터포털), 우주정거장 위치: Where the ISS at</p>
+        <p>3D 제주 모델: 수업 자료(제주 한 바퀴)의 판타지 제주 모델 · 높이 자료 AWS Terrain Tiles</p>
+      </footer>
+    </main>
+  );
+}

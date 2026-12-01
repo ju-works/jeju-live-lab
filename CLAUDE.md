@@ -290,3 +290,16 @@ MVP에 먼저 필요한 것 ★
   - 조위: `bscTdlvHgt` = 실측(지금까지만 값 있음), `tdlvHgt` = 예측(하루 내내 값 있음)
   - 관측소 코드: DT_0004 제주, DT_0010 서귀포, DT_0022 성산포, DT_0023 모슬포
 - 아직 안 한 것 ⏳: 부이 파고(관측소 코드 모름), 웹 화면, 3D, 문장 사전, Gemini 연결, 서버 배포
+
+### 2026-12-01 — 웹 화면 + 3D 제주 (web/)
+- 구조: 수업 자료와 같은 Next.js 16 · React 19 · Three.js 0.187 · Tailwind 4. `app/page.tsx` → `hooks/useNow.ts` → `lib/api.ts` → 서버 `/now`
+- 3D: `components/JejuScene.tsx` (수업 자료의 `fantasy_jeju.glb` 를 `web/public/models/` 에 복사해 씀). 계산은 `lib/scene.ts`, 좌표는 `lib/jejuModel.ts`
+  - 풍차 속도 = 제주시 풍속 / 바다 높이 = 제주항 실측 조위(받침에 가려지지 않게 0부터 올리기만) / 해·달 자리 = suncalc 로 지금 시각 계산
+  - 달 모양 = 천문연 달 나이로 그림(데이터 없으면 달 안 그림) / 한라산 눈 = 한라산 칸 영하일 때 / 우주 집 = 제주 지평선 위에 있을 때만 그 방향에 표시
+  - 모델의 구름은 실제 데이터가 아니라서 숨김 (진짜 구름은 2단계 천리안)
+  - 풍력발전기 자리는 행원·가시리·신창의 **대략적 위치** (화면에도 그렇게 적음)
+- 네 곳에서 보기 버튼: 바다 · 오름 · 한라산 · 우주. 오른쪽에 사다리 카드(값 · 출처 · 관측 시각)
+- WebGL 이 안 되면 3D 대신 안내 문구(카드는 그대로)
+- 로컬 실행: `C:\work\jeju\.claude\launch.json` 의 `livelab-api`(8100) · `livelab-web`(3100). 웹의 서버 주소는 `web/.env.local` 의 `NEXT_PUBLIC_API_URL`
+- 확인 ✅: vitest 17개 · 타입 · lint · build 통과, 브라우저(넓은 화면 · 휴대폰 폭 375)에서 3D·카드·시점 버튼 확인, 콘솔 오류 없음
+- 아직 ⏳: 밤 화면(별·달)은 낮 시간이라 눈으로 못 봄, 문장 사전, Gemini, 서버·웹 배포(지금 Vercel 은 기획안 index.html 만)

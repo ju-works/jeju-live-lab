@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+/*
+  디자인 토큰 — 기획안 페이지(jeju-live-lab.vercel.app)와 같은 색입니다.
+  @theme 안에 --color-이름 으로 적으면 bg-이름, text-이름, border-이름 처럼 바로 쓸 수 있습니다.
+*/
+@theme {
+  --color-ink: #192024; /* 본문 글자 (현무암 잉크) */
+  --color-muted: #56636a; /* 보조 글자 */
+  --color-line: #d3dadb; /* 테두리 */
+  --color-mist: #f1f4f3; /* 페이지 바탕 (안개) */
+  --color-surface: #ffffff; /* 카드 바탕 */
+  --color-energy: #c9500c; /* 에너지 (감귤) */
+  --color-space: #2f45c4; /* 우주 */
+  --color-sea: #2d6b89; /* 바다 */
+  --color-land: #3d5946; /* 한라산 */
+  --color-basalt: #1c2327; /* 진한 바탕 */
+
+  --radius-card: 16px;
+  --radius-pill: 999px;
+
+  --font-sans: "Pretendard Variable", Pretendard, system-ui, -apple-system, "Segoe UI", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+
+body {
+  background: var(--color-mist);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  word-break: keep-all;
+}
+
+/* 키보드로 이동할 때 포커스가 항상 보이게 합니다(접근성). */
+:focus-visible {
+  outline: 3px solid var(--color-space);
+  outline-offset: 2px;
+}

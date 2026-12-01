@@ -1,0 +1,56 @@
+// 서버 /now 가 돌려주는 "지금의 제주" 모양. 서버 api/services/hub.py 의 assemble() 과 같아야 합니다.
+// 층이 null 이면 그 데이터를 받지 못한 것이고, 이유는 errors 에 있습니다.
+
+export type Weather = {
+  place: string;
+  temp: number | null; // 기온 ℃
+  wind: number | null; // 풍속 m/s
+  wind_dir: number | null; // 풍향 도(북쪽이 0, 시계 방향)
+  humidity: number | null; // 습도 %
+  rain_1h: number | null; // 1시간 강수량 mm
+  pty: number | null;
+  pty_label: string | null; // 강수 형태: 없음 · 비 · 눈 …
+  observed_at: string; // "2026-12-01 08:00"
+  source: string;
+};
+
+export type Sea = {
+  station: string;
+  tide_cm: number | null; // 실측 조위 cm
+  tide_trend: "rising" | "falling" | "steady" | null; // 밀물 · 썰물
+  tide_observed_at: string | null;
+  tide_predicted: { at: string; tide_cm: number | null }[];
+  water_temp: number | null; // 수온 ℃
+  water_temp_observed_at: string | null;
+  source: string;
+};
+
+export type Sky = {
+  sunrise: string | null; // "07:19"
+  sunset: string | null;
+  moonrise: string | null; // 그날 뜨지 않으면 null
+  moonset: string | null;
+  moon_age: number | null; // 달의 나이(일)
+  source: string;
+};
+
+export type Iss = {
+  lat: number;
+  lon: number;
+  altitude_km: number;
+  velocity_kmh: number;
+  sunlit: boolean;
+  observed_at: string;
+};
+
+export type JejuNow = {
+  updated_at: string;
+  layers: {
+    sea: Sea | null;
+    coast: Weather | null;
+    hallasan: (Weather & { height_m: number; note: string }) | null;
+    sky: Sky | null;
+    space: { iss: Iss; source: string } | null;
+  };
+  errors: Record<string, string>;
+};
