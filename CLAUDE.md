@@ -335,3 +335,29 @@ MVP에 먼저 필요한 것 ★
   - 오픈API(자동승인): 한국천문연구원_천문현상 정보 15012691 (유성우 등 우주 미션) · 기상청_지상(종관,ASOS) 시간자료 15057210 (일사량, **전날까지만** 제공)
   - 파일(과거 자료, 실시간 아님): 한국전력거래소_지역별 시간별 태양광·풍력 발전량 15065269(연간) · 한국동서발전_제주 기상관측 및 태양광 발전 현황 15126430(연간) · 한국전력거래소_시간별 제주전력수요 15065239(분기) · 제주에너지공사_풍력발전기 전력 정보 15028181(5개 단지 일일 평균, 분기)
   - **제주 태양광 발전량을 실시간으로 주는 무료 API 는 못 찾음.** 한전 데이터는 전력데이터개방포털 별도 가입 필요(설치 수·용량 위주) → MVP 에서는 안 씀
+
+## 13. 다른 컴퓨터(맥북)에서 처음 시작하기
+학교 PC 에서만 있던 것: `api/.env`(키), `api/.venv`, `web/node_modules`, `web/.env.local`, `C:\work\jeju\.claude\launch.json`. 이것들은 GitHub 에 없으니 새로 만듭니다.
+
+```bash
+git clone https://github.com/yyjj9408-crypto/jeju-live-lab.git
+cd jeju-live-lab
+
+# 서버
+cd api
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+cp .env.example .env        # 그리고 .env 에 DATA_GO_KR_KEY(공공데이터포털 Decoding 키) · GEMINI_API_KEY 를 직접 넣기 (채팅에 붙이지 않기)
+.venv/bin/python -m pytest  # 18개 통과 확인
+.venv/bin/uvicorn main:app --reload --port 8100
+
+# 웹 (새 터미널)
+cd web
+npm install
+echo "NEXT_PUBLIC_API_URL=http://localhost:8100" > .env.local
+npx vitest run              # 29개 통과 확인
+npm run dev -- -p 3100      # http://localhost:3100
+```
+- 맥에서는 `.venv/Scripts/...` 대신 `.venv/bin/...`
+- 키는 공공데이터포털 마이페이지(아무 승인 API → 일반 인증키 Decoding)와 Google AI Studio 에서 다시 복사
+- 수업 자료(jeju-hanbakwi)를 참고하려면 그 저장소도 clone (CLAUDE.md 의 `C:\work\jeju\jeju-hanbakwi` 경로는 학교 PC 기준)
