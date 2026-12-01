@@ -1,4 +1,4 @@
-// 3D 제주 모델(수업 자료의 fantasy_jeju.glb)에 쓰는 좌표 계산. 순수 함수라 화면 없이 테스트합니다.
+// 3D 제주 좌표 계산(경도·위도 → 모델 자리). 순수 함수라 화면 없이 테스트합니다.
 // 아래 숫자는 수업 자료 web/src/lib/fantasyMap.ts · tools/make_fantasy_jeju.py 와 같아야 제자리에 섭니다.
 
 /** 모델이 담고 있는 네모(우도 · 마라도 포함). */
@@ -9,10 +9,7 @@ export const SIZE_X = 10;
 export const SIZE_Z =
   (SIZE_X * ((BOUNDS.north - BOUNDS.south) * 110.9)) /
   ((BOUNDS.east - BOUNDS.west) * 111.32 * Math.cos((((BOUNDS.south + BOUNDS.north) / 2) * Math.PI) / 180));
-/** 모델에서 한라산 꼭대기 높이(수업 자료의 PEAK_Z). 실제보다 여섯 배쯤 과장되어 있습니다. */
-export const PEAK_Y = 1.25;
-/** 모델 파일 주소(web/public/models). */
-export const MODEL_URL = "/models/fantasy_jeju.glb";
+
 
 /** 경도 · 위도 → 모델 안의 자리. 동쪽이 +x, 북쪽이 -z 입니다(Three.js 에서 -z 가 화면 안쪽). */
 export function lngLatToModel(lng: number, lat: number): { x: number; z: number } {

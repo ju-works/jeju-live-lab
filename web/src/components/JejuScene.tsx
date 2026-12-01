@@ -1,16 +1,17 @@
 "use client";
 
-// 살아 숨 쉬는 3D 제주. 실제 데이터가 움직임이 됩니다.
-//   풍차 속도 = 제주시 풍속 · 바다 높이 = 제주항 실측 조위 · 해와 달 = 지금 시각으로 계산한 실제 자리
+// 살아 숨 쉬는 3D 제주 (고화질). 실제 데이터가 움직임이 됩니다.
+//   땅 = 실제 높이 자료(약 30m 칸, 바닷속 깊이 포함, 높이 2.5배) · 하늘 = 지금 해 위치로 계산한 대기 산란(Preetham)
+//   바다 = 하늘과 해를 비추는 물, 높이 = 제주항 실측 조위(과장) · 풍차 속도 = 제주시 풍속
 //   달 모양 = 천문연구원 달 나이 · 한라산 눈 = 한라산 칸 기온이 영하일 때 · 우주 집 = 제주 하늘 위에 있을 때만
-// 데이터가 없으면 지어내지 않고 멈추거나 기본 모습으로 둡니다. 계산은 lib/scene.ts(테스트 있음).
-// 섬 모델은 수업 자료(jeju-hanbakwi)의 fantasy_jeju.glb 를 씁니다. 브라우저에서만 동작하므로 JejuSceneView 로 불러옵니다.
+// 데이터가 없으면 지어내지 않고 멈추거나 기본 모습으로 둡니다. 구름 데이터가 없어서 하늘 구름은 끕니다.
+// 계산은 lib/scene.ts · lib/terrain.ts (테스트 있음). 브라우저에서만 동작하므로 JejuSceneView 로 불러옵니다.
 import { useEffect, useRef, useState } from "react";
 import SunCalc from "suncalc";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { cameraPullBack, lngLatToModel, MODEL_URL } from "@/lib/jejuModel";
+import { Sky } from "three/examples/jsm/objects/Sky.js";
+import { cameraPullBack, lngLatToModel, SIZE_X, SIZE_Z } from "@/lib/jejuModel";
 import type { JejuNow } from "@/lib/now";
 import {
   bearingDeg,
@@ -25,19 +26,20 @@ import {
   windToSpin,
   type ViewpointId,
 } from "@/lib/scene";
+import { hash2, heightAt, metersToY, TERRAIN_BIN_URL, TERRAIN_META_URL, terrainColor, type HeightGrid } from "@/lib/terrain";
 
-const DAY_SKY = 0xcfe3ee;
-const NIGHT_SKY = 0x0d1526;
-const SKY_RADIUS = 18;
+export type Quality = "high" | "low";
+
+const SKY_RADIUS = 20;
 
 // 풍력발전기를 세울 자리 — 실제 풍력단지가 있는 지역의 "대략적" 위치입니다(정확한 발전기 좌표 아님).
 const TURBINE_SITES = [
-  { name: "행원", lng: 126.8, lat: 33.555 },
-  { name: "가시리", lng: 126.73, lat: 33.37 },
-  { name: "신창", lng: 126.17, lat: 33.345 },
+  { name: "행원", lng: 126.795, lat: 33.556, count: 4, along: 0.8 },
+  { name: "가시리", lng: 126.735, lat: 33.37, count: 4, along: 0.2 },
+  { name: "신창", lng: 126.17, lat: 33.345, count: 4, along: 1.4 },
 ];
 
-/** 하늘 방향(방위·높이) → 모델 안의 방향. 방위는 북 0 · 동 90, 동쪽이 +x · 북쪽이 -z. */
+/** 하늘 방향(방위·높이, 도) → 모델 안의 단위 방향. 방위는 북 0 · 동 90, 동쪽이 +x · 북쪽이 -z. */
 function skyDirection(bearing: number, elevation: number): THREE.Vector3 {
   const b = THREE.MathUtils.degToRad(bearing);
   const e = THREE.MathUtils.degToRad(elevation);
@@ -49,67 +51,191 @@ function suncalcBearing(azimuth: number): number {
   return (THREE.MathUtils.radToDeg(azimuth) + 180) % 360;
 }
 
-/** 풍력발전기 하나: 기둥 + 날개 셋. 날개 묶음(rotor)을 돌립니다. */
-function makeTurbine(): { group: THREE.Group; rotor: THREE.Group } {
-  const white = new THREE.MeshStandardMaterial({ color: 0xf4f6f6, roughness: 0.6 });
-  const group = new THREE.Group();
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.02, 0.42, 8), white);
-  pole.position.y = 0.21;
-  const rotor = new THREE.Group();
-  rotor.position.set(0, 0.42, 0.03);
-  for (let i = 0; i < 3; i++) {
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.2, 0.006), white);
-    blade.position.y = 0.1;
-    const arm = new THREE.Group();
-    arm.rotation.z = (i * Math.PI * 2) / 3;
-    arm.add(blade);
-    rotor.add(arm);
+/** 물결 무늬(노멀 맵)를 그림 파일 없이 만듭니다. 사인파를 겹쳐 만들어 이음매 없이 반복됩니다. */
+function makeWaterNormals(): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d")!;
+  const image = ctx.createImageData(size, size);
+  const waves = [
+    [3, 1, 0.9, 0.0], [1, 4, 0.7, 1.3], [5, -2, 0.45, 2.1], [-4, 3, 0.4, 0.7], [7, 5, 0.25, 4.0], [-9, 6, 0.2, 2.9], [11, -7, 0.12, 5.2],
+  ];
+  const height = (x: number, y: number) =>
+    waves.reduce((sum, [kx, ky, amp, ph]) => sum + amp * Math.sin(((kx * x + ky * y) / size) * Math.PI * 2 + ph), 0);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = height(x + 1, y) - height(x - 1, y);
+      const dy = height(x, y + 1) - height(x, y - 1);
+      const n = new THREE.Vector3(-dx * 2.2, -dy * 2.2, 1).normalize();
+      image.data.set([(n.x * 0.5 + 0.5) * 255, (n.y * 0.5 + 0.5) * 255, (n.z * 0.5 + 0.5) * 255, 255], (y * size + x) * 4);
+    }
   }
-  rotor.add(new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), white));
-  group.add(pole, rotor);
-  return { group, rotor };
+  ctx.putImageData(image, 0, 0);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  return texture;
 }
 
-/**
- * 달 그림: 달 나이로 밝은 부분을 그립니다. 공 모양의 달에 햇빛이 비치는 방향을 위상으로 정하고,
- * 점 하나하나가 햇빛을 받는지 계산합니다. 위상 0.25(상현)는 오른쪽 반, 0.5(보름)는 전부, 0.75(하현)는 왼쪽 반이 밝습니다.
- */
+/** 달 그림: 달 나이로 밝은 부분을 그립니다(공 모양 달에 햇빛이 비치는 방향 = 위상). */
 function drawMoon(canvas: HTMLCanvasElement, phase: number) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const s = canvas.width;
   const image = ctx.createImageData(s, s);
   const angle = phase * Math.PI * 2;
-  const light = { x: Math.sin(angle), z: -Math.cos(angle) }; // 보는 사람 쪽이 +z
+  const light = { x: Math.sin(angle), z: -Math.cos(angle) };
   for (let py = 0; py < s; py++) {
     for (let px = 0; px < s; px++) {
       const u = (px + 0.5) / (s / 2) - 1;
       const v = (py + 0.5) / (s / 2) - 1;
       const rr = u * u + v * v;
-      if (rr > 1) continue; // 달 바깥은 투명
+      if (rr > 1) continue;
       const z = Math.sqrt(1 - rr);
-      const lit = u * light.x + z * light.z > 0;
-      const i = (py * s + px) * 4;
-      const [r, g, b] = lit ? [243, 239, 217] : [58, 66, 85];
-      image.data.set([r, g, b, 255], i);
+      const d = u * light.x + z * light.z;
+      const lit = Math.min(1, Math.max(0, d * 6 + 0.5)); // 경계를 살짝 부드럽게
+      const crater = 0.88 + 0.12 * Math.sin(u * 13) * Math.cos(v * 11); // 얕은 무늬
+      const c = (40 + 205 * lit) * crater;
+      image.data.set([c, c * 0.98, c * 0.9, 255], (py * s + px) * 4);
     }
   }
   ctx.putImageData(image, 0, 0);
 }
 
+/** 빛나는 점(별 · 우주 집)에 쓰는 동그란 그림. */
+function makeGlow(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 64;
+  const ctx = canvas.getContext("2d")!;
+  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, "rgba(255,255,255,1)");
+  g.addColorStop(0.25, "rgba(220,230,255,0.8)");
+  g.addColorStop(1, "rgba(200,215,255,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(canvas);
+}
+
+/** 풍력발전기: 가늘어지는 기둥 + 몸통 + 둥근 코 + 비행기 날개처럼 생긴 날개 셋. 실제 비율보다 크게 보이게 키웁니다. */
+function makeTurbine(): { group: THREE.Group; rotor: THREE.Group } {
+  const paint = new THREE.MeshStandardMaterial({ color: 0xf2f4f5, roughness: 0.45, metalness: 0.1 });
+  const group = new THREE.Group();
+  const towerHeight = 0.12;
+  const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0045, towerHeight, 12), paint);
+  tower.position.y = towerHeight / 2;
+  const nacelle = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.006, 0.014), paint);
+  nacelle.position.set(0, towerHeight, -0.002);
+  const rotor = new THREE.Group();
+  rotor.position.set(0, towerHeight, 0.0065);
+  const hub = new THREE.Mesh(new THREE.ConeGeometry(0.0032, 0.007, 12), paint);
+  hub.rotation.x = Math.PI / 2;
+  rotor.add(hub);
+  // 날개 단면: 뿌리는 넓고 끝은 가는 모양
+  const shape = new THREE.Shape();
+  shape.moveTo(-0.0012, 0);
+  shape.quadraticCurveTo(-0.0026, 0.012, -0.0007, 0.055);
+  shape.lineTo(0.0004, 0.055);
+  shape.quadraticCurveTo(0.0016, 0.02, 0.0012, 0);
+  shape.lineTo(-0.0012, 0);
+  const bladeGeometry = new THREE.ExtrudeGeometry(shape, { depth: 0.0006, bevelEnabled: false });
+  for (let i = 0; i < 3; i++) {
+    const blade = new THREE.Mesh(bladeGeometry, paint);
+    blade.castShadow = true;
+    const arm = new THREE.Group();
+    arm.rotation.z = (i * Math.PI * 2) / 3;
+    arm.add(blade);
+    rotor.add(arm);
+  }
+  for (const part of [tower, nacelle, hub]) part.castShadow = true;
+  group.add(tower, nacelle, rotor);
+  return { group, rotor };
+}
+
+/** 실제 높이 자료로 땅을 만듭니다. 색은 높이 · 경사 · 칸 흔들림으로 정점마다 칠합니다. */
+function buildTerrain(grid: HeightGrid, snow: boolean): THREE.Mesh {
+  const { cols, rows, heights } = grid;
+  const geometry = new THREE.PlaneGeometry(SIZE_X, SIZE_Z, cols - 1, rows - 1);
+  geometry.rotateX(-Math.PI / 2); // 첫 줄(북쪽)이 -z 쪽으로
+  const position = geometry.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < position.count; i++) position.setY(i, metersToY(Math.max(heights[i], -200)));
+  geometry.computeVertexNormals();
+  paintTerrain(geometry, grid, snow);
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.receiveShadow = true;
+  mesh.castShadow = true;
+  return mesh;
+}
+
+/**
+ * 숲: 한라산 숲이 있는 높이(약 600~1,500m)에만 나무를 세웁니다. 나무 하나하나는 실제 자리가 아니라
+ * "그 높이에 숲이 있다"는 것을 보여 주는 표현입니다. 많은 나무를 한 번에 그리는 방법(InstancedMesh)을 씁니다.
+ */
+function buildForest(grid: HeightGrid, count: number): THREE.InstancedMesh {
+  const { cols, rows, heights } = grid;
+  const geometry = new THREE.ConeGeometry(0.0045, 0.012, 6);
+  geometry.translate(0, 0.006, 0); // 밑동이 땅에 닿게
+  const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, flatShading: true });
+  const forest = new THREE.InstancedMesh(geometry, material, count);
+  const matrix = new THREE.Matrix4();
+  const shade = new THREE.Color();
+  let placed = 0;
+  for (let tries = 0; placed < count && tries < count * 40; tries++) {
+    const col = hash2(tries, 1.7) * (cols - 1);
+    const row = hash2(tries, 9.3) * (rows - 1);
+    const meters = heights[Math.round(row) * cols + Math.round(col)];
+    if (meters < 600 || meters > 1500) continue;
+    // 숲 가장자리는 듬성듬성하게
+    const edge = Math.min((meters - 600) / 150, (1500 - meters) / 150, 1);
+    if (hash2(tries, 4.1) > edge) continue;
+    const x = (col / (cols - 1) - 0.5) * SIZE_X;
+    const z = (row / (rows - 1) - 0.5) * SIZE_Z;
+    const scale = 0.7 + hash2(tries, 6.6) * 0.7;
+    matrix.makeScale(scale, scale * (0.9 + hash2(tries, 2.2) * 0.5), scale);
+    matrix.setPosition(x, metersToY(meters) - 0.001, z);
+    forest.setMatrixAt(placed, matrix);
+    forest.setColorAt(placed, shade.setHSL(0.29 + hash2(tries, 3.3) * 0.06, 0.38, 0.14 + hash2(tries, 5.5) * 0.07));
+    placed++;
+  }
+  forest.count = placed;
+  forest.castShadow = true;
+  forest.receiveShadow = true;
+  return forest;
+}
+
+function paintTerrain(geometry: THREE.BufferGeometry, grid: HeightGrid, snow: boolean) {
+  const { cols, heights } = grid;
+  const normal = geometry.attributes.normal as THREE.BufferAttribute;
+  const colors = new Float32Array(normal.count * 3);
+  const color = new THREE.Color();
+  for (let i = 0; i < normal.count; i++) {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const slope = Math.min(1, (1 - normal.getY(i)) * 6); // 노멀이 누울수록 가파름
+    // 밭 조각: 2×2 칸(약 150m) 묶음마다 같은 흔들림 → 조각보처럼
+    const noise = hash2(Math.floor(col / 2), Math.floor(row / 2));
+    const [r, g, b] = terrainColor(heights[i], slope, noise, snow);
+    // 색표는 눈에 보이는 색(sRGB)으로 적었으니, 빛 계산용(선형)으로 바꿔 넣습니다. 안 바꾸면 허옇게 바랩니다.
+    color.setRGB(r, g, b, THREE.SRGBColorSpace);
+    colors.set([color.r, color.g, color.b], i * 3);
+  }
+  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+}
+
 type Props = {
   data: JejuNow | null;
   viewpoint: ViewpointId;
+  quality: Quality;
   className?: string;
   /** WebGL 을 쓸 수 없는 컴퓨터면 알려 줍니다(화면이 2D 로 바꿉니다). */
   onUnsupported?: () => void;
 };
 
-export default function JejuScene({ data, viewpoint, className = "", onUnsupported }: Props) {
+export default function JejuScene({ data, viewpoint, quality, className = "", onUnsupported }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const dataRef = useRef<JejuNow | null>(data);
   const viewRef = useRef<ViewpointId>(viewpoint);
-  const [ready, setReady] = useState(false);
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
 
   useEffect(() => {
     dataRef.current = data;
@@ -121,113 +247,180 @@ export default function JejuScene({ data, viewpoint, className = "", onUnsupport
   useEffect(() => {
     const holder = box.current;
     if (!holder) return;
+    const high = quality === "high";
 
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     } catch {
       onUnsupported?.();
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, high ? 2 : 1));
     renderer.setSize(holder.clientWidth, holder.clientHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; // 영화처럼 밝은 곳과 어두운 곳을 자연스럽게
+    renderer.toneMappingExposure = 0.55;
+    renderer.shadowMap.enabled = high;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     holder.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const skyColor = new THREE.Color(DAY_SKY);
-    scene.background = skyColor;
-    scene.fog = new THREE.Fog(DAY_SKY, 24, 44);
+    const fog = new THREE.Fog(0xbfd3e0, 9, 34); // 멀리 있는 것은 공기 색으로 흐려집니다
+    scene.fog = fog;
 
-    const camera = new THREE.PerspectiveCamera(42, holder.clientWidth / holder.clientHeight, 0.05, 120);
-    const pull = cameraPullBack(holder.clientWidth / holder.clientHeight);
+    const camera = new THREE.PerspectiveCamera(40, holder.clientWidth / holder.clientHeight, 0.01, 400);
     const start = VIEWPOINTS[viewRef.current];
-    camera.position.set(...start.position).multiplyScalar(pull);
+    camera.position.set(...start.position).multiplyScalar(cameraPullBack(holder.clientWidth / holder.clientHeight));
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
     controls.target.set(...start.target);
-    controls.minDistance = 1.2;
-    controls.maxDistance = 30;
-    controls.maxPolarAngle = Math.PI / 2.05;
+    controls.minDistance = 0.25;
+    controls.maxDistance = 22;
+    controls.maxPolarAngle = Math.PI / 2.02;
 
-    // 빛: 하늘빛 + 해. 해의 자리와 세기는 매 화면 지금 시각으로 다시 계산합니다.
-    const skyLight = new THREE.HemisphereLight(0xffffff, 0x8f8a74, 1.4);
-    const sunLight = new THREE.DirectionalLight(0xfff3d6, 2.2);
-    scene.add(skyLight, sunLight);
+    // ---- 하늘: 지금 해 위치로 계산한 대기 산란. 구름 데이터가 없어서 하늘 구름은 끕니다 ----
+    const sky = new Sky();
+    sky.scale.setScalar(300);
+    const skyUniforms = sky.material.uniforms;
+    skyUniforms.turbidity.value = 4;
+    skyUniforms.rayleigh.value = 1.6;
+    skyUniforms.mieCoefficient.value = 0.004;
+    skyUniforms.mieDirectionalG.value = 0.82;
+    if (skyUniforms.cloudCoverage) skyUniforms.cloudCoverage.value = 0;
+    scene.add(sky);
 
-    // 해(노란 공)와 달(달 나이로 그린 그림)
-    const sunBall = new THREE.Mesh(new THREE.SphereGeometry(0.55, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffd36b, fog: false }));
-    const moonCanvas = document.createElement("canvas");
-    moonCanvas.width = moonCanvas.height = 128;
-    const moonTexture = new THREE.CanvasTexture(moonCanvas);
-    const moonSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: moonTexture, fog: false, transparent: true }));
-    moonSprite.scale.set(1.3, 1.3, 1);
-    let drawnMoonAge: number | null = null;
-    scene.add(sunBall, moonSprite);
+    // 하늘로 주변 빛(환경광)을 만들어 땅과 물이 하늘빛을 받게 합니다. 해가 움직이면 가끔 다시 만듭니다.
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    const envSky = new Sky();
+    envSky.scale.setScalar(300);
+    Object.assign(envSky.material.uniforms.turbidity, { value: 4 });
+    envSky.material.uniforms.rayleigh.value = 1.6;
+    if (envSky.material.uniforms.cloudCoverage) envSky.material.uniforms.cloudCoverage.value = 0;
+    envSky.material.uniforms.showSunDisc.value = 0;
+    envScene.add(envSky);
+    let envTarget: THREE.WebGLRenderTarget | null = null;
 
-    // 별: 밤에만 보입니다.
+    const sunLight = new THREE.DirectionalLight(0xfff1dc, 3);
+    sunLight.castShadow = high;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.left = -6;
+    sunLight.shadow.camera.right = 6;
+    sunLight.shadow.camera.top = 4.5;
+    sunLight.shadow.camera.bottom = -4.5;
+    sunLight.shadow.camera.near = 0.5;
+    sunLight.shadow.camera.far = 40;
+    sunLight.shadow.bias = -0.0004;
+    sunLight.shadow.normalBias = 0.02;
+    scene.add(sunLight, sunLight.target);
+    const moonLight = new THREE.DirectionalLight(0x9fb4ff, 0); // 밤의 푸른 달빛
+    scene.add(moonLight);
+    const fillLight = new THREE.HemisphereLight(0xb9d4ee, 0x4a4032, 0.6);
+    scene.add(fillLight);
+
+    // ---- 바다: 하늘을 비추고, 해안의 얕은 바닷속이 살짝 비치는 물 ----
+    // 물결 무늬 두 장을 서로 다른 방향으로 흘려 겹치면 반복 무늬가 덜 보입니다.
+    const waterNormals = makeWaterNormals();
+    waterNormals.repeat.set(90, 90);
+    const waterNormals2 = waterNormals.clone();
+    waterNormals2.repeat.set(57, 57);
+    const water = new THREE.Mesh(
+      new THREE.PlaneGeometry(80, 80),
+      new THREE.MeshPhysicalMaterial({
+        color: 0x0d4a5c,
+        roughness: 0.08,
+        metalness: 0,
+        transparent: true,
+        opacity: 0.86, // 해안 가까운 얕은 바닷속(모래)이 비쳐 보이게
+        normalMap: waterNormals,
+        normalScale: new THREE.Vector2(0.35, 0.35),
+        clearcoat: 1,
+        clearcoatRoughness: 0.12,
+        clearcoatNormalMap: waterNormals2,
+        clearcoatNormalScale: new THREE.Vector2(0.25, 0.25),
+        envMapIntensity: 0.18, // 대기 산란 하늘은 매우 밝아서 조금만 비춥니다
+      }),
+    );
+    water.rotation.x = -Math.PI / 2;
+    water.receiveShadow = high;
+    scene.add(water);
+
+    // ---- 별 · 달 · 우주 집 ----
+    const glow = makeGlow();
     const starSpots: number[] = [];
-    for (let i = 0; i < 600; i++) {
+    const starSizes: number[] = [];
+    for (let i = 0; i < 1400; i++) {
       const around = Math.random() * Math.PI * 2;
-      const up = Math.random() * 1.45;
-      starSpots.push(30 * Math.cos(up) * Math.cos(around), 30 * Math.sin(up), 30 * Math.cos(up) * Math.sin(around));
+      const up = Math.asin(Math.random()); // 하늘에 고르게
+      starSpots.push(60 * Math.cos(up) * Math.cos(around), 60 * Math.sin(up), 60 * Math.cos(up) * Math.sin(around));
+      starSizes.push(Math.random());
     }
     const starShape = new THREE.BufferGeometry();
     starShape.setAttribute("position", new THREE.Float32BufferAttribute(starSpots, 3));
-    const starPaint = new THREE.PointsMaterial({ color: 0xffffff, size: 2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false });
+    const starPaint = new THREE.PointsMaterial({
+      map: glow, color: 0xffffff, size: 3, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
+    });
     scene.add(new THREE.Points(starShape, starPaint));
 
-    // 우주 집: 제주 하늘 위에 있을 때만 그 방향에 보입니다.
-    const issMark = new THREE.Group();
-    const issPaint = new THREE.MeshBasicMaterial({ color: 0xb8c4ff, fog: false });
-    issMark.add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.05, 0.12), issPaint), new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), issPaint));
-    issMark.visible = false;
-    scene.add(issMark);
+    const moonCanvas = document.createElement("canvas");
+    moonCanvas.width = moonCanvas.height = 128;
+    const moonTexture = new THREE.CanvasTexture(moonCanvas);
+    moonTexture.colorSpace = THREE.SRGBColorSpace;
+    const moonSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: moonTexture, fog: false, transparent: true, toneMapped: false }));
+    moonSprite.scale.set(1.4, 1.4, 1);
+    let drawnMoonAge: number | null = null;
+    scene.add(moonSprite);
 
+    const issSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xcfd8ff, fog: false, transparent: true, depthWrite: false, toneMapped: false }));
+    issSprite.scale.set(0.6, 0.6, 1);
+    issSprite.visible = false;
+    scene.add(issSprite);
+
+    // ---- 땅 · 풍력발전기 (높이 자료를 받은 뒤) ----
     const turbines: THREE.Group[] = [];
-    let sea: THREE.Object3D | null = null;
-    let seaBaseY = 0;
-    let snowCap: THREE.Mesh | null = null;
+    let terrain: THREE.Mesh | null = null;
+    let grid: HeightGrid | null = null;
+    let paintedSnow: boolean | null = null;
     let cancelled = false;
+    const controller = new AbortController();
 
-    new GLTFLoader().load(MODEL_URL, (gltf) => {
-      if (cancelled) return;
-      scene.add(gltf.scene);
-      // 모델의 구름은 실제 구름 데이터가 아니라서 숨깁니다(진짜 구름은 2단계 위성 사진으로).
-      const clouds = gltf.scene.getObjectByName("clouds");
-      if (clouds) clouds.visible = false;
-      sea = gltf.scene.getObjectByName("sea") ?? null;
-      seaBaseY = sea?.position.y ?? 0;
-      const terrain = gltf.scene.getObjectByName("terrain");
-      terrain?.traverse((part) => {
-        if (part instanceof THREE.Mesh) (part.material as THREE.MeshStandardMaterial).flatShading = true;
-      });
-      // 땅 높이 찾기: 위에서 아래로 선을 쏩니다(수업 자료와 같은 방법).
-      const down = new THREE.Raycaster();
-      const groundAt = (x: number, z: number) => {
-        down.set(new THREE.Vector3(x, 10, z), new THREE.Vector3(0, -1, 0));
-        return terrain ? down.intersectObject(terrain, true)[0]?.point.y : undefined;
-      };
-      for (const site of TURBINE_SITES) {
-        const { x, z } = lngLatToModel(site.lng, site.lat);
-        const { group, rotor } = makeTurbine();
-        group.position.set(x, groundAt(x, z) ?? 0.05, z);
-        group.userData.rotor = rotor;
-        scene.add(group);
-        turbines.push(group);
+    (async () => {
+      try {
+        const [meta, buffer] = await Promise.all([
+          fetch(TERRAIN_META_URL, { signal: controller.signal }).then((r) => r.json()),
+          fetch(TERRAIN_BIN_URL, { signal: controller.signal }).then((r) => r.arrayBuffer()),
+        ]);
+        if (cancelled) return;
+        grid = { cols: meta.cols, rows: meta.rows, heights: new Int16Array(buffer) };
+        paintedSnow = hasSnow(dataRef.current?.layers.hallasan?.temp ?? null);
+        terrain = buildTerrain(grid, paintedSnow);
+        scene.add(terrain);
+        scene.add(buildForest(grid, high ? 22000 : 6000));
+        for (const site of TURBINE_SITES) {
+          for (let k = 0; k < site.count; k++) {
+            // 한 단지 안에서 일렬로 조금씩 떨어뜨려 세웁니다(대략적 위치).
+            const lng = site.lng + Math.cos(site.along) * 0.006 * (k - (site.count - 1) / 2);
+            const lat = site.lat + Math.sin(site.along) * 0.005 * (k - (site.count - 1) / 2);
+            const { x, z } = lngLatToModel(lng, lat);
+            const { group, rotor } = makeTurbine();
+            group.position.set(x, metersToY(Math.max(0, heightAt(grid, lng, lat))), z);
+            group.rotation.y = Math.PI * 0.75; // 제주 겨울에 많이 부는 북서풍을 바라보게
+            rotor.rotation.z = k * 0.9; // 날개가 모두 같은 자세이지 않게
+            group.userData.rotor = rotor;
+            scene.add(group);
+            turbines.push(group);
+          }
+        }
+        setStatus("ready");
+      } catch (error) {
+        if (!cancelled) {
+          console.error("지형을 불러오지 못했어요", error);
+          setStatus("failed");
+        }
       }
-      // 한라산 꼭대기의 눈(영하일 때만 보임)
-      const peak = lngLatToModel(JEJU.lng, JEJU.lat);
-      const peakY = groundAt(peak.x, peak.z) ?? 1.2;
-      snowCap = new THREE.Mesh(
-        new THREE.ConeGeometry(0.42, 0.22, 24),
-        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, transparent: true, opacity: 0.92 }),
-      );
-      snowCap.position.set(peak.x, peakY - 0.06, peak.z);
-      snowCap.visible = false;
-      scene.add(snowCap);
-      setReady(true);
-    });
+    })();
 
     const onResize = () => {
       camera.aspect = holder.clientWidth / holder.clientHeight;
@@ -237,83 +430,112 @@ export default function JejuScene({ data, viewpoint, className = "", onUnsupport
     const resizer = new ResizeObserver(onResize);
     resizer.observe(holder);
 
-    // 시점 바꾸기: 고른 시점으로 카메라를 부드럽게 옮깁니다. 옮기는 중이 아니면 손으로 돌릴 수 있습니다.
+    // 시점 바꾸기: 고른 시점으로 카메라를 부드럽게 옮깁니다.
     let shownView = viewRef.current;
-    let flying = 0; // 1 → 0 으로 줄어들며 날아갑니다
+    let flying = 0;
     const flyFrom = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
+    const flyTo = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
 
-    const clock = new THREE.Clock();
-    const lastSky = { at: -10 };
+    const timer = new THREE.Timer();
+    let lastSky = -10;
+    let lastEnvSunY = -2;
     let dayness = 1;
+    const sunDir = new THREE.Vector3();
+
     renderer.setAnimationLoop(() => {
-      const step = clock.getDelta();
-      const t = clock.elapsedTime;
+      timer.update();
+      const step = Math.min(timer.getDelta(), 0.1);
+      const t = timer.getElapsed();
       const now = dataRef.current;
 
-      // 시점
       if (viewRef.current !== shownView) {
         shownView = viewRef.current;
         flying = 1;
         flyFrom.pos.copy(camera.position);
         flyFrom.target.copy(controls.target);
+        const goal = VIEWPOINTS[shownView];
+        flyTo.pos.set(...goal.position).multiplyScalar(cameraPullBack(camera.aspect));
+        flyTo.target.set(...goal.target);
       }
       if (flying > 0) {
-        flying = Math.max(0, flying - step / 1.4);
-        const k = 1 - flying * flying; // 끝에서 천천히
-        const goal = VIEWPOINTS[shownView];
-        const pullNow = cameraPullBack(camera.aspect);
-        camera.position.lerpVectors(flyFrom.pos, new THREE.Vector3(...goal.position).multiplyScalar(pullNow), k);
-        controls.target.lerpVectors(flyFrom.target, new THREE.Vector3(...goal.target), k);
+        flying = Math.max(0, flying - step / 1.8);
+        const k = 1 - Math.pow(flying, 3); // 출발은 빠르게, 도착은 천천히
+        camera.position.lerpVectors(flyFrom.pos, flyTo.pos, k);
+        controls.target.lerpVectors(flyFrom.target, flyTo.target, k);
       }
 
-      // 해 · 달 · 별 (1초에 한 번만 다시 계산 — 매 화면 계산할 필요는 없습니다)
-      if (t - lastSky.at > 1) {
-        lastSky.at = t;
+      // ---- 해 · 달 · 별 · 우주 집 (1초에 한 번 계산) ----
+      if (t - lastSky > 1) {
+        lastSky = t;
         const date = new Date();
         const sunPos = SunCalc.getPosition(date, JEJU.lat, JEJU.lng);
-        const sunDir = skyDirection(suncalcBearing(sunPos.azimuth), THREE.MathUtils.radToDeg(sunPos.altitude));
-        sunBall.position.copy(sunDir).multiplyScalar(SKY_RADIUS);
-        sunBall.visible = sunPos.altitude > -0.05;
-        sunLight.position.copy(sunDir).multiplyScalar(10);
-        dayness = daynessFromSun(THREE.MathUtils.radToDeg(sunPos.altitude));
+        const sunElevation = THREE.MathUtils.radToDeg(sunPos.altitude);
+        sunDir.copy(skyDirection(suncalcBearing(sunPos.azimuth), sunElevation));
+        skyUniforms.sunPosition.value.copy(sunDir);
+        envSky.material.uniforms.sunPosition.value.copy(sunDir);
+        sunLight.position.copy(sunDir).multiplyScalar(14);
+        dayness = daynessFromSun(sunElevation);
+
+        // 해가 조금이라도 움직였으면 환경광을 다시 만듭니다(무거워서 매번 하지 않음).
+        // 이 대기 산란 하늘은 값이 매우 밝아서 땅에는 쓰지 않고, 풍력발전기 같은 물체의 반사에만 씁니다.
+        if (Math.abs(sunDir.y - lastEnvSunY) > 0.01) {
+          lastEnvSunY = sunDir.y;
+          envTarget?.dispose();
+          envTarget = pmrem.fromScene(envScene, 0, 0.1, 400);
+          (water.material as THREE.MeshPhysicalMaterial).envMap = envTarget.texture;
+          (water.material as THREE.MeshPhysicalMaterial).needsUpdate = true;
+          turbines.forEach((turbine) =>
+            turbine.traverse((part) => {
+              if (part instanceof THREE.Mesh) (part.material as THREE.MeshStandardMaterial).envMap = envTarget!.texture;
+            }),
+          );
+        }
 
         const moonPos = SunCalc.getMoonPosition(date, JEJU.lat, JEJU.lng);
-        moonSprite.position.copy(skyDirection(suncalcBearing(moonPos.azimuth), THREE.MathUtils.radToDeg(moonPos.altitude))).multiplyScalar(SKY_RADIUS - 1);
+        const moonDir = skyDirection(suncalcBearing(moonPos.azimuth), THREE.MathUtils.radToDeg(moonPos.altitude));
+        moonSprite.position.copy(moonDir).multiplyScalar(SKY_RADIUS);
+        moonLight.position.copy(moonDir).multiplyScalar(14);
         const age = now?.layers.sky?.moon_age ?? null;
         // 달 모양은 천문연구원 달 나이로만 그립니다. 데이터가 없으면 달을 그리지 않습니다.
         moonSprite.visible = age != null && moonPos.altitude > 0;
+        moonLight.intensity = moonSprite.visible ? 0.35 * (1 - dayness) : 0;
         if (age != null && age !== drawnMoonAge) {
           drawMoon(moonCanvas, moonPhase(age));
           moonTexture.needsUpdate = true;
           drawnMoonAge = age;
         }
 
-        // 우주 집
         const iss = now?.layers.space?.iss;
-        issMark.visible = !!iss && issAboveJeju(iss);
-        if (iss && issMark.visible) {
-          const dir = skyDirection(bearingDeg(JEJU, { lat: iss.lat, lng: iss.lon }), issElevationDeg(iss));
-          issMark.position.copy(dir).multiplyScalar(SKY_RADIUS - 2);
-          issMark.lookAt(0, 0, 0);
+        issSprite.visible = !!iss && issAboveJeju(iss);
+        if (iss && issSprite.visible) {
+          issSprite.position.copy(skyDirection(bearingDeg(JEJU, { lat: iss.lat, lng: iss.lon }), issElevationDeg(iss))).multiplyScalar(SKY_RADIUS - 2);
+        }
+
+        // 한라산 눈이 바뀌면 땅을 다시 칠합니다.
+        const snow = hasSnow(now?.layers.hallasan?.temp ?? null);
+        if (terrain && grid && snow !== paintedSnow) {
+          paintTerrain(terrain.geometry, grid, snow);
+          paintedSnow = snow;
         }
       }
-      skyColor.setHex(DAY_SKY).lerp(new THREE.Color(NIGHT_SKY), 1 - dayness);
-      (scene.fog as THREE.Fog).color.copy(skyColor);
-      skyLight.intensity = 0.35 + 1.05 * dayness;
-      sunLight.intensity = 2.2 * dayness;
-      starPaint.opacity = 1 - dayness;
+
+      sunLight.intensity = 3.4 * Math.pow(dayness, 1.5);
+      fillLight.intensity = 0.15 + 0.85 * dayness; // 하늘빛(위) · 땅에서 튀는 빛(아래)
+      renderer.toneMappingExposure = 0.45 + 0.25 * dayness;
+      starPaint.opacity = Math.pow(1 - dayness, 2);
+      fog.color.setRGB(0.05 + 0.7 * dayness, 0.07 + 0.76 * dayness, 0.12 + 0.76 * dayness);
 
       // 풍차: 제주시 풍속
       const spin = windToSpin(now?.layers.coast?.wind ?? null);
       turbines.forEach((turbine) => ((turbine.userData.rotor as THREE.Group).rotation.z -= spin * step));
 
-      // 바다: 제주항 실측 조위
-      if (sea) {
-        const goal = seaBaseY + tideToSeaY(now?.layers.sea?.tide_cm ?? null);
-        sea.position.y += (goal - sea.position.y) * Math.min(1, step * 2);
-      }
-      // 한라산 눈
-      if (snowCap) snowCap.visible = hasSnow(now?.layers.hallasan?.temp ?? null);
+      // 바다: 물결이 흐르고, 높이는 제주항 실측 조위
+      waterNormals.offset.x += step * 0.004;
+      waterNormals.offset.y += step * 0.002;
+      waterNormals2.offset.x -= step * 0.003;
+      waterNormals2.offset.y += step * 0.0035;
+      const seaGoal = tideToSeaY(now?.layers.sea?.tide_cm ?? null);
+      water.position.y += (seaGoal - water.position.y) * Math.min(1, step * 2);
 
       controls.update();
       renderer.render(scene, camera);
@@ -321,29 +543,40 @@ export default function JejuScene({ data, viewpoint, className = "", onUnsupport
 
     return () => {
       cancelled = true;
+      controller.abort();
       renderer.setAnimationLoop(null);
       resizer.disconnect();
       controls.dispose();
       scene.traverse((part) => {
-        if (part instanceof THREE.Mesh) {
+        if (part instanceof THREE.Mesh || part instanceof THREE.Points || part instanceof THREE.Sprite) {
           part.geometry.dispose();
           (Array.isArray(part.material) ? part.material : [part.material]).forEach((m) => m.dispose());
         }
       });
-      starShape.dispose();
-      starPaint.dispose();
+      envSky.geometry.dispose();
+      envSky.material.dispose();
+      envTarget?.dispose();
+      pmrem.dispose();
+      waterNormals.dispose();
+      waterNormals2.dispose();
       moonTexture.dispose();
+      glow.dispose();
       renderer.dispose();
       holder.removeChild(renderer.domElement);
     };
-  }, [onUnsupported]);
+  }, [onUnsupported, quality]);
 
   return (
     <div className={`relative overflow-hidden ${className}`}>
       <div ref={box} className="h-full w-full touch-none" aria-label="지금의 제주 3D 장면" />
-      {!ready && (
+      {status === "loading" && (
         <p role="status" className="absolute inset-0 flex items-center justify-center text-sm text-muted">
-          제주섬을 불러오는 중이에요...
+          실제 높이 자료로 제주섬을 세우는 중이에요...
+        </p>
+      )}
+      {status === "failed" && (
+        <p role="alert" className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-muted">
+          지형 자료를 불러오지 못했어요. 새로 고침해 주세요.
         </p>
       )}
     </div>

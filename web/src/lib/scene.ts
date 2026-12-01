@@ -24,7 +24,8 @@ export function windToSpin(windMs: number | null): number {
 export function tideToSeaY(tideCm: number | null): number {
   if (tideCm == null) return 0;
   const clamped = Math.min(300, Math.max(0, tideCm));
-  return (clamped / 300) * 0.06; // 0 ~ +0.06
+  // 실제 3m 는 모델에서 너무 작아 보이지 않으므로 크게 과장합니다(화면 설명에도 적음).
+  return (clamped / 300) * 0.012; // 0 ~ +0.012
 }
 
 /** 한라산이 영하면 꼭대기에 눈을 덮습니다. 데이터가 없으면 덮지 않습니다. */
@@ -84,8 +85,9 @@ export function compassName(deg: number): string {
 /** 카메라 시점 네 곳: 바다 → 오름 → 한라산 → 우주. 위치와 바라보는 곳(모델 좌표). */
 export type ViewpointId = "sea" | "oreum" | "hallasan" | "space";
 export const VIEWPOINTS: Record<ViewpointId, { label: string; altitude: string; position: [number, number, number]; target: [number, number, number] }> = {
-  sea: { label: "바다에서", altitude: "0m", position: [0.6, 0.35, 5.2], target: [0, 0.5, 0] },
-  oreum: { label: "오름에서", altitude: "약 300m", position: [4.2, 1.6, 2.4], target: [0, 0.6, 0] },
-  hallasan: { label: "한라산에서", altitude: "1,947m", position: [0.6, 2.6, 1.6], target: [0, 1.0, -0.2] },
-  space: { label: "우주에서", altitude: "400km ~", position: [0.2, 14, 3.5], target: [0, 0, 0] },
+  // 모델 좌표: 한라산 꼭대기는 (x -0.22, z -0.02) 쯤, 높이 약 0.55
+  sea: { label: "바다에서", altitude: "0m", position: [0.9, 0.06, 4.2], target: [-0.2, 0.22, 0] },
+  oreum: { label: "오름에서", altitude: "약 300m", position: [3.4, 0.55, 2.3], target: [-0.3, 0.18, 0] },
+  hallasan: { label: "한라산에서", altitude: "1,947m", position: [-0.24, 0.68, 0.12], target: [0.5, 0.3, 1.4] }, // 꼭대기 바로 위에서 서귀포 쪽 바다를 내려다봄
+  space: { label: "우주에서", altitude: "400km ~", position: [0, 9.5, 2.2], target: [0, 0, 0] },
 };

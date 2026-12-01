@@ -2,8 +2,8 @@
 
 // 오늘의 제주 (홈): 왼쪽은 살아 숨 쉬는 3D 제주, 오른쪽은 수직 사다리 카드.
 // 데이터는 hooks/useNow → lib/api.ts → 서버 /now 로만 받습니다.
-import { useCallback, useState } from "react";
-import JejuSceneView from "@/components/JejuSceneView";
+import { useCallback, useState, useSyncExternalStore } from "react";
+import JejuSceneView, { type Quality } from "@/components/JejuSceneView";
 import LadderPanel from "@/components/LadderPanel";
 import { useNow } from "@/hooks/useNow";
 import { num, tideTrendLabel } from "@/lib/format";
@@ -11,10 +11,25 @@ import { VIEWPOINTS, type ViewpointId } from "@/lib/scene";
 
 const ORDER: ViewpointId[] = ["sea", "oreum", "hallasan", "space"];
 
+const SMALL_QUERY = "(max-width: 767px)";
+function subscribeSmall(onChange: () => void) {
+  const media = window.matchMedia(SMALL_QUERY);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+function isSmallScreen() {
+  return window.matchMedia(SMALL_QUERY).matches;
+}
+
 export default function Home() {
   const now = useNow();
   const [viewpoint, setViewpoint] = useState<ViewpointId>("oreum");
   const [no3d, setNo3d] = useState(false);
+  // 휴대폰처럼 작은 화면은 처음부터 가볍게 그립니다(그림자 끔, 해상도 낮춤). 단추로 바꾸면 그 선택을 따릅니다.
+  const smallScreen = useSyncExternalStore(subscribeSmall, isSmallScreen, () => false);
+  const [chosen, setChosen] = useState<Quality | null>(null);
+  const quality: Quality = chosen ?? (smallScreen ? "low" : "high");
+  const setQuality = (next: (q: Quality) => Quality) => setChosen(next(quality));
   const onUnsupported = useCallback(() => setNo3d(true), []);
   const data = now.status === "ready" ? now.data : null;
 
@@ -36,7 +51,17 @@ export default function Home() {
                 이 컴퓨터에서는 3D 화면을 보여 줄 수 없어요. 오른쪽 카드로 지금의 제주를 볼 수 있어요.
               </p>
             ) : (
-              <JejuSceneView data={data} viewpoint={viewpoint} onUnsupported={onUnsupported} className="h-full" />
+              <JejuSceneView data={data} viewpoint={viewpoint} quality={quality} onUnsupported={onUnsupported} className="h-full" />
+            )}
+            {!no3d && (
+              <button
+                type="button"
+                onClick={() => setQuality((q) => (q === "high" ? "low" : "high"))}
+                className="absolute right-2 top-2 rounded-pill border border-line bg-surface/85 px-3 py-1 text-xs backdrop-blur"
+                aria-label={`화질 바꾸기 (지금 ${quality === "high" ? "고화질" : "가볍게"})`}
+              >
+                {quality === "high" ? "고화질 ✓" : "가볍게 ✓"}
+              </button>
             )}
             <div className="absolute inset-x-2 bottom-2 flex flex-wrap gap-1.5" role="group" aria-label="어디에서 볼까요">
               {ORDER.map((id) => (
@@ -58,9 +83,12 @@ export default function Home() {
             <ul className="grid gap-1 text-xs text-muted sm:grid-cols-2">
               <li>🌀 풍차 빠르기 = 제주시 바람 {num(data.layers.coast?.wind, " m/s")}</li>
               <li>🌊 바다 높이 = 제주항 조위 {num(data.layers.sea?.tide_cm, " cm", 0)} · {tideTrendLabel(data.layers.sea?.tide_trend)}</li>
-              <li>☀️🌙 해·달 자리 = 지금 시각으로 계산 · 달 모양 = 달 나이 {num(data.layers.sky?.moon_age, "일")}</li>
+              <li>☀️🌙 하늘빛·해·달 자리 = 지금 시각으로 계산 · 달 모양 = 달 나이 {num(data.layers.sky?.moon_age, "일")}</li>
               <li>❄️ 한라산 눈 = 한라산 기온이 영하일 때 (지금 {num(data.layers.hallasan?.temp, "℃")})</li>
-              <li className="sm:col-span-2">풍력발전기는 실제 풍력단지가 있는 지역(행원·가시리·신창)의 대략적 위치에 세웠어요.</li>
+              <li className="sm:col-span-2">
+                땅은 실제 높이 자료(약 30m 간격)로 세우고 높이만 2.5배 키웠어요. 바다 높이 변화와 풍력발전기 크기는 잘 보이게 크게 그렸고,
+                풍력발전기는 실제 풍력단지가 있는 지역(행원·가시리·신창)의 대략적 위치에 세웠어요. 구름은 아직 데이터가 없어서 그리지 않았어요.
+              </li>
             </ul>
           )}
         </section>
@@ -79,7 +107,7 @@ export default function Home() {
 
       <footer className="grid gap-1 border-t border-line pt-3 text-xs text-muted">
         <p>데이터: 기상청 · 국립해양조사원 · 한국천문연구원 (공공데이터포털), 우주정거장 위치: Where the ISS at</p>
-        <p>3D 제주 모델: 수업 자료(제주 한 바퀴)의 판타지 제주 모델 · 높이 자료 AWS Terrain Tiles</p>
+        <p>3D 지형: 높이 자료 AWS Terrain Tiles (Mapzen terrarium) · 하늘: Preetham 대기 산란 모델 (three.js)</p>
       </footer>
     </main>
   );

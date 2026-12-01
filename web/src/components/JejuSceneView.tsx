@@ -3,6 +3,8 @@
 // 3D 장면은 브라우저에서만 돌아가고 용량도 커서, 필요할 때만 불러옵니다(수업 자료와 같은 방법).
 import dynamic from "next/dynamic";
 
+export type { Quality } from "@/components/JejuScene";
+
 const JejuSceneView = dynamic(() => import("@/components/JejuScene"), {
   ssr: false,
   loading: () => (
