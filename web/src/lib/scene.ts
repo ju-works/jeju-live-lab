@@ -91,3 +91,25 @@ export const VIEWPOINTS: Record<ViewpointId, { label: string; altitude: string; 
   hallasan: { label: "한라산에서", altitude: "1,947m", position: [-0.24, 0.68, 0.12], target: [0.5, 0.3, 1.4] }, // 꼭대기 바로 위에서 서귀포 쪽 바다를 내려다봄
   space: { label: "우주에서", altitude: "400km ~", position: [0, 9.5, 2.2], target: [0, 0, 0] },
 };
+
+/**
+ * 하늘 상태 코드 → 구름 양(0~1). 기상청 기준 전운량: 맑음 0~5할 · 구름많음 6~8할 · 흐림 9~10할.
+ * 각 구간의 가운데쯤으로 그립니다. 데이터가 없으면 0(구름을 지어내지 않음).
+ */
+export function cloudAmount(skyCode: number | null | undefined): number {
+  if (skyCode === 1) return 0.25;
+  if (skyCode === 3) return 0.7;
+  if (skyCode === 4) return 0.95;
+  return 0;
+}
+
+/**
+ * 바람 → 구름이 흘러가는 방향과 빠르기(모델 단위/초). 기상청 풍향은 "바람이 불어오는 쪽"이라
+ * 구름은 그 반대쪽으로 갑니다. 화면에서는 보기 좋게 느리게 줄였습니다. 데이터가 없으면 멈춤.
+ */
+export function cloudDrift(windDirDeg: number | null | undefined, windMs: number | null | undefined): { x: number; z: number } {
+  if (windDirDeg == null || windMs == null) return { x: 0, z: 0 };
+  const toward = ((windDirDeg + 180) * Math.PI) / 180; // 불어 가는 쪽(북 0 · 동 90)
+  const speed = Math.min(windMs, 20) * 0.004;
+  return { x: Math.sin(toward) * speed, z: -Math.cos(toward) * speed };
+}

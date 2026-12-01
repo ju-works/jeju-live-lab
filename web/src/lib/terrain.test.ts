@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { heightAt, metersToY, terrainColor, type HeightGrid } from "@/lib/terrain";
+import { heightAt, metersToY, seaColor, seaDistance, seaFloorMeters, terrainColor, type HeightGrid } from "@/lib/terrain";
 
 describe("terrain", () => {
   it("한라산(약 1,950m)은 모델에서 0.5 단위쯤 — 실제의 2.5배", () => {
@@ -21,5 +21,19 @@ describe("terrain", () => {
     const noSnow = terrainColor(1800, 0.1, 0.5, false);
     const withSnow = terrainColor(1800, 0.1, 0.5, true);
     expect(withSnow[0]).toBeGreaterThan(noSnow[0] + 0.3);
+  });
+});
+
+describe("바다 거리", () => {
+  it("해안에 붙은 바다는 1칸, 멀수록 커져요", () => {
+    // 1줄 × 5칸: 땅 · 바다 · 바다 · 바다 · 땅
+    const grid: HeightGrid = { cols: 5, rows: 1, heights: Int16Array.from([10, 0, 0, 0, 10]) };
+    expect(Array.from(seaDistance(grid))).toEqual([0, 1, 2, 1, 0]);
+  });
+  it("가까운 바다는 옥빛(초록이 강함), 먼 바다는 어두움", () => {
+    const near = seaColor(1);
+    const far = seaColor(40);
+    expect(near[1]).toBeGreaterThan(far[1]);
+    expect(seaFloorMeters(40)).toBeLessThan(seaFloorMeters(1));
   });
 });

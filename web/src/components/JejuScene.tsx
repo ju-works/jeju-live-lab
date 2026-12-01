@@ -15,6 +15,8 @@ import { cameraPullBack, lngLatToModel, SIZE_X, SIZE_Z } from "@/lib/jejuModel";
 import type { JejuNow } from "@/lib/now";
 import {
   bearingDeg,
+  cloudAmount,
+  cloudDrift,
   daynessFromSun,
   hasSnow,
   issAboveJeju,
@@ -26,7 +28,18 @@ import {
   windToSpin,
   type ViewpointId,
 } from "@/lib/scene";
-import { hash2, heightAt, metersToY, TERRAIN_BIN_URL, TERRAIN_META_URL, terrainColor, type HeightGrid } from "@/lib/terrain";
+import {
+  hash2,
+  heightAt,
+  metersToY,
+  seaColor,
+  seaDistance,
+  seaFloorMeters,
+  TERRAIN_BIN_URL,
+  TERRAIN_META_URL,
+  terrainColor,
+  type HeightGrid,
+} from "@/lib/terrain";
 
 export type Quality = "high" | "low";
 
@@ -151,15 +164,66 @@ function makeTurbine(): { group: THREE.Group; rotor: THREE.Group } {
   return { group, rotor };
 }
 
+/** 구름 한 조각에 쓰는 솜털 그림(가장자리가 흐린 둥근 덩어리 여러 개). */
+function makeCloudTexture(): THREE.CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d")!;
+  for (let k = 0; k < 9; k++) {
+    const x = size * (0.3 + hash2(k, 1) * 0.4);
+    const y = size * (0.35 + hash2(k, 2) * 0.3);
+    const r = size * (0.18 + hash2(k, 3) * 0.16);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, "rgba(255,255,255,0.55)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+const CLOUD_CLUSTERS = 70;
+const CLOUD_AREA = { x: 7, z: 5 }; // 구름이 떠다니는 범위(섬보다 조금 넓게)
+
+/** 구름 덩어리들. 처음에 모두 만들어 두고, 하늘 상태(구름 양)에 따라 보이는 개수만 바꿉니다. */
+function buildClouds(texture: THREE.Texture): { group: THREE.Group; paints: THREE.SpriteMaterial[] } {
+  const group = new THREE.Group();
+  const paints: THREE.SpriteMaterial[] = [];
+  for (let c = 0; c < CLOUD_CLUSTERS; c++) {
+    const cluster = new THREE.Group();
+    // 실제 구름은 1~2km 높이 — 높이를 2.5배 키운 모델에서는 한라산 허리~꼭대기 쯤
+    cluster.position.set((hash2(c, 11) - 0.5) * 2 * CLOUD_AREA.x, 0.3 + hash2(c, 12) * 0.35, (hash2(c, 13) - 0.5) * 2 * CLOUD_AREA.z);
+    const puffs = 4 + Math.floor(hash2(c, 14) * 5);
+    for (let p = 0; p < puffs; p++) {
+      const paint = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, opacity: 0.85 });
+      paints.push(paint);
+      const puff = new THREE.Sprite(paint);
+      const size = 0.25 + hash2(c * 10 + p, 15) * 0.35;
+      puff.scale.set(size * 1.6, size, 1);
+      puff.position.set((hash2(c * 10 + p, 16) - 0.5) * 0.6, (hash2(c * 10 + p, 17) - 0.5) * 0.06, (hash2(c * 10 + p, 18) - 0.5) * 0.4);
+      cluster.add(puff);
+    }
+    group.add(cluster);
+  }
+  return { group, paints };
+}
+
 /** 실제 높이 자료로 땅을 만듭니다. 색은 높이 · 경사 · 칸 흔들림으로 정점마다 칠합니다. */
-function buildTerrain(grid: HeightGrid, snow: boolean): THREE.Mesh {
+function buildTerrain(grid: HeightGrid, sea: Uint8Array, snow: boolean): THREE.Mesh {
   const { cols, rows, heights } = grid;
   const geometry = new THREE.PlaneGeometry(SIZE_X, SIZE_Z, cols - 1, rows - 1);
   geometry.rotateX(-Math.PI / 2); // 첫 줄(북쪽)이 -z 쪽으로
   const position = geometry.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < position.count; i++) position.setY(i, metersToY(Math.max(heights[i], -200)));
+  for (let i = 0; i < position.count; i++) {
+    // 바다 칸은 자료에 깊이가 없어서(0m) 해안에서 멀수록 조금씩 낮춥니다(표현용, 실제 수심 아님).
+    const meters = heights[i] > 0 ? heights[i] : seaFloorMeters(sea[i]);
+    position.setY(i, metersToY(meters));
+  }
   geometry.computeVertexNormals();
-  paintTerrain(geometry, grid, snow);
+  paintTerrain(geometry, grid, sea, snow);
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.receiveShadow = true;
@@ -203,7 +267,7 @@ function buildForest(grid: HeightGrid, count: number): THREE.InstancedMesh {
   return forest;
 }
 
-function paintTerrain(geometry: THREE.BufferGeometry, grid: HeightGrid, snow: boolean) {
+function paintTerrain(geometry: THREE.BufferGeometry, grid: HeightGrid, sea: Uint8Array, snow: boolean) {
   const { cols, heights } = grid;
   const normal = geometry.attributes.normal as THREE.BufferAttribute;
   const colors = new Float32Array(normal.count * 3);
@@ -214,7 +278,7 @@ function paintTerrain(geometry: THREE.BufferGeometry, grid: HeightGrid, snow: bo
     const slope = Math.min(1, (1 - normal.getY(i)) * 6); // 노멀이 누울수록 가파름
     // 밭 조각: 2×2 칸(약 150m) 묶음마다 같은 흔들림 → 조각보처럼
     const noise = hash2(Math.floor(col / 2), Math.floor(row / 2));
-    const [r, g, b] = terrainColor(heights[i], slope, noise, snow);
+    const [r, g, b] = heights[i] > 0 ? terrainColor(heights[i], slope, noise, snow) : seaColor(sea[i]);
     // 색표는 눈에 보이는 색(sRGB)으로 적었으니, 빛 계산용(선형)으로 바꿔 넣습니다. 안 바꾸면 허옇게 바랩니다.
     color.setRGB(r, g, b, THREE.SRGBColorSpace);
     colors.set([color.r, color.g, color.b], i * 3);
@@ -347,6 +411,15 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
     water.receiveShadow = high;
     scene.add(water);
 
+    // ---- 구름: 하늘 상태(초단기예보)만큼, 실제 바람 방향으로 흘러갑니다 ----
+    const cloudTexture = makeCloudTexture();
+    const clouds = buildClouds(cloudTexture);
+    clouds.group.children.forEach((cluster) => (cluster.visible = false));
+    scene.add(clouds.group);
+    let cloudShown = 0; // 보이는 구름 덩어리 수(부드럽게 늘고 줄게)
+    let cloudGoal = 0;
+    let drift = { x: 0, z: 0 };
+
     // ---- 별 · 달 · 우주 집 ----
     const glow = makeGlow();
     const starSpots: number[] = [];
@@ -382,6 +455,7 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
     const turbines: THREE.Group[] = [];
     let terrain: THREE.Mesh | null = null;
     let grid: HeightGrid | null = null;
+    let sea: Uint8Array | null = null;
     let paintedSnow: boolean | null = null;
     let cancelled = false;
     const controller = new AbortController();
@@ -395,7 +469,8 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
         if (cancelled) return;
         grid = { cols: meta.cols, rows: meta.rows, heights: new Int16Array(buffer) };
         paintedSnow = hasSnow(dataRef.current?.layers.hallasan?.temp ?? null);
-        terrain = buildTerrain(grid, paintedSnow);
+        sea = seaDistance(grid);
+        terrain = buildTerrain(grid, sea, paintedSnow);
         scene.add(terrain);
         scene.add(buildForest(grid, high ? 22000 : 6000));
         for (const site of TURBINE_SITES) {
@@ -511,10 +586,15 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
           issSprite.position.copy(skyDirection(bearingDeg(JEJU, { lat: iss.lat, lng: iss.lon }), issElevationDeg(iss))).multiplyScalar(SKY_RADIUS - 2);
         }
 
+        // 구름 양과 흐름
+        const coast = now?.layers.coast;
+        cloudGoal = Math.round(cloudAmount(coast?.sky_code) * CLOUD_CLUSTERS);
+        drift = cloudDrift(coast?.wind_dir, coast?.wind);
+
         // 한라산 눈이 바뀌면 땅을 다시 칠합니다.
         const snow = hasSnow(now?.layers.hallasan?.temp ?? null);
-        if (terrain && grid && snow !== paintedSnow) {
-          paintTerrain(terrain.geometry, grid, snow);
+        if (terrain && grid && sea && snow !== paintedSnow) {
+          paintTerrain(terrain.geometry, grid, sea, snow);
           paintedSnow = snow;
         }
       }
@@ -524,6 +604,22 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       renderer.toneMappingExposure = 0.45 + 0.25 * dayness;
       starPaint.opacity = Math.pow(1 - dayness, 2);
       fog.color.setRGB(0.05 + 0.7 * dayness, 0.07 + 0.76 * dayness, 0.12 + 0.76 * dayness);
+
+      // 구름: 개수를 목표로 천천히 맞추고, 바람 따라 흘리고, 섬 범위를 벗어나면 반대쪽에서 다시 들어옵니다.
+      cloudShown += Math.sign(cloudGoal - cloudShown) * Math.min(Math.abs(cloudGoal - cloudShown), step * 20);
+      clouds.group.children.forEach((cluster, i) => {
+        cluster.visible = i < Math.round(cloudShown);
+        cluster.position.x += drift.x * step;
+        cluster.position.z += drift.z * step;
+        if (cluster.position.x > CLOUD_AREA.x) cluster.position.x -= 2 * CLOUD_AREA.x;
+        if (cluster.position.x < -CLOUD_AREA.x) cluster.position.x += 2 * CLOUD_AREA.x;
+        if (cluster.position.z > CLOUD_AREA.z) cluster.position.z -= 2 * CLOUD_AREA.z;
+        if (cluster.position.z < -CLOUD_AREA.z) cluster.position.z += 2 * CLOUD_AREA.z;
+      });
+      const cloudShade = 0.25 + 0.75 * dayness; // 밤에는 어두운 구름
+      const overcast = cloudShown / CLOUD_CLUSTERS; // 흐릴수록 회색빛
+      clouds.paints.forEach((paint) => paint.color.setRGB(cloudShade * (1 - overcast * 0.25), cloudShade * (1 - overcast * 0.22), cloudShade * (1 - overcast * 0.18)));
+      sunLight.intensity *= 1 - overcast * 0.55; // 구름이 많으면 햇빛이 약해집니다
 
       // 풍차: 제주시 풍속
       const spin = windToSpin(now?.layers.coast?.wind ?? null);
@@ -559,6 +655,7 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       pmrem.dispose();
       waterNormals.dispose();
       waterNormals2.dispose();
+      cloudTexture.dispose();
       moonTexture.dispose();
       glow.dispose();
       renderer.dispose();

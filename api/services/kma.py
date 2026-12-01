@@ -47,6 +47,51 @@ def parse_ultra(data: dict) -> dict:
     }
 
 
+FCST_URL = "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getUltraSrtFcst"
+
+# 하늘 상태 코드(SKY). 2026-12-01 실제 응답에서 1 과 3 을 확인했고, 4 는 기상청 코드표의 흐림입니다.
+SKY_LABEL = {1: "맑음", 3: "구름많음", 4: "흐림"}
+
+
+def fcst_base_time(now: datetime) -> tuple[str, str]:
+    """초단기예보 발표 시각. 매시 30분에 만들어 45분쯤 나오므로, 45분 전이면 한 시간 전 30분을 씁니다."""
+    at = now if now.minute >= 45 else now - timedelta(hours=1)
+    return at.strftime("%Y%m%d"), at.strftime("%H30")
+
+
+def parse_ultra_fcst(data: dict, now: datetime) -> dict:
+    """초단기예보 → 지금 시각에 가장 가까운 하늘 상태와 앞으로 몇 시간의 하늘.
+
+    응답 모양은 2026-12-01 실제 호출로 확인했습니다 (tests/fixtures/kma_ultra_fcst_coast.json).
+    """
+    header = data["response"]["header"]
+    if header.get("resultCode") != "00":
+        raise ValueError(f"기상청 응답 오류: {header.get('resultMsg')}")
+    items = data["response"]["body"]["items"]["item"]
+    sky = sorted(
+        ((item["fcstDate"] + item["fcstTime"], int(item["fcstValue"])) for item in items if item["category"] == "SKY"),
+    )
+    if not sky:
+        raise ValueError("하늘 상태 예보가 없습니다.")
+    this_hour = now.strftime("%Y%m%d%H00")
+    upcoming = [entry for entry in sky if entry[0] >= this_hour] or sky[-1:]
+    code = upcoming[0][1]
+    return {
+        "sky_code": code,
+        "sky_label": SKY_LABEL.get(code),
+        "sky_next": [{"time": f"{at[8:10]}:{at[10:12]}", "sky_code": value, "sky_label": SKY_LABEL.get(value)} for at, value in upcoming],
+    }
+
+
+def fetch_ultra_fcst(http, key: str, grid: tuple[int, int], now: datetime) -> dict:
+    date, time = fcst_base_time(now)
+    params = {"serviceKey": key, "pageNo": 1, "numOfRows": 60, "dataType": "JSON",
+              "base_date": date, "base_time": time, "nx": grid[0], "ny": grid[1]}
+    response = http.get(FCST_URL, params=params)
+    response.raise_for_status()
+    return parse_ultra_fcst(response.json(), now)
+
+
 def fetch_ultra(http, key: str, grid: tuple[int, int], now: datetime) -> dict:
     date, time = base_time(now)
     params = {"serviceKey": key, "pageNo": 1, "numOfRows": 20, "dataType": "JSON",

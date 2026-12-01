@@ -87,3 +87,16 @@ def test_parse_iss():
     result = iss.parse_iss(load("iss.json"))
     assert -90 <= result["lat"] <= 90
     assert result["altitude_km"] > 300
+
+
+def test_parse_ultra_fcst_picks_current_hour_sky():
+    now = datetime(2026, 12, 1, 10, 5)
+    result = kma.parse_ultra_fcst(load("kma_ultra_fcst_coast.json"), now)
+    assert result["sky_code"] == 3
+    assert result["sky_label"] == "구름많음"
+    assert result["sky_next"][2] == {"time": "12:00", "sky_code": 1, "sky_label": "맑음"}
+
+
+def test_fcst_base_time():
+    assert kma.fcst_base_time(datetime(2026, 12, 1, 10, 44)) == ("20261201", "0930")
+    assert kma.fcst_base_time(datetime(2026, 12, 1, 10, 45)) == ("20261201", "1030")

@@ -13,6 +13,7 @@ NOW = datetime(2026, 12, 1, 9, 50, tzinfo=hub.KST)
 def fake_jobs(fail: set[str] = frozenset()):
     values = {
         "coast": {"temp": 16.2, "wind": 2.6},
+        "coast_sky": {"sky_code": 3, "sky_label": "구름많음", "sky_next": []},
         "hallasan": {"temp": 6.3, "wind": 2.2},
         "tide": {"tide_cm": 90.0, "trend": "falling", "observed_at": "2026-12-01 09:00", "predicted": []},
         "water_temp": {"water_temp": 18.6, "observed_at": "2026-12-01 09:00:00"},

@@ -80,9 +80,13 @@ export default function LadderPanel({ data }: { data: JejuNow }) {
         rows={coast ? [
           { label: "기온", value: num(coast.temp, "℃") },
           { label: "바람", value: num(coast.wind, " m/s") },
-          { label: "하늘", value: coast.pty_label === "없음" ? "비·눈 없음" : (coast.pty_label ?? "—") },
+          { label: "비·눈", value: coast.pty_label === "없음" ? "없음" : (coast.pty_label ?? "—") },
+          { label: "하늘 상태", value: coast.sky_label ?? "—" },
+          ...(coast.sky_next && coast.sky_next.length > 1
+            ? [{ label: "앞으로", value: coast.sky_next.slice(1, 4).map((s) => `${s.time} ${s.sky_label ?? "—"}`).join(" · ") }]
+            : []),
         ] : null}
-        source={coast?.source}
+        source={coast ? `${coast.source} (하늘 상태는 초단기예보)` : undefined}
         at={observedLabel(coast?.observed_at)}
       />
       <Layer

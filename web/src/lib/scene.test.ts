@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { lngLatToModel, SIZE_X } from "@/lib/jejuModel";
 import {
   bearingDeg,
+  cloudAmount,
+  cloudDrift,
   compassName,
   daynessFromSun,
   distanceKm,
@@ -78,5 +80,19 @@ describe("lngLatToModel", () => {
   it("한라산은 모델 가운데 근처", () => {
     const { x } = lngLatToModel(JEJU.lng, JEJU.lat);
     expect(Math.abs(x)).toBeLessThan(1);
+  });
+});
+
+describe("구름", () => {
+  it("흐림 > 구름많음 > 맑음, 데이터 없으면 구름 없음", () => {
+    expect(cloudAmount(4)).toBeGreaterThan(cloudAmount(3));
+    expect(cloudAmount(3)).toBeGreaterThan(cloudAmount(1));
+    expect(cloudAmount(null)).toBe(0);
+  });
+  it("서풍(270°)이 불면 구름은 동쪽(+x)으로 가요", () => {
+    const drift = cloudDrift(270, 5);
+    expect(drift.x).toBeGreaterThan(0);
+    expect(Math.abs(drift.z)).toBeLessThan(1e-9);
+    expect(cloudDrift(null, 5)).toEqual({ x: 0, z: 0 });
   });
 });

@@ -81,3 +81,51 @@ export function terrainColor(meters: number, slope: number, noise: number, snow:
   const shade = 0.94 + noise * 0.12;
   return [color[0] * shade, color[1] * shade, color[2] * shade];
 }
+
+/**
+ * 바다 칸이 해안에서 몇 칸 떨어져 있는지(최대 max). 이 높이 자료는 제주 바다를 대부분 0m 로 담고 있어서
+ * 바닷속 깊이를 알 수 없습니다. 그래서 "해안에서 멀수록 깊어 보이게" 색과 모양을 정하는 데만 씁니다(실제 수심 아님).
+ * 땅 칸은 0, 바다 칸은 1 이상.
+ */
+export function seaDistance(grid: HeightGrid, max = 40): Uint8Array {
+  const { cols, rows, heights } = grid;
+  const dist = new Uint8Array(cols * rows).fill(255);
+  const queue = new Int32Array(cols * rows);
+  let head = 0;
+  let tail = 0;
+  for (let i = 0; i < heights.length; i++) {
+    if (heights[i] > 0) {
+      dist[i] = 0;
+      queue[tail++] = i;
+    }
+  }
+  while (head < tail) {
+    const i = queue[head++];
+    const next = dist[i] + 1;
+    if (next > max) continue;
+    const c = i % cols;
+    for (const j of [i - cols, i + cols, c > 0 ? i - 1 : -1, c < cols - 1 ? i + 1 : -1]) {
+      if (j >= 0 && j < dist.length && dist[j] > next) {
+        dist[j] = next;
+        queue[tail++] = j;
+      }
+    }
+  }
+  for (let i = 0; i < dist.length; i++) if (dist[i] === 255) dist[i] = max;
+  return dist;
+}
+
+const SEA_NEAR = hex(0x4fb3a8); // 해안 가까운 얕은 바다(옥빛)
+const SEA_MID = hex(0x1d7189);
+const SEA_FAR = hex(0x0c3550);
+
+/** 해안에서 떨어진 칸 수 → 바닷속 색(옥빛 → 짙은 파랑). */
+export function seaColor(distanceCells: number): RGB {
+  if (distanceCells <= 4) return mix(SEA_NEAR, SEA_MID, distanceCells / 4);
+  return mix(SEA_MID, SEA_FAR, Math.min(1, (distanceCells - 4) / 30));
+}
+
+/** 해안에서 떨어진 칸 수 → 바닷속을 얼마나 낮출지(m, 표현용). */
+export function seaFloorMeters(distanceCells: number): number {
+  return -(3 + Math.min(distanceCells, 40) * 3);
+}

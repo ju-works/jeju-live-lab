@@ -32,6 +32,7 @@ def build_jobs(http, key: str, now: datetime) -> dict:
     return {
         "coast": lambda: kma.fetch_ultra(http, key, COAST_GRID, now),
         "hallasan": lambda: kma.fetch_ultra(http, key, HALLASAN_GRID, now),
+        "coast_sky": lambda: kma.fetch_ultra_fcst(http, key, COAST_GRID, now),
         "tide": lambda: khoa.fetch_tide(http, key, SEA_STATION["code"], date),
         "water_temp": lambda: khoa.fetch_water_temp(http, key, SEA_STATION["code"], date),
         "riseset": lambda: kasi.fetch_riseset(http, key, KASI_LOCATION, now),
@@ -79,7 +80,7 @@ def assemble(results: dict, errors: dict, now: datetime) -> dict:
         "updated_at": now.isoformat(timespec="seconds"),
         "layers": {
             "sea": sea,
-            "coast": {**coast, "place": COAST["name"], "source": "기상청"} if coast else None,
+            "coast": {**coast, **(results.get("coast_sky") or {}), "place": COAST["name"], "source": "기상청"} if coast else None,
             "hallasan": {**hallasan, "place": HALLASAN["name"], "height_m": HALLASAN["height_m"],
                          "note": "정상 부근 좌표가 속한 5km 칸의 값", "source": "기상청"} if hallasan else None,
             "sky": sky,
