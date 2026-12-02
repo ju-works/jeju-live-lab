@@ -15,9 +15,9 @@ class HomeShell extends StatelessWidget {
 
   static const tabs = [
     (icon: Icons.landscape_outlined, selected: Icons.landscape, label: '오늘 제주'),
-    (icon: Icons.menu_book_outlined, selected: Icons.menu_book, label: '교과서'),
+    (icon: Icons.menu_book_outlined, selected: Icons.menu_book, label: '자연 도감'),
     (icon: Icons.edit_note_outlined, selected: Icons.edit_note, label: '탐구 노트'),
-    (icon: Icons.celebration_outlined, selected: Icons.celebration, label: '놀이'),
+    (icon: Icons.celebration_outlined, selected: Icons.celebration, label: '놀이터'),
     (icon: Icons.school_outlined, selected: Icons.school, label: '선생님'),
   ];
 

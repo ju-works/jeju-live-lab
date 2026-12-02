@@ -60,4 +60,4 @@ Chapter chapterOfDay(List<Chapter> chapters, DateTime at) {
   return chapters[day % chapters.length];
 }
 
-const ages = [(key: 'k', label: '유치원'), (key: 'g12', label: '1~2학년'), (key: 'g34', label: '3~4학년'), (key: 'g5', label: '5학년')];
+const ages = [(key: 'k', label: '4~6세'), (key: 'g12', label: '1~2학년'), (key: 'g34', label: '3~4학년'), (key: 'g5', label: '5학년')];

@@ -50,7 +50,6 @@ class _ChapterCard extends StatelessWidget {
     final c = chapter;
     return Material(
       color: AppColors.cream,
-      borderRadius: BorderRadius.circular(AppRadius.inner),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.inner),

@@ -20,7 +20,7 @@ List<Chapter> chapters() {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('교과서 12장을 모두 읽어요', () {
+  test('도감 12장을 모두 읽어요', () {
     final list = chapters();
     expect(list.length, 12);
     expect(list.first.title, '해녀와 물때');
@@ -56,7 +56,7 @@ void main() {
     for (final t in HomeShell.tabs.map((t) => t.label)) {
       expect(find.text(t), findsWidgets);
     }
-    await tester.tap(find.text('교과서').last);
+    await tester.tap(find.text('자연 도감').last);
     await tester.pumpAndSettle();
     expect(find.text('해녀와 물때'), findsOneWidget);
   });

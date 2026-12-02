@@ -1,64 +1,94 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
+import '../app_scope.dart';
 import '../config.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/mascot.dart';
 import '../widgets/web_frame.dart';
 
-/// 놀이 · 미션 — 웹에서 만든 놀이 화면을 앱 안에 그대로 띄웁니다(마이크 · 하늘 지도처럼 웹에서 이미 검증한 화면).
+/// 바람귤 놀이터 — 웹 /play 와 같은 그림 카드(assets/play/*.svg). 놀이 · 도전 · 연구소는 웹에서 검증한 화면을 앱 안에 띄웁니다.
 class PlayScreen extends StatelessWidget {
   const PlayScreen({super.key});
 
   static const games = [
-    (path: '/play/windmill', icon: Icons.air, title: '후~ 불어서 풍차 돌리기', who: '유치원 ~ 2학년 · 5분', color: AppColors.wind),
-    (path: '/play/iss', icon: Icons.rocket_launch_outlined, title: '우주 집 잡기', who: '유치원 ~ 5학년 · 5분', color: AppColors.space),
-    (path: '/missions', icon: Icons.track_changes, title: '탐구 미션 20', who: '예측 → 관찰 → 놀람 → 이름 붙이기', color: Color(0xFFD64545)),
-    (path: '/labs', icon: Icons.science_outlined, title: '연구소 4곳', who: '에너지 · 우주 · 지구 · 바이오', color: AppColors.sea),
+    (id: 'windmill', path: '/play/windmill', title: '후~ 불어서 풍차 돌리기', who: '4~6세 ~ 2학년 · 5분', color: AppColors.wind),
+    (id: 'iss', path: '/play/iss', title: '우주 집 잡기', who: '4~6세 ~ 5학년 · 5분', color: AppColors.space),
+    (id: 'diary', path: '', title: '탐구 노트', who: '1 ~ 5학년 · 5분', color: AppColors.orangeDeep),
+    (id: 'missions', path: '/missions', title: '오늘의 도전', who: '예측 → 관찰 → 놀람 → 이름 붙이기', color: Color(0xFFD64545)),
+    (id: 'labs', path: '/labs', title: '미래 연구소', who: '에너지 · 우주 · 바다와 한라산 · 바이오', color: AppColors.sea),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final tab = AppScope.of(context).tab;
+    final wide = MediaQuery.sizeOf(context).width >= 600;
     return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        children: [
-          const PageHeader(title: '놀이 · 미션', sub: '오늘의 실제 제주 데이터로 하는 짧은 놀이', mood: MascotMood.wow),
-          for (final g in games)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(AppRadius.card),
-                onTap: () => WebPageScreen.open(context, title: g.title, url: '${Config.webUrl}${g.path}'),
-                child: SoftCard(
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
-                    children: [
-                      IconDot(icon: g.icon, color: g.color, size: 52),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(g.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                            const SizedBox(height: 2),
-                            Text(g.who, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(color: g.color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(99)),
-                        child: Text(
-                          '시작',
-                          style: TextStyle(color: g.color, fontWeight: FontWeight.w800),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+      child: CustomScrollView(
+        slivers: [
+          const SliverPadding(
+            padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+            sliver: SliverToBoxAdapter(
+              child: PageHeader(title: '바람귤 놀이터', sub: '오늘의 실제 제주 데이터로 하는 짧은 놀이', mood: MascotMood.wow),
             ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            sliver: SliverGrid.builder(
+              itemCount: games.length,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: wide ? 2 : 1, mainAxisSpacing: 14, crossAxisSpacing: 14, childAspectRatio: wide ? 1.15 : 1.3),
+              itemBuilder: (context, i) {
+                final g = games[i];
+                return Material(
+                  color: AppColors.panel,
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => g.path.isEmpty ? tab.value = 2 : WebPageScreen.open(context, title: g.title, url: '${Config.webUrl}${g.path}'),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: SvgPicture.asset('assets/play/${g.id}.svg', fit: BoxFit.cover),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 12, 12, 14),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(g.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+                                    const SizedBox(height: 2),
+                                    Text(g.who, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                height: 44,
+                                padding: const EdgeInsets.symmetric(horizontal: 16),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(color: g.color, borderRadius: BorderRadius.circular(99)),
+                                child: const Text(
+                                  '시작',
+                                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
         ],
       ),
     );

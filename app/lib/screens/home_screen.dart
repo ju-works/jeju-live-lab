@@ -163,7 +163,7 @@ class _TopBar extends StatelessWidget {
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
-            children: [pill(Icons.edit_note, '탐구 노트', 2), pill(Icons.menu_book_outlined, '제주 교과서', 1), pill(Icons.celebration_outlined, '놀이 · 미션', 3)],
+            children: [pill(Icons.edit_note, '탐구 노트', 2), pill(Icons.menu_book_outlined, '제주 자연 도감', 1), pill(Icons.celebration_outlined, '바람귤 놀이터', 3)],
           ),
         ),
       ],
@@ -561,12 +561,12 @@ class _ChooseGrid extends StatelessWidget {
       ),
       (
         icon: Icons.track_changes,
-        label: '탐구 미션',
+        label: '오늘의 도전',
         color: const Color(0xFFD64545),
-        onTap: () => WebPageScreen.open(context, title: '탐구 미션', url: '${Config.webUrl}/missions'),
+        onTap: () => WebPageScreen.open(context, title: '오늘의 도전', url: '${Config.webUrl}/missions'),
       ),
-      (icon: Icons.science_outlined, label: '연구소', color: AppColors.sea, onTap: () => WebPageScreen.open(context, title: '연구소', url: '${Config.webUrl}/labs')),
-      (icon: Icons.menu_book_outlined, label: '교과서', color: const Color(0xFFA0602A), onTap: () => tab.value = 1),
+      (icon: Icons.science_outlined, label: '미래 연구소', color: AppColors.sea, onTap: () => WebPageScreen.open(context, title: '미래 연구소', url: '${Config.webUrl}/labs')),
+      (icon: Icons.menu_book_outlined, label: '자연 도감', color: const Color(0xFFA0602A), onTap: () => tab.value = 1),
     ];
     return SoftCard(
       child: Column(
