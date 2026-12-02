@@ -71,3 +71,7 @@ export const fetchClassDiary = (code: string, key: string) =>
   call<ClassDiary>(`/class/${encodeURIComponent(code)}/diary`, { headers: { "X-Teacher-Key": key } });
 export const deleteClassEntry = (code: string, key: string, nickname: string, date: string) =>
   call<{ ok: true }>(`/class/${encodeURIComponent(code)}/diary/${encodeURIComponent(nickname)}/${date}`, { method: "DELETE", headers: { "X-Teacher-Key": key } });
+
+// ── AI 말투 다듬기 (서버가 Gemini 답을 검사하고, 키가 없거나 실패하면 원래 문장을 돌려줌) ──
+export type Polished = { mode: "ai" | "rule"; items: { id: string; text: string; polished: boolean }[] };
+export const polishCards = (age: string, items: { id: string; text: string }[]) => call<Polished>("/ai/polish", json("POST", { age, items }));
