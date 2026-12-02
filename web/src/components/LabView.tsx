@@ -31,7 +31,7 @@ export default function LabView({ lab }: { lab: Lab }) {
     <KidPage>
       <nav aria-label="다른 연구소" className="flex flex-wrap gap-1.5 text-sm">
         <Link href="/labs" className="self-center text-muted underline-offset-2 hover:underline">
-          연구소
+          미래 연구소
         </Link>
         <span className="self-center text-muted">/</span>
         {LAB_ORDER.map((id) => (
@@ -77,7 +77,7 @@ export default function LabView({ lab }: { lab: Lab }) {
             <span className="block text-sm text-muted">{lab === "space" ? "오늘 밤 우주 집이 제주 하늘을 지나가는 시각을 알아보고 잡아 봐요." : "내 입김 풍차와 오늘 제주 바람 풍차를 비교해요."}</span>
           </span>
           <span className="shrink-0 rounded-full px-4 py-1.5 text-sm font-bold text-white" style={{ background: info.color }}>
-            놀이 →
+            바람귤 놀이터 →
           </span>
         </Link>
       )}
@@ -104,7 +104,7 @@ export default function LabView({ lab }: { lab: Lab }) {
       <KidCard className="grid gap-2" aria-labelledby="lab-missions">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="lab-missions" className="font-bold">
-            🎯 탐구 미션
+            오늘의 도전
           </h2>
           <p className="text-sm text-muted">
             {missions.length}개 중 <b className="text-ink">{missions.filter((m) => p.mission[m.id]).length}개</b> 해 봤어요

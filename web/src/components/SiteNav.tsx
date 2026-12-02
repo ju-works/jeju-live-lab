@@ -1,16 +1,17 @@
 "use client";
 
 // 모든 화면 공통 메뉴. 넓은 화면은 위쪽 막대, 휴대폰은 아래쪽 탭(엄지로 누르기 쉽게). 인쇄할 때는 숨깁니다.
+import { BookOpen, FlaskConical, GraduationCap, Map as MapIcon, Sparkles, Target, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export const NAV = [
-  { href: "/", label: "오늘의 제주", short: "제주", emoji: "🏝️" },
-  { href: "/jeju", label: "제주 교과서", short: "교과서", emoji: "📖" },
-  { href: "/labs", label: "연구소", short: "연구소", emoji: "🔬" },
-  { href: "/missions", label: "탐구 미션", short: "미션", emoji: "🎯" },
-  { href: "/play", label: "놀이", short: "놀이", emoji: "🎈" },
-  { href: "/teacher", label: "선생님", short: "선생님", emoji: "👩‍🏫" },
+export const NAV: { href: string; label: string; short: string; icon: LucideIcon }[] = [
+  { href: "/", label: "오늘의 제주", short: "제주", icon: MapIcon },
+  { href: "/jeju", label: "제주 자연 도감", short: "도감", icon: BookOpen },
+  { href: "/labs", label: "미래 연구소", short: "연구소", icon: FlaskConical },
+  { href: "/missions", label: "오늘의 도전", short: "도전", icon: Target },
+  { href: "/play", label: "바람귤 놀이터", short: "놀이터", icon: Sparkles },
+  { href: "/teacher", label: "선생님", short: "선생님", icon: GraduationCap },
 ];
 
 function isActive(pathname: string, href: string) {
@@ -38,9 +39,9 @@ export default function SiteNav() {
                     <Link
                       href={item.href}
                       aria-current={on ? "page" : undefined}
-                      className={`whitespace-nowrap rounded-pill px-3 py-1.5 text-sm ${on ? "bg-[#ff8a3d] font-bold text-white" : "text-ink hover:bg-[#fff1e4]"}`}
+                      className={`flex items-center gap-1.5 whitespace-nowrap rounded-pill px-3 py-1.5 text-sm ${on ? "bg-[#ff8a3d] font-bold text-white" : "text-ink hover:bg-[#fff1e4]"}`}
                     >
-                      <span aria-hidden="true">{item.emoji}</span> {item.label}
+                      <item.icon size={16} aria-hidden="true" className={on ? "" : "text-[#ff8a3d]"} /> {item.label}
                     </Link>
                   </li>
                 );
@@ -61,7 +62,7 @@ export default function SiteNav() {
                   aria-current={on ? "page" : undefined}
                   className={`flex flex-col items-center gap-0.5 py-2 text-[11px] ${on ? "font-bold text-[#e0661a]" : "text-muted"}`}
                 >
-                  <span aria-hidden="true" className="text-lg leading-none">{item.emoji}</span>
+                  <item.icon size={20} aria-hidden="true" strokeWidth={on ? 2.6 : 2} />
                   {item.short}
                 </Link>
               </li>

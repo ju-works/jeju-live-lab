@@ -46,7 +46,7 @@ export default function PlayPage() {
 
   return (
     <KidPage>
-      <PageHead emoji="🎈" title="놀이" sub="오늘의 실제 제주 데이터로 하는 짧은 놀이예요. 선생님이 큰 화면에 띄우고 함께 해요." say="몸으로 해 보면 더 잘 기억나!" mood="wow" />
+      <PageHead emoji="🎈" title="바람귤 놀이터" sub="오늘의 실제 제주 데이터로 하는 짧은 놀이예요. 선생님이 큰 화면에 띄우고 함께 해요." say="몸으로 해 보면 더 잘 기억나!" mood="wow" />
 
       {pick && (
         <Link href={pick.href} className="flex flex-wrap items-center gap-4 rounded-[28px] p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)] transition hover:-translate-y-0.5" style={{ background: pick.bg }}>

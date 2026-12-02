@@ -59,7 +59,7 @@ export default function Home() {
           <Link href={`/jeju/${today.id}`} className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface px-4 py-3 hover:shadow-md">
             <span className="text-3xl" aria-hidden="true">{today.emoji}</span>
             <span className="grid min-w-0 flex-1">
-              <span className="text-xs text-muted">📖 제주 자연 교과서 · 오늘의 한 장</span>
+              <span className="text-xs text-muted">제주 자연 도감 · 오늘의 한 장</span>
               <b>제{today.no}장 {today.title}</b>
               <span className="text-sm text-muted">🤔 {today.question}</span>
             </span>

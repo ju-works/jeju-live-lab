@@ -32,9 +32,9 @@ export default function MeSidebar() {
   const n = pieces(p);
 
   const rows: [string, string, string][] = [
-    ["📖", "교과서", `${stampCount(p, "chapter")}/${TOTALS.chapter}장`],
-    ["🎯", "미션", `${stampCount(p, "mission")}/${TOTALS.mission}개`],
-    ["🎈", "놀이", `${stampCount(p, "play")}/${TOTALS.play}개`],
+    ["📖", "자연 도감", `${stampCount(p, "chapter")}/${TOTALS.chapter}장`],
+    ["🎯", "도전", `${stampCount(p, "mission")}/${TOTALS.mission}개`],
+    ["🎈", "놀이터", `${stampCount(p, "play")}/${TOTALS.play}개`],
   ];
 
   return (

@@ -183,7 +183,7 @@ export default function PreviewHome() {
           {[
             { href: "/diary", icon: NotebookPen, label: "탐구 노트" },
             { href: "/", icon: MapIcon, label: "제주 지도" },
-            { href: "/jeju", icon: BookOpen, label: "제주 교과서" },
+            { href: "/jeju", icon: BookOpen, label: "제주 자연 도감" },
           ].map((n) => (
             <Link key={n.label} href={n.href} className="flex items-center gap-1.5 rounded-full bg-white/80 px-3.5 py-2 text-sm font-bold shadow-sm hover:bg-white">
               <n.icon size={16} style={{ color: C.orange }} /> {n.label}
@@ -250,13 +250,13 @@ export default function PreviewHome() {
             <div className="mt-2 grid gap-1.5 px-1 text-sm">
               <p className="flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
-                  <BookOpen size={15} style={{ color: C.orange }} /> 읽은 교과서
+                  <BookOpen size={15} style={{ color: C.orange }} /> 읽은 도감
                 </span>
                 <b>{CHAPTERS.length}장 중</b>
               </p>
               <p className="flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
-                  <Target size={15} style={{ color: C.orange }} /> 탐구 미션
+                  <Target size={15} style={{ color: C.orange }} /> 오늘의 도전
                 </span>
                 <b>20개</b>
               </p>
@@ -345,7 +345,7 @@ export default function PreviewHome() {
               sub="탐구한 장도 언제든 다시 볼 수 있어요!"
               right={
                 <span className="flex items-center gap-2 text-sm font-bold">
-                  제주 자연 교과서
+                  제주 자연 도감
                   <span className="h-2.5 w-28 overflow-hidden rounded-full" style={{ background: C.peach }}>
                     <span className="block h-full rounded-full" style={{ width: `${(today.no / CHAPTERS.length) * 100}%`, background: C.orange }} />
                   </span>
@@ -404,9 +404,9 @@ export default function PreviewHome() {
                   { href: "/diary", icon: NotebookPen, label: "탐구 노트", color: "#e8621a" },
                   { href: "/play/iss", icon: Rocket, label: "우주 집 잡기", color: "#3b4bc8" },
                   { href: "/play/windmill", icon: Wind, label: "풍차 돌리기", color: "#2f9a57" },
-                  { href: "/missions", icon: Target, label: "탐구 미션", color: "#d64545" },
-                  { href: "/labs", icon: FlaskConical, label: "연구소", color: "#1f8aa6" },
-                  { href: "/jeju", icon: BookOpen, label: "교과서", color: "#a0602a" },
+                  { href: "/missions", icon: Target, label: "오늘의 도전", color: "#d64545" },
+                  { href: "/labs", icon: FlaskConical, label: "미래 연구소", color: "#1f8aa6" },
+                  { href: "/jeju", icon: BookOpen, label: "자연 도감", color: "#a0602a" },
                 ].map((a) => (
                   <Link key={a.href} href={a.href} className="grid justify-items-center gap-1.5 rounded-[20px] px-2 py-3 text-center text-sm font-extrabold hover:brightness-95" style={{ background: "#fff4d6" }}>
                     <IconDot icon={a.icon} color={a.color} size={44} />

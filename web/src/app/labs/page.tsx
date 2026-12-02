@@ -17,7 +17,7 @@ export default function LabsPage() {
 
   return (
     <KidPage>
-      <PageHead emoji="🔬" title="제주 연구소" sub="제주의 미래를 만드는 세 가지 성장엔진(에너지 · 우주 · 바이오)과 바다·한라산 과학. 어디부터 탐구할까요?" say="오늘은 어느 연구소의 연구원이 되어 볼까?" />
+      <PageHead emoji="🔬" title="미래 연구소" sub="제주의 미래를 만드는 세 가지 성장엔진(에너지 · 우주 · 바이오)과 바다·한라산 과학. 어디부터 탐구할까요?" say="오늘은 어느 연구소의 연구원이 되어 볼까?" />
       <DemoBanner data={data} />
       <ul className="grid gap-4 sm:grid-cols-2">
         {LAB_ORDER.map((id) => {

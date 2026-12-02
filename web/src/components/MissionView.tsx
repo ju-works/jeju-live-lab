@@ -27,7 +27,7 @@ export default function MissionView({ id }: { id: string }) {
     <KidPage>
       <nav aria-label="위치" className="text-sm text-muted print:hidden">
         <Link href="/missions" className="underline-offset-2 hover:underline">
-          탐구 미션
+          오늘의 도전
         </Link>{" "}
         / {lab.emoji} {lab.title}
       </nav>

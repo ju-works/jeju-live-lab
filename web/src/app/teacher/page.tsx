@@ -80,8 +80,8 @@ export default function TeacherPage() {
         <div className="flex flex-wrap gap-2" role="group" aria-label="학습지 종류">
           {(
             [
-              ["mission", "🎯 탐구 미션"],
-              ["chapter", "📖 제주 자연 교과서"],
+              ["mission", "오늘의 도전"],
+              ["chapter", "제주 자연 도감"],
             ] as const
           ).map(([k, label]) => (
             <Pill key={k} on={kind === k} onClick={() => setKind(k)} color="#5a2a10">
@@ -91,7 +91,7 @@ export default function TeacherPage() {
         </div>
         {kind === "chapter" ? (
           <label className="grid min-w-0 gap-1 text-sm">
-            제주 자연 교과서
+            제주 자연 도감
             <select value={chapter.id} onChange={(e) => setChapterId(e.target.value)} className="w-full min-w-0 rounded-lg border border-line bg-surface px-2.5 py-2">
               {CHAPTERS.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -102,7 +102,7 @@ export default function TeacherPage() {
           </label>
         ) : (
         <label className="grid min-w-0 gap-1 text-sm">
-          미션
+          도전
           <select value={mission?.id} onChange={(e) => setMissionId(e.target.value)} className="w-full min-w-0 rounded-lg border border-line bg-surface px-2.5 py-2">
             {choices.map((m) => (
               <option key={m.id} value={m.id}>

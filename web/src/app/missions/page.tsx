@@ -36,7 +36,7 @@ export default function MissionsPage() {
 
   return (
     <KidPage>
-      <PageHead emoji="🎯" title="탐구 미션" sub="먼저 예측하고, 실제 제주 데이터로 확인해요. 정답은 그날그날 바뀌어요." say="예측이 맞았는지는 오늘 제주가 알려 줘!" mood="think" />
+      <PageHead emoji="🎯" title="오늘의 도전" sub="먼저 예측하고, 실제 제주 데이터로 확인해요. 정답은 그날그날 바뀌어요." say="예측이 맞았는지는 오늘 제주가 알려 줘!" mood="think" />
       <DemoBanner data={data} />
 
       {/* 오늘의 미션 */}
