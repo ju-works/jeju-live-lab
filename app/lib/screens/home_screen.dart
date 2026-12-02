@@ -109,8 +109,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: ChoiceChip(
+                            // 한 줄 고정 — 웹(크롬)에서 이모지 폭을 몇 픽셀 좁게 재서 이름 끝 글자가 다음 줄로 넘어가 안 보였음
                             label: Text(
                               '${x.emoji} ${x.label}',
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.visible,
                               style: TextStyle(fontWeight: FontWeight.w700, color: topic == x.id ? Colors.white : AppColors.ink),
                             ),
                             selected: topic == x.id,

@@ -46,3 +46,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# 내 컴퓨터 주소 설정 (env.example.json 을 복사해서 만듦)
+env.json
