@@ -156,3 +156,14 @@
 - 고침: 홈 위쪽 버튼(바람 · 바다 · 한라산 · 우주) 이름 끝 글자가 잘림 → 크롬에서 이모지 폭을 약 3px 좁게 재서 끝 글자가 다음 줄로 넘어갔던 것. 한 줄 고정(`softWrap: false`)
 - 고침: `app/env.json` 이 git 에 안 잡히게 `app/.gitignore` 에 추가 (내 컴퓨터 주소 설정이라 올리지 않음)
 - 참고: 콘솔에 "Noto 글꼴 없음" 경고 한 줄(이모지용 글꼴을 인터넷에서 받아 씀). 화면에는 문제 없음
+
+### 2026-12-02 — 앱(Flutter) 안드로이드 에뮬레이터 확인 (my-jeju)
+- 브랜치: main 의 내용은 my-jeju 에 모두 들어 있음(`git log my-jeju..main` 비어 있음). main 말고 다른 브랜치는 Orca 작업 공간용 로컬 브랜치 `yyjj9408-crypto/flutter-app-verify-setup` 하나(자기 커밋 없음, GitHub 에는 없음)
+- `flutter doctor`: 안드로이드 · 크롬 준비됨(Visual Studio 없음 → Windows 데스크톱 앱만 안 됨, 상관없음). analyze 문제 없음 · 테스트 10개 통과 ✅
+- 에뮬레이터 `Medium_Phone_API_37.0`: 아침에 켠 것이 멈춰(offline) 있어서 끄고 새로 켬
+- 고침 ① 안드로이드 빌드가 NDK 28.2 없음으로 실패 → `android.exe sdk install ndk/28.2.13676358` 로 설치(옛 `sdkmanager` 는 이제 이름을 잘못 읽음)
+- 고침 ② `AndroidManifest.xml` 에 INTERNET 권한 + `usesCleartextTraffic="true"`(개발용 http, 배포 https 때는 빼도 됨)
+- 고침 ③ 앱 안 3D 가 "준비하는 중"에서 멈춤 → Next 개발 서버가 `10.0.2.2` 에서 온 요청을 막아 화면 코드가 안 돌았음. `web/next.config.ts` 에 `allowedDevOrigins: ["10.0.2.2"]`(개발 때만). 고친 뒤 에뮬레이터에서 3D 제주 · 실제 값 보임 ✅
+- 앱 안 웹 화면은 서버를 `localhost:8100` 으로 불러서 에뮬레이터에서는 `adb reverse tcp:8100 tcp:8100`(3100 도) 필요 → README 에 적음
+- 크롬용 주소 파일 `env.chrome.json`(localhost) 따로, git 제외. `app/.gitignore` 의 한국어 설명이 깨져 있던 것(ANSI 저장) UTF-8 로 고침
+- 실행 순서 정리: `app/README.md`

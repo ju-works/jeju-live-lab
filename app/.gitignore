@@ -47,5 +47,6 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# ³» ÄÄÇ»ÅÍ ÁÖ¼Ò ¼³Á¤ (env.example.json À» º¹»çÇØ¼­ ¸¸µê)
+# ë‚´ ì»´í“¨í„° ì£¼ì†Œ ì„¤ì • (env.example.json ì„ ë³µì‚¬í•´ì„œ ë§Œë“¦)
 env.json
+env.chrome.json

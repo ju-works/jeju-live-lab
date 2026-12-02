@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 // 교재용으로 설정을 최소로 유지합니다. (수업 자료 jeju-hanbakwi 와 같은 설정)
 const nextConfig: NextConfig = {
+  // 개발할 때만: 안드로이드 에뮬레이터(내 컴퓨터 = 10.0.2.2)의 앱 안 3D 화면이 개발 서버를 쓸 수 있게 허용.
+  // 이게 없으면 개발 서버가 막아서 "3D 화면을 준비하는 중이에요..." 에서 멈춤. 배포(build)에는 영향 없음
+  allowedDevOrigins: ["10.0.2.2"],
   // Tailwind CSS v4 를 Turbopack 에서 처리하는 설정
   turbopack: {
     rules: {
