@@ -2,8 +2,10 @@
 
 // 선생님 큰 화면 수업 모드. 한 화면에 한 단계, 글자를 크게. ← → (또는 스페이스) 로 넘기고, Esc 로 나가요.
 // 투표 수와 타이머는 이 화면 안에서만 쓰고 저장하지 않습니다.
+import { ChevronLeft, ChevronRight, House, X } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Mascot from "@/components/Mascot";
 import Spark from "@/components/Spark";
 import { speakable } from "@/lib/eyeLevel";
 import { bump, clock, STEP_TITLE, type Step } from "@/lib/lesson";
@@ -193,42 +195,71 @@ export default function LessonPlayer({ title, steps, backHref, demo, extra }: { 
   }, [go, backHref]);
 
   const step = steps[Math.min(i, steps.length - 1)];
+  // 입체 카드: 마우스(또는 손가락) 쪽으로 살짝 기울어요.
+  const card = useRef<HTMLDivElement>(null);
+  const tilt = (e: React.PointerEvent) => {
+    const el = card.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - 0.5) * 8}deg`);
+    el.style.setProperty("--rx", `${-((e.clientY - r.top) / r.height - 0.5) * 6}deg`);
+  };
+  const untilt = () => {
+    card.current?.style.setProperty("--rx", "0deg");
+    card.current?.style.setProperty("--ry", "0deg");
+  };
 
   return (
-    <div className="fixed inset-0 z-50 grid grid-rows-[auto_1fr_auto] bg-basalt text-white">
+    <div className="fixed inset-0 z-50 grid grid-rows-[auto_1fr_auto] overflow-hidden bg-[radial-gradient(circle_at_20%_10%,#3a4bb0_0,#1d2559_45%,#141a3d_100%)] text-white">
+      {/* 둥실 떠다니는 말랑 방울(배경) */}
+      <span aria-hidden="true" className="floaty pointer-events-none absolute -left-10 top-24 h-48 w-48 rounded-full bg-[#ff8a3d]/25 blur-2xl" />
+      <span aria-hidden="true" className="floaty-late pointer-events-none absolute bottom-10 right-10 h-64 w-64 rounded-full bg-[#7ec8ff]/20 blur-2xl" />
       <header className="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
         <div className="flex items-baseline gap-3">
-          <span className="font-mono text-xs tracking-widest opacity-60">JEJU LIVE LAB · 수업</span>
+          <span className="text-xs font-bold text-[#ffd166]">지금 여기</span>
+          <span className="text-sm opacity-70">큰 화면 수업 ›</span>
           <span className="font-bold">{title}</span>
+          <span className="text-sm opacity-70">› {STEP_TITLE[step.kind]}</span>
           {demo && <span className="rounded-pill bg-energy px-2 py-0.5 text-xs">데모 데이터</span>}
         </div>
         <div className="flex items-center gap-2">
           {extra}
-          <Link href={backHref} className="rounded-pill border border-white/30 px-3 py-1 text-sm">
-            ✕ 나가기
+          <Link href="/" aria-label="처음 화면" className="squishy grid h-12 w-12 place-items-center rounded-full bg-white/15">
+            <House size={22} aria-hidden="true" />
+          </Link>
+          <Link href={backHref} className="squishy flex h-12 items-center gap-1 rounded-full bg-white/15 px-4 font-bold">
+            <X size={20} aria-hidden="true" /> 나가기
           </Link>
         </div>
       </header>
 
-      <main className="grid content-center justify-items-center gap-6 overflow-y-auto px-6 py-4">
+      <main className="relative grid content-center justify-items-center gap-6 overflow-y-auto px-6 py-4" onPointerMove={tilt} onPointerLeave={untilt}>
         <p className="rounded-pill bg-white/10 px-4 py-1 text-lg">
           {i + 1} / {steps.length} · {STEP_TITLE[step.kind]}
         </p>
-        {/* 단계가 바뀌면 투표·타이머를 새로 시작하도록 key 를 줍니다. */}
-        <StepBody key={i} step={step} />
+        {/* 단계가 바뀌면 말랑하게 튀어나오고(key), 투표·타이머도 새로 시작해요. */}
+        <div ref={card} className="tilt-3d w-full max-w-5xl">
+          <div key={i} className="squish-in grid justify-items-center rounded-[36px] bg-white/[0.07] px-6 py-8 shadow-[0_30px_60px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.15)]">
+            <StepBody step={step} />
+          </div>
+        </div>
+        {/* 바람귤: 단계가 바뀔 때마다 콩 하고 뛰어요(캐릭터 자리 그대로) */}
+        <span key={`m${i}`} className="boing pointer-events-none absolute bottom-2 right-4 hidden md:block" aria-hidden="true">
+          <Mascot size={120} mood={i === steps.length - 1 ? "wow" : "hi"} spin={false} />
+        </span>
       </main>
 
       <footer className="grid grid-cols-[auto_1fr_auto] items-center gap-4 px-5 py-4">
-        <button type="button" onClick={() => go(-1)} disabled={i === 0} className="rounded-pill border border-white/30 px-5 py-3 text-lg disabled:opacity-30">
-          ← 이전
+        <button type="button" onClick={() => go(-1)} disabled={i === 0} className="squishy flex h-14 items-center gap-1 rounded-full bg-white/15 px-6 text-lg font-bold disabled:opacity-30">
+          <ChevronLeft size={24} aria-hidden="true" /> 이전
         </button>
         <div className="flex justify-center gap-2" aria-hidden="true">
           {steps.map((s, n) => (
-            <span key={n} className={`h-2.5 rounded-full transition-all ${n === i ? "w-8 bg-white" : "w-2.5 bg-white/30"}`} />
+            <span key={n} className={`h-3 rounded-full transition-all duration-300 ${n === i ? "w-10 bg-[#ffd166]" : n < i ? "w-3 bg-white/70" : "w-3 bg-white/25"}`} />
           ))}
         </div>
-        <button type="button" onClick={() => go(1)} disabled={i === steps.length - 1} className="rounded-pill bg-white px-5 py-3 text-lg font-bold text-ink disabled:opacity-30">
-          다음 →
+        <button type="button" onClick={() => go(1)} disabled={i === steps.length - 1} className="squishy flex h-14 items-center gap-1 rounded-full bg-[#ff8a3d] px-7 text-lg font-bold text-white shadow-[0_6px_0_#c9500c] disabled:opacity-30">
+          다음 <ChevronRight size={24} aria-hidden="true" />
         </button>
       </footer>
     </div>

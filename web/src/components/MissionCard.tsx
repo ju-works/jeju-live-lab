@@ -2,11 +2,13 @@
 
 // 탐구 미션 카드 한 장. 학습 원칙(예측 → 관찰 → 놀람 → 이름 붙이기)대로, 정답과 이론 이름은
 // 아이가 먼저 예측을 고른 뒤에만 보여 줍니다. 예측은 이 화면 안에서만 쓰고 저장하지 않습니다.
-import { CircleCheck, Lightbulb, Tag } from "lucide-react";
+import { CircleCheck, CircleHelp, Lightbulb, Puzzle, Scale, Tag, ThumbsDown, ThumbsUp } from "lucide-react";
 import { InlineIcon } from "@/components/kid/KidUI";
 import { useState } from "react";
 import type { Lab, Mission } from "@/data/missions";
-import { markDone } from "@/lib/progress";
+import Mascot from "@/components/Mascot";
+import { useProgress } from "@/hooks/useProgress";
+import { markDone, pieces, PIECES } from "@/lib/progress";
 
 export const LAB_COLOR: Record<Lab, string> = {
   energy: "var(--color-energy)",
@@ -15,12 +17,23 @@ export const LAB_COLOR: Record<Lab, string> = {
   bio: "var(--color-land)",
 };
 
-const GUESSES = ["맞을 것 같아요", "잘 모르겠어요", "아닐 것 같아요"];
+const GUESSES = [
+  { label: "맞을 것 같아요", icon: ThumbsUp, color: "#2f9a57" },
+  { label: "잘 모르겠어요", icon: CircleHelp, color: "#e8a21a" },
+  { label: "아닐 것 같아요", icon: ThumbsDown, color: "#d64545" },
+];
 
 export default function MissionCard({ mission, answer, loading }: { mission: Mission; answer: string | null; loading: boolean }) {
   const [guess, setGuess] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const revealed = guess !== null;
+  const p = useProgress();
+  // 4~6세 · 1~2학년만 하는 도전: 큰 그림 단추 하나로(원터치). 3학년 이상이 섞이면 원리 · 수치 비교까지.
+  const young = mission.ages.every((a) => a === "유치원" || a === "1~2학년");
+  const pick = (g: string) => {
+    setGuess(g); // 기다림 없이 바로 결과
+    markDone("mission", mission.id); // 예측까지 하면 도장 + 제주 미래 조각(이 기기에만)
+  };
   const answerText = loading ? "불러오는 중이에요..." : (answer ?? (mission.answerFrom === "none" ? "직접 관찰해서 적어요" : "지금은 확인할 수 없어요"));
 
   return (
@@ -38,45 +51,82 @@ export default function MissionCard({ mission, answer, loading }: { mission: Mis
         {!revealed ? (
           <div className="grid gap-2 rounded-2xl bg-[#fff4e2] p-3">
             <p className="text-sm font-bold">1. 먼저 예측해요</p>
-            <input
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              maxLength={40}
-              placeholder="내 예측을 짧게 적어 봐요 (안 적어도 돼요)"
-              aria-label={`${mission.title} 내 예측`}
-              className="rounded-lg border border-line px-2.5 py-1.5 text-sm"
-            />
-            <div className="flex flex-wrap gap-1.5">
+            {!young && (
+              <input
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                maxLength={40}
+                placeholder="내 예측을 짧게 적어 봐요 (안 적어도 돼요)"
+                aria-label={`${mission.title} 내 예측`}
+                className="min-h-11 rounded-xl border border-line bg-white px-3 text-sm"
+              />
+            )}
+            <div className="grid grid-cols-3 gap-2">
               {GUESSES.map((g) => (
                 <button
-                  key={g}
+                  key={g.label}
                   type="button"
-                  onClick={() => {
-                    setGuess(g);
-                    markDone("mission", mission.id); // 예측까지 하면 도장(이 기기에만)
-                  }}
-                  className="rounded-full bg-white px-3 py-1 text-sm font-bold shadow-sm hover:bg-[#fff1e4]"
+                  onClick={() => pick(g.label)}
+                  aria-label={g.label}
+                  className={`squishy grid justify-items-center gap-1 rounded-2xl bg-white font-bold shadow-sm ${young ? "py-4 text-sm" : "py-2 text-xs"}`}
                 >
-                  {g}
+                  <g.icon size={young ? 40 : 24} style={{ color: g.color }} aria-hidden="true" />
+                  {g.label}
                 </button>
               ))}
             </div>
-            <p className="text-xs text-muted">예측을 고르면 오늘의 실제 데이터를 보여 줘요.</p>
+            {!young && <p className="text-xs text-muted">예측을 고르면 오늘의 실제 데이터를 바로 보여 줘요.</p>}
           </div>
         ) : (
           <>
+            <div className="pop-yes flex items-center gap-3 rounded-2xl bg-[#fff3e6] p-3">
+              <span className="boing">
+                <Mascot size={52} mood="wow" spin={false} />
+              </span>
+              <span className="grid gap-0.5">
+                <b className="text-sm">예측 완료! 오늘 제주가 알려 줄게.</b>
+                <span className="flex items-center gap-1 text-xs font-bold text-[#e8621a]">
+                  <Puzzle size={14} aria-hidden="true" /> 제주 미래 조각 {pieces(p)}/{PIECES}
+                </span>
+              </span>
+            </div>
             <p className="text-sm text-muted">
               내 예측: {guess}
               {note && ` · “${note}”`}
             </p>
-            <p className="text-sm text-muted"><InlineIcon icon={CircleCheck} size={16} />{mission.howToCheck}</p>
-            <div className="rounded-2xl bg-[#f2f7f9] p-3 text-sm">
-              <p className="font-mono text-[11px] tracking-wider text-muted">2. 확인 · 오늘의 실제 데이터</p>
-              <p className="font-bold">{answerText}</p>
-            </div>
-            <p className="text-sm">
-              <span className="text-muted"><InlineIcon icon={Tag} size={16} />3. 이름 붙이기 ·</span> <b>{mission.theory}</b>
-            </p>
+            {young ? (
+              <div className="rounded-2xl bg-[#f2f7f9] p-4 text-center">
+                <p className="text-xs text-muted">오늘 제주는</p>
+                <p className="text-2xl font-bold">{answerText}</p>
+              </div>
+            ) : (
+              // 고학년: 기준(원리)과 오늘 값을 나란히 놓고 비교
+              <div className="grid gap-2 sm:grid-cols-2">
+                <div className="rounded-2xl bg-[#f7f2ea] p-3 text-sm">
+                  <p className="text-xs font-bold text-muted">
+                    <InlineIcon icon={Scale} size={14} />
+                    기준(원리)
+                  </p>
+                  <p>{mission.howToCheck}</p>
+                </div>
+                <div className="rounded-2xl bg-[#f2f7f9] p-3 text-sm">
+                  <p className="text-xs font-bold text-muted">
+                    <InlineIcon icon={CircleCheck} size={14} />
+                    2. 오늘의 실제 데이터
+                  </p>
+                  <p className="text-lg font-bold">{answerText}</p>
+                </div>
+              </div>
+            )}
+            {!young && (
+              <p className="text-sm">
+                <span className="text-muted">
+                  <InlineIcon icon={Tag} size={16} />
+                  3. 이름 붙이기 ·
+                </span>{" "}
+                <b className="rounded bg-[#fff3e6] px-1.5">{mission.theory}</b>
+              </p>
+            )}
             <p className="text-sm">
               <InlineIcon icon={Lightbulb} size={16} />{mission.futureLink} <span className="text-muted">— {mission.career}</span>
             </p>
@@ -86,7 +136,7 @@ export default function MissionCard({ mission, answer, loading }: { mission: Mis
                 setGuess(null);
                 setNote("");
               }}
-              className="justify-self-start text-xs text-muted underline underline-offset-2"
+              className="min-h-11 justify-self-start text-sm text-muted underline underline-offset-2"
             >
               다시 예측하기
             </button>

@@ -3,7 +3,7 @@
 // 📓 나의 탐구 노트(데이터 일기, 핵심 혁신 4, 3~5학년). "기록 먼저" 구성:
 // 맨 위 나의 기록(이번 주 도장 달력 · 며칠째 · 바람 예측 맞힘) → 오늘 쓰기(한 카드씩 넘기기) → 옆에 일주일 그래프 · 규칙 찾기.
 // 기록은 이 기기에만 저장합니다(이름 · 위치 없음).
-import { CalendarDays, ChartColumn, List, NotebookPen, Pencil, Printer, Search, Target } from "lucide-react";
+import { CalendarDays, ChartColumn, List, NotebookPen, Pencil, Printer, Satellite, Search, Target, Wind } from "lucide-react";
 import { useEffect, useState } from "react";
 import ClassBox from "@/components/ClassBox";
 import DemoBanner from "@/components/DemoBanner";
@@ -33,7 +33,8 @@ import {
   type SkyKey,
 } from "@/lib/diary";
 import { num } from "@/lib/format";
-import { streakDays, weekDates } from "@/lib/progress";
+import { loadPlayLog, streakDays, weekDates, type PlayLog } from "@/lib/progress";
+import Link from "next/link";
 
 const CHARTS = VALUE_META.filter((m) => ["temp", "wind", "hallasan_temp", "moon_age"].includes(m.key));
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
@@ -123,6 +124,12 @@ function TodayForm({ initial, onSave, message }: { initial?: DiaryEntry; onSave:
 }
 
 export default function DiaryPage() {
+  const [plays, setPlays] = useState<PlayLog[]>([]);
+  useEffect(() => {
+    // 이 기기에만 있는 놀이 기록이라 화면이 뜬 뒤에 읽어요.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPlays(loadPlayLog());
+  }, []);
   const now = useNow();
   const data = now.status === "ready" ? now.data : null;
   const [list, setList] = useState<DiaryEntry[]>([]);
@@ -238,6 +245,28 @@ export default function DiaryPage() {
           </KidCard>
 
           <ClassBox today={todays} />
+          <KidCard className="grid gap-2">
+            <h2 className="text-lg font-bold">
+              <InlineIcon icon={Wind} />
+              놀이터에서 알아낸 것
+            </h2>
+            {plays.length === 0 ? (
+              <p className="text-sm font-light text-muted">
+                <Link href="/play/windmill" className="font-medium text-[#e8621a] underline-offset-2 hover:underline">풍차 돌리기</Link>나{" "}
+                <Link href="/play/iss" className="font-medium text-[#e8621a] underline-offset-2 hover:underline">우주 집 잡기</Link>를 하고 &lsquo;탐구 노트에 적기&rsquo;를 누르면 여기에 모여요.
+              </p>
+            ) : (
+              <ul className="grid gap-1.5">
+                {plays.slice(0, 6).map((l) => (
+                  <li key={`${l.date}-${l.game}`} className="flex items-center gap-2 rounded-xl bg-[#fff8ee] px-3 py-2 text-sm">
+                    <InlineIcon icon={l.game === "iss" ? Satellite : Wind} size={16} />
+                    <span className="text-xs text-muted">{l.date.slice(5).replace("-", "/")}</span>
+                    <b className="font-medium">{l.result}</b>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </KidCard>
         </div>
 
         <div className="grid content-start gap-4">

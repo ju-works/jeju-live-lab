@@ -11,7 +11,7 @@ import { useNow } from "@/hooks/useNow";
 import { num } from "@/lib/format";
 import { windFriend } from "@/lib/missions";
 import { breathLevel, breathName, breathToSpin } from "@/lib/play";
-import { markDone } from "@/lib/progress";
+import { logPlay, markDone } from "@/lib/progress";
 import { windToSpin } from "@/lib/scene";
 
 type Mic = "off" | "on" | "denied" | "unsupported";
@@ -28,6 +28,7 @@ export default function PlayPage() {
   const [level, setLevel] = useState(0);
   const [holding, setHolding] = useState(false);
   const [best, setBest] = useState(0);
+  const [saved, setSaved] = useState(false);
   const stop = useRef<() => void>(() => {});
 
   useEffect(() => () => stop.current(), []);
@@ -116,6 +117,18 @@ export default function PlayPage() {
           {mic === "denied" && <p className="text-xs text-muted">마이크를 쓸 수 없어요. 아래 단추를 눌러서 놀 수 있어요.</p>}
           {mic === "unsupported" && <p className="text-xs text-muted">이 브라우저는 마이크를 지원하지 않아요.</p>}
           {best > 0 && <p className="text-xs text-muted">오늘 가장 센 입김: {breathName(best)}</p>}
+          {best > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                logPlay("windmill", `내 입김 ${breathName(best)} · 제주 바람 ${num(wind, " m/s")}`);
+                setSaved(true);
+              }}
+              className="squishy min-h-11 justify-self-center rounded-full bg-[#ff8a3d] px-5 text-sm font-bold text-white"
+            >
+              {saved ? <span className="pop-yes inline-block">탐구 노트에 적었어요!</span> : "탐구 노트에 적기"}
+            </button>
+          )}
         </section>
 
         <section className="grid gap-2 rounded-card border border-line bg-surface p-4 text-center">

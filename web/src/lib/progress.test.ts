@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MISSIONS } from "@/data/missions";
-import { addStamp, emptyProgress, kstDate, missionOfDay, pieces, PIECES, stampCount, stampsInMonth, streakDays, weekDates } from "./progress";
+import { addStamp, emptyProgress, kstDate, missionOfDay, pieces, PIECES, stampCount, stampsInMonth, streakDays, upsertPlay, weekDates } from "./progress";
 
 describe("도장", () => {
   it("같은 것은 한 번만, 처음 날짜를 지켜요", () => {
@@ -35,4 +35,12 @@ describe("날짜", () => {
     expect(missionOfDay(new Date("2026-12-02T10:00:00Z"))).toBe(a);
     expect(missionOfDay(new Date("2026-12-03T03:00:00Z"))).not.toBe(a);
   });
+});
+
+it("놀이 기록: 같은 날 같은 놀이는 새 결과로 바꿔요", () => {
+  const a = upsertPlay([], { date: "2026-12-03", game: "iss", result: "1번" });
+  const b = upsertPlay(a, { date: "2026-12-03", game: "iss", result: "3번" });
+  const c = upsertPlay(b, { date: "2026-12-02", game: "windmill", result: "후~" });
+  expect(b).toEqual([{ date: "2026-12-03", game: "iss", result: "3번" }]);
+  expect(c.map((l) => l.game)).toEqual(["iss", "windmill"]);
 });

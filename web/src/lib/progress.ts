@@ -89,3 +89,35 @@ export function markDone(kind: StampKind, id: string, at = new Date()): Progress
   }
   return next;
 }
+
+// ── 놀이터 기록 → 나의 탐구 노트 ─────────────────────────────
+// 미니게임 결과를 한 줄씩 이 기기에만 적어 둡니다(이름 · 위치 없음, 서버로 보내지 않음).
+export type PlayGame = (typeof PLAY_IDS)[number];
+export type PlayLog = { date: string; game: PlayGame; result: string };
+export const PLAYLOG_KEY = "jejulivelab.playlog.v1";
+
+/** 같은 날 같은 놀이는 새 결과로 바꾸고, 최근 30줄만 남겨요(순수 함수). */
+export function upsertPlay(list: PlayLog[], entry: PlayLog): PlayLog[] {
+  const rest = list.filter((l) => !(l.date === entry.date && l.game === entry.game));
+  return [entry, ...rest].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30);
+}
+
+export function loadPlayLog(): PlayLog[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const v = JSON.parse(window.localStorage.getItem(PLAYLOG_KEY) ?? "[]");
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
+
+export function logPlay(game: PlayGame, result: string, at = new Date()): PlayLog[] {
+  const next = upsertPlay(loadPlayLog(), { date: kstDate(at), game, result });
+  try {
+    window.localStorage.setItem(PLAYLOG_KEY, JSON.stringify(next));
+  } catch {
+    /* 저장 못 해도 놀이는 그대로 */
+  }
+  return next;
+}

@@ -10,7 +10,7 @@ import { useNow } from "@/hooks/useNow";
 import { useTle } from "@/hooks/useTle";
 import { domeXY, findPasses, fists, kstClock, kstDay, passPath, satrecOf, skyPoint, type Pass, type SkyPoint } from "@/lib/passes";
 import { compassName } from "@/lib/scene";
-import { markDone } from "@/lib/progress";
+import { logPlay, markDone } from "@/lib/progress";
 
 const R = 130;
 
@@ -106,6 +106,7 @@ export default function IssGamePage() {
   const [practice, setPractice] = useState<{ startedAt: number; path: SkyPoint[] } | null>(null);
   const practicePath = practice?.path ?? [];
   const [caught, setCaught] = useState(0);
+  const [saved, setSaved] = useState(false);
   const [flash, setFlash] = useState(false);
   const practiceIndex = practice ? Math.floor(((tick - practice.startedAt) / 20000) * practicePath.length) : -1;
   const practiceDot = practice && practiceIndex < practicePath.length ? practicePath[Math.max(0, practiceIndex)] : null;
@@ -187,7 +188,21 @@ export default function IssGamePage() {
                 </button>
               )}
             </div>
-            {caught > 0 && <p className="text-center text-sm">오늘 잡은 우주 집: {caught}번</p>}
+            {caught > 0 && (
+              <div className="grid justify-items-center gap-2">
+                <p className="pop-yes text-center text-lg font-bold">오늘 잡은 우주 집: {caught}번</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    logPlay("iss", `우주 집 ${caught}번 잡기${practice ? " (연습)" : ""}`);
+                    setSaved(true);
+                  }}
+                  className="squishy min-h-11 rounded-full bg-[#ff8a3d] px-5 text-sm font-bold text-white"
+                >
+                  {saved ? "탐구 노트에 적었어요!" : "탐구 노트에 적기"}
+                </button>
+              </div>
+            )}
             <p className="text-center text-xs opacity-70">하늘 지도: 가운데가 머리 위, 가장자리가 지평선, 위쪽이 북쪽이에요. 노란 점선은 지나가는 길이에요.</p>
           </section>
 
