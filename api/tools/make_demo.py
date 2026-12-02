@@ -61,6 +61,9 @@ def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"저장: {OUT}")
+    tle_out = OUT.parent / "iss_tle.json"
+    tle_out.write_text(json.dumps(iss.parse_tle(load("iss_tle.json")), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"저장: {tle_out}")
 
 
 if __name__ == "__main__":

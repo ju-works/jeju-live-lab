@@ -68,3 +68,25 @@ def test_status_never_returns_key(monkeypatch):
     body = TestClient(main.app).get("/status").json()
     assert "SECRET123" not in str(body)
     assert body["data_go_kr_key"] is True
+
+
+def test_tle_route_falls_back_to_last_value(monkeypatch):
+    from routers import space
+
+    monkeypatch.setitem(space._cache, "value", {"line1": "1 25544U", "line2": "2 25544"})
+    monkeypatch.setitem(space._cache, "at", 0.0)  # 오래된 값
+
+    def broken(http):
+        raise RuntimeError("down")
+
+    monkeypatch.setattr(space.iss, "fetch_tle", broken)
+    body = TestClient(main.app).get("/space/tle").json()
+    assert body["line1"] == "1 25544U"
+
+
+def test_tle_route_502_without_any_value(monkeypatch):
+    from routers import space
+
+    monkeypatch.setitem(space._cache, "value", None)
+    monkeypatch.setattr(space.iss, "fetch_tle", lambda http: (_ for _ in ()).throw(RuntimeError("down")))
+    assert TestClient(main.app).get("/space/tle").status_code == 502

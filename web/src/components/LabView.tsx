@@ -48,6 +48,21 @@ export default function LabView({ lab }: { lab: Lab }) {
 
       <DemoBanner data={data} />
 
+      {(lab === "space" || lab === "energy") && (
+        <Link
+          href={lab === "space" ? "/play/iss" : "/play/windmill"}
+          className="flex items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 hover:shadow-md"
+        >
+          <span>
+            <b>{lab === "space" ? "🛰️ 우주 집 잡기" : "🌬️ 후~ 불어서 풍차 돌리기"}</b>
+            <span className="block text-sm text-muted">
+              {lab === "space" ? "오늘 밤 우주 집이 제주 하늘을 지나가는 시각을 알아보고 잡아 봐요." : "내 입김 풍차와 오늘 제주 바람 풍차를 비교해요."}
+            </span>
+          </span>
+          <span className="font-bold" style={{ color: info.color }}>놀이 →</span>
+        </Link>
+      )}
+
       <section aria-labelledby="gauges-title" className="grid gap-2">
         <h2 id="gauges-title" className="font-bold">지금 값</h2>
         <ul className="grid gap-3 sm:grid-cols-3">

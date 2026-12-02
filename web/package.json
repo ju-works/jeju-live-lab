@@ -15,6 +15,7 @@
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "satellite.js": "6.0.2",
     "suncalc": "^1.9.0",
     "three": "^0.187.0"
   },

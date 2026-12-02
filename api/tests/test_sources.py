@@ -100,3 +100,15 @@ def test_parse_ultra_fcst_picks_current_hour_sky():
 def test_fcst_base_time():
     assert kma.fcst_base_time(datetime(2026, 12, 1, 10, 44)) == ("20261201", "0930")
     assert kma.fcst_base_time(datetime(2026, 12, 1, 10, 45)) == ("20261201", "1030")
+
+
+def test_parse_tle():
+    result = iss.parse_tle(load("iss_tle.json"))
+    assert result["line1"].startswith("1 25544U")
+    assert result["line2"].startswith("2 25544")
+    assert result["epoch"].startswith("2026-11-29")
+
+
+def test_parse_tle_rejects_other_satellite():
+    with pytest.raises(ValueError):
+        iss.parse_tle({"line1": "1 99999U", "line2": "2 99999", "tle_timestamp": 0})

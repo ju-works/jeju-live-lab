@@ -1,0 +1,243 @@
+"use client";
+
+// 놀이: 우주 집 잡기. 궤도 요소(TLE)로 제주시 하늘에서 우주정거장이 지나가는 시각을 계산하고,
+// 하늘 지도(가운데가 머리 위, 가장자리가 지평선)에 지금 위치와 지나가는 길을 그립니다.
+// "연습"은 다음 통과를 빨리 감아 보여 주는 놀이이고, 화면에 연습이라고 적습니다.
+import { useEffect, useMemo, useState } from "react";
+import { useNow } from "@/hooks/useNow";
+import { useTle } from "@/hooks/useTle";
+import { domeXY, findPasses, fists, kstClock, kstDay, passPath, satrecOf, skyPoint, type Pass, type SkyPoint } from "@/lib/passes";
+import { compassName } from "@/lib/scene";
+
+const R = 130;
+
+function minutesUntil(at: Date, now: Date): string {
+  const m = Math.round((at.getTime() - now.getTime()) / 60000);
+  if (m <= 0) return "지금!";
+  if (m < 60) return `${m}분 뒤`;
+  const h = Math.floor(m / 60);
+  return `${h}시간 ${m % 60}분 뒤`;
+}
+
+function SkyDome({ path, dot, dotLabel, onCatch, caught }: { path: SkyPoint[]; dot: SkyPoint | null; dotLabel: string; onCatch?: () => void; caught: boolean }) {
+  const pos = dot && dot.elevation > 0 ? domeXY(dot.elevation, dot.azimuth, R) : null;
+  return (
+    <svg viewBox={`${-R - 24} ${-R - 24} ${2 * R + 48} ${2 * R + 48}`} className="mx-auto w-full max-w-sm" role="img" aria-label={`제주시 하늘 지도. ${dotLabel}`}>
+      <defs>
+        <radialGradient id="night" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#1d2b5c" />
+          <stop offset="100%" stopColor="#0b1026" />
+        </radialGradient>
+      </defs>
+      <circle r={R} fill="url(#night)" />
+      {[30, 60].map((e) => (
+        <circle key={e} r={((90 - e) / 90) * R} fill="none" stroke="#ffffff22" strokeDasharray="3 4" />
+      ))}
+      <line x1={-R} y1={0} x2={R} y2={0} stroke="#ffffff14" />
+      <line x1={0} y1={-R} x2={0} y2={R} stroke="#ffffff14" />
+      {[
+        ["북", 0, -R - 12],
+        ["동", R + 12, 0],
+        ["남", 0, R + 12],
+        ["서", -R - 12, 0],
+      ].map(([t, x, y]) => (
+        <text key={t as string} x={x as number} y={y as number} textAnchor="middle" dominantBaseline="middle" fontSize="13" fill="currentColor" fontWeight="bold">
+          {t}
+        </text>
+      ))}
+      <text x={0} y={4} textAnchor="middle" fontSize="9" fill="#ffffff66">머리 위</text>
+      {path.length > 1 && (
+        <polyline
+          points={path.filter((p) => p.elevation > 0).map((p) => { const q = domeXY(p.elevation, p.azimuth, R); return `${q.x},${q.y}`; }).join(" ")}
+          fill="none"
+          stroke="#ffd166"
+          strokeWidth="2"
+          strokeDasharray="5 5"
+          opacity="0.8"
+        />
+      )}
+      {pos && (
+        <g transform={`translate(${pos.x} ${pos.y})`}>
+          <circle r="16" fill={caught ? "#7bd88f55" : "#ffffff22"} />
+          <circle r="6" fill={dot?.sunlit ? "#ffffff" : "#8892b0"} />
+          {onCatch && (
+            <circle r="22" fill="transparent" className="cursor-pointer" onClick={onCatch} role="button" aria-label="우주 집 잡기" tabIndex={0} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onCatch()} />
+          )}
+        </g>
+      )}
+    </svg>
+  );
+}
+
+export default function IssGamePage() {
+  const tleState = useTle();
+  const now = useNow();
+  const weather = now.status === "ready" ? now.data : null;
+  const tle = tleState.status === "ready" ? tleState.tle : null;
+  const demo = tleState.status === "ready" && tleState.demo;
+
+  // 데모일 때는 데모 데이터의 시각(2026-12-01 10:00)에서 시계를 시작해, 궤도 요소와 같은 날로 계산합니다.
+  const [startedAt] = useState(() => Date.now());
+  const [tick, setTick] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setTick(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const demoBase = weather?.demo ? new Date(weather.updated_at).getTime() : new Date("2026-12-01T10:00:00+09:00").getTime();
+  const clock = useMemo(() => new Date(demo ? demoBase + (tick - startedAt) : tick), [demo, demoBase, tick, startedAt]);
+
+  const satrec = useMemo(() => (tle ? satrecOf(tle) : null), [tle]);
+  const here = satrec ? skyPoint(satrec, clock) : null;
+
+  // 통과 목록은 10분마다 다시 계산(시계가 1초마다 바뀌어도 매번 계산하지 않게).
+  const slot = Math.floor(clock.getTime() / 600000);
+  const passes = useMemo(() => (tle ? findPasses(tle, new Date(slot * 600000 - 15 * 60000), 48).filter((p) => p.maxElevation >= 10) : []), [tle, slot]);
+  const upcoming = passes.filter((p) => p.end.getTime() > clock.getTime());
+  const nextVisible = upcoming.find((p) => p.visible) ?? null;
+
+  // 연습(빨리 감기): 다음 보이는 통과(없으면 다음 통과)를 약 20초에 보여 줍니다.
+  const practicePass: Pass | null = nextVisible ?? upcoming[0] ?? null;
+  const [practice, setPractice] = useState<{ startedAt: number; path: SkyPoint[] } | null>(null);
+  const practicePath = practice?.path ?? [];
+  const [caught, setCaught] = useState(0);
+  const [flash, setFlash] = useState(false);
+  const practiceIndex = practice ? Math.floor(((tick - practice.startedAt) / 20000) * practicePath.length) : -1;
+  const practiceDot = practice && practiceIndex < practicePath.length ? practicePath[Math.max(0, practiceIndex)] : null;
+  useEffect(() => {
+    if (practice && practiceIndex >= practicePath.length) {
+      const t = setTimeout(() => setPractice(null), 0);
+      return () => clearTimeout(t);
+    }
+  }, [practice, practiceIndex, practicePath.length]);
+
+  const liveAbove = here != null && here.elevation > 0;
+  const catchIt = () => {
+    setCaught((c) => c + 1);
+    setFlash(true);
+    setTimeout(() => setFlash(false), 900);
+  };
+  const dot = practice ? practiceDot : here;
+  const cloudy = weather?.layers.coast?.sky_code === 4;
+
+  return (
+    <main className="mx-auto grid max-w-5xl gap-4 px-4 py-5">
+      <header>
+        <h1 className="text-2xl font-bold">🛰️ 우주 집 잡기</h1>
+        <p className="text-sm text-muted">유치원 ~ 5학년 · 5분 · 사람이 사는 우주 집(국제우주정거장)이 제주 하늘을 지나가는 시각을 알아봐요.</p>
+      </header>
+      {demo && (
+        <p role="status" className="rounded-card border border-energy/40 bg-energy/10 px-3 py-2 text-sm">
+          <b>데모 화면이에요.</b> 서버에 닿지 못해서 2026-12-01 에 실제로 받은 궤도 자료로, 그날 시각({kstDay(clock)} {kstClock(clock)})을 기준으로 계산하고 있어요.
+        </p>
+      )}
+
+      {tleState.status === "loading" && <p className="text-sm text-muted">궤도 자료를 불러오는 중이에요...</p>}
+      {tleState.status === "error" && <p className="text-sm text-muted">궤도 자료를 받지 못했어요.</p>}
+
+      {tle && (
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <section className="grid content-start gap-3 rounded-card bg-basalt p-4 text-white">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-bold">{practice ? "연습 · 빨리 감기" : "지금 제주시 하늘"}</h2>
+              <p className="font-mono text-sm opacity-80">
+                {practice && practiceDot ? `${kstClock(practiceDot.at)} (연습)` : `${kstClock(clock)}`}
+              </p>
+            </div>
+            <SkyDome
+              path={practice ? practicePath : []}
+              dot={dot}
+              dotLabel={dot && dot.elevation > 0 ? `우주 집이 ${compassName(dot.azimuth)}쪽 하늘 ${Math.round(dot.elevation)}도에 있어요` : "우주 집은 지평선 아래에 있어요"}
+              onCatch={catchIt}
+              caught={flash}
+            />
+            <p className="text-center text-lg font-bold" aria-live="polite">
+              {flash
+                ? "잡았다! 🎉"
+                : practice
+                  ? "움직이는 점을 눌러서 우주 집을 잡아요!"
+                  : liveAbove
+                    ? `지금 ${compassName(here.azimuth)}쪽 하늘에 있어요! ${here.sunlit ? "" : "(지구 그림자 속이라 안 보여요)"}`
+                    : "지금은 지평선 아래에 있어요"}
+            </p>
+            {!practice && here && !liveAbove && (
+              <p className="text-center text-sm opacity-80">
+                지구 반대편 쪽, 높이 약 {Math.round(here.altitudeKm)}km를 날고 있어요.
+              </p>
+            )}
+            <div className="flex flex-wrap justify-center gap-2">
+              {practice ? (
+                <button type="button" onClick={() => setPractice(null)} className="rounded-pill border border-white/40 px-4 py-2 text-sm">
+                  연습 그만하기
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => tle && practicePass && setPractice({ startedAt: tick, path: passPath(tle, practicePass) })}
+                  disabled={!practicePass}
+                  className="rounded-pill bg-white px-4 py-2 text-sm font-bold text-ink disabled:opacity-50"
+                >
+                  ▶ 다음 통과 빨리 감기로 연습하기
+                </button>
+              )}
+            </div>
+            {caught > 0 && <p className="text-center text-sm">오늘 잡은 우주 집: {"🛰️".repeat(Math.min(caught, 10))} {caught}번</p>}
+            <p className="text-center text-xs opacity-70">하늘 지도: 가운데가 머리 위, 가장자리가 지평선, 위쪽이 북쪽이에요. 노란 점선은 지나가는 길이에요.</p>
+          </section>
+
+          <section className="grid content-start gap-3">
+            <div className="rounded-card border border-line bg-surface p-4">
+              <h2 className="font-bold">다음에 맨눈으로 볼 수 있는 때</h2>
+              {nextVisible ? (
+                <div className="grid gap-1 pt-1">
+                  <p className="text-3xl font-bold text-space">
+                    {kstDay(nextVisible.start)} {kstClock(nextVisible.start)}
+                  </p>
+                  <p className="text-sm text-muted">{minutesUntil(nextVisible.start, clock)}</p>
+                  <p>
+                    <b>{nextVisible.startDir}</b>쪽에서 나타나 → <b>{nextVisible.endDir}</b>쪽으로 가요. 가장 높을 때는 팔을 쭉 뻗고 주먹 <b>{fists(nextVisible.maxElevation)}개</b> 높이(약 {Math.round(nextVisible.maxElevation)}도), 약 {nextVisible.visibleMinutes}분 동안 보여요.
+                  </p>
+                  {cloudy && <p className="text-sm text-muted">지금 하늘이 흐려서 구름에 가려 안 보일 수도 있어요.</p>}
+                </div>
+              ) : (
+                <p className="pt-1 text-sm text-muted">앞으로 이틀 동안은 제주 하늘이 어두울 때 높이 지나가는 때가 없어요. 낮에 지나가는 우주 집은 너무 밝은 하늘 때문에 안 보여요.</p>
+              )}
+            </div>
+
+            <div className="rounded-card border border-line bg-surface p-4">
+              <h2 className="font-bold">앞으로 이틀 동안 지나가는 때 (10도보다 높이)</h2>
+              <p className="text-xs text-muted">&ldquo;안 보여요&rdquo;는 하늘이 밝은 낮·초저녁이거나, 우주 집이 지구 그림자 속에 있을 때예요.</p>
+              <ul className="grid gap-1 pt-2 text-sm">
+                {upcoming.slice(0, 8).map((p) => (
+                  <li key={p.start.toISOString()} className={`flex flex-wrap items-baseline justify-between gap-2 rounded-lg px-2 py-1 ${p.visible ? "bg-space/10 font-bold" : ""}`}>
+                    <span className="font-mono tabular-nums">
+                      {kstDay(p.start)} {kstClock(p.start)}~{kstClock(p.end)}
+                    </span>
+                    <span>
+                      {p.startDir} → {p.endDir} · 최고 {Math.round(p.maxElevation)}°
+                    </span>
+                    <span className={p.visible ? "text-space" : "text-muted"}>{p.visible ? "✨ 볼 수 있어요" : "안 보여요"}</span>
+                  </li>
+                ))}
+                {upcoming.length === 0 && <li className="text-muted">계산된 통과가 없어요.</li>}
+              </ul>
+            </div>
+
+            <div className="rounded-card border border-line bg-surface p-4 text-sm">
+              <h2 className="font-bold">우주 집은 이렇게 보여요</h2>
+              <ul className="list-disc pl-5">
+                <li>밝은 별 하나가 깜빡이지 않고 몇 분 동안 하늘을 천천히 가로질러요.</li>
+                <li>비행기는 빨갛고 하얀 불빛이 깜빡여요. 깜빡이지 않으면 우주 집일 수 있어요!</li>
+                <li>스스로 빛나는 게 아니라 햇빛을 받아 반짝여요. 그래서 하늘은 어둡고 우주 집에는 햇빛이 닿는 저녁·새벽에 보여요.</li>
+              </ul>
+            </div>
+
+            <p className="text-xs text-muted">
+              궤도 자료: {tle.source ?? "Where the ISS at"}{tle.epoch ? ` · 기준 시각 ${tle.epoch.slice(0, 16).replace("T", " ")} (세계 표준시)` : ""}. 궤도 계산: satellite.js(SGP4). 보는 곳: 제주시.
+              궤도 자료가 며칠 지나면 시각이 몇 분 어긋날 수 있어요. &ldquo;볼 수 있어요&rdquo;는 하늘이 어둡고(해가 지평선 아래 6도보다 낮음) 우주 집이 햇빛을 받으며 10도보다 높이 뜰 때예요. 구름은 계산하지 않아요.
+            </p>
+          </section>
+        </div>
+      )}
+    </main>
+  );
+}

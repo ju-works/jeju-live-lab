@@ -359,7 +359,21 @@ MVP에 먼저 필요한 것 ★
 - 데모 모드: `api/tools/make_demo.py` 가 tests/fixtures 의 2026-12-01 실제 응답을 서버 parse 함수로 읽어 `web/public/demo/now.json` 저장. 제주시 칸만 실황 응답이 저장돼 있지 않아 같은 날 초단기예보 10시 값을 쓰고 출처에 그렇게 적음
   - 웹은 서버에 닿지 못하면 데모를 보여 주고 모든 화면에 "데모 화면이에요" 띠. `NEXT_PUBLIC_DEMO=1` 이면 처음부터 데모(서버 없이 Vercel 시연용)
 - 확인 ✅: vitest 51개 · 타입 · lint · build, 브라우저(1280 · 375 폭)에서 모든 새 화면 데모 띠·가로 넘침 없음·콘솔 오류 없음. 마이크 놀이는 헤드리스 브라우저라 실제 입김으로는 확인 못 함 ⏳ (맥북에서 확인)
-- 다음 할 일 후보: 우주 집 잡기(satellite.js + CelesTrak 로 오늘 밤 통과 시각), 3D 위 데이터 겹 바꾸기·시간 이동, 데이터 일기, 학급 코드(서버 저장 필요), Gemini 다듬기, Vercel 배포(먼저 NEXT_PUBLIC_DEMO=1 로 웹만)
+- 다음 할 일 후보: ~~우주 집 잡기~~(완료), 3D 위 데이터 겹 바꾸기·시간 이동, 데이터 일기, 학급 코드(서버 저장 필요), Gemini 다듬기, Vercel 배포(먼저 NEXT_PUBLIC_DEMO=1 로 웹만)
+
+### 2026-12-01 — 우주 집 잡기 (/play/iss) (클라우드 세션, patch 로 전달)
+- 서버: `GET /space/tle` — ISS 궤도 요소(TLE, 두 줄짜리 궤도 숫자)를 **Where the ISS at** `/v1/satellites/25544/tles` 에서 받아 6시간 저장, 실패하면 마지막 값. 키 없음
+  - CelesTrak 은 클라우드 세션에서 연결이 계속 끊겨(connection reset) 이미 쓰던 Where the ISS at 의 TLE 주소를 씀. 실제 응답 `api/tests/fixtures/iss_tle.json`(기준 시각 2026-11-29 21:51 UTC)
+  - 테스트 22개 ✅ (TLE 읽기, 다른 위성 거부, 실패 시 마지막 값, 값 없으면 502)
+- 웹 계산 `web/src/lib/passes.ts`: **satellite.js 6.0.2 로 고정** — 7.x 는 wasm·node:worker_threads 를 끌어와 Turbopack 빌드가 멈추고 webpack 은 실패함(직접 확인). 6.0.2 는 순수 JS
+  - 보는 곳 제주시(33.4996, 126.5312). 지평선 위 = 통과, "볼 수 있어요" = 해 고도 -6° 아래 + 우주정거장이 햇빛 받음(지구 원기둥 그림자로 어림) + 10° 이상
+  - 검증 ✅: 같은 날 실제로 받은 ISS 위치 2개와 계산 위치가 위도·경도 0.5° · 높이 5km 안으로 맞음, 실제 daylight 값과 햇빛 여부 일치
+  - 계산 결과(2026-12-01): 보이는 통과 18:57~19:08(북서 → 남남동, 최고 42°), 12-02 18:09~18:20(최고 86°)
+- 화면: 하늘 지도(가운데 머리 위, 위쪽 북), 지금 위치(1초마다), 다음에 맨눈으로 볼 때(주먹 n개 높이 · 몇 분), 이틀 동안 통과 목록, "연습 · 빨리 감기"(다음 통과를 20초에, 점을 눌러 잡기), 흐리면 안내, 보는 법(깜빡이지 않는 밝은 별)
+  - 데모: `public/demo/iss_tle.json`(make_demo.py 가 함께 만듦), 데모 시각 2026-12-01 10:00 부터 시계가 흐름
+- `/play` 는 놀이 고르기 화면, 풍차는 `/play/windmill` 로 옮김. 에너지·우주 연구소 화면에 놀이 바로가기
+- 클라우드 환경(Default) 네트워크에 celestrak.org · api.wheretheiss.at 허용 추가함(사용자 승인)
+- 확인 ✅: vitest 58 · lint · 타입 · build, 브라우저(실제 서버 · 데모 모두, 1280 · 375 폭)에서 연습 모드 잡기 동작, 콘솔 오류 없음
 
 ## 13. 다른 컴퓨터(맥북)에서 처음 시작하기
 학교 PC 에서만 있던 것: `api/.env`(키), `api/.venv`, `web/node_modules`, `web/.env.local`, `C:\work\jeju\.claude\launch.json`. 이것들은 GitHub 에 없으니 새로 만듭니다.
@@ -373,14 +387,14 @@ cd api
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
 cp .env.example .env        # 그리고 .env 에 DATA_GO_KR_KEY(공공데이터포털 Decoding 키) · GEMINI_API_KEY 를 직접 넣기 (채팅에 붙이지 않기)
-.venv/bin/python -m pytest  # 18개 통과 확인
+.venv/bin/python -m pytest  # 22개 통과 확인
 .venv/bin/uvicorn main:app --reload --port 8100
 
 # 웹 (새 터미널)
 cd web
 npm install
 echo "NEXT_PUBLIC_API_URL=http://localhost:8100" > .env.local
-npx vitest run              # 51개 통과 확인
+npx vitest run              # 58개 통과 확인
 npm run dev -- -p 3100      # http://localhost:3100
 ```
 - 맥에서는 `.venv/Scripts/...` 대신 `.venv/bin/...`
