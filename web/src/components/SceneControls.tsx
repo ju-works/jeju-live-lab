@@ -103,7 +103,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
         >
           지금
         </button>
-        <span className="font-mono text-base">{at ? kstHHMM(at) : "지금"}</span>
+        {at && <span className="font-mono text-base">{kstHHMM(at)}</span>}
       </div>
       <label className="grid gap-1">
         <span className="sr-only">시각 고르기 (오늘 0시 ~ 24시)</span>

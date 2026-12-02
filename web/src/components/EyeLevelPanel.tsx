@@ -63,7 +63,7 @@ export default function EyeLevelPanel({
       .then((r) => {
         if (!alive) return;
         setPolished({ key: polishKey, mode: r.mode, texts: Object.fromEntries(r.items.filter((i) => i.polished).map((i) => [i.id, i.text])) });
-        setAiNote(r.mode === "ai" ? "" : "AI를 쓸 수 없어서(키 없음 · 검사 통과 못 함) 검토한 문장 그대로 보여 줘요.");
+        setAiNote(r.mode === "ai" ? "" : `AI를 쓸 수 없어서 검토한 문장 그대로 보여 줘요. (${r.reason || "이유 모름"})`);
       })
       .catch((e) => alive && setAiNote(e instanceof Error ? e.message : String(e)));
     return () => {
@@ -148,6 +148,7 @@ export default function EyeLevelPanel({
             ✨ AI(Gemini)로 말투 다듬기
           </label>
           <span className="text-xs text-muted">사실·숫자는 바꾸지 않고 말투만. 서버가 검사해서 통과한 문장만 바뀌어요.</span>
+          {useAi && !aiNote && polished?.key !== polishKey && <span role="status" className="text-xs text-muted">AI가 다듬는 중… (30초쯤 걸릴 수 있어요)</span>}
           {useAi && aiNote && <span role="status" className="text-xs">{aiNote}</span>}
         </div>
       )}

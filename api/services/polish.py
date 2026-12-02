@@ -13,6 +13,7 @@ AI 는 그 문장의 말투만 그 나이에 맞게 다듬습니다. 서버는 A
 
 import hashlib
 import json
+import logging
 import re
 from collections import OrderedDict
 
@@ -25,6 +26,7 @@ AGE_GUIDE = {
 MAX_CARDS = 12
 MAX_TEXT = 300
 BANNED = ("명소", "포구", "가 볼 곳", "구매", "사세요", "할인", "광고", "http", "www.", "위험하니 나가지", "확실히 안전")
+log = logging.getLogger("uvicorn.error")  # 서버 창에 보이게
 NUM = re.compile(r"\d+(?:\.\d+)?")
 
 PROMPT = """너는 제주 어린이 과학 웹앱의 말투 다듬기 도우미야.
@@ -83,11 +85,19 @@ def gemini_call(api_key: str, model: str):
         from google import genai
         from google.genai import types
 
-        client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=20_000))
+        # 2026-12-02 실제 PC 에서 20초 제한이면 504 DEADLINE_EXCEEDED 가 났음 → 생각은 짧게(LOW), 제한 45초, 다시 시도 안 함
+        client = genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(timeout=45_000, retry_options=types.HttpRetryOptions(attempts=1)),
+        )
         response = client.models.generate_content(
             model=model,
             contents=prompt,
-            config=types.GenerateContentConfig(temperature=0.4, response_mime_type="application/json"),
+            config=types.GenerateContentConfig(
+                temperature=0.4,
+                response_mime_type="application/json",
+                thinking_config=types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW),
+            ),
         )
         return response.text or ""
 
@@ -107,23 +117,29 @@ def polish(age: str, items: list[dict], call=None) -> dict:
         if cid and text:
             cards[cid] = text
 
-    def result(polished: dict[str, str], mode: str) -> dict:
+    def result(polished: dict[str, str], mode: str, reason: str = "") -> dict:
         return {
             "mode": mode,
+            "reason": reason,  # rule 일 때 왜 AI 를 못 썼는지(화면에 짧게 보여 줌)
             "items": [{"id": cid, "text": polished.get(cid, text), "polished": cid in polished} for cid, text in cards.items()],
         }
 
-    if not call or not cards:
-        return result({}, "rule")
+    if not call:
+        return result({}, "rule", "키가 없어요")
+    if not cards:
+        return result({}, "rule", "다듬을 문장이 없어요")
     key = hashlib.sha256(json.dumps([age, cards], ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     if key in _cache:
         return _cache[key]
     prompt = PROMPT.format(age=AGE_GUIDE[age], cards=json.dumps([{"id": k, "text": v} for k, v in cards.items()], ensure_ascii=False))
     try:
         polished = parse_reply(call(prompt), cards)
-    except Exception:  # 시간 초과 · 키 오류 · 한도 초과 등 → 문장 사전으로
-        return result({}, "rule")
-    value = result(polished, "ai" if polished else "rule")
+    except Exception as error:  # 시간 초과 · 키 오류 · 한도 초과 등 → 문장 사전으로 (키 값은 찍지 않음)
+        log.warning("Gemini 다듬기 실패: %s: %s", type(error).__name__, str(error)[:200])
+        return result({}, "rule", f"Gemini 오류 ({type(error).__name__})")
+    if not polished:
+        log.warning("Gemini 다듬기: 검사를 통과한 문장이 없어요(카드 %d장)", len(cards))
+    value = result(polished, "ai" if polished else "rule", "" if polished else "다듬은 문장이 검사를 통과하지 못했어요")
     _cache[key] = value
     while len(_cache) > 200:
         _cache.popitem(last=False)

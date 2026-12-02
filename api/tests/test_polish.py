@@ -19,7 +19,7 @@ def reply(items):
 
 def test_no_key_returns_reviewed_sentences():
     out = polish.polish("g34", CARDS, None)
-    assert out["mode"] == "rule"
+    assert out["mode"] == "rule" and out["reason"] == "키가 없어요"
     assert [i["text"] for i in out["items"]] == [c["text"] for c in CARDS]
     assert not any(i["polished"] for i in out["items"])
 
@@ -50,7 +50,8 @@ def test_errors_fall_back():
     def boom(prompt):
         raise TimeoutError("느림")
 
-    assert polish.polish("k", CARDS, boom)["mode"] == "rule"
+    out = polish.polish("k", CARDS, boom)
+    assert out["mode"] == "rule" and "TimeoutError" in out["reason"]
 
 
 def test_route_without_key():
