@@ -434,5 +434,109 @@ def main():
     print(f"{len(ART)}장 저장: {OUT}")
 
 
+
+# ── 제주 자연 도감 12장 그림 (web/public/jeju/<장 id>.svg) ─────────────
+OUT_JEJU = ROOT / "web" / "public" / "jeju"
+
+
+def basalt(cx, cy, w=60, h=40):
+    holes = "".join(f'<ellipse cx="{cx + dx:.1f}" cy="{cy + dy:.1f}" rx="{r:.1f}" ry="{r*0.8:.1f}" fill="#2a2a30"/>'
+                    for dx, dy, r in [(-14, -6, 4), (6, -10, 3), (16, 4, 4.5), (-4, 8, 3.4), (-20, 6, 2.6), (10, 12, 2.4)])
+    return (f'<path d="M{cx-w/2} {cy+4} q2 {-h*0.55} {w*0.3} {-h*0.6} q{w*0.25} {-h*0.12} {w*0.45} {h*0.05} q{w*0.2} {h*0.25} {w*0.05} {h*0.55} q{-w*0.4} {h*0.25} {-w*0.8} {h*0.05} Z" fill="#5b5b66" {L}/>'
+            f'{holes}<path d="M{cx-w*0.3:.1f} {cy-h*0.35:.1f} q{w*0.15:.1f} {-h*0.1:.1f} {w*0.3:.1f} {-h*0.05:.1f}" fill="none" stroke="#9a9aa8" stroke-width="2.2" stroke-linecap="round"/>')
+
+
+def stone_wall(x, ground, n=7):
+    out = ""
+    for row in range(3):
+        for k in range(n - row):
+            sx, sy = x + k * 20 + row * 10, ground - 12 - row * 15
+            out += f'<path d="M{sx} {sy} q2 -10 10 -10 q9 1 10 9 q-1 8 -10 8 q-9 0 -10 -7 Z" fill="{["#55555f", "#64646e", "#4b4b55"][(k + row) % 3]}" {LT}/>'
+            out += f'<circle cx="{sx + 7}" cy="{sy - 3}" r="1.4" fill="#2a2a30"/>'
+    return out
+
+
+def tewak(cx, cy, r=13):
+    """해녀의 주황색 테왁(물에 뜨는 공)과 망사리."""
+    return (f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#ff9a3d" {L}/><path d="M{cx-r*0.5} {cy-r*0.4} q{r*0.3} {-r*0.3} {r*0.6} {-r*0.25}" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>'
+            f'<path d="M{cx-r*0.8} {cy+r*0.7} q{r*0.8} {r*1.8} {r*1.6} 0" fill="#d8f3f8" opacity="0.7" {LT}/>')
+
+
+def goggles(x, y):
+    return (f'<path d="M{x-30} {y} q30 -6 60 0" fill="none" stroke="#3b2b24" stroke-width="4" stroke-linecap="round"/>'
+            f'<circle cx="{x-12}" cy="{y}" r="9" fill="#bfe9ff" fill-opacity="0.8" {L}/><circle cx="{x+12}" cy="{y}" r="9" fill="#bfe9ff" fill-opacity="0.8" {L}/>'
+            f'<path d="M{x-15} {y-4} l4 -2 M{x+9} {y-4} l4 -2" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>')
+
+
+def spring_pool(cx, ground):
+    drops = "".join(f'<path d="M{cx + dx} {ground - 40 - dy} q-5 8 0 11 q5 -3 0 -11 Z" fill="#8fd3ff" {LT}/>' for dx, dy in [(-10, 0), (8, 10), (20, -4)])
+    return (basalt(cx - 30, ground - 18, 50, 34) + basalt(cx + 34, ground - 16, 44, 30)
+            + f'<ellipse cx="{cx}" cy="{ground - 2}" rx="44" ry="10" fill="#8fd3ff" {L}/>'
+            + f'<path d="M{cx-24} {ground-4} q8 -3 16 0 M{cx+6} {ground} q8 -3 16 0" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>' + drops)
+
+
+def oreums(x, ground):
+    out = ""
+    for ox, w, h, c in [(x, 90, 46, "#b6dc9c"), (x + 60, 110, 62, "#a2d389"), (x + 140, 80, 40, "#b6dc9c")]:
+        out += (f'<path d="M{ox} {ground} Q {ox + w*0.2} {ground - h} {ox + w/2} {ground - h} Q {ox + w*0.8} {ground - h} {ox + w} {ground} Z" fill="{c}" {L}/>'
+                f'<ellipse cx="{ox + w/2}" cy="{ground - h + 3}" rx="{w*0.16:.1f}" ry="3" fill="#8cc472" {LT}/>')
+    return out
+
+
+def forest(x, ground, n=6):
+    out = ""
+    for k in range(n):
+        tx, s = x + k * 22, 0.8 + (k % 3) * 0.2
+        out += (f'<path d="M{tx} {ground} v{-14*s:.1f}" stroke="#8a5a32" stroke-width="3" stroke-linecap="round"/>'
+                f'<circle cx="{tx}" cy="{ground - 24*s:.1f}" r="{13*s:.1f}" fill="{["#5fa85a", "#78bd5f", "#4f9a55"][k % 3]}" {LT}/>'
+                f'<circle cx="{tx - 4*s:.1f}" cy="{ground - 28*s:.1f}" r="{3*s:.1f}" fill="#ffffff" opacity="0.35"/>')
+    return out + basalt(x + 40, ground - 4, 34, 18) + basalt(x + 100, ground - 2, 30, 16)
+
+
+def fir_tree(cx, ground, s=1.0):
+    tiers = "".join(f'<path d="M{cx} {ground - (30 + 22*k)*s:.1f} l{-(26 - 6*k)*s:.1f} {24*s:.1f} h{(52 - 12*k)*s:.1f} Z" fill="#4f8f5a" {LT}/>'
+                    f'<path d="M{cx-(18-5*k)*s:.1f} {ground - (10 + 22*k)*s:.1f} q{(18-5*k)*s:.1f} {-5*s:.1f} {(36-10*k)*s:.1f} 0" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>' for k in range(3))
+    cones = f'<ellipse cx="{cx+8*s:.1f}" cy="{ground - 52*s:.1f}" rx="{3*s:.1f}" ry="{5*s:.1f}" fill="#8f6ad8" {LT}/>'
+    return f'<rect x="{cx-3*s:.1f}" y="{ground - 12*s:.1f}" width="{6*s:.1f}" height="{12*s:.1f}" fill="#8a5a32" {LT}/>' + tiers + cones
+
+
+def big_star(cx, cy, r=12):
+    return f'<circle cx="{cx}" cy="{cy}" r="{r*3.5}" fill="url(#GLOW)"/>' + star(cx, cy, r, "#fff1a8") + face(cx, cy + 1, r / 22)
+
+
+def cubesat(cx, cy, s=1.0):
+    return (f'<rect x="{cx-12*s:.1f}" y="{cy-12*s:.1f}" width="{24*s:.1f}" height="{24*s:.1f}" rx="{3*s:.1f}" fill="#ffe08a" {L}/>'
+            f'<rect x="{cx-36*s:.1f}" y="{cy-8*s:.1f}" width="{22*s:.1f}" height="{16*s:.1f}" rx="2" fill="#8fb4ff" {LT}/>'
+            f'<rect x="{cx+14*s:.1f}" y="{cy-8*s:.1f}" width="{22*s:.1f}" height="{16*s:.1f}" rx="2" fill="#8fb4ff" {LT}/>'
+            f'<line x1="{cx-25*s:.1f}" y1="{cy-8*s:.1f}" x2="{cx-25*s:.1f}" y2="{cy+8*s:.1f}" stroke="#3b2b24" stroke-width="0.9"/>'
+            f'<line x1="{cx+25*s:.1f}" y1="{cy-8*s:.1f}" x2="{cx+25*s:.1f}" y2="{cy+8*s:.1f}" stroke="#3b2b24" stroke-width="0.9"/>'
+            + face(cx, cy, 0.55 * s))
+
+
+JEJU_ART = {
+    "haenyeo-tide": ("earth", tewak(250, 132) + mascot(40, 50, 116, "hi") + goggles(98, 108) + arrow(200, 160, 290, 160, "#8fd3ff"), "sea"),
+    "offshore-wind": ("earth", turbine(200, 118, 70, 15, 0.8) + turbine(250, 116, 84, 60) + turbine(294, 118, 66, 30, 0.7) + mascot(30, 52, 112, "wow"), "sea"),
+    "basalt-holes": ("earth", basalt(232, 140, 110, 70) + sparkle(274, 92, 6, "#ffffff") + mascot(30, 56, 116, "wow"), "day"),
+    "stone-wall": ("energy", stone_wall(170, 172, 7) + wind_curl(186, 70, 1.0) + mascot(26, 58, 112, "hi"), "day"),
+    "spring-water": ("earth", spring_pool(238, 168) + mascot(26, 58, 114, "wow"), "day"),
+    "oreum": ("earth", oreums(140, 168) + mascot(20, 62, 110, "hi"), "day"),
+    "gotjawal": ("bio", forest(170, 170, 6) + butterfly(240, 70, "#c9b5ff") + mascot(22, 58, 112, "think"), "day"),
+    "solar-island": ("energy", sun(270, 44, 16) + solar_panel(176, 116) + solar_panel(244, 124) + mascot(24, 58, 112, "hi"), "day"),
+    "korean-fir": ("bio", mountain(150, 172, 160, 120, snow=True) + fir_tree(206, 170, 0.9) + fir_tree(258, 172, 0.75) + mascot(14, 66, 104, "wow"), "day"),
+    "canopus": ("night", big_star(250, 128, 12) + '<path d="M0 150 H320" stroke="#c9d2ff" stroke-width="1" stroke-dasharray="3 5" opacity="0.6"/>' + mascot(30, 60, 116, "wow"), "night"),
+    "iss-over-jeju": ("night", iss(232, 58, 1.1) + '<path d="M120 120 Q 220 20 320 80" fill="none" stroke="#ffe066" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round"/>' + mascot(30, 62, 116, "hi"), "night"),
+    "small-satellite": ("space", cubesat(236, 76, 1.3) + earth(270, 210, 60) + badge(236, 124, "작은 위성", size=12) + mascot(24, 58, 114, "wow"), "day"),
+}
+
+
+def main_jeju():
+    OUT_JEJU.mkdir(parents=True, exist_ok=True)
+    for name, (theme, body, kind) in JEJU_ART.items():
+        SCENE[name] = kind
+        (OUT_JEJU / f"{name}.svg").write_text(frame(theme if kind != "night" else "night", body, None, name), encoding="utf-8")
+    print(f"도감 {len(JEJU_ART)}장 저장: {OUT_JEJU}")
+
+
 if __name__ == "__main__":
     main()
+    main_jeju()
