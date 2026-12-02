@@ -5,10 +5,12 @@
 import Link from "next/link";
 import { useCallback, useState, useSyncExternalStore } from "react";
 import JejuSceneView, { type Quality } from "@/components/JejuSceneView";
+import EyeLevelPanel from "@/components/EyeLevelPanel";
 import LadderPanel from "@/components/LadderPanel";
 import { useNow } from "@/hooks/useNow";
 import { num, tideTrendLabel } from "@/lib/format";
-import { VIEWPOINTS, type ViewpointId } from "@/lib/scene";
+import SunCalc from "suncalc";
+import { JEJU, VIEWPOINTS, type ViewpointId } from "@/lib/scene";
 
 const ORDER: ViewpointId[] = ["sea", "oreum", "hallasan", "space"];
 
@@ -33,6 +35,8 @@ export default function Home() {
   const setQuality = (next: (q: Quality) => Quality) => setChosen(next(quality));
   const onUnsupported = useCallback(() => setNo3d(true), []);
   const data = now.status === "ready" ? now.data : null;
+  // 해 높이(도)는 데이터가 아니라 지금 시각으로 계산합니다. 새 데이터를 받을 때마다 다시 계산해요.
+  const sunAltitude = data ? (SunCalc.getPosition(new Date(data.updated_at), JEJU.lat, JEJU.lng).altitude * 180) / Math.PI : null;
 
   return (
     <main className="mx-auto grid max-w-6xl gap-4 px-4 py-5">
@@ -111,6 +115,8 @@ export default function Home() {
           {data && <LadderPanel data={data} />}
         </aside>
       </div>
+
+      {data && <EyeLevelPanel data={data} sunAltitude={sunAltitude} />}
 
       <footer className="grid gap-1 border-t border-line pt-3 text-xs text-muted">
         <p>데이터: 기상청 · 국립해양조사원 · 한국천문연구원 (공공데이터포털), 우주정거장 위치: Where the ISS at</p>
