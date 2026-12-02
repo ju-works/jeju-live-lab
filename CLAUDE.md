@@ -55,11 +55,13 @@ Claude 는 여기 적힌 결정을 다시 뒤집지 않습니다.
 - 값이 없으면 지어내지 않고 빈칸·"—" 와 이유를 보여 줌
 
 ## 4. 지금 상태 (2026-12-02)
-- 서버 `api/`(FastAPI, 데이터 허브 `/now` · `/space/tle`) + 웹 `web/`(Next.js 16, 3D 제주, 미션 20, 놀이, 교과서 12장, 선생님 학습지, 큰 화면 수업 모드, 데모 모드)
-- 테스트: 서버 22개, 웹 75개 통과. 이 PC 에서 실제 API 7곳 연결 확인
+- 서버 `api/`(FastAPI: `/now` · `/space/tle` · `/class` 학급 코드(SQLite `api/data/`) · `/ai/polish` Gemini 말투 다듬기) + 웹 `web/`(Next.js 16: 3D 제주(데이터 겹 · 시간 이동), 미션 20, 놀이, 교과서 12장, 데이터 일기 `/diary`, 선생님 학습지 · 학급 코드 `/teacher/class`, 큰 화면 수업 모드, 데모 모드)
+- 테스트: 서버 32개, 웹 94개 통과
+- **작업 PC 바뀜(2026-12-02):** 처음 교육용 PC 는 초기화됨. 지금 PC 의 저장소는 `C:\Users\user\jeju-live-lab`. `api/.env` 는 새로 만들어야 함(`docs/setup.md`)
+- **클라우드 세션은 GitHub 에 못 씀**(학교 계정이 GitHub 연결 · Remote Control 막음) → 클라우드 작업은 patch 로 받아 PC 에서 `git am` 후 push
 - 실행: 저장소의 `.claude/launch.json` — `livelab-api`(8100) · `livelab-web`(3100)
   - 직접: `cd api` → `.venv/Scripts/python -m pytest` / `.venv/Scripts/uvicorn main:app --reload --port 8100`, `cd web` → `npx vitest run` / `npm run dev -- -p 3100`
-- **다음 할 일 후보:** Vercel 배포(먼저 `NEXT_PUBLIC_DEMO=1` 로 웹만) · 데이터 일기 · 3D 위 데이터 겹 바꾸기·시간 이동 · 학급 코드(서버 저장) · Gemini 다듬기 · 기획안에 "아이 안전 설계" · 시연 영상·발표 자료
+- **다음 할 일 후보:** Vercel 배포 실행(`docs/deploy.md`, Vercel 화면에서 Root Directory `web` · `NEXT_PUBLIC_DEMO=1`) · 서버 배포 · 실제 키로 Gemini 다듬기 확인 · 기획안에 "아이 안전 설계" · 디자인 벤치마킹 반영 · 시연 영상·발표 자료
 - **MVP 범위만** 만들고 나머지는 로드맵(`docs/api.md`). 아이디어가 늘어 범위가 흐려진 적 있음
 
 ## 5. 작업 규칙

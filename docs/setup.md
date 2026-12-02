@@ -1,5 +1,29 @@
 # 다른 컴퓨터에서 처음 시작하기
 
+## Windows (지금 PC, cmd 창)
+```
+cd C:\Users\user\jeju-live-lab
+git pull
+
+cd api
+copy .env.example .env
+notepad .env                 :: DATA_GO_KR_KEY= 뒤에 공공데이터포털 "일반 인증키(Decoding)", GEMINI_API_KEY= 뒤에 Gemini 키를 붙여 넣고 저장 (채팅에 붙이지 않기)
+python -m venv .venv
+.venv\Scripts\pip install -r requirements-dev.txt
+.venv\Scripts\python -m pytest
+.venv\Scripts\uvicorn main:app --reload --port 8100
+
+:: 새 cmd 창
+cd C:\Users\user\jeju-live-lab\web
+npm install
+echo NEXT_PUBLIC_API_URL=http://localhost:8100> .env.local
+npx vitest run
+npm run dev -- -p 3100       :: 브라우저에서 http://localhost:3100
+```
+- 서버가 키를 읽었는지: http://localhost:8100/status → `data_go_kr_key: true`, `ai: "ai"`
+
+## 맥 · 리눅스
+
 > CLAUDE.md 에서 옮겨 온 내용입니다 (2026-12-02). 필요할 때만 읽습니다.
 
 학교 PC 에서만 있던 것: `api/.env`(키), `api/.venv`, `web/node_modules`, `web/.env.local`. 이것들은 GitHub 에 없으니 새로 만듭니다.
