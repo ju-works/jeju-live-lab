@@ -3,6 +3,7 @@
 // 📓 나만의 데이터 일기 (핵심 혁신 4, 3~5학년). 매일 한 번: 오늘 값 자동 기입 → 하늘·느낌·한 줄 생각 → 내일 바람 예측.
 // 일주일이 모이면 그래프로 보고 규칙을 찾습니다. 기록은 이 기기에만 저장합니다(이름·위치 없음).
 import { useEffect, useState } from "react";
+import ClassBox from "@/components/ClassBox";
 import DemoBanner from "@/components/DemoBanner";
 import WeekChart from "@/components/WeekChart";
 import { useNow } from "@/hooks/useNow";
@@ -171,6 +172,8 @@ export default function DiaryPage() {
           </>
         )}
       </section>
+
+      <ClassBox today={todays} />
 
       <section aria-labelledby="week-h" className="grid gap-3">
         <h2 id="week-h" className="text-lg font-bold">📊 일주일 그래프</h2>

@@ -44,6 +44,9 @@ export default function TeacherPage() {
       <header className="print:hidden">
         <h1 className="text-2xl font-bold">👩‍🏫 선생님 화면</h1>
         <p className="text-sm text-muted">오늘의 실제 제주 데이터가 채워진 학습지를 만들어 인쇄해요. 아이 개인정보는 받지 않아요.</p>
+        <Link href="/teacher/class" className="mt-1 inline-block rounded-pill border border-line bg-surface px-3 py-1.5 text-sm">
+          🏫 학급 코드 · 우리 반 데이터 일기 →
+        </Link>
       </header>
       <DemoBanner data={data} />
 
