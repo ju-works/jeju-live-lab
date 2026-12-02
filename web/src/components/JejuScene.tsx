@@ -176,51 +176,50 @@ function makeTurbine(): { group: THREE.Group; rotor: THREE.Group } {
   return { group, rotor };
 }
 
-/** 구름 한 조각에 쓰는 솜털 그림(가장자리가 흐린 둥근 덩어리 여러 개). */
-function makeCloudTexture(): THREE.CanvasTexture {
-  const size = 128;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const ctx = canvas.getContext("2d")!;
-  for (let k = 0; k < 9; k++) {
-    const x = size * (0.3 + hash2(k, 1) * 0.4);
-    const y = size * (0.35 + hash2(k, 2) * 0.3);
-    const r = size * (0.18 + hash2(k, 3) * 0.16);
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, "rgba(255,255,255,0.55)");
-    g.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, size, size);
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
+/**
+ * 구름: 위성 사진에서 보는 것처럼 얇게 퍼진 구름층. 그림(스프라이트) 대신 잡음(fbm)으로 모양을 만들어
+ * 하늘 상태(구름 양)만큼 덮고, 실제 바람 방향으로 흘립니다. 한라산 꼭대기는 구름 위로 솟아 보일 수 있어요.
+ * 실제 구름은 약 1~2km — 높이를 2.5배 키운 모델에서는 한라산 허리~어깨쯤입니다.
+ */
+const CLOUD_LAYERS = [
+  { y: 0.36, scale: 2.6, seed: 0, alpha: 0.75 },
+  { y: 0.46, scale: 1.7, seed: 7.3, alpha: 0.55 },
+];
 
-const CLOUD_CLUSTERS = 70;
-const CLOUD_AREA = { x: 7, z: 5 }; // 구름이 떠다니는 범위(섬보다 조금 넓게)
-
-/** 구름 덩어리들. 처음에 모두 만들어 두고, 하늘 상태(구름 양)에 따라 보이는 개수만 바꿉니다. */
-function buildClouds(texture: THREE.Texture): { group: THREE.Group; paints: THREE.SpriteMaterial[] } {
+function buildClouds(): { group: THREE.Group; uniforms: { cover: { value: number }; shade: { value: number }; offset: { value: THREE.Vector2 } } } {
+  const uniforms = { cover: { value: 0 }, shade: { value: 1 }, offset: { value: new THREE.Vector2() } };
   const group = new THREE.Group();
-  const paints: THREE.SpriteMaterial[] = [];
-  for (let c = 0; c < CLOUD_CLUSTERS; c++) {
-    const cluster = new THREE.Group();
-    // 실제 구름은 1~2km 높이 — 높이를 2.5배 키운 모델에서는 한라산 허리~꼭대기 쯤
-    cluster.position.set((hash2(c, 11) - 0.5) * 2 * CLOUD_AREA.x, 0.3 + hash2(c, 12) * 0.35, (hash2(c, 13) - 0.5) * 2 * CLOUD_AREA.z);
-    const puffs = 4 + Math.floor(hash2(c, 14) * 5);
-    for (let p = 0; p < puffs; p++) {
-      const paint = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, opacity: 0.85 });
-      paints.push(paint);
-      const puff = new THREE.Sprite(paint);
-      const size = 0.25 + hash2(c * 10 + p, 15) * 0.35;
-      puff.scale.set(size * 1.6, size, 1);
-      puff.position.set((hash2(c * 10 + p, 16) - 0.5) * 0.6, (hash2(c * 10 + p, 17) - 0.5) * 0.06, (hash2(c * 10 + p, 18) - 0.5) * 0.4);
-      cluster.add(puff);
-    }
-    group.add(cluster);
+  for (const layer of CLOUD_LAYERS) {
+    const material = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      uniforms: { ...uniforms, scale: { value: layer.scale }, seed: { value: layer.seed }, alpha: { value: layer.alpha } },
+      vertexShader: `varying vec3 vWorld;
+        void main() { vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: `uniform float cover; uniform float shade; uniform vec2 offset; uniform float scale; uniform float seed; uniform float alpha;
+        varying vec3 vWorld;
+        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float noise(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y); }
+        float fbm(vec2 p) { float v = 0.0; float a = 0.5; for (int i = 0; i < 6; i++) { v += a * noise(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; } return v; }
+        void main() {
+          vec2 p = (vWorld.xz + offset) / scale + seed;
+          float n = fbm(p + 0.6 * vec2(fbm(p + 3.1), fbm(p + 5.7)));
+          float d = smoothstep(1.0 - cover, 1.0 - cover + 0.32, n);
+          float fade = 1.0 - smoothstep(7.0, 16.0, distance(vWorld, cameraPosition));
+          vec3 col = mix(vec3(0.72, 0.75, 0.8), vec3(1.0), smoothstep(0.4, 0.95, n)) * shade;
+          gl_FragColor = vec4(col, d * alpha * fade);
+          if (gl_FragColor.a < 0.01) discard;
+        }`,
+    });
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), material);
+    plane.rotation.x = -Math.PI / 2;
+    plane.position.y = layer.y;
+    plane.renderOrder = 2;
+    group.add(plane);
   }
-  return { group, paints };
+  return { group, uniforms };
 }
 
 /** 실제 높이 자료로 땅을 만듭니다. 색은 높이 · 경사 · 칸 흔들림으로 정점마다 칠합니다. */
@@ -510,11 +509,9 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
     scene.add(water);
 
     // ---- 구름: 하늘 상태(초단기예보)만큼, 실제 바람 방향으로 흘러갑니다 ----
-    const cloudTexture = makeCloudTexture();
-    const clouds = buildClouds(cloudTexture);
-    clouds.group.children.forEach((cluster) => (cluster.visible = false));
+    const clouds = buildClouds();
     scene.add(clouds.group);
-    let cloudShown = 0; // 보이는 구름 덩어리 수(부드럽게 늘고 줄게)
+    let cloudShown = 0; // 지금 덮인 정도(0~1, 부드럽게 바뀜)
     let cloudGoal = 0;
     let drift = { x: 0, z: 0 };
 
@@ -778,7 +775,7 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
         }
 
         // 구름 양과 흐름
-        cloudGoal = Math.round(cloudAmount(state.sky_code) * CLOUD_CLUSTERS);
+        cloudGoal = cloudAmount(state.sky_code);
         drift = cloudDrift(state.wind_dir, state.wind);
 
         // 한라산 눈이나 데이터 겹이 바뀌면 땅을 다시 칠합니다.
@@ -803,20 +800,14 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       starPaint.opacity = Math.pow(1 - dayness, 2);
       fog.color.setRGB(0.05 + 0.7 * dayness, 0.07 + 0.76 * dayness, 0.12 + 0.76 * dayness);
 
-      // 구름: 개수를 목표로 천천히 맞추고, 바람 따라 흘리고, 섬 범위를 벗어나면 반대쪽에서 다시 들어옵니다.
-      cloudShown += Math.sign(cloudGoal - cloudShown) * Math.min(Math.abs(cloudGoal - cloudShown), step * 20);
-      clouds.group.children.forEach((cluster, i) => {
-        cluster.visible = i < Math.round(cloudShown);
-        cluster.position.x += drift.x * step;
-        cluster.position.z += drift.z * step;
-        if (cluster.position.x > CLOUD_AREA.x) cluster.position.x -= 2 * CLOUD_AREA.x;
-        if (cluster.position.x < -CLOUD_AREA.x) cluster.position.x += 2 * CLOUD_AREA.x;
-        if (cluster.position.z > CLOUD_AREA.z) cluster.position.z -= 2 * CLOUD_AREA.z;
-        if (cluster.position.z < -CLOUD_AREA.z) cluster.position.z += 2 * CLOUD_AREA.z;
-      });
-      const cloudShade = 0.25 + 0.75 * dayness; // 밤에는 어두운 구름
-      const overcast = cloudShown / CLOUD_CLUSTERS; // 흐릴수록 회색빛
-      clouds.paints.forEach((paint) => paint.color.setRGB(cloudShade * (1 - overcast * 0.25), cloudShade * (1 - overcast * 0.22), cloudShade * (1 - overcast * 0.18)));
+      // 구름: 덮인 정도를 목표로 천천히 맞추고, 바람 따라 흘립니다(무늬가 움직임).
+      cloudShown += Math.sign(cloudGoal - cloudShown) * Math.min(Math.abs(cloudGoal - cloudShown), step * 0.3);
+      clouds.uniforms.cover.value = cloudShown * 0.8;
+      clouds.uniforms.offset.value.x -= drift.x * step;
+      clouds.uniforms.offset.value.y -= drift.z * step;
+      clouds.uniforms.shade.value = 0.25 + 0.75 * dayness; // 밤에는 어두운 구름
+      clouds.group.visible = cloudShown > 0.01;
+      const overcast = cloudShown;
       sunLight.intensity *= 1 - overcast * 0.55; // 구름이 많으면 햇빛이 약해집니다
 
       // 풍차: 제주시 풍속
@@ -879,7 +870,6 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       pmrem.dispose();
       waterNormals.dispose();
       waterNormals2.dispose();
-      cloudTexture.dispose();
       satellite?.dispose();
       composer?.dispose();
       moonTexture.dispose();
