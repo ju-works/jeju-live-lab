@@ -1,0 +1,66 @@
+"""학급 코드 테스트. 실제 DB 대신 임시 폴더의 파일을 씁니다."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+import main
+from services import classroom
+
+ENTRY = {
+    "date": "2026-12-01",
+    "observed_at": "2026-12-01 10:00",
+    "demo": True,
+    "values": {"temp": 18.0, "wind": 1.0, "humidity": 70, "hallasan_temp": 6.3, "water_temp": 18.6, "moon_age": 22.2, "secret": 1},
+    "sky": "cloudy",
+    "feel": "cool",
+    "note": "바람이 약했어요",
+    "predict_wind": "more",
+    "extra": "버려져요",
+}
+
+
+@pytest.fixture()
+def client(tmp_path, monkeypatch):
+    monkeypatch.setattr(classroom, "DB_PATH", tmp_path / "classes.db")
+    return TestClient(main.app)
+
+
+def test_teacher_creates_and_child_submits(client):
+    made = client.post("/class", json={"name": "3학년 2반"}).json()
+    code, key = made["code"], made["teacher_key"]
+    assert len(code) == 6 and not set(code) & set("01OIL")
+    assert client.get(f"/class/{code.lower()}").json() == {"code": code, "name": "3학년 2반"}
+
+    assert client.post(f"/class/{code}/diary", json={"nickname": "바람돌이", "entry": ENTRY}).status_code == 200
+    # 같은 날 다시 내면 바뀜
+    again = {**ENTRY, "note": "고쳐 씀"}
+    client.post(f"/class/{code}/diary", json={"nickname": "바람돌이", "entry": again})
+
+    got = client.get(f"/class/{code}/diary", headers={"X-Teacher-Key": key}).json()
+    assert len(got["entries"]) == 1
+    e = got["entries"][0]
+    assert e["nickname"] == "바람돌이" and e["note"] == "고쳐 씀"
+    assert "secret" not in e["values"] and "extra" not in e  # 필요한 칸만 저장
+
+
+def test_teacher_key_required(client):
+    code = client.post("/class", json={}).json()["code"]
+    assert client.get(f"/class/{code}/diary").status_code == 403
+    assert client.get(f"/class/{code}/diary", headers={"X-Teacher-Key": "wrong-key"}).status_code == 403
+
+
+def test_bad_inputs(client):
+    code = client.post("/class", json={}).json()["code"]
+    assert client.get("/class/ZZZZ").status_code == 400
+    assert client.get("/class/ABCDEF").status_code in (404, 200)
+    for nick in ["", "아주아주아주긴닉네임입니다", "010-1234-5678", "kid@mail.com"]:
+        assert client.post(f"/class/{code}/diary", json={"nickname": nick, "entry": ENTRY}).status_code == 400
+    assert client.post(f"/class/{code}/diary", json={"nickname": "별", "entry": {**ENTRY, "date": "어제"}}).status_code == 400
+
+
+def test_teacher_removes_entry(client):
+    made = client.post("/class", json={}).json()
+    code, key = made["code"], made["teacher_key"]
+    client.post(f"/class/{code}/diary", json={"nickname": "별", "entry": ENTRY})
+    assert client.delete(f"/class/{code}/diary/별/2026-12-01", headers={"X-Teacher-Key": key}).status_code == 200
+    assert client.get(f"/class/{code}/diary", headers={"X-Teacher-Key": key}).json()["entries"] == []

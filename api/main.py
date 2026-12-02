@@ -12,7 +12,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import settings
-from routers import now, space
+from routers import classroom, now, space
 
 app = FastAPI(title="제주 라이브랩 API", version="0.1.0")
 
@@ -21,7 +21,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
     allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
-    allow_methods=["GET"],
+    allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["*"],
 )
 
@@ -39,3 +39,4 @@ def status():
 
 app.include_router(now.router)  # /now
 app.include_router(space.router)  # /space/tle
+app.include_router(classroom.router)  # /class

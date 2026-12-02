@@ -1,6 +1,7 @@
 // 서버(api)를 부르는 곳은 이 파일 하나뿐입니다. 화면 파일에서 fetch 를 직접 부르지 않습니다.
 // (수업 자료와 같은 층: app → hooks → lib/api.ts → 서버)
 import type { JejuNow } from "@/lib/now";
+import type { DiaryEntry } from "@/lib/diary";
 import type { Tle } from "@/lib/passes";
 
 /** 서버 주소. 비밀 값이 아니라서 NEXT_PUBLIC_ 으로 둡니다. */
@@ -35,3 +36,38 @@ export async function fetchDemoTle(signal?: AbortSignal): Promise<Tle> {
   if (!response.ok) throw new Error(`데모 궤도 요소를 읽지 못했어요 (${response.status}).`);
   return (await response.json()) as Tle;
 }
+
+// ── 학급 코드 (서버에 저장. 데모 모드에서는 서버가 없어서 쓸 수 없음) ──────────────
+
+export type ClassInfo = { code: string; name: string };
+export type NewClass = ClassInfo & { teacher_key: string };
+export type ClassDiary = ClassInfo & { entries: (DiaryEntry & { nickname: string })[] };
+
+/** 서버 오류 문장(detail)을 그대로 보여 줍니다. 서버에 닿지 못하면 쉬운 말로. */
+async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  if (DEMO_ONLY) throw new Error("데모 화면에서는 서버가 없어서 학급 코드를 쓸 수 없어요.");
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, { cache: "no-store", ...init });
+  } catch {
+    throw new Error("서버에 닿지 못했어요. 서버가 켜져 있는지 선생님께 여쭤봐요.");
+  }
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(typeof body.detail === "string" ? body.detail : `서버가 ${response.status} 로 답했어요.`);
+  return body as T;
+}
+
+const json = (method: string, data: unknown, headers: Record<string, string> = {}): RequestInit => ({
+  method,
+  headers: { "Content-Type": "application/json", ...headers },
+  body: JSON.stringify(data),
+});
+
+export const createClass = (name: string) => call<NewClass>("/class", json("POST", { name }));
+export const getClass = (code: string) => call<ClassInfo>(`/class/${encodeURIComponent(code)}`);
+export const submitClassDiary = (code: string, nickname: string, entry: DiaryEntry) =>
+  call<{ ok: true }>(`/class/${encodeURIComponent(code)}/diary`, json("POST", { nickname, entry }));
+export const fetchClassDiary = (code: string, key: string) =>
+  call<ClassDiary>(`/class/${encodeURIComponent(code)}/diary`, { headers: { "X-Teacher-Key": key } });
+export const deleteClassEntry = (code: string, key: string, nickname: string, date: string) =>
+  call<{ ok: true }>(`/class/${encodeURIComponent(code)}/diary/${encodeURIComponent(nickname)}/${date}`, { method: "DELETE", headers: { "X-Teacher-Key": key } });
