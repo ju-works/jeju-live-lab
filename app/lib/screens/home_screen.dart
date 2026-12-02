@@ -166,6 +166,8 @@ class _TopBar extends StatelessWidget {
             children: [pill(Icons.edit_note, '탐구 노트', 2), pill(Icons.menu_book_outlined, '제주 자연 도감', 1), pill(Icons.celebration_outlined, '바람귤 놀이터', 3)],
           ),
         ),
+        const SizedBox(height: 12),
+        const _CrewHero(),
       ],
     );
   }
@@ -683,6 +685,49 @@ class _EventAndBubble extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// 제주 탐구 5인방(숨비 · 살랑 · 귤탐 · 반짝 · 돌돌) 단체 그림 + 대표 귤탐의 2줄 말풍선.
+class _CrewHero extends StatelessWidget {
+  const _CrewHero();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(color: const Color(0xFFFBF5EA), borderRadius: BorderRadius.circular(24)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: Image.asset('assets/images/crew_group.jpg', semanticLabel: '제주 탐구 5인방'),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              ClipOval(child: Image.asset('assets/images/crew_gyul.png', width: 52, height: 52)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('귤탐', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.orange)),
+                      Text('안녕! 오늘 제주는 어때?', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                      Text('같이 보고, 적고, 놀라 보자!', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w300)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

@@ -17,6 +17,9 @@ const ENGINE: Record<Story["engine"], { label: string; color: string }> = {
 };
 
 // 주제마다 그림(직접 그린 그림 CC0)과 한눈에 보이는 핵심 값. 값이 없으면 "—".
+import CrewBubble from "@/components/CrewBubble";
+import { CREW, CREW_OF_TOPIC } from "@/data/crew";
+
 const IMG: Record<string, string> = {
   wind: "/missions/e01-wind-friend.svg",
   sky: "/missions/e08-cloud-solar.svg",
@@ -159,6 +162,9 @@ export default function EyeLevelPanel({
             <li key={s.id} className="relative">
               <button type="button" onClick={() => setOpen(s.id)} className="grid w-full overflow-hidden rounded-[22px] bg-[#fff8ee] text-left transition hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(232,98,26,0.15)]">
                 <img src={IMG[s.topic] ?? "/play/labs.svg"} alt="" width={320} height={200} className="aspect-[8/5] w-full object-cover" />
+                {CREW_OF_TOPIC[s.topic] && (
+                  <img src={CREW[CREW_OF_TOPIC[s.topic]].img} alt={CREW[CREW_OF_TOPIC[s.topic]].name} width={40} height={40} className="absolute left-2 top-2 h-10 w-10 rounded-full border-2 border-white shadow" />
+                )}
                 <span className="grid gap-1 p-3 pr-12">
                   <span className="text-sm font-medium text-muted">{s.title}</span>
                   <b className="text-xl leading-tight" style={{ color: ENGINE[s.engine].color }}>
@@ -195,6 +201,7 @@ export default function EyeLevelPanel({
               <p className="w-fit rounded-xl bg-[#fff3e6] px-3 py-1 text-3xl font-bold" style={{ color: ENGINE[shown.engine].color }}>
                 {keyValue(shown.topic, facts, data)}
               </p>
+              {CREW_OF_TOPIC[shown.topic] && <CrewBubble id={CREW_OF_TOPIC[shown.topic]} size={56} />}
               <p className={kinder ? "text-xl leading-relaxed" : "text-lg font-light leading-relaxed"}>{shown.text}</p>
               {voice && (
                 <button type="button" onClick={() => speak(shown.text)} className="flex min-h-11 w-fit items-center gap-1.5 rounded-full bg-[#ff8a3d] px-4 text-sm font-bold text-white">

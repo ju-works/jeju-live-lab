@@ -4,6 +4,7 @@
 // 하늘 지도(가운데가 머리 위, 가장자리가 지평선)에 지금 위치와 지나가는 길을 그립니다.
 // "연습"은 다음 통과를 빨리 감아 보여 주는 놀이이고, 화면에 연습이라고 적습니다.
 import { Satellite } from "lucide-react";
+import CrewBubble from "@/components/CrewBubble";
 import { InlineIcon, WhereBar } from "@/components/kid/KidUI";
 import { useEffect, useMemo, useState } from "react";
 import { useNow } from "@/hooks/useNow";
@@ -133,6 +134,7 @@ export default function IssGamePage() {
         <h1 className="text-2xl font-extrabold"><InlineIcon icon={Satellite} size={26} />우주 집 잡기</h1>
         <p className="text-sm text-muted">유치원 ~ 5학년 · 5분 · 사람이 사는 우주 집(국제우주정거장)이 제주 하늘을 지나가는 시각을 알아봐요.</p>
       </header>
+        <CrewBubble id="banjjak" lines={["슝~ 우주 집이 지나가요!", "하늘에서 찾아서 콕 잡아 봐!"]} />
       {demo && (
         <p role="status" className="rounded-card border border-energy/40 bg-energy/10 px-3 py-2 text-sm">
           <b>데모 화면이에요.</b> 서버에 닿지 못해서 2026-12-01 에 실제로 받은 궤도 자료로, 그날 시각({kstDay(clock)} {kstClock(clock)})을 기준으로 계산하고 있어요.

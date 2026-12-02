@@ -6,6 +6,8 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import JejuSceneView, { type Quality } from "@/components/JejuSceneView";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
+import CrewBubble from "@/components/CrewBubble";
+import { CREW, CREW_ORDER } from "@/data/crew";
 import EyeLevelPanel from "@/components/EyeLevelPanel";
 import SceneControls, { timeOf, type Pick } from "@/components/SceneControls";
 import type { LayerId } from "@/lib/timeline";
@@ -60,6 +62,24 @@ export default function Home() {
         {data && <p className="text-sm text-muted">서버가 데이터를 모은 시각 {data.updated_at.slice(11, 16)}</p>}
       </header>
       <DemoBanner data={data} />
+      {/* 제주 탐구 5인방: 함께 모인 그림 + 대표(귤탐) 말풍선 + 친구마다 맡은 탐구로 */}
+      <section className="grid items-center gap-3 overflow-hidden rounded-[28px] bg-[#fbf5ea] p-3 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <img src="/crew/crew-group.webp" alt="제주 탐구 5인방: 숨비, 살랑, 귤탐, 반짝, 돌돌" width={1376} height={768} className="floaty w-full rounded-[22px]" style={{ animationDuration: "9s" }} />
+        <div className="grid gap-3">
+          <CrewBubble id="gyul" size={64} />
+          <ul className="grid grid-cols-5 gap-1.5">
+            {CREW_ORDER.map((id) => (
+              <li key={id}>
+                <Link href={CREW[id].href} className="squishy grid justify-items-center gap-1 rounded-2xl bg-white p-1.5 text-center hover:shadow-md">
+                  <img src={CREW[id].img} alt="" width={56} height={56} className="h-12 w-12 rounded-full md:h-14 md:w-14" />
+                  <b className="text-xs" style={{ color: CREW[id].color }}>{CREW[id].name}</b>
+                  <span className="text-[10px] font-light leading-tight text-muted">{CREW[id].role.split(" · ")[0]}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
       {data && (() => {
         const today = chapterOfDay(new Date(data.updated_at));
         return (
