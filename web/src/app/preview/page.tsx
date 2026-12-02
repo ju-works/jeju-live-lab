@@ -10,14 +10,12 @@ import {
   BookOpen,
   ChevronRight,
   Cloud,
-  FlaskConical,
   Map as MapIcon,
   Menu,
   Moon,
   Mountain,
   NotebookPen,
   Orbit,
-  Rocket,
   Satellite,
   Sun,
   Target,
@@ -401,15 +399,15 @@ export default function PreviewHome() {
               <SectionTitle title="골라서 탐구" sub="더 해 보고 싶다면!" />
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { href: "/diary", icon: NotebookPen, label: "탐구 노트", color: "#e8621a" },
-                  { href: "/play/iss", icon: Rocket, label: "우주 집 잡기", color: "#3b4bc8" },
-                  { href: "/play/windmill", icon: Wind, label: "풍차 돌리기", color: "#2f9a57" },
-                  { href: "/missions", icon: Target, label: "오늘의 도전", color: "#d64545" },
-                  { href: "/labs", icon: FlaskConical, label: "미래 연구소", color: "#1f8aa6" },
-                  { href: "/jeju", icon: BookOpen, label: "자연 도감", color: "#a0602a" },
+                  { href: "/diary", img: "/play/diary.svg", label: "탐구 노트" },
+                  { href: "/play/iss", img: "/play/iss.svg", label: "우주 집 잡기" },
+                  { href: "/play/windmill", img: "/play/windmill.svg", label: "풍차 돌리기" },
+                  { href: "/missions", img: "/play/missions.svg", label: "오늘의 도전" },
+                  { href: "/labs", img: "/play/labs.svg", label: "미래 연구소" },
+                  { href: "/jeju", img: `/jeju/${today.id}.svg`, label: "자연 도감" },
                 ].map((a) => (
-                  <Link key={a.href} href={a.href} className="grid justify-items-center gap-1.5 rounded-[20px] px-2 py-3 text-center text-sm font-extrabold hover:brightness-95" style={{ background: "#fff4d6" }}>
-                    <IconDot icon={a.icon} color={a.color} size={44} />
+                  <Link key={a.href} href={a.href} className="grid justify-items-center gap-1.5 rounded-[20px] p-1.5 pb-2.5 text-center text-sm font-extrabold hover:brightness-95" style={{ background: "#fff4d6" }}>
+                    <img src={a.img} alt="" width={160} height={100} className="aspect-[8/5] w-full rounded-[14px] object-cover" />
                     {a.label}
                   </Link>
                 ))}
