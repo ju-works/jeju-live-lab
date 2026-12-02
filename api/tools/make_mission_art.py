@@ -43,15 +43,133 @@ def mascot(x: float, y: float, size: float, mood: str = "hi", flip: bool = False
     return f'<g transform="{t}">{mascot_inner(mood)}</g>'
 
 
-def frame(theme: str, body: str, ground: str | None = None) -> str:
-    bg, deep = THEME[theme]
-    dots = "".join(
-        f'<circle cx="{(k * 53) % 320}" cy="{(k * 37) % 200}" r="2" fill="{deep}"/>' for k in range(1, 18)
+# ── 배경(일러스트 장면) ──────────────────────────
+# 낮: 물드는 하늘 · 몽글 구름 · 겹친 언덕 · 풀 포기 · 꽃 · 나비 / 밤: 은하수 번짐 · 반짝 별 · 별자리 · 반딧불이 / 바다: 물빛 · 물결 반짝임 · 모래
+
+import random
+
+PALETTE = {
+    # 하늘 위 · 아래, 먼 언덕, 가까운 언덕, 땅, 꽃 색
+    "energy": ("#ffe3c2", "#fff6e6", "#cfe6b8", "#b6dc9c", "#a5d38a", ["#ffb3b3", "#fff0a8", "#ffffff"]),
+    "bio": ("#d9f0ff", "#f4fbff", "#cbe8b5", "#aedd94", "#98d27c", ["#ffb3c7", "#fff0a8", "#ffffff", "#c9b5ff"]),
+    "earth": ("#cfeeff", "#f2fbff", "#c4e6c4", "#a9dca6", "#94d28f", ["#ffffff", "#fff0a8"]),
+    "space": ("#d9dcff", "#fff0f3", "#c9d4f0", "#b6c8ea", "#a7bfe6", ["#ffffff", "#ffe8a8"]),
+}
+
+
+def defs(uid: str, theme: str) -> str:
+    sky_top, sky_bottom = PALETTE.get(theme, PALETTE["energy"])[:2]
+    return (
+        f'<defs><linearGradient id="{uid}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{sky_top}"/><stop offset="1" stop-color="{sky_bottom}"/></linearGradient>'
+        f'<linearGradient id="{uid}night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f2a5c"/><stop offset="0.6" stop-color="#3b3f86"/><stop offset="1" stop-color="#6a5aa8"/></linearGradient>'
+        f'<linearGradient id="{uid}sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd3e6"/><stop offset="1" stop-color="#3fa7c9"/></linearGradient>'
+        f'<radialGradient id="{uid}glow"><stop offset="0" stop-color="#fff7c2" stop-opacity="0.95"/><stop offset="1" stop-color="#fff7c2" stop-opacity="0"/></radialGradient>'
+        f'<radialGradient id="{uid}neb1"><stop offset="0" stop-color="#b9a4ff" stop-opacity="0.75"/><stop offset="1" stop-color="#b9a4ff" stop-opacity="0"/></radialGradient>'
+        f'<radialGradient id="{uid}neb2"><stop offset="0" stop-color="#8fe0e8" stop-opacity="0.55"/><stop offset="1" stop-color="#8fe0e8" stop-opacity="0"/></radialGradient>'
+        f'<filter id="{uid}soft"><feGaussianBlur stdDeviation="1.2"/></filter>'
+        f'<clipPath id="{uid}card"><rect width="320" height="200" rx="18"/></clipPath></defs>'
     )
-    g = f'<path d="M0 168 Q 80 156 160 166 T 320 160 V200 H0 Z" fill="{ground}"/>' if ground else ""
+
+
+def fluffy(cx, cy, s=1.0, fill="#ffffff", shade="#e8eefc"):
+    """몽글몽글 구름: 테두리 + 아래쪽 그늘."""
+    d = (f"M{cx-40*s:.1f} {cy+8*s:.1f} q{-14*s:.1f} {-2*s:.1f} {-10*s:.1f} {-15*s:.1f} q{6*s:.1f} {-12*s:.1f} {20*s:.1f} {-8*s:.1f} "
+         f"q{4*s:.1f} {-18*s:.1f} {24*s:.1f} {-16*s:.1f} q{10*s:.1f} {-14*s:.1f} {28*s:.1f} {-4*s:.1f} q{18*s:.1f} {-4*s:.1f} {22*s:.1f} {12*s:.1f} "
+         f"q{14*s:.1f} {2*s:.1f} {12*s:.1f} {14*s:.1f} q{-2*s:.1f} {9*s:.1f} {-14*s:.1f} {9*s:.1f} Z")
+    return (f'<path d="{d}" fill="{fill}" stroke="#3b2b24" stroke-width="1.6" stroke-linejoin="round" opacity="0.95"/>'
+            f'<path d="M{cx-36*s:.1f} {cy+6*s:.1f} q{36*s:.1f} {-8*s:.1f} {76*s:.1f} {0:.1f}" fill="none" stroke="{shade}" stroke-width="{5*s:.1f}" stroke-linecap="round"/>')
+
+
+def tufts(rng, y0, n, color="#6fb35a"):
+    out = ""
+    for _ in range(n):
+        x = rng.uniform(8, 312)
+        y = y0 + rng.uniform(0, 26)
+        out += f'<path d="M{x:.1f} {y:.1f} q-2 -7 -5 -9 M{x:.1f} {y:.1f} q0 -8 1 -11 M{x:.1f} {y:.1f} q3 -6 6 -8" fill="none" stroke="{color}" stroke-width="1.6" stroke-linecap="round"/>'
+    return out
+
+
+def flowers(rng, y0, n, colors):
+    out = ""
+    for _ in range(n):
+        x, y = rng.uniform(10, 310), y0 + rng.uniform(0, 24)
+        c = rng.choice(colors)
+        petals = "".join(f'<circle cx="{x + 2.6*math.cos(a):.1f}" cy="{y + 2.6*math.sin(a):.1f}" r="2.2" fill="{c}" stroke="#3b2b24" stroke-width="0.6"/>' for a in [k * 2 * math.pi / 5 for k in range(5)])
+        out += petals + f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.4" fill="#ffcf5a"/>'
+    return out
+
+
+def butterfly(x, y, c="#ffd1e6"):
+    return (f'<path d="M{x} {y} q-8 -8 -10 0 q2 6 10 0 q8 -8 10 0 q-2 6 -10 0" fill="{c}" stroke="#3b2b24" stroke-width="1"/>'
+            f'<path d="M{x} {y-2} l-2 -5 M{x} {y-2} l2 -5" stroke="#3b2b24" stroke-width="0.8" stroke-linecap="round"/>')
+
+
+def scene_day(uid, theme, rng):
+    sky_top, sky_bottom, far, mid, near, fl = PALETTE[theme]
+    return (
+        f'<rect width="320" height="200" fill="url(#{uid}sky)"/>'
+        + fluffy(70, 34, 0.7) + fluffy(258, 26, 0.55) + fluffy(176, 52, 0.4)
+        + f'<path d="M0 132 Q 50 100 110 118 T 220 112 T 320 120 V200 H0 Z" fill="{far}" stroke="#3b2b24" stroke-width="1.2" stroke-opacity="0.35"/>'
+        + f'<path d="M0 150 Q 70 128 150 146 T 320 140 V200 H0 Z" fill="{mid}" stroke="#3b2b24" stroke-width="1.4" stroke-opacity="0.45"/>'
+        + f'<path d="M0 168 Q 90 152 170 166 T 320 160 V200 H0 Z" fill="{near}" stroke="#3b2b24" stroke-width="1.6" stroke-opacity="0.55"/>'
+        + tufts(rng, 160, 26) + flowers(rng, 166, 14, fl)
+        + butterfly(rng.uniform(150, 300), rng.uniform(70, 110))
+    )
+
+
+def scene_night(uid, rng):
+    stars = ""
+    for _ in range(60):
+        x, y, r = rng.uniform(0, 320), rng.uniform(0, 140), rng.uniform(0.5, 1.6)
+        stars += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="#ffffff" opacity="{rng.uniform(0.5, 1):.2f}"/>'
+    twinkles = "".join(sparkle(rng.uniform(10, 310), rng.uniform(8, 120), rng.uniform(3, 5), "#fff6c9") for _ in range(7))
+    cons = [(rng.uniform(170, 310), rng.uniform(12, 70)) for _ in range(5)]
+    cons.sort()
+    con = ('<polyline points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in cons) + '" fill="none" stroke="#c9d2ff" stroke-width="1" stroke-dasharray="2 4" opacity="0.8"/>'
+           + "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2" fill="#fff6c9"/>' for x, y in cons))
+    fireflies = "".join(f'<circle cx="{rng.uniform(10, 310):.1f}" cy="{rng.uniform(150, 185):.1f}" r="3" fill="url(#{uid}glow)"/>' for _ in range(8))
+    return (
+        f'<rect width="320" height="200" fill="url(#{uid}night)"/>'
+        f'<ellipse cx="190" cy="60" rx="150" ry="38" fill="url(#{uid}neb1)" transform="rotate(-18 190 60)"/>'
+        f'<ellipse cx="120" cy="90" rx="110" ry="26" fill="url(#{uid}neb2)" transform="rotate(-14 120 90)"/>'
+        + stars + twinkles + con
+        + '<path d="M0 150 Q 60 130 130 146 T 320 138 V200 H0 Z" fill="#2c3a6e" stroke="#151c3a" stroke-width="1.4"/>'
+        + '<path d="M0 170 Q 90 156 170 168 T 320 162 V200 H0 Z" fill="#3a4b84" stroke="#151c3a" stroke-width="1.4"/>'
+        + tufts(rng, 162, 18, "#5b6fa8") + fireflies
+    )
+
+
+def scene_sea(uid, rng):
+    sparkles = "".join(f'<path d="M{x:.1f} {y:.1f} h{rng.uniform(8, 18):.1f}" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.8"/>'
+                       for x, y in [(rng.uniform(0, 300), rng.uniform(112, 160)) for _ in range(14)])
+    shells = "".join(f'<path d="M{x:.1f} 186 q5 -9 10 0 Z" fill="#ffd9c7" stroke="#3b2b24" stroke-width="0.8"/>' for x in [rng.uniform(20, 300) for _ in range(4)])
+    return (
+        f'<rect width="320" height="200" fill="url(#{uid}sky)"/>'
+        + fluffy(76, 34, 0.65) + fluffy(250, 30, 0.5)
+        + f'<path d="M0 104 H320 V200 H0 Z" fill="url(#{uid}sea)"/>'
+        + '<path d="M0 104 H320" stroke="#3b2b24" stroke-width="1.2" stroke-opacity="0.4"/>'
+        + sparkles
+        + '<path d="M0 176 Q 80 164 160 174 T 320 170 V200 H0 Z" fill="#fbe3b4" stroke="#3b2b24" stroke-width="1.4" stroke-opacity="0.6"/>'
+        + shells
+    )
+
+
+SCENE = {"l02-tide-in-out": "sea"}
+
+
+def frame(theme: str, body: str, ground: str | None = None, name: str = "") -> str:
+    uid = re.sub(r"[^a-z0-9]", "", name)[:10] or "m"
+    rng = random.Random(name)
+    kind = SCENE.get(name) or ("night" if theme == "night" else "day")
+    pal_theme = theme if theme in PALETTE else "space"
+    bg = scene_night(uid, rng) if kind == "night" else scene_sea(uid, rng) if kind == "sea" else scene_day(uid, pal_theme, rng)
+    # 해 · 달 빛 번짐을 앞 소품에서 쓸 수 있게 glow id 를 바꿔 끼움
+    body = body.replace("url(#GLOW)", f"url(#{uid}glow)")
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">'
-        f'<rect width="320" height="200" rx="18" fill="{bg}"/>{dots}{g}{body}</svg>\n'
+        + defs(uid, pal_theme)
+        + f'<g clip-path="url(#{uid}card)">{bg}{body}</g>'
+        + '<rect width="320" height="200" rx="18" fill="none" stroke="#3b2b24" stroke-opacity="0.15"/></svg>\n'
     )
 
 
@@ -68,7 +186,7 @@ def sun(cx, cy, r=18):
         f'x2="{cx + math.cos(a) * (r + 13):.1f}" y2="{cy + math.sin(a) * (r + 13):.1f}" {W}/>'
         for a in [k * math.pi / 4 for k in range(8)]
     )
-    return f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#ffd66b" {W}/>{rays}'
+    return f'<circle cx="{cx}" cy="{cy}" r="{r*2.6}" fill="url(#GLOW)"/><circle cx="{cx}" cy="{cy}" r="{r}" fill="#ffd66b" {W}/>{rays}'
 
 
 def cloud(cx, cy, s=1.0, fill="#ffffff"):
@@ -120,8 +238,10 @@ def iss(cx, cy, s=1.0):
             f'<rect x="{cx-7*s}" y="{cy-6*s}" width="{14*s}" height="{12*s}" rx="4" fill="#ffffff" {W2}/>')
 
 
-def moon(cx, cy, r=20, fill="#fff3b0", bg="#2e3a6e"):
-    return f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{fill}" {W2}/><circle cx="{cx+r*0.45}" cy="{cy-r*0.2}" r="{r*0.9}" fill="{bg}"/>'
+def moon(cx, cy, r=20, fill="#fff3b0", bg=None):
+    """초승달(뒤 배경을 가리지 않는 모양) + 은은한 빛 번짐."""
+    return (f'<circle cx="{cx}" cy="{cy}" r="{r*2.2}" fill="url(#GLOW)" opacity="0.6"/>'
+            f'<path d="M{cx} {cy-r} A{r} {r} 0 1 0 {cx} {cy+r} A{r*0.72:.1f} {r} 0 1 1 {cx} {cy-r} Z" fill="{fill}" {W2}/>')
 
 
 def mountain(x, ground, w=150, h=100, snow=False):
@@ -193,9 +313,9 @@ ART = {
     "s03-iss-speed": ("space", iss(232, 82, 1.2) + "".join(f'<line x1="{150 + k*6}" y1="{66 + k*14}" x2="{186 + k*6}" y2="{66 + k*14}" {W}/>' for k in range(3))
                       + label(206, 140, "1초에 몇 km?", 15) + mascot(24, 58, 116, "wow"), False),
     "s04-moon-shape": ("night", moon(236, 82, 34) + "".join(star(x, y, 5) for x, y in [(160, 36), (290, 140), (300, 40)]) + mascot(36, 60, 118, "hi"), True),
-    "s05-moonrise": ("night", moon(236, 112, 26) + '<path d="M0 138 Q 160 128 320 138 V200 H0 Z" fill="#4a5794"/>' + clock(282, 46, 18, 9, 30)
+    "s05-moonrise": ("night", moon(236, 104, 26) + clock(282, 46, 18, 9, 30)
                      + mascot(30, 62, 116, "think"), True),
-    "s06-stars-after-sunset": ("night", '<path d="M0 150 Q 160 120 320 150 V200 H0 Z" fill="#ffb38a"/>'
+    "s06-stars-after-sunset": ("night", '<ellipse cx="160" cy="168" rx="220" ry="46" fill="#ffb38a" opacity="0.4"/>'
                                + "".join(star(x, y, r) for x, y, r in [(180, 40, 7), (230, 70, 5), (270, 34, 6), (300, 90, 4), (150, 90, 4)])
                                + mascot(34, 60, 118, "wow"), True),
     "s07-why-not-fall": ("space", '<circle cx="232" cy="104" r="40" fill="#9ed2ff" ' + W + "/>"
@@ -204,7 +324,7 @@ ART = {
     "s08-hallasan-vs-space": ("space", mountain(170, 172, 140, 80) + arrow(240, 84, 240, 30) + iss(276, 26, 0.6) + label(250, 62, "400km", 14)
                               + mascot(26, 62, 112, "think"), True),
     "l01-hallasan-colder": ("earth", mountain(150, 172, 160, 120, snow=True) + thermometer(292, 70, 0.3) + mascot(22, 66, 110, "wow"), True),
-    "l02-tide-in-out": ("earth", waves(126) + arrow(230, 110, 280, 110) + arrow(270, 96, 220, 96) + mascot(40, 30, 116, "hi"), False),
+    "l02-tide-in-out": ("earth", arrow(230, 136, 282, 136) + arrow(272, 122, 220, 122) + mascot(40, 50, 116, "hi"), False),
     "b01-sun-hat": ("bio", sun(252, 52, 20)
                     + mascot(54, 58, 128, "hi")
                     + '<path d="M84 108 q34 -30 68 0 Z" fill="#ffe08a" ' + W + "/>"
@@ -221,7 +341,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, (theme, body, has_ground) in ART.items():
         ground = GROUND["night" if theme == "night" else theme] if has_ground else None
-        (OUT / f"{name}.svg").write_text(frame(theme, body, ground), encoding="utf-8")
+        (OUT / f"{name}.svg").write_text(frame(theme, body, ground, name), encoding="utf-8")
     print(f"{len(ART)}장 저장: {OUT}")
 
 
