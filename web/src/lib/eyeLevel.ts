@@ -7,7 +7,7 @@ import { distanceKm, issAboveJeju, JEJU } from "@/lib/scene";
 
 export type AgeKey = "k" | "g12" | "g34" | "g5";
 export const AGES: { key: AgeKey; label: string; emoji: string }[] = [
-  { key: "k", label: "유치원", emoji: "🧸" },
+  { key: "k", label: "4~6세", emoji: "🧸" },
   { key: "g12", label: "1~2학년", emoji: "🌱" },
   { key: "g34", label: "3~4학년", emoji: "🔍" },
   { key: "g5", label: "5학년", emoji: "📐" },

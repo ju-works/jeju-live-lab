@@ -252,7 +252,7 @@ class _MySpot extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(gradient: orangeGradient, borderRadius: BorderRadius.circular(18)),
             child: DefaultTextStyle(
-              style: const TextStyle(fontFamily: 'Pretendard', color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14),
+              style: const TextStyle(fontFamily: 'GmarketSans', color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

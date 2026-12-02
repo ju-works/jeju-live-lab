@@ -28,10 +28,13 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   fonts:
-    - family: Pretendard
+    - family: GmarketSans
       fonts:
-        - asset: assets/fonts/Pretendard-Regular.otf
-        - asset: assets/fonts/Pretendard-Bold.otf
+        - asset: assets/fonts/GmarketSansLight.otf
+          weight: 300
+        - asset: assets/fonts/GmarketSansMedium.otf
+          weight: 500
+        - asset: assets/fonts/GmarketSansBold.otf
           weight: 700
   assets:
     - assets/data/

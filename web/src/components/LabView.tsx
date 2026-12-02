@@ -25,7 +25,6 @@ export default function LabView({ lab }: { lab: Lab }) {
   const now = useNow();
   const data = now.status === "ready" ? now.data : null;
   const sun = data ? sunAltitudeAt(data.updated_at) : null;
-  const gauges = info.gauges(data, sun);
   const p = useProgress();
   const missions = labMissions(lab);
 
@@ -47,13 +46,16 @@ export default function LabView({ lab }: { lab: Lab }) {
         ))}
       </nav>
 
-      <header className="grid gap-2 rounded-[28px] p-5 text-white shadow-lg" style={{ background: `linear-gradient(135deg, ${info.color}, #2a2f33)` }}>
-        <p className="text-xs opacity-80">{info.engine}</p>
-        <h1 className="text-3xl font-bold">
-          <span aria-hidden="true">{info.emoji}</span> {info.title}
-        </h1>
-        <p className="opacity-90">{info.tagline}</p>
-        <p className="mt-1 justify-self-start rounded-full bg-white/15 px-3 py-1 text-sm">오늘의 큰 질문 · {info.bigQuestion}</p>
+      {/* 밝은 머리: 그림 + 오늘의 큰 질문을 가장 크게, 소개는 이야기처럼 한 줄 */}
+      <header className="grid overflow-hidden rounded-[28px] bg-white shadow-[0_6px_0_rgba(232,98,26,0.08)] sm:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="grid content-center gap-2 p-5">
+          <span className="w-fit rounded-full px-3 py-1 text-sm font-bold text-white" style={{ background: info.color }}>
+            {info.title}
+          </span>
+          <h1 className="text-2xl font-bold leading-snug sm:text-3xl">{info.bigQuestion}</h1>
+          <p className="font-light leading-relaxed text-muted">{info.tagline}</p>
+        </div>
+        {missions[0] && <img src={missions[0].image} alt="" width={320} height={200} className="hidden h-full w-full object-cover sm:block" />}
       </header>
 
       <ol className="grid gap-2 sm:grid-cols-4" aria-label="탐구 순서">
@@ -82,24 +84,7 @@ export default function LabView({ lab }: { lab: Lab }) {
         </Link>
       )}
 
-      <section aria-labelledby="gauges-title" className="grid gap-2">
-        <h2 id="gauges-title" className="font-bold">
-          <InlineIcon icon={Eye} />지금 값
-        </h2>
-        <ul className="grid gap-3 sm:grid-cols-3">
-          {gauges.map((g) => (
-            <KidCard as="li" key={g.label}>
-              <p className="text-sm text-muted">{g.label}</p>
-              <p className="font-mono text-2xl font-bold tabular-nums" style={{ color: info.color }}>
-                {now.status === "loading" ? "…" : g.value}
-              </p>
-              {g.hint && <p className="text-xs text-muted">{g.hint}</p>}
-            </KidCard>
-          ))}
-        </ul>
-      </section>
-
-      {data && <EyeLevelPanel data={data} sunAltitude={sun} engine={lab} title={`${info.title} · 오늘 이야기`} />}
+      {data && <EyeLevelPanel data={data} sunAltitude={sun} engine={lab} title={`${info.title} · 오늘의 관찰 카드`} />}
 
       <KidCard className="grid gap-2" aria-labelledby="lab-missions">
         <div className="flex flex-wrap items-baseline justify-between gap-2">

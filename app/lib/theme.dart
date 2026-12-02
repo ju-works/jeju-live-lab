@@ -46,13 +46,13 @@ ThemeData buildTheme() {
     useMaterial3: true,
     colorScheme: scheme,
     scaffoldBackgroundColor: AppColors.bg,
-    fontFamily: 'Pretendard',
+    fontFamily: 'GmarketSans',
     appBarTheme: const AppBarTheme(
       backgroundColor: AppColors.bg,
       foregroundColor: AppColors.ink,
       elevation: 0,
       scrolledUnderElevation: 0,
-      titleTextStyle: TextStyle(fontFamily: 'Pretendard', fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.ink),
+      titleTextStyle: TextStyle(fontFamily: 'GmarketSans', fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.ink),
     ),
     cardTheme: CardThemeData(
       color: AppColors.panel,
@@ -67,7 +67,7 @@ ThemeData buildTheme() {
         foregroundColor: Colors.white,
         shape: const StadiumBorder(),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        textStyle: const TextStyle(fontFamily: 'Pretendard', fontWeight: FontWeight.w800),
+        textStyle: const TextStyle(fontFamily: 'GmarketSans', fontWeight: FontWeight.w800),
       ),
     ),
     chipTheme: const ChipThemeData(shape: StadiumBorder(), side: BorderSide.none),
@@ -76,7 +76,7 @@ ThemeData buildTheme() {
       indicatorColor: AppColors.peach,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (s) => TextStyle(
-          fontFamily: 'Pretendard',
+          fontFamily: 'GmarketSans',
           fontSize: 12,
           fontWeight: s.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w500,
           color: s.contains(WidgetState.selected) ? AppColors.orangeDeep : AppColors.muted,

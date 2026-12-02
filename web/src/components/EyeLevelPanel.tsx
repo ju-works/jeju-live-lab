@@ -2,11 +2,11 @@
 
 // 오늘 제주 이야기: 같은 실제 값을 나이에 맞는 말로 보여 줍니다.
 // 문장은 미리 검토한 눈높이 문장 사전(data/eyelevel.json)에서만 고르고, 숫자만 오늘 값으로 채웁니다.
-import { Sparkles, Tag, Volume2 } from "lucide-react";
+import { ChevronRight, Sparkles, Tag, Volume2, X } from "lucide-react";
 import { InlineIcon } from "@/components/kid/KidUI";
 import { useEffect, useState } from "react";
 import { DEMO_ONLY, polishCards } from "@/lib/api";
-import { AGES, speakable, stories, type AgeKey, type Story } from "@/lib/eyeLevel";
+import { AGES, factsFrom, speakable, stories, type AgeKey, type Facts, type Story } from "@/lib/eyeLevel";
 import type { JejuNow } from "@/lib/now";
 
 const ENGINE: Record<Story["engine"], { label: string; color: string }> = {
@@ -15,6 +15,51 @@ const ENGINE: Record<Story["engine"], { label: string; color: string }> = {
   earth: { label: "지구", color: "var(--color-sea)" },
   bio: { label: "바이오", color: "var(--color-land)" },
 };
+
+// 주제마다 그림(직접 그린 그림 CC0)과 한눈에 보이는 핵심 값. 값이 없으면 "—".
+const IMG: Record<string, string> = {
+  wind: "/missions/e01-wind-friend.svg",
+  sky: "/missions/e08-cloud-solar.svg",
+  rain: "/missions/e04-wind-direction.svg",
+  temp: "/missions/b01-sun-hat.svg",
+  sun: "/missions/b02-plant-shield.svg",
+  daylight: "/missions/e07-daylight-hours.svg",
+  mountain: "/missions/l01-hallasan-colder.svg",
+  tide: "/missions/l02-tide-in-out.svg",
+  seaTemp: "/jeju/haenyeo-tide.svg",
+  moon: "/missions/s04-moon-shape.svg",
+  iss: "/missions/s02-iss-where.svg",
+};
+
+function keyValue(topic: string, f: Facts, data: JejuNow): string {
+  const v = f.fill;
+  switch (topic) {
+    case "wind":
+      return v.wind ? `${v.wind} m/s` : "—";
+    case "sky":
+      return data.layers.coast?.sky_label ?? "—";
+    case "rain":
+      return v.ptyLabel || "—";
+    case "temp":
+      return v.temp ? `${v.temp}℃` : "—";
+    case "sun":
+      return v.sunAlt ? `${v.sunAlt}°` : "—";
+    case "daylight":
+      return v.dayHours ? `${v.dayHours}시간` : "—";
+    case "mountain":
+      return v.hallasanTemp ? `${v.hallasanTemp}℃` : "—";
+    case "tide":
+      return v.tide ? `${v.tide} cm` : "—";
+    case "seaTemp":
+      return v.waterTemp ? `${v.waterTemp}℃` : "—";
+    case "moon":
+      return v.moonShape ?? "—";
+    case "iss":
+      return v.issKm ?? "—";
+    default:
+      return "—";
+  }
+}
 
 function canSpeak() {
   return typeof window !== "undefined" && "speechSynthesis" in window;
@@ -77,13 +122,18 @@ export default function EyeLevelPanel({
   const aiTexts = useAi && polished?.key === polishKey ? polished.texts : {};
   const list = base.map((s) => (aiTexts[s.id] ? { ...s, text: aiTexts[s.id], ai: true } : { ...s, ai: false }));
   const kinder = age === "k";
+  const facts = factsFrom(data, sunAltitude);
+  const [open, setOpen] = useState<string | null>(null);
+  const openAt = list.findIndex((x) => x.id === open);
+  const shown = openAt >= 0 ? list[openAt] : null;
+  const next = openAt >= 0 && list.length > 1 ? list[(openAt + 1) % list.length] : null;
 
   return (
-    <section className="grid gap-3 rounded-card border border-line bg-surface p-4" aria-labelledby="eyelevel-title">
+    <section className="grid gap-3 rounded-[28px] bg-white p-5 shadow-[0_6px_0_rgba(232,98,26,0.08)]" aria-labelledby="eyelevel-title">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 id="eyelevel-title" className="font-bold">{title}</h2>
-          <p className="text-sm text-muted">같은 오늘 값을, 누가 읽느냐에 맞춰 바꿔 말해요.</p>
+          <h2 id="eyelevel-title" className="text-lg font-bold">{title}</h2>
+          <p className="text-sm font-light text-muted">궁금한 주제를 눌러 보세요.</p>
         </div>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="누가 읽을까요">
           {AGES.map((a) => (
@@ -92,9 +142,9 @@ export default function EyeLevelPanel({
               type="button"
               onClick={() => setAge(a.key)}
               aria-pressed={age === a.key}
-              className={`rounded-pill border px-3 py-1.5 text-sm ${age === a.key ? "border-ink bg-ink text-white" : "border-line bg-surface text-ink"}`}
+              className={`min-h-11 rounded-full px-3.5 text-sm font-bold ${age === a.key ? "bg-[#5a2e14] text-white" : "bg-[#f7f2ea] text-ink"}`}
             >
-              {a.emoji} {a.label}
+              {a.label}
             </button>
           ))}
         </div>
@@ -103,44 +153,79 @@ export default function EyeLevelPanel({
       {list.length === 0 ? (
         <p className="text-sm text-muted">지금은 이야기를 만들 데이터를 받지 못했어요.</p>
       ) : (
-        <ul className={`grid gap-3 ${kinder ? "sm:grid-cols-2" : "sm:grid-cols-2 xl:grid-cols-3"}`}>
+        // 카탈로그: 그림 + 주제명 + 핵심 값 + 읽어 주기. 누르면 상세(이야기 · 이름 붙이기 · 미래 연결 · 출처)로
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
           {list.map((s) => (
-            <li key={s.id} className="grid content-start gap-2 rounded-card border border-line p-3" style={{ borderTopColor: ENGINE[s.engine].color, borderTopWidth: 4 }}>
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="font-bold">
-                  <span aria-hidden="true">{s.emoji}</span> {s.title}
-                </h3>
-                {voice && (
-                  <button
-                    type="button"
-                    onClick={() => speak(s.text)}
-                    className="rounded-pill border border-line px-2.5 py-1 text-xs"
-                    aria-label={`${s.title} 이야기 읽어 주기`}
-                  >
-                    <InlineIcon icon={Volume2} size={14} color="currentColor" />읽어 주기
-                  </button>
-                )}
-              </div>
-              <p className={kinder ? "text-lg leading-relaxed" : "leading-relaxed"}>{s.text}</p>
-              {s.ai && <p className="text-xs font-bold text-space">✨ AI가 다듬은 말이에요 · 숫자는 오늘 관측값 그대로</p>}
-              {!kinder && (age === "g34" || age === "g5") && (
-                <p className="text-sm">
-                  <span className="text-muted"><InlineIcon icon={Tag} size={16} />이름 붙이기 · </span>
-                  <b>{s.science}</b>
-                </p>
+            <li key={s.id} className="relative">
+              <button type="button" onClick={() => setOpen(s.id)} className="grid w-full overflow-hidden rounded-[22px] bg-[#fff8ee] text-left transition hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(232,98,26,0.15)]">
+                <img src={IMG[s.topic] ?? "/play/labs.svg"} alt="" width={320} height={200} className="aspect-[8/5] w-full object-cover" />
+                <span className="grid gap-1 p-3 pr-12">
+                  <span className="text-sm font-medium text-muted">{s.title}</span>
+                  <b className="text-xl leading-tight" style={{ color: ENGINE[s.engine].color }}>
+                    {keyValue(s.topic, facts, data)}
+                  </b>
+                </span>
+              </button>
+              {voice && (
+                <button type="button" onClick={() => speak(s.text)} aria-label={`${s.title} 읽어 주기`} className="absolute bottom-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-white text-[#e8621a] shadow-sm">
+                  <Volume2 size={18} aria-hidden="true" />
+                </button>
               )}
-              {!kinder && s.future && (
-                <p className="rounded-lg bg-mist px-2.5 py-1.5 text-sm">
-                  <span className="font-bold" style={{ color: ENGINE[s.engine].color }}>
-                    {ENGINE[s.engine].label} 미래 연결
-                  </span>{" "}
-                  {s.future}
-                </p>
-              )}
-              <p className="text-xs text-muted">{s.source}</p>
             </li>
           ))}
         </ul>
+      )}
+
+      {shown && (
+        <div role="dialog" aria-modal="true" aria-label={`${shown.title} 자세히`} className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={() => setOpen(null)}>
+          <div className="grid max-h-[90vh] w-full max-w-lg overflow-auto rounded-[28px] bg-white" onClick={(e) => e.stopPropagation()}>
+            <img src={IMG[shown.topic] ?? "/play/labs.svg"} alt="" width={320} height={200} className="aspect-[2/1] w-full object-cover" />
+            <div className="grid gap-3 p-5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="grid gap-1">
+                  <span className="w-fit rounded-full px-2.5 py-0.5 text-xs font-bold text-white" style={{ background: ENGINE[shown.engine].color }}>
+                    {ENGINE[shown.engine].label}
+                  </span>
+                  <h3 className="text-2xl font-bold">{shown.title}</h3>
+                </div>
+                <button type="button" onClick={() => setOpen(null)} aria-label="닫기" className="grid h-11 w-11 place-items-center rounded-full bg-[#f7f2ea]">
+                  <X size={20} aria-hidden="true" />
+                </button>
+              </div>
+              <p className="w-fit rounded-xl bg-[#fff3e6] px-3 py-1 text-3xl font-bold" style={{ color: ENGINE[shown.engine].color }}>
+                {keyValue(shown.topic, facts, data)}
+              </p>
+              <p className={kinder ? "text-xl leading-relaxed" : "text-lg font-light leading-relaxed"}>{shown.text}</p>
+              {voice && (
+                <button type="button" onClick={() => speak(shown.text)} className="flex min-h-11 w-fit items-center gap-1.5 rounded-full bg-[#ff8a3d] px-4 text-sm font-bold text-white">
+                  <Volume2 size={16} aria-hidden="true" /> 읽어 주기
+                </button>
+              )}
+              {shown.ai && <p className="text-xs font-bold text-space">AI가 다듬은 말이에요 · 숫자는 오늘 관측값 그대로</p>}
+              {!kinder && (
+                <p className="text-sm">
+                  <span className="text-muted">
+                    <InlineIcon icon={Tag} size={16} />
+                    이름 붙이기 ·{" "}
+                  </span>
+                  <b className="rounded bg-[#fff3e6] px-1.5">{shown.science}</b>
+                </p>
+              )}
+              {!kinder && shown.future && (
+                <p className="rounded-xl bg-[#f7f2ea] px-3 py-2 text-sm">
+                  <b style={{ color: ENGINE[shown.engine].color }}>{ENGINE[shown.engine].label} 미래 연결 </b>
+                  {shown.future}
+                </p>
+              )}
+              <p className="text-xs text-muted">출처 · {shown.source}</p>
+              {next && (
+                <button type="button" onClick={() => setOpen(next.id)} className="flex min-h-11 items-center justify-end gap-1 text-sm font-bold text-[#e8621a]">
+                  다음 주제 · {next.title} <ChevronRight size={16} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
       )}
 
       {!DEMO_ONLY && (

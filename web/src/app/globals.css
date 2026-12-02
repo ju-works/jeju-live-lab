@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* 글씨체는 G마켓 산스 하나만 씁니다(가늘게 300 · 보통 500 · 굵게 700). 제목 · 수치 · 강조는 굵기 · 크기 · 색 · 배경색으로 구분해요. */
+@font-face { font-family: "Gmarket Sans"; src: url("/fonts/GmarketSansLight.woff") format("woff"); font-weight: 100 399; font-display: swap; }
+@font-face { font-family: "Gmarket Sans"; src: url("/fonts/GmarketSansMedium.woff") format("woff"); font-weight: 400 599; font-display: swap; }
+@font-face { font-family: "Gmarket Sans"; src: url("/fonts/GmarketSansBold.woff") format("woff"); font-weight: 600 900; font-display: swap; }
+
 /*
   디자인 토큰 — 기획안 페이지(jeju-live-lab.vercel.app)와 같은 색입니다.
   @theme 안에 --color-이름 으로 적으면 bg-이름, text-이름, border-이름 처럼 바로 쓸 수 있습니다.
@@ -19,8 +24,8 @@
   --radius-card: 16px;
   --radius-pill: 999px;
 
-  --font-sans: "Pretendard Variable", Pretendard, system-ui, -apple-system, "Segoe UI", "Noto Sans KR", "Malgun Gothic", sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --font-sans: "Gmarket Sans", sans-serif;
+  --font-mono: "Gmarket Sans", sans-serif; /* 숫자도 같은 글씨체(굵기로 강조) */
 }
 
 body {
