@@ -719,23 +719,29 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
     // 장소 표시(게임 순간이동 지점 스타일): 하늘로 솟는 가는 빛기둥 + 천천히 도는 빛나는 다이아몬드 + 땅에 퍼지는 빛 고리.
     // 실사 지형을 가리지 않게 모두 반투명 · 빛(더하기 섞기)으로만 그립니다.
     const pin = new THREE.Group();
-    const beamMat = new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
-      uniforms: { time: { value: 0 } },
-      vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-      fragmentShader:
-        "uniform float time; varying vec2 vUv; void main(){ float fade = pow(1.0 - vUv.y, 1.6); float edge = 1.0 - abs(vUv.x - 0.5) * 2.0; float flow = 0.75 + 0.25 * sin(vUv.y * 40.0 - time * 4.0); gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * flow, fade * edge * 0.75); }",
-    });
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.5, 24, 1, true), beamMat);
-    beam.position.y = 0.25;
-    const gem = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.016, 0),
-      new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: 0xff9a3d, emissiveIntensity: 1.6, roughness: 0.25, metalness: 0.2, flatShading: true }),
+    // 빛 구슬(따뜻한 둥근 빛) + 나선으로 올라가는 반짝이 가루(애니메이션 영화의 마법 빛 느낌)
+    const orbCanvas = document.createElement("canvas");
+    orbCanvas.width = orbCanvas.height = 128;
+    {
+      const g = orbCanvas.getContext("2d")!;
+      const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      grad.addColorStop(0, "rgba(255,255,240,1)");
+      grad.addColorStop(0.18, "rgba(255,236,170,0.95)");
+      grad.addColorStop(0.45, "rgba(255,180,90,0.35)");
+      grad.addColorStop(1, "rgba(255,160,80,0)");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 128, 128);
+    }
+    const orbTexture = new THREE.CanvasTexture(orbCanvas);
+    const gem = new THREE.Sprite(new THREE.SpriteMaterial({ map: orbTexture, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    gem.scale.set(0.07, 0.07, 1);
+    const DUST = 36;
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(DUST * 3), 3));
+    const dust = new THREE.Points(
+      dustGeo,
+      new THREE.PointsMaterial({ map: orbTexture, size: 0.018, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xfff0c0 }),
     );
-    gem.scale.set(1, 1.6, 1);
     const haloCanvas = document.createElement("canvas");
     haloCanvas.width = haloCanvas.height = 128;
     {
@@ -756,7 +762,7 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
     pinRing.rotation.x = -Math.PI / 2;
     pinRing.position.y = 0.004;
     const pinHead = gem;
-    pin.add(beam, pinRing, gem);
+    pin.add(dust, pinRing, gem);
     pin.visible = false;
     scene.add(pin);
     let flying = 0;
@@ -941,9 +947,16 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       }
 
       if (pin.visible) {
-        pinHead.position.y = 0.07 + Math.sin(t * 2) * 0.006;
-        pinHead.rotation.y = t * 1.2;
-        beamMat.uniforms.time.value = t;
+        pinHead.position.y = 0.06 + Math.sin(t * 2) * 0.008;
+        gem.scale.setScalar(0.065 + Math.sin(t * 3) * 0.006);
+        const dp = dustGeo.attributes.position as THREE.BufferAttribute;
+        for (let i = 0; i < DUST; i++) {
+          const life = (t * 0.25 + i / DUST) % 1; // 아래에서 위로 올라가며 사라짐
+          const ang = i * 2.4 + t * 1.5;
+          const r = 0.025 + life * 0.03;
+          dp.setXYZ(i, Math.cos(ang) * r, 0.02 + life * 0.22, Math.sin(ang) * r);
+        }
+        dp.needsUpdate = true;
         const wave = (t * 0.5) % 1;
         pinRing.scale.setScalar(0.6 + wave * 1.4);
         (pinRing.material as THREE.MeshBasicMaterial).opacity = 1 - wave;
