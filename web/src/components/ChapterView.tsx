@@ -8,32 +8,10 @@ import { LAB_COLOR } from "@/components/MissionCard";
 import { CHAPTERS, LAYERS } from "@/data/jeju";
 import { useNow } from "@/hooks/useNow";
 import { AGES, speakable, type AgeKey } from "@/lib/eyeLevel";
-import { jejuLive, type Live } from "@/lib/jeju";
+import Spark from "@/components/Spark";
+import { jejuLive } from "@/lib/jeju";
 import { LABS } from "@/lib/labs";
 import { sunAltitudeAt } from "@/lib/sun";
-
-function Spark({ series }: { series: NonNullable<Live["series"]> }) {
-  const w = 320;
-  const hgt = 70;
-  const vs = series.map((p) => p.v);
-  const min = Math.min(...vs);
-  const max = Math.max(...vs);
-  const x = (i: number) => (i / (series.length - 1)) * w;
-  const y = (v: number) => hgt - ((v - min) / (max - min || 1)) * (hgt - 10) - 5;
-  return (
-    <div>
-      <svg viewBox={`0 0 ${w} ${hgt}`} preserveAspectRatio="none" className="h-24 w-full" role="img" aria-label="오늘 시간별 예측 물 높이 그래프">
-        <polyline points={series.map((p, i) => `${x(i)},${y(p.v)}`).join(" ")} fill="none" stroke="var(--color-sea)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
-      </svg>
-      <div className="flex justify-between font-mono text-[11px] text-muted" aria-hidden="true">
-        {series.filter((_, i) => i % 6 === 0).map((p) => (
-          <span key={p.at}>{p.at}</span>
-        ))}
-        <span>{series[series.length - 1].at}</span>
-      </div>
-    </div>
-  );
-}
 
 export default function ChapterView({ id }: { id: string }) {
   const idx = CHAPTERS.findIndex((c) => c.id === id);
@@ -67,6 +45,10 @@ export default function ChapterView({ id }: { id: string }) {
         </Link>{" "}
         / {layer.emoji} {layer.title} / 제{c.no}장
       </nav>
+
+      <Link href={`/lesson/jeju/${c.id}`} className="justify-self-end rounded-pill border border-ink px-3 py-1.5 text-sm font-bold">
+        📺 큰 화면으로 수업하기
+      </Link>
 
       <header className="grid gap-2 rounded-card p-5 text-white" style={{ background: `linear-gradient(135deg, ${color}, var(--color-basalt))` }}>
         <p className="text-xs opacity-80">

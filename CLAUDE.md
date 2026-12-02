@@ -389,6 +389,20 @@ MVP에 먼저 필요한 것 ★
 - 홈에 "오늘의 한 장"(한국 날짜로 매일 바뀜), 선생님 화면에서 제주 교과서 장으로도 학습지 인쇄
 - 확인 ✅: vitest 69 · lint · 타입 · build, 브라우저(1280 · 768 · 375) 가로 넘침·콘솔 오류 없음
 
+### 2026-12-02 — 선생님 큰 화면 수업 모드 (/lesson) (클라우드 세션, patch 로 전달)
+- 벤치마킹: Mystery Science(질문 → 단계마다 멈추고 토론). 유치원 원칙 "선생님이 큰 화면에 띄우고 함께"와 맞춤
+- 주소: `/lesson/mission/[id]`(미션 20개), `/lesson/jeju/[id]`(교과서 12장). 들어가는 곳: 선생님 화면 "📺 큰 화면으로 수업하기", 교과서 장 화면 오른쪽 위
+- 한 화면 한 단계, 큰 글씨, ← → · 스페이스 · PageUp/Down(발표용 리모컨)으로 넘김, Esc 나가기, 진행 점
+  - 미션: 질문(그림) → 예측 → 어떻게 확인할까 → 오늘의 정답(실제 값) → 이름 붙이기 → 미래 연결
+  - 교과서: 질문 → 생각 나누기(1분 타이머) → 오늘 제주의 실제 데이터(그래프) → 이야기(나이 고르기) → 제주 이야기 → 해 보기(활동 시간 타이머) → 이름 붙이기 → 미래 연결
+  - 예측 보기는 질문 글에서 만듦(`lib/lesson.ts` predictStep): "A일까, B일까?" → ①A ②B, "몇·왜…" → 생각 나누기 30초, 그 밖 → 그럴 것 같아요/모르겠어요/아닐 것 같아요. 손 든 수를 +/−로 세는 막대(저장 안 함)
+  - 실제 값이 없으면 공개 단계에 "—"와 이유, 교과서 장은 그 단계를 뺌(지어내지 않음). 데모 데이터면 위에 표시
+- 확인 ✅: vitest 75 · lint · 타입 · build, 브라우저(1280 · 375)에서 8단계 넘기기·투표·Esc 나가기, 콘솔 오류 없음
+
+### 2026-12-02 — 작업 컴퓨터 바뀜
+- 학교 PC 고장(블루스크린) → 다른 교육용 PC 로 옮김. 앞으로 이 PC 에서만 작업. 예전 `C:\work\jeju\.claude\launch.json` 같은 학교 PC 경로는 새 PC 기준으로 다시 확인할 것
+- ⚠️ 클라우드 세션은 GitHub 쓰기 권한이 없어서(계정 연결 안 됨) 2026-12-01~02 작업은 patch 파일로 전달함. 새 PC 에서 `git am jeju-all.patch` 후 push 해야 GitHub 에 남음
+
 ## 13. 다른 컴퓨터(맥북)에서 처음 시작하기
 학교 PC 에서만 있던 것: `api/.env`(키), `api/.venv`, `web/node_modules`, `web/.env.local`, `C:\work\jeju\.claude\launch.json`. 이것들은 GitHub 에 없으니 새로 만듭니다.
 
@@ -408,7 +422,7 @@ cp .env.example .env        # 그리고 .env 에 DATA_GO_KR_KEY(공공데이터�
 cd web
 npm install
 echo "NEXT_PUBLIC_API_URL=http://localhost:8100" > .env.local
-npx vitest run              # 69개 통과 확인
+npx vitest run              # 75개 통과 확인
 npm run dev -- -p 3100      # http://localhost:3100
 ```
 - 맥에서는 `.venv/Scripts/...` 대신 `.venv/bin/...`

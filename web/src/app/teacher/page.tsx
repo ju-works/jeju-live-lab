@@ -2,6 +2,7 @@
 
 // 선생님 화면: 학년과 미션을 고르면, 오늘의 실제 데이터가 채워진 학습지를 바로 인쇄합니다(AI 없이 템플릿).
 // 학습지 순서: 관찰(오늘 값 자동) → 예측 → 확인 → 내 생각 → 미래 연결 질문.
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import DemoBanner from "@/components/DemoBanner";
 import { CHAPTERS } from "@/data/jeju";
@@ -111,6 +112,12 @@ export default function TeacherPage() {
           <button type="button" onClick={() => window.print()} className="rounded-pill bg-ink px-4 py-2 text-sm text-white">
             🖨️ 인쇄하기
           </button>
+          <Link
+            href={kind === "chapter" ? `/lesson/jeju/${chapter.id}` : `/lesson/mission/${mission?.id ?? MISSIONS[0].id}`}
+            className="rounded-pill border border-ink px-4 py-2 text-sm font-bold"
+          >
+            📺 큰 화면으로 수업하기
+          </Link>
         </div>
       </section>
 
