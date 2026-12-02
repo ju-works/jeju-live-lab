@@ -5,6 +5,8 @@
 //   바다 = 하늘과 해를 비추는 물, 높이 = 제주항 실측 조위(과장) · 풍차 속도 = 제주시 풍속
 //   달 모양 = 천문연구원 달 나이 · 한라산 눈 = 한라산 칸 기온이 영하일 때 · 우주 집 = 제주 하늘 위에 있을 때만
 // 데이터가 없으면 지어내지 않고 멈추거나 기본 모습으로 둡니다. 구름 데이터가 없어서 하늘 구름은 끕니다.
+// 시간 이동(time): 해·달은 그 시각으로 계산, 바다는 조위 예측표, 바람·구름은 기상청 예보가 있는 시각만 (lib/timeline.ts)
+// 데이터 겹(layer): 바람 화살표 · 높이별 기온 색. 땅을 누르면 그곳 높이와 어림 기온을 알려 줍니다.
 // 계산은 lib/scene.ts · lib/terrain.ts (테스트 있음). 브라우저에서만 동작하므로 JejuSceneView 로 불러옵니다.
 import { useEffect, useRef, useState } from "react";
 import SunCalc from "suncalc";
@@ -28,6 +30,7 @@ import {
   windToSpin,
   type ViewpointId,
 } from "@/lib/scene";
+import { sceneStateAt, tempAtHeight, tempColor, windArrow, type LayerId } from "@/lib/timeline";
 import {
   hash2,
   heightAt,
@@ -267,7 +270,10 @@ function buildForest(grid: HeightGrid, count: number): THREE.InstancedMesh {
   return forest;
 }
 
-function paintTerrain(geometry: THREE.BufferGeometry, grid: HeightGrid, sea: Uint8Array, snow: boolean) {
+/** 높이 → 어림 기온(℃). 높이별 기온 겹일 때만 있습니다. */
+type TempOfHeight = ((meters: number) => number | null) | null;
+
+function paintTerrain(geometry: THREE.BufferGeometry, grid: HeightGrid, sea: Uint8Array, snow: boolean, tempOf: TempOfHeight = null) {
   const { cols, heights } = grid;
   const normal = geometry.attributes.normal as THREE.BufferAttribute;
   const colors = new Float32Array(normal.count * 3);
@@ -278,7 +284,13 @@ function paintTerrain(geometry: THREE.BufferGeometry, grid: HeightGrid, sea: Uin
     const slope = Math.min(1, (1 - normal.getY(i)) * 6); // 노멀이 누울수록 가파름
     // 밭 조각: 2×2 칸(약 150m) 묶음마다 같은 흔들림 → 조각보처럼
     const noise = hash2(Math.floor(col / 2), Math.floor(row / 2));
-    const [r, g, b] = heights[i] > 0 ? terrainColor(heights[i], slope, noise, snow) : seaColor(sea[i]);
+    const t = heights[i] > 0 && tempOf ? tempOf(heights[i]) : null;
+    const [r, g, b] =
+      t != null
+        ? tempColor(t).map((c) => c * (0.88 + 0.12 * noise) * (1 - slope * 0.25)) // 기온 색 + 살짝 그늘(지형이 보이게)
+        : heights[i] > 0
+          ? terrainColor(heights[i], slope, noise, snow)
+          : seaColor(sea[i]);
     // 색표는 눈에 보이는 색(sRGB)으로 적었으니, 빛 계산용(선형)으로 바꿔 넣습니다. 안 바꾸면 허옇게 바랩니다.
     color.setRGB(r, g, b, THREE.SRGBColorSpace);
     colors.set([color.r, color.g, color.b], i * 3);
@@ -293,12 +305,21 @@ type Props = {
   className?: string;
   /** WebGL 을 쓸 수 없는 컴퓨터면 알려 줍니다(화면이 2D 로 바꿉니다). */
   onUnsupported?: () => void;
+  /** 시간 이동: 고른 시각. 없으면 지금. */
+  time?: Date | null;
+  /** 데이터 겹 */
+  layer?: LayerId;
+  /** 땅을 눌렀을 때: 그곳 높이(m)와 어림 기온. 바다를 누르면 null. */
+  onPick?: (info: { meters: number; temp: number | null } | null) => void;
 };
 
-export default function JejuScene({ data, viewpoint, quality, className = "", onUnsupported }: Props) {
+export default function JejuScene({ data, viewpoint, quality, className = "", onUnsupported, time = null, layer = "base", onPick }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const dataRef = useRef<JejuNow | null>(data);
   const viewRef = useRef<ViewpointId>(viewpoint);
+  const timeRef = useRef<Date | null>(time);
+  const layerRef = useRef<LayerId>(layer);
+  const pickRef = useRef(onPick);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
 
   useEffect(() => {
@@ -307,6 +328,15 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
   useEffect(() => {
     viewRef.current = viewpoint;
   }, [viewpoint]);
+  useEffect(() => {
+    timeRef.current = time;
+  }, [time]);
+  useEffect(() => {
+    layerRef.current = layer;
+  }, [layer]);
+  useEffect(() => {
+    pickRef.current = onPick;
+  }, [onPick]);
 
   useEffect(() => {
     const holder = box.current;
@@ -457,6 +487,22 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
     let grid: HeightGrid | null = null;
     let sea: Uint8Array | null = null;
     let paintedSnow: boolean | null = null;
+    let paintedKey = "";
+    let forest: THREE.InstancedMesh | null = null;
+    const ARROWS = 140;
+    let arrows: THREE.InstancedMesh | null = null;
+    const arrowSpots: { x: number; z: number }[] = [];
+    const arrowMatrix = new THREE.Matrix4();
+    const arrowTurn = new THREE.Quaternion();
+    const arrowScale = new THREE.Vector3();
+    const arrowPos = new THREE.Vector3();
+    const UP = new THREE.Vector3(0, 1, 0);
+    const groundAt = (x: number, z: number) => {
+      if (!grid) return 0;
+      const col = Math.min(grid.cols - 1, Math.max(0, Math.round((x / SIZE_X + 0.5) * (grid.cols - 1))));
+      const row = Math.min(grid.rows - 1, Math.max(0, Math.round((z / SIZE_Z + 0.5) * (grid.rows - 1))));
+      return Math.max(0, grid.heights[row * grid.cols + col]);
+    };
     let cancelled = false;
     const controller = new AbortController();
 
@@ -472,7 +518,8 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
         sea = seaDistance(grid);
         terrain = buildTerrain(grid, sea, paintedSnow);
         scene.add(terrain);
-        scene.add(buildForest(grid, high ? 22000 : 6000));
+        forest = buildForest(grid, high ? 22000 : 6000);
+        scene.add(forest);
         for (const site of TURBINE_SITES) {
           for (let k = 0; k < site.count; k++) {
             // 한 단지 안에서 일렬로 조금씩 떨어뜨려 세웁니다(대략적 위치).
@@ -488,6 +535,15 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
             turbines.push(group);
           }
         }
+        // 바람 화살표: 섬 위에 고르게 흩어 두고, 바람 겹일 때만 보입니다.
+        arrows = new THREE.InstancedMesh(
+          new THREE.ConeGeometry(0.035, 0.16, 8).translate(0, 0.08, 0),
+          new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, fog: false }),
+          ARROWS,
+        );
+        arrows.visible = false;
+        for (let i = 0; i < ARROWS; i++) arrowSpots.push({ x: (hash2(i, 21) - 0.5) * SIZE_X, z: (hash2(i, 22) - 0.5) * SIZE_Z });
+        scene.add(arrows);
         setStatus("ready");
       } catch (error) {
         if (!cancelled) {
@@ -502,6 +558,25 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       camera.updateProjectionMatrix();
       renderer.setSize(holder.clientWidth, holder.clientHeight);
     };
+    // 땅 누르기: 끌지 않고 눌렀다 뗐을 때만(돌려 보기와 헷갈리지 않게) 그곳 높이와 어림 기온을 알려 줍니다.
+    const ray = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downAt: { x: number; y: number } | null = null;
+    const onDown = (e: PointerEvent) => (downAt = { x: e.clientX, y: e.clientY });
+    const onUp = (e: PointerEvent) => {
+      if (!downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 5 || !terrain) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+      ray.setFromCamera(pointer, camera);
+      const hit = ray.intersectObject(terrain)[0];
+      const meters = hit ? groundAt(hit.point.x, hit.point.z) : 0;
+      if (!hit || meters <= 0) return pickRef.current?.(null);
+      const now = dataRef.current;
+      pickRef.current?.({ meters, temp: tempAtHeight(meters, now?.layers.coast?.temp ?? null, now?.layers.hallasan ?? null) });
+    };
+    renderer.domElement.addEventListener("pointerdown", onDown);
+    renderer.domElement.addEventListener("pointerup", onUp);
+
     const resizer = new ResizeObserver(onResize);
     resizer.observe(holder);
 
@@ -513,6 +588,7 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
 
     const timer = new THREE.Timer();
     let lastSky = -10;
+    let shownTime: Date | null = timeRef.current;
     let lastEnvSunY = -2;
     let dayness = 1;
     const sunDir = new THREE.Vector3();
@@ -522,6 +598,11 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       const step = Math.min(timer.getDelta(), 0.1);
       const t = timer.getElapsed();
       const now = dataRef.current;
+      const state = sceneStateAt(now, timeRef.current);
+      if (timeRef.current !== shownTime) {
+        shownTime = timeRef.current;
+        lastSky = -10; // 시각이 바뀌면 해·달을 바로 다시 계산
+      }
 
       if (viewRef.current !== shownView) {
         shownView = viewRef.current;
@@ -542,7 +623,7 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       // ---- 해 · 달 · 별 · 우주 집 (1초에 한 번 계산) ----
       if (t - lastSky > 1) {
         lastSky = t;
-        const date = new Date();
+        const date = state.at;
         const sunPos = SunCalc.getPosition(date, JEJU.lat, JEJU.lng);
         const sunElevation = THREE.MathUtils.radToDeg(sunPos.altitude);
         sunDir.copy(skyDirection(suncalcBearing(sunPos.azimuth), sunElevation));
@@ -587,20 +668,26 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
         }
 
         // 구름 양과 흐름
-        const coast = now?.layers.coast;
-        cloudGoal = Math.round(cloudAmount(coast?.sky_code) * CLOUD_CLUSTERS);
-        drift = cloudDrift(coast?.wind_dir, coast?.wind);
+        cloudGoal = Math.round(cloudAmount(state.sky_code) * CLOUD_CLUSTERS);
+        drift = cloudDrift(state.wind_dir, state.wind);
 
-        // 한라산 눈이 바뀌면 땅을 다시 칠합니다.
+        // 한라산 눈이나 데이터 겹이 바뀌면 땅을 다시 칠합니다.
         const snow = hasSnow(now?.layers.hallasan?.temp ?? null);
-        if (terrain && grid && sea && snow !== paintedSnow) {
-          paintTerrain(terrain.geometry, grid, sea, snow);
+        const hall = now?.layers.hallasan ?? null;
+        const coastTemp = now?.layers.coast?.temp ?? null;
+        const tempLayer = layerRef.current === "temp" && coastTemp != null && hall?.temp != null;
+        const key = `${snow}|${tempLayer ? `${coastTemp}|${hall?.temp}` : "base"}`;
+        if (forest) forest.visible = !tempLayer; // 기온 색이 숲에 가리지 않게
+        if (terrain && grid && sea && key !== paintedKey) {
+          paintTerrain(terrain.geometry, grid, sea, snow, tempLayer ? (m) => tempAtHeight(m, coastTemp, hall) : null);
           paintedSnow = snow;
+          paintedKey = key;
         }
       }
 
       sunLight.intensity = 3.4 * Math.pow(dayness, 1.5);
       fillLight.intensity = 0.15 + 0.85 * dayness; // 하늘빛(위) · 땅에서 튀는 빛(아래)
+      if (layerRef.current === "temp") fillLight.intensity = Math.max(fillLight.intensity, 1.4); // 기온 색은 밤에도 보이게
       renderer.toneMappingExposure = 0.45 + 0.25 * dayness;
       starPaint.opacity = Math.pow(1 - dayness, 2);
       fog.color.setRGB(0.05 + 0.7 * dayness, 0.07 + 0.76 * dayness, 0.12 + 0.76 * dayness);
@@ -622,7 +709,7 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       sunLight.intensity *= 1 - overcast * 0.55; // 구름이 많으면 햇빛이 약해집니다
 
       // 풍차: 제주시 풍속
-      const spin = windToSpin(now?.layers.coast?.wind ?? null);
+      const spin = windToSpin(state.wind);
       turbines.forEach((turbine) => ((turbine.userData.rotor as THREE.Group).rotation.z -= spin * step));
 
       // 바다: 물결이 흐르고, 높이는 제주항 실측 조위
@@ -630,8 +717,30 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       waterNormals.offset.y += step * 0.002;
       waterNormals2.offset.x -= step * 0.003;
       waterNormals2.offset.y += step * 0.0035;
-      const seaGoal = tideToSeaY(now?.layers.sea?.tide_cm ?? null);
+      const seaGoal = tideToSeaY(state.tide_cm);
       water.position.y += (seaGoal - water.position.y) * Math.min(1, step * 2);
+
+      // 바람 화살표: 불어 가는 쪽으로 흐르고, 섬 범위를 벗어나면 반대쪽에서 다시 들어옵니다.
+      const arrow = windArrow(state.wind_dir, state.wind);
+      if (arrows) {
+        arrows.visible = layerRef.current === "wind" && arrow != null;
+        if (arrows.visible && arrow) {
+          arrowTurn.setFromUnitVectors(UP, arrowPos.set(arrow.x, 0, arrow.z).normalize());
+          const len = 0.6 + Math.min(state.wind ?? 0, 15) * 0.12;
+          arrowScale.set(1, len, 1);
+          arrowSpots.forEach((spot, i) => {
+            spot.x += arrow.x * arrow.speed * step;
+            spot.z += arrow.z * arrow.speed * step;
+            if (spot.x > SIZE_X / 2) spot.x -= SIZE_X;
+            if (spot.x < -SIZE_X / 2) spot.x += SIZE_X;
+            if (spot.z > SIZE_Z / 2) spot.z -= SIZE_Z;
+            if (spot.z < -SIZE_Z / 2) spot.z += SIZE_Z;
+            arrowMatrix.compose(arrowPos.set(spot.x, metersToY(groundAt(spot.x, spot.z)) + 0.1, spot.z), arrowTurn, arrowScale);
+            arrows!.setMatrixAt(i, arrowMatrix);
+          });
+          arrows.instanceMatrix.needsUpdate = true;
+        }
+      }
 
       controls.update();
       renderer.render(scene, camera);
@@ -642,6 +751,8 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       controller.abort();
       renderer.setAnimationLoop(null);
       resizer.disconnect();
+      renderer.domElement.removeEventListener("pointerdown", onDown);
+      renderer.domElement.removeEventListener("pointerup", onUp);
       controls.dispose();
       scene.traverse((part) => {
         if (part instanceof THREE.Mesh || part instanceof THREE.Points || part instanceof THREE.Sprite) {

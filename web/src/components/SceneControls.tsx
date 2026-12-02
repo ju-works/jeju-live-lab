@@ -1,0 +1,140 @@
+"use client";
+
+// 3D 제주 아래 조작판: 데이터 겹 고르기 + 오늘 하루 시간 이동(막대 · 재생). 값의 출처를 함께 보여 줍니다.
+import { useEffect } from "react";
+import type { JejuNow } from "@/lib/now";
+import { num } from "@/lib/format";
+import { dayStart, kstHHMM, LAYERS, sceneStateAt, sourceLabel, tempColor, type LayerId } from "@/lib/timeline";
+
+const STEP = 15; // 분
+
+export type Pick = { meters: number; temp: number | null } | null;
+
+type Props = {
+  data: JejuNow;
+  layer: LayerId;
+  onLayer: (l: LayerId) => void;
+  minutes: number | null; // 그날 0시부터 몇 분. null 이면 지금
+  onMinutes: (m: number | null) => void;
+  playing: boolean;
+  onPlaying: (p: boolean) => void;
+  pick: Pick;
+};
+
+/** 막대 값 → 장면 시각. */
+export function timeOf(data: JejuNow, minutes: number | null): Date | null {
+  return minutes == null ? null : new Date(dayStart(data).getTime() + minutes * 60000);
+}
+
+export default function SceneControls({ data, layer, onLayer, minutes, onMinutes, playing, onPlaying, pick }: Props) {
+  // 재생: 0.25초마다 15분씩(하루를 약 24초에). 끝나면 멈춤.
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setInterval(() => {
+      const next = (minutes ?? 0) + STEP;
+      if (next >= 24 * 60) {
+        onPlaying(false);
+        onMinutes(24 * 60 - STEP);
+      } else onMinutes(next);
+    }, 250);
+    return () => clearInterval(timer);
+  }, [playing, minutes, onMinutes, onPlaying]);
+
+  const at = timeOf(data, minutes);
+  const st = sceneStateAt(data, at);
+  const hint = LAYERS.find((l) => l.id === layer)!.hint;
+  const coastT = data.layers.coast?.temp ?? null;
+  const hallT = data.layers.hallasan?.temp ?? null;
+
+  return (
+    <div className="grid gap-2 rounded-card border border-line bg-surface p-3 text-sm">
+      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="데이터 겹 고르기">
+        <span className="mr-1 font-bold">데이터 겹</span>
+        {LAYERS.map((l) => (
+          <button
+            key={l.id}
+            type="button"
+            aria-pressed={layer === l.id}
+            onClick={() => onLayer(l.id)}
+            className={`rounded-pill border px-3 py-1 ${layer === l.id ? "border-ink bg-ink text-white" : "border-line hover:bg-mist"}`}
+          >
+            <span aria-hidden="true">{l.emoji}</span> {l.label}
+          </button>
+        ))}
+      </div>
+      <p className="text-xs text-muted">{hint}</p>
+      {layer === "temp" && (
+        <div className="grid gap-1 text-xs">
+          {coastT != null && hallT != null ? (
+            <>
+              <div className="flex items-center gap-2">
+                <span>{num(hallT, "℃")} 한라산</span>
+                <span
+                  className="h-3 flex-1 rounded-pill"
+                  aria-hidden="true"
+                  style={{ background: `linear-gradient(to right, ${[hallT, (hallT + coastT) / 2, coastT].map((t) => `rgb(${tempColor(t).map((c) => Math.round(c * 255)).join(",")})`).join(",")})` }}
+                />
+                <span>제주시 {num(coastT, "℃")}</span>
+              </div>
+              <p role="status" className="text-muted">
+                {pick ? `👆 누른 곳: 높이 약 ${Math.round(pick.meters).toLocaleString("ko-KR")}m · 어림 기온 ${num(pick.temp, "℃")}` : "👆 3D 땅을 눌러 보세요."} 기온은 지금 관측값이에요(시간 이동과 상관없음).
+              </p>
+            </>
+          ) : (
+            <p className="text-muted">제주시나 한라산 기온을 받지 못해서 칠하지 않았어요.</p>
+          )}
+        </div>
+      )}
+      {layer === "wind" && st.wind == null && <p className="text-xs">이 시각에는 바람 자료가 없어서 화살표를 띄우지 않았어요.</p>}
+
+      <div className="mt-1 flex flex-wrap items-center gap-2">
+        <span className="font-bold">시간 이동</span>
+        <button type="button" onClick={() => onPlaying(!playing)} className="rounded-pill border border-line px-3 py-1 hover:bg-mist" aria-label={playing ? "멈추기" : "오늘 하루 재생"}>
+          {playing ? "⏸ 멈추기" : "▶ 하루 재생"}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            onPlaying(false);
+            onMinutes(null);
+          }}
+          aria-pressed={minutes == null}
+          className={`rounded-pill border px-3 py-1 ${minutes == null ? "border-ink bg-ink text-white" : "border-line hover:bg-mist"}`}
+        >
+          지금
+        </button>
+        <span className="font-mono text-base">{at ? kstHHMM(at) : "지금"}</span>
+      </div>
+      <label className="grid gap-1">
+        <span className="sr-only">시각 고르기 (오늘 0시 ~ 24시)</span>
+        <input
+          type="range"
+          min={0}
+          max={24 * 60 - STEP}
+          step={STEP}
+          value={minutes ?? 12 * 60}
+          onChange={(e) => {
+            onPlaying(false);
+            onMinutes(Number(e.target.value));
+          }}
+          className={minutes == null ? "opacity-50" : ""}
+        />
+        <span className="flex justify-between font-mono text-[11px] text-muted" aria-hidden="true">
+          <span>0시</span>
+          <span>6시</span>
+          <span>12시</span>
+          <span>18시</span>
+          <span>24시</span>
+        </span>
+      </label>
+      <ul className="grid gap-0.5 text-xs text-muted sm:grid-cols-3">
+        <li>☀️🌙 해·달 자리: 그 시각으로 계산</li>
+        <li>🌊 물 높이 {num(st.tide_cm, " cm", 0)} · {sourceLabel(st.tide_src)}</li>
+        <li>
+          🌀 바람 {num(st.wind, " m/s")} · ☁️ 구름 {st.sky_code != null ? (st.sky_code === 1 ? "맑음" : st.sky_code === 3 ? "구름많음" : "흐림") : "—"} · {sourceLabel(st.wind_src)}
+        </li>
+      </ul>
+      {at && <p className="text-xs text-muted">시간 이동 중에는 예보나 예측표가 있는 값만 움직여요. 자료가 없는 시각은 풍차를 멈추고 구름을 띄우지 않아요(지어내지 않음).</p>}
+    </div>
+  );
+}

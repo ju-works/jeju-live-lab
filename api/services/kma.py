@@ -76,10 +76,24 @@ def parse_ultra_fcst(data: dict, now: datetime) -> dict:
     this_hour = now.strftime("%Y%m%d%H00")
     upcoming = [entry for entry in sky if entry[0] >= this_hour] or sky[-1:]
     code = upcoming[0][1]
+    # 같은 시각의 풍속(WSD, m/s) · 풍향(VEC, 도). 3D 제주 "시간 이동"에서 풍차와 구름을 움직일 때 씁니다.
+    by_time: dict[str, dict] = {}
+    for item in items:
+        if item["category"] in ("WSD", "VEC"):
+            by_time.setdefault(item["fcstDate"] + item["fcstTime"], {})[item["category"]] = _number(item["fcstValue"])
     return {
         "sky_code": code,
         "sky_label": SKY_LABEL.get(code),
-        "sky_next": [{"time": f"{at[8:10]}:{at[10:12]}", "sky_code": value, "sky_label": SKY_LABEL.get(value)} for at, value in upcoming],
+        "sky_next": [
+            {
+                "time": f"{at[8:10]}:{at[10:12]}",
+                "sky_code": value,
+                "sky_label": SKY_LABEL.get(value),
+                "wind": by_time.get(at, {}).get("WSD"),
+                "wind_dir": by_time.get(at, {}).get("VEC"),
+            }
+            for at, value in upcoming
+        ],
     }
 
 

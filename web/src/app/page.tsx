@@ -7,6 +7,8 @@ import JejuSceneView, { type Quality } from "@/components/JejuSceneView";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
 import EyeLevelPanel from "@/components/EyeLevelPanel";
+import SceneControls, { timeOf, type Pick } from "@/components/SceneControls";
+import type { LayerId } from "@/lib/timeline";
 import LadderPanel from "@/components/LadderPanel";
 import { useNow } from "@/hooks/useNow";
 import { num, tideTrendLabel } from "@/lib/format";
@@ -30,6 +32,10 @@ export default function Home() {
   const now = useNow();
   const [viewpoint, setViewpoint] = useState<ViewpointId>("oreum");
   const [no3d, setNo3d] = useState(false);
+  const [layer, setLayer] = useState<LayerId>("base");
+  const [minutes, setMinutes] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [pick, setPick] = useState<Pick>(null);
   // 휴대폰처럼 작은 화면은 처음부터 가볍게 그립니다(그림자 끔, 해상도 낮춤). 단추로 바꾸면 그 선택을 따릅니다.
   const smallScreen = useSyncExternalStore(subscribeSmall, isSmallScreen, () => false);
   const [chosen, setChosen] = useState<Quality | null>(null);
@@ -70,7 +76,16 @@ export default function Home() {
                 이 컴퓨터에서는 3D 화면을 보여 줄 수 없어요. 오른쪽 카드로 지금의 제주를 볼 수 있어요.
               </p>
             ) : (
-              <JejuSceneView data={data} viewpoint={viewpoint} quality={quality} onUnsupported={onUnsupported} className="h-full" />
+              <JejuSceneView
+                data={data}
+                viewpoint={viewpoint}
+                quality={quality}
+                onUnsupported={onUnsupported}
+                time={data ? timeOf(data, minutes) : null}
+                layer={layer}
+                onPick={setPick}
+                className="h-full"
+              />
             )}
             {!no3d && (
               <button
@@ -98,6 +113,9 @@ export default function Home() {
               ))}
             </div>
           </div>
+          {data && !no3d && (
+            <SceneControls data={data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} />
+          )}
           {data && (
             <ul className="grid gap-1 text-xs text-muted sm:grid-cols-2">
               <li>🌀 풍차 빠르기 = 제주시 바람 {num(data.layers.coast?.wind, " m/s")}</li>

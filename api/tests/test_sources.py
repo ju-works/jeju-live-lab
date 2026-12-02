@@ -94,7 +94,12 @@ def test_parse_ultra_fcst_picks_current_hour_sky():
     result = kma.parse_ultra_fcst(load("kma_ultra_fcst_coast.json"), now)
     assert result["sky_code"] == 3
     assert result["sky_label"] == "구름많음"
-    assert result["sky_next"][2] == {"time": "12:00", "sky_code": 1, "sky_label": "맑음"}
+    assert result["sky_next"][2]["time"] == "12:00"
+    assert result["sky_next"][2]["sky_code"] == 1
+    assert result["sky_next"][2]["sky_label"] == "맑음"
+    # 같은 시각의 바람 예보도 함께 (실제 응답 12시 WSD 2)
+    assert result["sky_next"][2]["wind"] == 2.0
+    assert result["sky_next"][0]["wind_dir"] is not None
 
 
 def test_fcst_base_time():

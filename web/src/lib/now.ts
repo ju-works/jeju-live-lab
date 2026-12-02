@@ -15,7 +15,7 @@ export type Weather = {
   // 하늘 상태(초단기예보). 제주시 층에만 들어 있습니다. 1 맑음 · 3 구름많음 · 4 흐림
   sky_code?: number | null;
   sky_label?: string | null;
-  sky_next?: { time: string; sky_code: number; sky_label: string | null }[];
+  sky_next?: { time: string; sky_code: number; sky_label: string | null; wind?: number | null; wind_dir?: number | null }[];
 };
 
 export type Sea = {
