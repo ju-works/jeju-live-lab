@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app_scope.dart';
@@ -7,62 +8,98 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/mascot.dart';
 
-/// 제주 자연 교과서 12장 — 웹 /jeju 를 앱으로 옮김. 바다(0m)에서 우주까지.
+/// 제주 자연 도감 12장 — 웹 /jeju 와 같은 그림 카드 격자. 카드마다 그 장 그림(assets/jeju/<장 id>.svg) · 장 번호 · 제목 · 큰 질문.
 class ChaptersScreen extends StatelessWidget {
   const ChaptersScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final chapters = AppScope.of(context).chapters;
+    final today = chapterOfDay(chapters, DateTime.now());
+    final wide = MediaQuery.sizeOf(context).width >= 600;
     return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        children: [
-          const PageHeader(title: '제주 교과서', sub: '제주에서만 배울 수 있는 자연 이야기 12장', mood: MascotMood.think),
-          for (final c in chapters)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(AppRadius.card),
-                onTap: () => ChapterDetailScreen.open(context, c),
-                child: SoftCard(
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 52,
-                        height: 52,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(16)),
-                        child: Text(
-                          '${c.no}',
-                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.orangeDeep),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(c.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-                            const SizedBox(height: 2),
-                            Text(c.question, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
-                          ],
-                        ),
-                      ),
-                      const Icon(Icons.chevron_right, color: AppColors.orange),
-                    ],
-                  ),
-                ),
-              ),
+      child: CustomScrollView(
+        slivers: [
+          const SliverPadding(
+            padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+            sliver: SliverToBoxAdapter(
+              child: PageHeader(title: '제주 자연 도감', sub: '바다(0m)에서 우주까지, 제주 자연 이야기 12장', mood: MascotMood.think),
             ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            sliver: SliverGrid.builder(
+              itemCount: chapters.length,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: wide ? 3 : 2, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 0.78),
+              itemBuilder: (context, i) => _ChapterCard(chapter: chapters[i], today: chapters[i].id == today.id),
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-/// 한 장: 큰 질문 → 내 생각 먼저 → 나이별 이야기 → 이름 붙이기 → 제주 이야기(출처) → 해 보기 → 미래 연결.
+class _ChapterCard extends StatelessWidget {
+  const _ChapterCard({required this.chapter, required this.today});
+  final Chapter chapter;
+  final bool today;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = chapter;
+    return Material(
+      color: AppColors.cream,
+      borderRadius: BorderRadius.circular(AppRadius.inner),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.inner),
+        side: today ? const BorderSide(color: AppColors.orange, width: 3) : BorderSide.none,
+      ),
+      child: InkWell(
+        onTap: () => ChapterDetailScreen.open(context, c),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Stack(
+              children: [
+                AspectRatio(
+                  aspectRatio: 8 / 5,
+                  child: SvgPicture.asset('assets/jeju/${c.id}.svg', fit: BoxFit.cover),
+                ),
+                Positioned(left: 8, top: 8, child: Tag('제${c.no}장', bg: const Color(0xE6FFFFFF))),
+                if (today) const Positioned(left: 8, bottom: 8, child: Tag('오늘의 한 장', bg: AppColors.orange, fg: Colors.white)),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    c.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, height: 1.3),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    c.question,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12, color: AppColors.muted, height: 1.4),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 도감 한 장: 맨 위 그림, 아래는 단계(질문 → 이야기 → 제주 이야기 → 해 보기 → 미래 연결)를 한 번에 하나씩.
 class ChapterDetailScreen extends StatefulWidget {
   const ChapterDetailScreen({super.key, required this.chapter});
   final Chapter chapter;
@@ -73,133 +110,227 @@ class ChapterDetailScreen extends StatefulWidget {
   State<ChapterDetailScreen> createState() => _ChapterDetailScreenState();
 }
 
+const _steps = [
+  (label: '질문', icon: Icons.lightbulb_outline),
+  (label: '이야기', icon: Icons.auto_stories_outlined),
+  (label: '제주', icon: Icons.label_outline),
+  (label: '해 보기', icon: Icons.back_hand_outlined),
+  (label: '미래', icon: Icons.rocket_launch_outlined),
+];
+
+/// 단계마다 바람귤 한마디(중간 응원) — 웹 ChapterView 와 같은 문장.
+const _cheers = [
+  '정답보다 내 생각이 먼저야. 틀려도 괜찮아!',
+  '이야기를 읽었어! 잘하고 있어.',
+  '벌써 절반을 넘었어. 진짜 제주 이야기야.',
+  '이제 직접 해 볼 차례! 거의 다 왔어.',
+  '한 장 끝! 오늘 배운 것이 제주의 미래와 이어져.',
+];
+
 class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
   String age = 'g34';
-  bool thought = false;
+  int step = 0;
 
-  Widget section(IconData icon, String title, Widget body) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: SoftCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              IconDot(icon: icon, color: AppColors.orangeDeep, size: 32),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+  Widget _body(Chapter c) {
+    switch (step) {
+      case 0:
+        return const Text('정답을 보기 전에, 왜 그럴지 친구와 한 가지씩 말해 봐요.', style: TextStyle(fontSize: 16, height: 1.5));
+      case 1:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ChoiceChips(items: [for (final a in ages) (key: a.key, emoji: '', label: a.label)], value: age, onChanged: (v) => setState(() => age = v)),
+            const SizedBox(height: 12),
+            Text(c.story[age] ?? '', style: TextStyle(fontSize: age == 'k' ? 20 : 16, height: 1.6)),
+            if (age != 'k') ...[
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(16)),
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      const TextSpan(text: '이름 붙이기 · ', style: TextStyle(color: AppColors.muted)),
+                      TextSpan(text: c.science, style: const TextStyle(fontWeight: FontWeight.w800)),
+                    ],
+                  ),
+                ),
               ),
             ],
-          ),
-          const SizedBox(height: 10),
-          body,
-        ],
-      ),
-    ),
-  );
+          ],
+        );
+      case 2:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final f in c.jejuFacts)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text('· $f', style: const TextStyle(height: 1.5)),
+              ),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final s in c.sources)
+                  ActionChip(
+                    backgroundColor: AppColors.tile,
+                    label: Text('출처 · ${s.label}', style: const TextStyle(fontSize: 12)),
+                    onPressed: () => launchUrl(Uri.parse(s.url), mode: LaunchMode.externalApplication),
+                  ),
+              ],
+            ),
+          ],
+        );
+      case 3:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('${c.activityTitle} (${c.activityMinutes}분)', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+            for (final (i, s) in c.activitySteps.indexed)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text('${i + 1}. $s', style: const TextStyle(height: 1.5)),
+              ),
+            const SizedBox(height: 6),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(16)),
+              child: const Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: '가족과 함께 · ', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.orangeDeep)),
+                    TextSpan(text: '집에 가서 오늘 알게 된 것을 가족에게 한 가지 말해 봐요.'),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      default:
+        return Text('${c.future}\n\n이어지는 일 · ${c.career}', style: const TextStyle(fontSize: 16, height: 1.5));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = widget.chapter;
+    final last = step == _steps.length - 1;
     return Scaffold(
-      appBar: AppBar(title: Text('제${c.no}장 ${c.title}')),
+      appBar: AppBar(title: Text('제주 자연 도감 · 제${c.no}장')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
+          // 맨 위: 그 장 그림 + 제목 + 큰 질문
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            child: ColoredBox(
+              color: AppColors.panel,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AspectRatio(
+                    aspectRatio: 2 / 1,
+                    child: SvgPicture.asset('assets/jeju/${c.id}.svg', fit: BoxFit.cover),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(c.title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                        const SizedBox(height: 4),
+                        Text(c.question, style: const TextStyle(fontSize: 16, height: 1.4)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          // 단계 탭
           Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(gradient: orangeGradient, borderRadius: BorderRadius.circular(AppRadius.card)),
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(color: AppColors.panel, borderRadius: BorderRadius.circular(99)),
             child: Row(
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Tag('제${c.no}장 · 큰 질문', bg: const Color(0x40FFFFFF), fg: Colors.white),
-                      const SizedBox(height: 8),
-                      Text(
-                        c.question,
-                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, height: 1.4, color: Colors.white),
+                for (final (i, s) in _steps.indexed)
+                  Expanded(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(99),
+                      onTap: () => setState(() => step = i),
+                      child: Container(
+                        height: 44,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(color: step == i ? AppColors.orange : Colors.transparent, borderRadius: BorderRadius.circular(99)),
+                        child: Text(
+                          s.label,
+                          maxLines: 1,
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: step == i ? Colors.white : (i < step ? AppColors.orangeDeep : AppColors.muted)),
+                        ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
-                const Mascot(size: 80, mood: MascotMood.think),
               ],
             ),
           ),
           const SizedBox(height: 12),
-          if (!thought)
-            section(
-              Icons.lightbulb_outline,
-              '먼저 내 생각',
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('정답을 보기 전에, 왜 그럴지 친구와 한 가지씩 말해 봐요.'),
-                  const SizedBox(height: 10),
-                  FilledButton(onPressed: () => setState(() => thought = true), child: const Text('생각했어요! 이야기 보기')),
-                ],
-              ),
-            )
-          else ...[
-            section(
-              Icons.auto_stories_outlined,
-              '이야기',
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ChoiceChips(items: [for (final a in ages) (key: a.key, emoji: '', label: a.label)], value: age, onChanged: (v) => setState(() => age = v)),
-                  const SizedBox(height: 10),
-                  Text(c.story[age] ?? '', style: TextStyle(fontSize: age == 'k' ? 18 : 16, height: 1.6)),
-                ],
-              ),
+          SoftCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    IconDot(icon: _steps[step].icon, color: AppColors.orangeDeep, size: 32),
+                    const SizedBox(width: 8),
+                    Text(step == 0 ? '먼저 내 생각' : (step == 2 ? '제주 이야기' : (step == 4 ? '미래 연결' : _steps[step].label)), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                _body(c),
+              ],
             ),
-            section(Icons.label_outline, '이름 붙이기', Text(c.science, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
-            section(
-              Icons.landscape_outlined,
-              '제주 이야기',
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final f in c.jejuFacts)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Text('· $f', style: const TextStyle(height: 1.5)),
-                    ),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      for (final s in c.sources)
-                        ActionChip(
-                          backgroundColor: AppColors.tile,
-                          label: Text('출처 · ${s.label}', style: const TextStyle(fontSize: 12)),
-                          onPressed: () => launchUrl(Uri.parse(s.url), mode: LaunchMode.externalApplication),
-                        ),
-                    ],
-                  ),
-                ],
+          ),
+          const SizedBox(height: 12),
+          // 바람귤 중간 응원
+          Row(
+            children: [
+              const Mascot(size: 40, mood: MascotMood.wow),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(16)),
+                  child: Text(_cheers[step], style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.brown)),
+                ),
               ),
-            ),
-            section(
-              Icons.back_hand_outlined,
-              '해 보기 · ${c.activityTitle} (${c.activityMinutes}분)',
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final (i, s) in c.activitySteps.indexed)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Text('${i + 1}. $s', style: const TextStyle(height: 1.5)),
-                    ),
-                ],
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+                onPressed: step == 0 ? null : () => setState(() => step--),
+                icon: const Icon(Icons.arrow_back),
+                label: const Text('이전'),
               ),
-            ),
-            section(Icons.rocket_launch_outlined, '미래 연결', Text('${c.future}\n\n이어지는 직업 · ${c.career}', style: const TextStyle(height: 1.5))),
-          ],
+              const Spacer(),
+              Text('${step + 1} / ${_steps.length}', style: const TextStyle(color: AppColors.muted)),
+              const Spacer(),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                onPressed: last ? () => Navigator.of(context).pop() : () => setState(() => step++),
+                icon: Icon(last ? Icons.check : Icons.arrow_forward),
+                label: Text(last ? '도감으로' : (step == 0 ? '이야기 열기' : '다음')),
+              ),
+            ],
+          ),
         ],
       ),
     );
