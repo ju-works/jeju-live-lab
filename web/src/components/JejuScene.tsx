@@ -560,6 +560,7 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
     let sea: Uint8Array | null = null;
     let paintedSnow: boolean | null = null;
     let paintedKey = "";
+    let cityLights: THREE.Points | null = null;
     let forest: THREE.InstancedMesh | null = null;
     let foam: THREE.Mesh | null = null;
     let satellite: THREE.Texture | null = null;
@@ -604,6 +605,23 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
         scene.add(terrain);
         forest = buildForest(grid, high ? 22000 : 6000);
         scene.add(forest);
+        // 마을 불빛: 바다와 가까운 낮은 땅(마을이 많은 높이)에 따뜻한 불빛 점. 밤에만 보입니다(표현용, 실제 건물 위치 아님).
+        {
+          const spots: number[] = [];
+          for (let k = 0; spots.length < 2400 * 3 && k < 60000; k++) {
+            const col = Math.floor(hash2(k, 41) * grid.cols);
+            const row = Math.floor(hash2(k, 42) * grid.rows);
+            const m = grid.heights[row * grid.cols + col];
+            if (m <= 0 || m > 160 || hash2(k, 43) > 1 - m / 200) continue;
+            const lx = (col / (grid.cols - 1) - 0.5) * SIZE_X;
+            const lz = (row / (grid.rows - 1) - 0.5) * SIZE_Z;
+            spots.push(lx, metersToY(m) + 0.004, lz);
+          }
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute("position", new THREE.Float32BufferAttribute(spots, 3));
+          cityLights = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffc77a, size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+          scene.add(cityLights);
+        }
         for (const site of TURBINE_SITES) {
           for (let k = 0; k < site.count; k++) {
             // 한 단지 안에서 일렬로 조금씩 떨어뜨려 세웁니다(대략적 위치).
@@ -892,9 +910,11 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       }
 
       sunLight.intensity = 3.4 * Math.pow(dayness, 1.5);
-      fillLight.intensity = 0.15 + 0.85 * dayness; // 하늘빛(위) · 땅에서 튀는 빛(아래)
+      fillLight.intensity = 0.55 + 0.45 * dayness; // 밤에도 달빛처럼 섬 모양이 보이게
+      fillLight.color.setRGB(0.55 + 0.17 * dayness, 0.65 + 0.18 * dayness, 0.95);
+      if (cityLights) (cityLights.material as THREE.PointsMaterial).opacity = Math.max(0, 1 - dayness * 1.6) * 0.9;
       if (layerRef.current === "temp") fillLight.intensity = Math.max(fillLight.intensity, 1.4); // 기온 색은 밤에도 보이게
-      renderer.toneMappingExposure = 0.45 + 0.25 * dayness;
+      renderer.toneMappingExposure = 0.75 - 0.05 * dayness;
       starPaint.opacity = Math.pow(1 - dayness, 2);
       fog.color.setRGB(0.05 + 0.7 * dayness, 0.07 + 0.76 * dayness, 0.12 + 0.76 * dayness);
 
