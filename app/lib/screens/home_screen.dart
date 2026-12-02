@@ -12,8 +12,9 @@ import '../widgets/mascot.dart';
 import '../widgets/web_frame.dart';
 import 'chapters_screen.dart';
 
-/// 오늘의 제주 (홈) — 웹 새 메인 시안(/preview)을 앱으로 옮김.
-/// 3D 제주가 시그니처: 주제 단추를 누르면 웹의 3D(/embed/jeju3d?topic=)가 시점 · 데이터 겹을 바꾸고, 위에 말풍선 카드가 떠요.
+/// 오늘의 제주 (홈) — 웹 새 메인 시안(/preview v3)을 앱으로 옮김. 어린이 학습 서비스처럼 "나"를 중심에 둡니다.
+///   서비스 막대 → 나의 자리(칭호 · 별명 · 날짜 · 모은 귤 · 이달 현황) → 지금, 제주(3D + 지금 값)
+///   → 오늘의 탐구(지난 · 오늘 · 다음) → 골라서 탐구 → 이벤트 · 바람귤 말풍선
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -22,40 +23,47 @@ class HomeScreen extends StatefulWidget {
 }
 
 const topics = [
-  (id: 'wind', emoji: '🌬️', label: '바람', color: AppColors.wind),
-  (id: 'sun', emoji: '☀️', label: '햇빛', color: AppColors.sun),
-  (id: 'sea', emoji: '🌊', label: '바다', color: AppColors.sea),
-  (id: 'mountain', emoji: '🏔️', label: '한라산', color: AppColors.mountain),
-  (id: 'space', emoji: '🛰️', label: '우주', color: AppColors.space),
+  (id: 'wind', icon: Icons.air, label: '바람', color: AppColors.wind),
+  (id: 'sun', icon: Icons.wb_sunny_outlined, label: '햇빛', color: AppColors.sun),
+  (id: 'sea', icon: Icons.waves, label: '바다', color: AppColors.sea),
+  (id: 'mountain', icon: Icons.terrain_outlined, label: '한라산', color: AppColors.mountain),
+  (id: 'space', icon: Icons.satellite_alt_outlined, label: '우주', color: AppColors.space),
 ];
 
-/// 주제마다 말풍선: 실제 값 + 바람귤 한마디. 값이 없으면 "—".
-({String title, List<String> lines, String say}) bubbleFor(String topic, JejuNow? d) {
+/// 주제마다 지도 위 작은 칩: 제목 · 큰 값 · 작은 설명 + 바람귤 한마디. 값이 없으면 "—".
+({String title, String big, String small, String say}) bubbleFor(String topic, JejuNow? d) {
   final c = d?.coast, h = d?.hallasan, s = d?.sea, sky = d?.sky, iss = d?.iss;
   switch (topic) {
     case 'wind':
       return (
         title: '지금 제주 바람',
-        lines: ['세기 ${num1(c?.wind, ' m/s')}', '불어오는 쪽 ${c?.windDir != null ? compassName(c!.windDir!) : '—'}'],
+        big: num1(c?.wind, ' m/s'),
+        small: '${c?.windDir != null ? compassName(c!.windDir!) : '—'}쪽에서 불어와요',
         say: (c?.wind ?? 0) >= 4 ? '풍력발전기가 힘차게 돌 바람이야!' : '살랑살랑, 풍차가 쉬엄쉬엄 돌아.',
       );
     case 'sun':
-      return (title: '오늘의 해', lines: ['해 뜸 ${sky?.sunrise ?? '—'} · 해 짐 ${sky?.sunset ?? '—'}'], say: '해가 높을수록 햇빛 전기가 많이 생겨!');
+      return (title: '오늘의 해', big: sky?.sunrise ?? '—', small: '해 짐 ${sky?.sunset ?? '—'}', say: '해가 높을수록 햇빛 전기가 많이 생겨!');
     case 'sea':
-      return (
-        title: '제주항 바다',
-        lines: ['물 높이 ${num1(s?.tideCm, ' cm', 0)}', tideTrendLabel(s?.tideTrend), '수온 ${num1(s?.waterTemp, '℃')}'],
-        say: '바다는 하루에 두 번 숨을 쉬듯 들어왔다 나가.',
-      );
+      return (title: '제주항 바다', big: num1(s?.tideCm, ' cm', 0), small: tideTrendLabel(s?.tideTrend), say: '바다는 하루에 두 번 숨을 쉬듯 들어왔다 나가.');
     case 'mountain':
-      return (title: '한라산 vs 제주시', lines: ['한라산 ${num1(h?.temp, '℃')}', '제주시 ${num1(c?.temp, '℃')}'], say: '높이 올라갈수록 왜 추워질까?');
+      return (title: '한라산 꼭대기', big: num1(h?.temp, '℃'), small: '제주시는 ${num1(c?.temp, '℃')}', say: '높이 올라갈수록 왜 추워질까?');
     default:
       return (
         title: '우주 집(ISS)',
-        lines: [iss != null ? '높이 약 ${iss.altitudeKm.round()} km' : '—', '달 나이 ${num1(sky?.moonAge, '일')}'],
+        big: iss != null ? '${iss.altitudeKm.round()} km' : '—',
+        small: '달 나이 ${num1(sky?.moonAge, '일')}',
         say: '사람이 사는 우주 집이 지금도 지구를 돌고 있어!',
       );
   }
+}
+
+/// 이 기기 기록으로 정하는 칭호(일기 일수) — 웹과 같은 규칙.
+String titleOf(int days) => days >= 7 ? '바람 연구원' : (days >= 3 ? '꼬마 기상캐스터' : '새싹 탐구원');
+
+String kstToday(DateTime at) {
+  final k = at.toUtc().add(const Duration(hours: 9));
+  const days = '월화수목금토일';
+  return '${k.month}월 ${k.day}일 ${days[k.weekday - 1]}요일';
 }
 
 class _HomeScreenState extends State<HomeScreen> {
@@ -68,193 +76,613 @@ class _HomeScreenState extends State<HomeScreen> {
       listenable: Listenable.merge([scope.now, scope.diary]),
       builder: (context, _) {
         final data = scope.now.data;
-        final t = topics.firstWhere((x) => x.id == topic);
-        final b = bubbleFor(topic, data);
-        final today = chapterOfDay(scope.chapters, data != null ? DateTime.tryParse(data.updatedAt) ?? DateTime.now() : DateTime.now());
-        final checks = checkPredictions(scope.diary.entries);
+        final at = data != null ? DateTime.tryParse(data.updatedAt) ?? DateTime.now() : DateTime.now();
         return SafeArea(
           child: RefreshIndicator(
+            color: AppColors.orange,
             onRefresh: scope.now.load,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
               children: [
-                Row(
-                  children: [
-                    const Mascot(size: 76),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(Brand.englishName, style: TextStyle(fontSize: 11, letterSpacing: 2, color: AppColors.muted)),
-                          Text(
-                            scope.diary.student != null ? '${scope.diary.student!.nickname}, 안녕!' : '지금, 제주는',
-                            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-                          ),
-                          Text(Brand.greeting.split('\n').last, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                const _TopBar(),
                 const SizedBox(height: 10),
                 DemoBanner(data: data),
-                const SizedBox(height: 10),
-                SizedBox(
-                  height: 44,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: [
-                      for (final x in topics)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            // 한 줄 고정 — 웹(크롬)에서 이모지 폭을 몇 픽셀 좁게 재서 이름 끝 글자가 다음 줄로 넘어가 안 보였음
-                            label: Text(
-                              '${x.emoji} ${x.label}',
-                              maxLines: 1,
-                              softWrap: false,
-                              overflow: TextOverflow.visible,
-                              style: TextStyle(fontWeight: FontWeight.w700, color: topic == x.id ? Colors.white : AppColors.ink),
-                            ),
-                            selected: topic == x.id,
-                            selectedColor: x.color,
-                            backgroundColor: AppColors.surface,
-                            showCheckmark: false,
-                            onSelected: (_) => setState(() => topic = x.id),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 10),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(28),
-                  child: SizedBox(
-                    height: 420,
-                    child: Stack(
-                      children: [
-                        Positioned.fill(child: WebFrame(url: '${Config.webUrl}/embed/jeju3d?topic=$topic')),
-                        Positioned(
-                          left: 10,
-                          top: 10,
-                          right: 60,
-                          child: IgnorePointer(
-                            child: Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.92),
-                                borderRadius: BorderRadius.circular(22),
-                                border: Border(top: BorderSide(color: t.color, width: 5)),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    '${t.emoji} ${b.title}',
-                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: t.color),
-                                  ),
-                                  for (final l in b.lines) Text(l, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                                  const SizedBox(height: 4),
-                                  Text('🍊 ${b.say}', style: const TextStyle(fontSize: 13)),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                _MySpot(at: at),
                 const SizedBox(height: 14),
-                SoftCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Text('지금 제주는', style: TextStyle(fontWeight: FontWeight.w700)),
-                          const Spacer(),
-                          Text(
-                            data != null ? '${data.isDemo ? '데모' : '실제 관측'} · ${data.clock}' : '불러오는 중…',
-                            style: const TextStyle(fontSize: 12, color: AppColors.muted),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      ValueRow(emoji: '🌬️', label: '바람', value: num1(data?.coast?.wind, ' m/s')),
-                      ValueRow(emoji: '🌡️', label: '기온', value: num1(data?.coast?.temp, '℃')),
-                      ValueRow(emoji: '☁️', label: '하늘', value: data?.coast?.skyLabel ?? '—'),
-                      ValueRow(emoji: '🏔️', label: '한라산', value: num1(data?.hallasan?.temp, '℃')),
-                      ValueRow(emoji: '🌊', label: '물 높이', value: num1(data?.sea?.tideCm, ' cm', 0)),
-                      ValueRow(emoji: '🌙', label: '달 나이', value: num1(data?.sky?.moonAge, '일')),
-                      const Text(Brand.sources, style: TextStyle(fontSize: 11, color: AppColors.muted)),
-                    ],
-                  ),
-                ),
+                _NowPanel(data: data, topic: topic, onTopic: (t) => setState(() => topic = t)),
                 const SizedBox(height: 14),
-                InkWell(
-                  borderRadius: BorderRadius.circular(AppRadius.card),
-                  onTap: () => ChapterDetailScreen.open(context, today),
-                  child: Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(AppRadius.card)),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                                decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(99)),
-                                child: const Text(
-                                  '오늘 탐구',
-                                  style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                '${today.emoji} 제${today.no}장 ${today.title}',
-                                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(today.question, style: const TextStyle(color: Colors.white)),
-                              const SizedBox(height: 10),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                                decoration: BoxDecoration(color: const Color(0xFF5A2A10), borderRadius: BorderRadius.circular(99)),
-                                child: const Text(
-                                  '탐구하기 →',
-                                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Mascot(size: 84, mood: MascotMood.wow),
-                      ],
-                    ),
-                  ),
-                ),
+                _TodayLessons(at: at),
                 const SizedBox(height: 14),
-                SoftCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('이번 달 나의 탐구', style: TextStyle(fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 8),
-                      ValueRow(emoji: '📓', label: '데이터 일기', value: '${scope.diary.entries.length}일'),
-                      ValueRow(emoji: '🎯', label: '바람 예측 맞힘', value: '${checks.where((c) => c.hit).length}/${checks.length}'),
-                    ],
-                  ),
-                ),
+                const _ChooseGrid(),
+                const SizedBox(height: 14),
+                const _EventAndBubble(),
               ],
             ),
           ),
         );
       },
+    );
+  }
+}
+
+class _TopBar extends StatelessWidget {
+  const _TopBar();
+
+  @override
+  Widget build(BuildContext context) {
+    final tab = AppScope.of(context).tab;
+    Widget pill(IconData icon, String label, int to) => Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: Material(
+        color: Colors.white,
+        shape: const StadiumBorder(),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: () => tab.value = to,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 16, color: AppColors.orange),
+                const SizedBox(width: 4),
+                Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.fromLTRB(6, 4, 14, 4),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Mascot(size: 32),
+                  SizedBox(width: 2),
+                  Text(
+                    Brand.name,
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.orange),
+                  ),
+                ],
+              ),
+            ),
+            const Spacer(),
+            _RoundIcon(icon: Icons.notifications_none_rounded, onTap: () {}),
+            const SizedBox(width: 6),
+            _RoundIcon(icon: Icons.menu_rounded, onTap: () => tab.value = 4),
+          ],
+        ),
+        const SizedBox(height: 10),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [pill(Icons.edit_note, '탐구 노트', 2), pill(Icons.menu_book_outlined, '제주 교과서', 1), pill(Icons.celebration_outlined, '놀이 · 미션', 3)],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _RoundIcon extends StatelessWidget {
+  const _RoundIcon({required this.icon, required this.onTap});
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.white.withValues(alpha: 0.8),
+    shape: const CircleBorder(),
+    child: InkWell(
+      customBorder: const CircleBorder(),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(9),
+        child: Icon(icon, color: AppColors.brown, size: 22),
+      ),
+    ),
+  );
+}
+
+/// 나의 자리: 바람귤 프로필 · 칭호 · 별명 · 오늘 날짜 · 모은 귤 · 이달의 나의 현황.
+class _MySpot extends StatelessWidget {
+  const _MySpot({required this.at});
+  final DateTime at;
+
+  @override
+  Widget build(BuildContext context) {
+    final diary = AppScope.of(context).diary;
+    final checks = checkPredictions(diary.entries);
+    final hits = checks.where((c) => c.hit).length;
+    final oranges = diary.entries.length * 10 + hits * 5; // 일기 하루 10개 · 예측 맞히면 5개
+    return SoftCard(
+      color: AppColors.side,
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 92,
+                height: 92,
+                decoration: const BoxDecoration(color: AppColors.peach, shape: BoxShape.circle),
+                alignment: Alignment.center,
+                child: const Mascot(size: 88),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Tag('칭호 · ${titleOf(diary.entries.length)}', bg: Colors.white, border: AppColors.orange),
+                    const SizedBox(height: 6),
+                    Text(diary.student?.nickname ?? '바람귤 친구', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+                    Text.rich(
+                      TextSpan(
+                        style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                        children: [
+                          const TextSpan(text: '오늘은 '),
+                          TextSpan(
+                            text: kstToday(at),
+                            style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Column(
+                children: [
+                  const Text('🍊', style: TextStyle(fontSize: 26)),
+                  const Text('모은 귤', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                  Text('$oranges개', style: const TextStyle(fontWeight: FontWeight.w900)),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(gradient: orangeGradient, borderRadius: BorderRadius.circular(18)),
+            child: DefaultTextStyle(
+              style: const TextStyle(fontFamily: 'Pretendard', color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('이달의 나의 현황', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Expanded(child: Text('탐구 노트 ${diary.entries.length}일')),
+                      Text('바람 예측 $hits/${checks.length} 맞힘'),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 지금, 제주: 3D 판(지도 안쪽 반투명 주제 단추 + 작은 값 칩) + 지금 제주 썸네일.
+class _NowPanel extends StatelessWidget {
+  const _NowPanel({required this.data, required this.topic, required this.onTopic});
+  final JejuNow? data;
+  final String topic;
+  final ValueChanged<String> onTopic;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = topics.firstWhere((x) => x.id == topic);
+    final b = bubbleFor(topic, data);
+    final glass = Colors.black.withValues(alpha: 0.4);
+    return SoftCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionTitle(
+            title: '지금, 제주',
+            sub: '오늘의 실제 데이터로 움직이는 3D',
+            trailing: Tag(data != null ? '${data!.isDemo ? '데모' : '실제 관측'} · ${data!.clock}' : '불러오는 중', bg: AppColors.cream),
+          ),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: SizedBox(
+              height: 380,
+              child: Stack(
+                children: [
+                  Positioned.fill(child: WebFrame(url: '${Config.webUrl}/embed/jeju3d?topic=$topic')),
+                  Positioned(
+                    top: 10,
+                    left: 10,
+                    right: 10,
+                    child: Center(
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(99)),
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (final x in topics)
+                                GestureDetector(
+                                  onTap: () => onTopic(x.id),
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 180),
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      color: topic == x.id ? Colors.white : Colors.transparent,
+                                      borderRadius: BorderRadius.circular(99),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(x.icon, size: 14, color: topic == x.id ? AppColors.ink : Colors.white),
+                                        const SizedBox(width: 3),
+                                        Text(
+                                          x.label,
+                                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: topic == x.id ? AppColors.ink : Colors.white),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 56,
+                    left: 10,
+                    child: IgnorePointer(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                        decoration: BoxDecoration(color: glass, borderRadius: BorderRadius.circular(12)),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(color: t.color, shape: BoxShape.circle),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(b.title, style: const TextStyle(fontSize: 11, color: Colors.white70)),
+                            const SizedBox(width: 6),
+                            Text(
+                              b.big,
+                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 10,
+                    right: 10,
+                    bottom: 10,
+                    child: IgnorePointer(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                        decoration: BoxDecoration(color: glass, borderRadius: BorderRadius.circular(12)),
+                        child: Text('🍊 ${b.say}  ·  ${b.small}', style: const TextStyle(fontSize: 12, color: Colors.white)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          const Text('지금 제주는', style: TextStyle(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            childAspectRatio: 2.4,
+            crossAxisSpacing: 8,
+            children: [
+              ValueRow(icon: Icons.air, color: AppColors.wind, label: '바람', value: num1(data?.coast?.wind, ' m/s')),
+              ValueRow(icon: Icons.thermostat, color: AppColors.orangeDeep, label: '기온', value: num1(data?.coast?.temp, '℃')),
+              ValueRow(icon: Icons.cloud_outlined, color: const Color(0xFF5B8FB0), label: '하늘', value: data?.coast?.skyLabel ?? '—'),
+              ValueRow(icon: Icons.terrain_outlined, color: AppColors.mountain, label: '한라산', value: num1(data?.hallasan?.temp, '℃')),
+              ValueRow(icon: Icons.waves, color: AppColors.sea, label: '물 높이', value: num1(data?.sea?.tideCm, ' cm', 0)),
+              ValueRow(icon: Icons.nightlight_outlined, color: AppColors.space, label: '달 나이', value: num1(data?.sky?.moonAge, '일')),
+            ],
+          ),
+          const Text(Brand.sources, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+        ],
+      ),
+    );
+  }
+}
+
+/// 오늘의 탐구: 지난 · 오늘 · 다음 장. 오늘 장이 크고 주황, 바람귤이 걸터앉음.
+class _TodayLessons extends StatelessWidget {
+  const _TodayLessons({required this.at});
+  final DateTime at;
+
+  @override
+  Widget build(BuildContext context) {
+    final chapters = AppScope.of(context).chapters;
+    Chapter day(int n) => chapterOfDay(chapters, at.add(Duration(days: n)));
+    final today = day(0);
+    final pct = today.no / chapters.length;
+    Widget small(String tag, Chapter c) => Expanded(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.inner),
+        onTap: () => ChapterDetailScreen.open(context, c),
+        child: Container(
+          height: 170,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(AppRadius.inner)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Tag(tag),
+              const SizedBox(height: 8),
+              Text('제${c.no}장', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+              Text(
+                c.title,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, height: 1.3),
+              ),
+              const Spacer(),
+              Container(
+                width: 30,
+                height: 30,
+                decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                child: const Icon(Icons.chevron_right, color: AppColors.orange),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    return SoftCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionTitle(
+            title: '오늘의 탐구',
+            sub: '다시 봐도 괜찮아요',
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: 60,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(9),
+                    child: LinearProgressIndicator(value: pct, minHeight: 8, color: AppColors.orange, backgroundColor: AppColors.peach),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '${(pct * 100).round()}%',
+                  style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.orangeDeep),
+                ),
+              ],
+            ),
+          ),
+          InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.inner),
+            onTap: () => ChapterDetailScreen.open(context, today),
+            child: Container(
+              height: 190,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(gradient: orangeGradient, borderRadius: BorderRadius.circular(AppRadius.inner)),
+              child: Stack(
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Tag('오늘 탐구', bg: Color(0x40FFFFFF), fg: Colors.white),
+                          const SizedBox(width: 6),
+                          Tag('제${today.no}장', bg: Colors.transparent, fg: Colors.white, border: const Color(0x99FFFFFF)),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: 220,
+                        child: Text(
+                          today.question,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontSize: 13),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        today.title,
+                        style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900),
+                      ),
+                      const Spacer(),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+                        decoration: BoxDecoration(color: AppColors.brown, borderRadius: BorderRadius.circular(99)),
+                        child: const Text(
+                          '탐구하기',
+                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Positioned(right: -6, bottom: -10, child: Mascot(size: 110, mood: MascotMood.wow)),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(children: [small('지난 탐구', day(-1)), const SizedBox(width: 10), small('다음 탐구', day(1))]),
+        ],
+      ),
+    );
+  }
+}
+
+/// 골라서 탐구: 둥근 아이콘 단추 6개.
+class _ChooseGrid extends StatelessWidget {
+  const _ChooseGrid();
+
+  @override
+  Widget build(BuildContext context) {
+    final tab = AppScope.of(context).tab;
+    final items = [
+      (icon: Icons.edit_note, label: '탐구 노트', color: AppColors.orangeDeep, onTap: () => tab.value = 2),
+      (
+        icon: Icons.rocket_launch_outlined,
+        label: '우주 집 잡기',
+        color: AppColors.space,
+        onTap: () => WebPageScreen.open(context, title: '우주 집 잡기', url: '${Config.webUrl}/play/iss'),
+      ),
+      (
+        icon: Icons.air,
+        label: '풍차 돌리기',
+        color: AppColors.wind,
+        onTap: () => WebPageScreen.open(context, title: '풍차 돌리기', url: '${Config.webUrl}/play/windmill'),
+      ),
+      (
+        icon: Icons.track_changes,
+        label: '탐구 미션',
+        color: const Color(0xFFD64545),
+        onTap: () => WebPageScreen.open(context, title: '탐구 미션', url: '${Config.webUrl}/missions'),
+      ),
+      (icon: Icons.science_outlined, label: '연구소', color: AppColors.sea, onTap: () => WebPageScreen.open(context, title: '연구소', url: '${Config.webUrl}/labs')),
+      (icon: Icons.menu_book_outlined, label: '교과서', color: const Color(0xFFA0602A), onTap: () => tab.value = 1),
+    ];
+    return SoftCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SectionTitle(title: '골라서 탐구', sub: '더 해 보고 싶다면!'),
+          GridView.count(
+            crossAxisCount: 3,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            childAspectRatio: 1.05,
+            children: [
+              for (final it in items)
+                Material(
+                  color: AppColors.butter,
+                  borderRadius: BorderRadius.circular(20),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(20),
+                    onTap: it.onTap,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        IconDot(icon: it.icon, color: it.color, size: 44),
+                        const SizedBox(height: 6),
+                        Text(it.label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 이벤트 카드(오늘 밤 우주 집) + 바람귤 말풍선.
+class _EventAndBubble extends StatelessWidget {
+  const _EventAndBubble();
+
+  @override
+  Widget build(BuildContext context) {
+    final tab = AppScope.of(context).tab;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            onTap: () => WebPageScreen.open(context, title: '우주 집 잡기', url: '${Config.webUrl}/play/iss'),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFCFE3FF), Color(0xFFE9F1FF)]),
+              ),
+              child: const Column(
+                children: [
+                  IconDot(icon: Icons.public, color: AppColors.space, size: 40),
+                  SizedBox(height: 6),
+                  Text(
+                    '오늘 밤 우주 집 찾기',
+                    style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF2B3A8F)),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    '제주 하늘을 지나가는 시각을\n알아보고 잡아 봐요!',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 12, color: Color(0xFF4B5B8F)),
+                  ),
+                  Mascot(size: 70, mood: MascotMood.wow),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              GestureDetector(
+                onTap: () => tab.value = 2,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: const Color(0xFFF0C9AD), width: 2),
+                  ),
+                  child: const Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: '내일 바람 예측',
+                          style: TextStyle(color: AppColors.orangeDeep, fontWeight: FontWeight.w900),
+                        ),
+                        TextSpan(
+                          text: '은\n탐구 노트에서 할 수 있어! ›',
+                          style: TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                      ],
+                    ),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 13),
+                  ),
+                ),
+              ),
+              const Mascot(size: 110, mood: MascotMood.think),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

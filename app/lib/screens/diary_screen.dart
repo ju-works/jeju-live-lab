@@ -8,7 +8,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/mascot.dart';
 
-/// 📓 나만의 데이터 일기 — 웹 /diary 를 앱으로 옮김. 오늘 값 자동 기입 → 하늘 · 느낌 · 한 줄 → 내일 바람 예측,
+/// 나만의 탐구 노트(데이터 일기) — 웹 /diary 를 앱으로 옮김. 오늘 값 자동 기입 → 하늘 · 느낌 · 한 줄 → 내일 바람 예측,
 /// 일주일 그래프 · 자연이 채점한 예측 · 규칙 찾기 · 우리 반에 내기(학급 코드).
 class DiaryScreen extends StatelessWidget {
   const DiaryScreen({super.key});
@@ -29,8 +29,8 @@ class DiaryScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             children: [
-              const Text('📓 나만의 데이터 일기', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
-              const Text('하루에 한 번, 비슷한 시각에 오늘의 제주를 적어요. (3~5학년)', style: TextStyle(color: AppColors.muted)),
+              const PageHeader(title: '탐구 노트', sub: '하루에 한 번, 오늘의 제주를 적어요 (3~5학년)', mood: MascotMood.think),
+
               const SizedBox(height: 10),
               DemoBanner(data: data),
               const SizedBox(height: 10),
@@ -41,7 +41,7 @@ class DiaryScreen extends StatelessWidget {
               const SizedBox(height: 12),
               _ClassBox(today: today),
               const SizedBox(height: 12),
-              const Text('📊 일주일 그래프', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+              const SectionTitle(title: '일주일 그래프', sub: '기록이 없는 날은 —'),
               const SizedBox(height: 8),
               if (diary.entries.isEmpty || end == null)
                 const SoftCard(
@@ -58,11 +58,11 @@ class DiaryScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('🎯 자연이 채점한 내 바람 예측 · ${checks.where((c) => c.hit).length}/${checks.length}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                      SectionTitle(title: '자연이 채점한 바람 예측', trailing: Tag('${checks.where((c) => c.hit).length}/${checks.length} 맞힘')),
                       const SizedBox(height: 6),
                       for (final c in checks.reversed.take(7))
                         Text(
-                          '${c.hit ? '⭕' : '❌'} ${shortDate(c.date)}: ${predictChoices.firstWhere((p) => p.key == c.predicted).label} → 실제 ${c.before.toStringAsFixed(1)} → ${c.after.toStringAsFixed(1)} m/s',
+                          '${c.hit ? '맞힘' : '아쉬움'} · ${shortDate(c.date)}: ${predictChoices.firstWhere((p) => p.key == c.predicted).label} → 실제 ${c.before.toStringAsFixed(1)} → ${c.after.toStringAsFixed(1)} m/s',
                         ),
                     ],
                   ),
@@ -72,7 +72,7 @@ class DiaryScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('🔍 규칙 찾기', style: TextStyle(fontWeight: FontWeight.w700)),
+                    const SectionTitle(title: '규칙 찾기', sub: '3일 이상 적으면 단서가 나와요'),
                     const SizedBox(height: 6),
                     if (clues.isEmpty) const Text('3일 이상 적으면 내 기록에서 찾은 단서와 질문이 나타나요.', style: TextStyle(color: AppColors.muted)),
                     for (final c in clues)
@@ -81,7 +81,7 @@ class DiaryScreen extends StatelessWidget {
                         child: Text('• $c', style: const TextStyle(height: 1.5)),
                       ),
                     const SizedBox(height: 4),
-                    const Text('🔭 날마다 같은 시각에 재고 기록하는 일은 기상 연구원과 에너지 연구원이 가장 먼저 하는 일이에요.', style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                    const Text('미래 연결 · 날마다 같은 시각에 재고 기록하는 일은 기상 연구원과 에너지 연구원이 가장 먼저 하는 일이에요.', style: TextStyle(fontSize: 13, color: AppColors.muted)),
                   ],
                 ),
               ),
@@ -126,7 +126,7 @@ class _TodayFormState extends State<_TodayForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('✏️ 오늘 일기 · ${shortDate(entryDate(widget.data, DateTime.now()))}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+          SectionTitle(title: '오늘 노트', sub: shortDate(entryDate(widget.data, DateTime.now()))),
           label('1. 오늘 제주의 값 (자동으로 적혀요)'),
           GridView.count(
             crossAxisCount: 2,
@@ -152,9 +152,9 @@ class _TodayFormState extends State<_TodayForm> {
             ],
           ),
           label('2. 창밖 하늘은 어때요?'),
-          ChoiceChips(items: skyChoices, value: sky, onChanged: (v) => setState(() => sky = v)),
+          ChoiceChips(items: [for (final c in skyChoices) (key: c.key, emoji: '', label: c.label)], value: sky, onChanged: (v) => setState(() => sky = v)),
           label('3. 바깥 공기는 어떤 느낌이에요?'),
-          ChoiceChips(items: feelChoices, value: feel, onChanged: (v) => setState(() => feel = v)),
+          ChoiceChips(items: [for (final c in feelChoices) (key: c.key, emoji: '', label: c.label)], value: feel, onChanged: (v) => setState(() => feel = v)),
           label('4. 오늘 알게 된 것 한 줄'),
           TextField(
             controller: note,
@@ -213,7 +213,7 @@ class _ClassBoxState extends State<_ClassBox> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('🏫 우리 반에 내기', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+          const SectionTitle(title: '우리 반에 내기', sub: '별명 + 학급 코드'),
           const SizedBox(height: 8),
           if (Config.demoOnly)
             const Text('데모 앱에서는 서버가 없어서 학급 코드를 쓸 수 없어요.', style: TextStyle(color: AppColors.muted))

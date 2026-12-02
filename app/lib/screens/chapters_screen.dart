@@ -18,9 +18,7 @@ class ChaptersScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
-          const Text('📖 제주 자연 교과서', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
-          const Text('제주에서만 배울 수 있는 자연 이야기 12장. 활동은 교실·집에서 해요.', style: TextStyle(color: AppColors.muted)),
-          const SizedBox(height: 12),
+          const PageHeader(title: '제주 교과서', sub: '제주에서만 배울 수 있는 자연 이야기 12장', mood: MascotMood.think),
           for (final c in chapters)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -28,21 +26,31 @@ class ChaptersScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.card),
                 onTap: () => ChapterDetailScreen.open(context, c),
                 child: SoftCard(
+                  padding: const EdgeInsets.all(14),
                   child: Row(
                     children: [
-                      Text(c.emoji, style: const TextStyle(fontSize: 34)),
+                      Container(
+                        width: 52,
+                        height: 52,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(16)),
+                        child: Text(
+                          '${c.no}',
+                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.orangeDeep),
+                        ),
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('제${c.no}장', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-                            Text(c.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-                            Text('🤔 ${c.question}', style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+                            Text(c.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                            const SizedBox(height: 2),
+                            Text(c.question, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
                           ],
                         ),
                       ),
-                      const Icon(Icons.chevron_right),
+                      const Icon(Icons.chevron_right, color: AppColors.orange),
                     ],
                   ),
                 ),
@@ -69,54 +77,76 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
   String age = 'g34';
   bool thought = false;
 
+  Widget section(IconData icon, String title, Widget body) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: SoftCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              IconDot(icon: icon, color: AppColors.orangeDeep, size: 32),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          body,
+        ],
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final c = widget.chapter;
-    Widget section(String title, Widget body) => Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: SoftCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 8),
-            body,
-          ],
-        ),
-      ),
-    );
     return Scaffold(
       appBar: AppBar(title: Text('제${c.no}장 ${c.title}')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
-          SoftCard(
-            color: AppColors.peach,
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(gradient: orangeGradient, borderRadius: BorderRadius.circular(AppRadius.card)),
             child: Row(
               children: [
                 Expanded(
-                  child: Text('${c.emoji}  ${c.question}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, height: 1.4)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Tag('제${c.no}장 · 큰 질문', bg: const Color(0x40FFFFFF), fg: Colors.white),
+                      const SizedBox(height: 8),
+                      Text(
+                        c.question,
+                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, height: 1.4, color: Colors.white),
+                      ),
+                    ],
+                  ),
                 ),
-                const Mascot(size: 70, mood: MascotMood.think),
+                const Mascot(size: 80, mood: MascotMood.think),
               ],
             ),
           ),
           const SizedBox(height: 12),
           if (!thought)
             section(
-              '💭 먼저 내 생각',
+              Icons.lightbulb_outline,
+              '먼저 내 생각',
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text('정답을 보기 전에, 왜 그럴지 친구와 한 가지씩 말해 봐요.'),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                   FilledButton(onPressed: () => setState(() => thought = true), child: const Text('생각했어요! 이야기 보기')),
                 ],
               ),
             )
           else ...[
             section(
-              '📚 이야기',
+              Icons.auto_stories_outlined,
+              '이야기',
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -126,24 +156,27 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
                 ],
               ),
             ),
-            section('🏷️ 이름 붙이기', Text(c.science, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+            section(Icons.label_outline, '이름 붙이기', Text(c.science, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
             section(
-              '🏝️ 제주 이야기',
+              Icons.landscape_outlined,
+              '제주 이야기',
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   for (final f in c.jejuFacts)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 6),
-                      child: Text('• $f', style: const TextStyle(height: 1.5)),
+                      child: Text('· $f', style: const TextStyle(height: 1.5)),
                     ),
                   const SizedBox(height: 4),
                   Wrap(
                     spacing: 6,
+                    runSpacing: 6,
                     children: [
                       for (final s in c.sources)
                         ActionChip(
-                          label: Text('출처: ${s.label}', style: const TextStyle(fontSize: 12)),
+                          backgroundColor: AppColors.tile,
+                          label: Text('출처 · ${s.label}', style: const TextStyle(fontSize: 12)),
                           onPressed: () => launchUrl(Uri.parse(s.url), mode: LaunchMode.externalApplication),
                         ),
                     ],
@@ -152,7 +185,8 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
               ),
             ),
             section(
-              '✋ 해 보기 · ${c.activityTitle} (${c.activityMinutes}분)',
+              Icons.back_hand_outlined,
+              '해 보기 · ${c.activityTitle} (${c.activityMinutes}분)',
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -164,7 +198,7 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
                 ],
               ),
             ),
-            section('🔭 미래 연결', Text('${c.future}\n\n👩‍🔬 ${c.career}', style: const TextStyle(height: 1.5))),
+            section(Icons.rocket_launch_outlined, '미래 연결', Text('${c.future}\n\n이어지는 직업 · ${c.career}', style: const TextStyle(height: 1.5))),
           ],
         ],
       ),

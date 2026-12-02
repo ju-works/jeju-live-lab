@@ -9,6 +9,7 @@ import 'package:jeju_live_lab/api/api_client.dart';
 import 'package:jeju_live_lab/app.dart';
 import 'package:jeju_live_lab/models/chapter.dart';
 import 'package:jeju_live_lab/screens/home_screen.dart';
+import 'package:jeju_live_lab/screens/home_shell.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 List<Chapter> chapters() {
@@ -28,7 +29,7 @@ void main() {
 
   test('말풍선: 값이 없으면 지어내지 않고 —', () {
     final b = bubbleFor('sea', null);
-    expect(b.lines.first, '물 높이 —');
+    expect(b.big, '—');
   });
 
   test('서버에 닿지 못하면 api 오류가 한국어로', () async {
@@ -51,8 +52,8 @@ void main() {
     final api = ApiClient(client: MockClient((_) async => throw Exception('꺼짐')), baseUrl: 'http://x', loadAsset: (_) async => demoJson);
     await tester.pumpWidget(LiveLabApp(api: api, chapters: chapters()));
     await tester.pumpAndSettle();
-    expect(find.textContaining('데모 화면이에요'), findsOneWidget);
-    for (final t in ['오늘 제주', '교과서', '데이터 일기', '놀이', '선생님']) {
+    expect(find.textContaining('데모 화면'), findsOneWidget);
+    for (final t in HomeShell.tabs.map((t) => t.label)) {
       expect(find.text(t), findsWidgets);
     }
     await tester.tap(find.text('교과서').last);
