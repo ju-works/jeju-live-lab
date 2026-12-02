@@ -4,6 +4,8 @@ import { BOUNDS } from "@/lib/jejuModel";
 
 export const TERRAIN_BIN_URL = "/terrain/jeju_height.bin";
 export const TERRAIN_META_URL = "/terrain/jeju_height.json";
+/** 땅에 입히는 위성 사진(api/tools/make_satellite.py). Sentinel-2 cloudless 2024, EOX — CC BY-NC-SA 4.0 */
+export const SATELLITE_URL = "/terrain/jeju_sat.jpg";
 
 /** 실제 비율이면 섬이 너무 납작해 보여서 높이만 2.5배로 키웁니다. */
 export const EXAGGERATION = 2.5;

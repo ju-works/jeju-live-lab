@@ -148,6 +148,13 @@ export default function Home() {
       <footer className="grid gap-1 border-t border-line pt-3 text-xs text-muted">
         <p>데이터: 기상청 · 국립해양조사원 · 한국천문연구원 (공공데이터포털), 우주정거장 위치: Where the ISS at</p>
         <p>3D 지형: 높이 자료 AWS Terrain Tiles (Mapzen terrarium) · 하늘: Preetham 대기 산란 모델 (three.js)</p>
+        <p>
+          3D 땅 사진: Sentinel-2 cloudless 2024 —{" "}
+          <a href="https://s2maps.eu" className="underline">
+            s2maps.eu
+          </a>{" "}
+          by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0 · 밝기·색을 바꾸고 높이로 칠한 색과 섞었어요
+        </p>
       </footer>
     </main>
   );

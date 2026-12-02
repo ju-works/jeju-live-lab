@@ -13,6 +13,14 @@ import SunCalc from "suncalc";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { Sky } from "three/examples/jsm/objects/Sky.js";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
+import { HorizontalTiltShiftShader } from "three/examples/jsm/shaders/HorizontalTiltShiftShader.js";
+import { HueSaturationShader } from "three/examples/jsm/shaders/HueSaturationShader.js";
+import { VerticalTiltShiftShader } from "three/examples/jsm/shaders/VerticalTiltShiftShader.js";
+import { VignetteShader } from "three/examples/jsm/shaders/VignetteShader.js";
 import { cameraPullBack, lngLatToModel, SIZE_X, SIZE_Z } from "@/lib/jejuModel";
 import type { JejuNow } from "@/lib/now";
 import {
@@ -38,6 +46,7 @@ import {
   seaColor,
   seaDistance,
   seaFloorMeters,
+  SATELLITE_URL,
   TERRAIN_BIN_URL,
   TERRAIN_META_URL,
   terrainColor,
@@ -215,7 +224,40 @@ function buildClouds(texture: THREE.Texture): { group: THREE.Group; paints: THRE
 }
 
 /** 실제 높이 자료로 땅을 만듭니다. 색은 높이 · 경사 · 칸 흔들림으로 정점마다 칠합니다. */
-function buildTerrain(grid: HeightGrid, sea: Uint8Array, snow: boolean): THREE.Mesh {
+/**
+ * 땅 재질: 위성 사진(실제) 70% + 높이로 칠한 색(그림) 30% 를 섞어 "실제와 그림 사이" 느낌을 냅니다.
+ * 사진은 어두워서 그늘을 들어 올리고 채도를 올립니다. 눈 · 높이별 기온처럼 데이터로 칠한 색은 사진보다 앞에 보입니다(satMix 0).
+ */
+function makeLandMaterial(satellite: THREE.Texture | null, satMix: { value: number }): THREE.MeshStandardMaterial {
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, map: satellite });
+  if (!satellite) return material;
+  // 셰이더 안에는 영어만 둡니다(일부 그래픽 드라이버가 한글 주석을 못 읽음).
+  // 순서: 사진의 그늘 들어 올리기(pow) → 채도 → 대비를 부드럽게 → 칠한 색과 섞기(눈처럼 밝은 칠은 살림)
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.satMix = satMix;
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nattribute float land;\nvarying float vLand;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvLand = land;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform float satMix;\nvarying float vLand;")
+      .replace(
+        "#include <map_fragment>",
+        `vec3 painted = vColor.rgb;
+        vec3 photo = texture2D(map, vMapUv).rgb;
+        photo = pow(photo, vec3(0.62)) * 1.2;
+        float l = dot(photo, vec3(0.299, 0.587, 0.114));
+        photo = mix(vec3(l), photo, 1.35);
+        photo = mix(photo, smoothstep(0.0, 1.0, photo), 0.5);
+        float bright = dot(painted, vec3(0.299, 0.587, 0.114));
+        float w = 0.7 * satMix * vLand * (1.0 - smoothstep(0.6, 0.85, bright));
+        diffuseColor.rgb *= mix(painted, photo, w);`,
+      )
+      .replace("#include <color_fragment>", "");
+  };
+  return material;
+}
+
+function buildTerrain(grid: HeightGrid, sea: Uint8Array, snow: boolean, satellite: THREE.Texture | null, satMix: { value: number }): THREE.Mesh {
   const { cols, rows, heights } = grid;
   const geometry = new THREE.PlaneGeometry(SIZE_X, SIZE_Z, cols - 1, rows - 1);
   geometry.rotateX(-Math.PI / 2); // 첫 줄(북쪽)이 -z 쪽으로
@@ -227,11 +269,28 @@ function buildTerrain(grid: HeightGrid, sea: Uint8Array, snow: boolean): THREE.M
   }
   geometry.computeVertexNormals();
   paintTerrain(geometry, grid, sea, snow);
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
+  const land = new Float32Array(position.count);
+  for (let i = 0; i < position.count; i++) land[i] = grid.heights[i] > 0 ? 1 : 0;
+  geometry.setAttribute("land", new THREE.BufferAttribute(land, 1));
+  const material = makeLandMaterial(satellite, satMix);
   const mesh = new THREE.Mesh(geometry, material);
   mesh.receiveShadow = true;
   mesh.castShadow = true;
   return mesh;
+}
+
+/** 해안 파도 거품: 땅 바로 바깥 바다 칸에 흰 띠(투명도로 부드럽게). 바다 높이(조위)를 따라 움직입니다. */
+function buildFoam(grid: HeightGrid, sea: Uint8Array): THREE.Mesh {
+  const geometry = new THREE.PlaneGeometry(SIZE_X, SIZE_Z, grid.cols - 1, grid.rows - 1);
+  geometry.rotateX(-Math.PI / 2);
+  const count = geometry.attributes.position.count;
+  const colors = new Float32Array(count * 4);
+  for (let i = 0; i < count; i++) {
+    const d = grid.heights[i] > 0 ? 0 : sea[i];
+    colors.set([1, 1, 1, d === 1 ? 0.75 : d === 2 ? 0.25 : 0], i * 4);
+  }
+  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 4));
+  return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }));
 }
 
 /**
@@ -423,11 +482,11 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
     const water = new THREE.Mesh(
       new THREE.PlaneGeometry(80, 80),
       new THREE.MeshPhysicalMaterial({
-        color: 0x0d4a5c,
+        color: 0x1b6f8c,
         roughness: 0.08,
         metalness: 0,
         transparent: true,
-        opacity: 0.86, // 해안 가까운 얕은 바닷속(모래)이 비쳐 보이게
+        opacity: 0.62, // 해안 가까운 얕은 바닷속(옥빛)이 비쳐 보이게
         normalMap: waterNormals,
         normalScale: new THREE.Vector2(0.35, 0.35),
         clearcoat: 1,
@@ -438,6 +497,15 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       }),
     );
     water.rotation.x = -Math.PI / 2;
+    // 지형 자료 밖의 먼 바닷속: 물이 반투명이라 아래가 비어 있으면 하늘이 비쳐 경계가 보입니다.
+    const deep = seaColor(40);
+    const oceanFloor = new THREE.Mesh(
+      new THREE.PlaneGeometry(200, 200),
+      new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(deep[0], deep[1], deep[2], THREE.SRGBColorSpace), roughness: 1 }),
+    );
+    oceanFloor.rotation.x = -Math.PI / 2;
+    oceanFloor.position.y = metersToY(seaFloorMeters(40)) - 0.001;
+    scene.add(oceanFloor);
     water.receiveShadow = high;
     scene.add(water);
 
@@ -489,6 +557,9 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
     let paintedSnow: boolean | null = null;
     let paintedKey = "";
     let forest: THREE.InstancedMesh | null = null;
+    let foam: THREE.Mesh | null = null;
+    let satellite: THREE.Texture | null = null;
+    const satMix = { value: 1 };
     const ARROWS = 140;
     let arrows: THREE.InstancedMesh | null = null;
     const arrowSpots: { x: number; z: number }[] = [];
@@ -516,7 +587,16 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
         grid = { cols: meta.cols, rows: meta.rows, heights: new Int16Array(buffer) };
         paintedSnow = hasSnow(dataRef.current?.layers.hallasan?.temp ?? null);
         sea = seaDistance(grid);
-        terrain = buildTerrain(grid, sea, paintedSnow);
+        // 위성 사진은 없어도 됩니다(받지 못하면 높이로 칠한 색만).
+        satellite = await new THREE.TextureLoader().loadAsync(SATELLITE_URL).catch(() => null);
+        if (cancelled) return;
+        if (satellite) {
+          satellite.colorSpace = THREE.SRGBColorSpace;
+          satellite.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        }
+        terrain = buildTerrain(grid, sea, paintedSnow, satellite, satMix);
+        foam = buildFoam(grid, sea);
+        scene.add(foam);
         scene.add(terrain);
         forest = buildForest(grid, high ? 22000 : 6000);
         scene.add(forest);
@@ -553,10 +633,40 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       }
     })();
 
+    // ---- 미니어처 느낌(고화질만): 위아래를 살짝 흐리게(틸트 시프트) + 채도 + 가장자리 어둡게 ----
+    let composer: EffectComposer | null = null;
+    let tiltH: ShaderPass | null = null;
+    let tiltV: ShaderPass | null = null;
+    if (high) {
+      composer = new EffectComposer(renderer);
+      composer.addPass(new RenderPass(scene, camera));
+      const saturation = new ShaderPass(HueSaturationShader);
+      saturation.uniforms.saturation.value = 0.1;
+      composer.addPass(saturation);
+      tiltH = new ShaderPass(HorizontalTiltShiftShader);
+      tiltV = new ShaderPass(VerticalTiltShiftShader);
+      tiltH.uniforms.r.value = tiltV.uniforms.r.value = 0.5; // 화면 가운데 높이가 또렷
+      composer.addPass(tiltH);
+      composer.addPass(tiltV);
+      const vignette = new ShaderPass(VignetteShader);
+      vignette.uniforms.offset.value = 0.95;
+      vignette.uniforms.darkness.value = 0.85;
+      composer.addPass(vignette);
+      composer.addPass(new OutputPass());
+    }
+    const sizeEffects = () => {
+      if (!composer || !tiltH || !tiltV) return;
+      composer.setSize(holder.clientWidth, holder.clientHeight);
+      tiltH.uniforms.h.value = 1.6 / holder.clientWidth;
+      tiltV.uniforms.v.value = 1.6 / holder.clientHeight;
+    };
+    sizeEffects();
+
     const onResize = () => {
       camera.aspect = holder.clientWidth / holder.clientHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(holder.clientWidth, holder.clientHeight);
+      sizeEffects();
     };
     // 땅 누르기: 끌지 않고 눌렀다 뗐을 때만(돌려 보기와 헷갈리지 않게) 그곳 높이와 어림 기온을 알려 줍니다.
     const ray = new THREE.Raycaster();
@@ -677,7 +787,8 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
         const coastTemp = now?.layers.coast?.temp ?? null;
         const tempLayer = layerRef.current === "temp" && coastTemp != null && hall?.temp != null;
         const key = `${snow}|${tempLayer ? `${coastTemp}|${hall?.temp}` : "base"}`;
-        if (forest) forest.visible = !tempLayer; // 기온 색이 숲에 가리지 않게
+        if (forest) forest.visible = !tempLayer && !satellite; // 기온 색이 숲에 가리지 않게 · 위성 사진에는 숲이 이미 보임
+        satMix.value = tempLayer ? 0 : 1; // 높이별 기온 겹에서는 데이터 색만
         if (terrain && grid && sea && key !== paintedKey) {
           paintTerrain(terrain.geometry, grid, sea, snow, tempLayer ? (m) => tempAtHeight(m, coastTemp, hall) : null);
           paintedSnow = snow;
@@ -719,6 +830,7 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       waterNormals2.offset.y += step * 0.0035;
       const seaGoal = tideToSeaY(state.tide_cm);
       water.position.y += (seaGoal - water.position.y) * Math.min(1, step * 2);
+      if (foam) foam.position.y = water.position.y + 0.0006;
 
       // 바람 화살표: 불어 가는 쪽으로 흐르고, 섬 범위를 벗어나면 반대쪽에서 다시 들어옵니다.
       const arrow = windArrow(state.wind_dir, state.wind);
@@ -743,7 +855,8 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       }
 
       controls.update();
-      renderer.render(scene, camera);
+      if (composer) composer.render();
+      else renderer.render(scene, camera);
     });
 
     return () => {
@@ -767,6 +880,8 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       waterNormals.dispose();
       waterNormals2.dispose();
       cloudTexture.dispose();
+      satellite?.dispose();
+      composer?.dispose();
       moonTexture.dispose();
       glow.dispose();
       renderer.dispose();
