@@ -557,14 +557,14 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
     let foam: THREE.Mesh | null = null;
     let satellite: THREE.Texture | null = null;
     const satMix = { value: 1 };
-    const ARROWS = 140;
+    const ARROWS = 420; // 바람 줄기 수
     let arrows: THREE.InstancedMesh | null = null;
     const arrowSpots: { x: number; z: number }[] = [];
     const arrowMatrix = new THREE.Matrix4();
     const arrowTurn = new THREE.Quaternion();
     const arrowScale = new THREE.Vector3();
     const arrowPos = new THREE.Vector3();
-    const UP = new THREE.Vector3(0, 1, 0);
+    const windUniforms = { time: { value: 0 }, strength: { value: 0.8 } };
     const groundAt = (x: number, z: number) => {
       if (!grid) return 0;
       const col = Math.min(grid.cols - 1, Math.max(0, Math.round((x / SIZE_X + 0.5) * (grid.cols - 1))));
@@ -612,10 +612,28 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
             turbines.push(group);
           }
         }
-        // 바람 화살표: 섬 위에 고르게 흩어 두고, 바람 겹일 때만 보입니다.
+        // 바람 줄기: 일기예보 바람 지도처럼 가는 흰 줄이 땅 위를 스치듯 흐릅니다(꼬리는 투명, 머리는 밝게).
+        // 줄마다 나타났다 사라지는 때를 달리해 반짝이지 않고 자연스럽게 흐르게 합니다. 바람 겹일 때만 보입니다.
+        const streak = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(-0.5, 0, 0);
+        const phases = new Float32Array(ARROWS);
+        for (let i = 0; i < ARROWS; i++) phases[i] = hash2(i, 23);
+        streak.setAttribute("phase", new THREE.InstancedBufferAttribute(phases, 1));
         arrows = new THREE.InstancedMesh(
-          new THREE.ConeGeometry(0.035, 0.16, 8).translate(0, 0.08, 0),
-          new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, fog: false }),
+          streak,
+          new THREE.ShaderMaterial({
+            transparent: true,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+            uniforms: windUniforms,
+            vertexShader: `attribute float phase; varying vec2 vUv; varying float vPhase;
+              void main() { vUv = uv; vPhase = phase; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }`,
+            fragmentShader: `uniform float time; uniform float strength; varying vec2 vUv; varying float vPhase;
+              void main() {
+                float life = fract(time * 0.35 + vPhase);
+                float a = pow(vUv.x, 1.6) * (1.0 - abs(vUv.y - 0.5) * 2.0) * sin(life * 3.14159);
+                gl_FragColor = vec4(vec3(1.0), a * strength);
+              }`,
+          }),
           ARROWS,
         );
         arrows.visible = false;
@@ -828,9 +846,12 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       if (arrows) {
         arrows.visible = layerRef.current === "wind" && arrow != null;
         if (arrows.visible && arrow) {
-          arrowTurn.setFromUnitVectors(UP, arrowPos.set(arrow.x, 0, arrow.z).normalize());
-          const len = 0.6 + Math.min(state.wind ?? 0, 15) * 0.12;
-          arrowScale.set(1, len, 1);
+          // 줄의 머리(+x)가 바람이 불어 가는 쪽을 보게 돌리고, 바람이 셀수록 길고 진하게
+          arrowTurn.setFromAxisAngle(arrowPos.set(0, 1, 0), Math.atan2(-arrow.z, arrow.x));
+          const w = Math.min(state.wind ?? 0, 15);
+          arrowScale.set(0.2 + w * 0.03, 1, 0.012 + w * 0.0008);
+          windUniforms.time.value = t;
+          windUniforms.strength.value = 0.75 + Math.min(w, 10) * 0.025;
           arrowSpots.forEach((spot, i) => {
             spot.x += arrow.x * arrow.speed * step;
             spot.z += arrow.z * arrow.speed * step;
@@ -838,7 +859,7 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
             if (spot.x < -SIZE_X / 2) spot.x += SIZE_X;
             if (spot.z > SIZE_Z / 2) spot.z -= SIZE_Z;
             if (spot.z < -SIZE_Z / 2) spot.z += SIZE_Z;
-            arrowMatrix.compose(arrowPos.set(spot.x, metersToY(groundAt(spot.x, spot.z)) + 0.1, spot.z), arrowTurn, arrowScale);
+            arrowMatrix.compose(arrowPos.set(spot.x, metersToY(groundAt(spot.x, spot.z)) + 0.035, spot.z), arrowTurn, arrowScale);
             arrows!.setMatrixAt(i, arrowMatrix);
           });
           arrows.instanceMatrix.needsUpdate = true;
