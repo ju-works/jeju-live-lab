@@ -61,7 +61,8 @@ Claude 는 여기 적힌 결정을 다시 뒤집지 않습니다.
 - **클라우드 세션은 GitHub 에 못 씀**(학교 계정이 GitHub 연결 · Remote Control 막음) → 클라우드 작업은 patch 로 받아 PC 에서 `git am` 후 push
 - 실행: 저장소의 `.claude/launch.json` — `livelab-api`(8100) · `livelab-web`(3100)
   - 직접: `cd api` → `.venv/Scripts/python -m pytest` / `.venv/Scripts/uvicorn main:app --reload --port 8100`, `cd web` → `npx vitest run` / `npm run dev -- -p 3100`
-- **다음 할 일 후보:** Vercel 배포 실행(`docs/deploy.md`, Vercel 화면에서 Root Directory `web` · `NEXT_PUBLIC_DEMO=1`) · 서버 배포 · 실제 키로 Gemini 다듬기 확인 · 기획안에 "아이 안전 설계" · 디자인 벤치마킹 반영 · 시연 영상·발표 자료
+- **작업 브랜치 `my-jeju`** (웹 /preview 시안 · 앱 · 그림 · 3D 장소). main 은 중간 산출물 링크(https://jeju-live-lab.vercel.app)라 사용자가 말할 때까지 안 건드림
+- **다음 할 일 후보:** 도감 · 놀이터 그림 화면 연결 · 이름 바꾸기(제주 자연 도감 · 오늘의 도전 · 바람귤 놀이터 · 미래 연구소) · 도감 화면 스크롤 줄이기 · 앱 메인/미래 연구소 구성안(말풍선) 적용 · 바람귤 몸통 버전 · 3D 가까이 선명하게 · 서버 배포(Vercel) 후 앱 외부 서버 연결
 - **MVP 범위만** 만들고 나머지는 로드맵(`docs/api.md`). 아이디어가 늘어 범위가 흐려진 적 있음
 
 ## 5. 작업 규칙

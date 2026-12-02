@@ -2,7 +2,7 @@
 
 // 오늘의 제주 (홈): 왼쪽은 살아 숨 쉬는 3D 제주, 오른쪽은 수직 사다리 카드.
 // 데이터는 hooks/useNow → lib/api.ts → 서버 /now 로만 받습니다.
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import JejuSceneView, { type Quality } from "@/components/JejuSceneView";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
@@ -37,6 +37,12 @@ export default function Home() {
   const [playing, setPlaying] = useState(false);
   const [pick, setPick] = useState<Pick>(null);
   const [place, setPlace] = useState<string | null>(null);
+  useEffect(() => {
+    // 도감 · 연구소 카드에서 "/?place=hallasan" 처럼 오면 그 장소로 날아갑니다.
+    const id = new URLSearchParams(window.location.search).get("place");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (id) setPlace(id);
+  }, []);
   // 휴대폰처럼 작은 화면은 처음부터 가볍게 그립니다(그림자 끔, 해상도 낮춤). 단추로 바꾸면 그 선택을 따릅니다.
   const smallScreen = useSyncExternalStore(subscribeSmall, isSmallScreen, () => false);
   const [chosen, setChosen] = useState<Quality | null>(null);

@@ -3,8 +3,9 @@
 // 도감 한 장. 맨 위에 그 장 그림, 아래는 단계 탭으로 나눠 한 번에 한 단계만 보여 줍니다(스크롤 줄이기).
 // 단계: 질문(내 생각 → 오늘 제주 값) → 이야기(나이별 · 이름 붙이기) → 제주 이야기(출처) → 해 보기 → 미래 연결.
 // 학습 원칙(예측 → 관찰 → 놀람 → 이름 붙이기)대로, 질문 단계에서 먼저 생각을 적고 나서 이야기로 넘어가요.
-import { ArrowLeft, ArrowRight, BookOpen, Hand, Lightbulb, MonitorPlay, Rocket, Tag, Volume2, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Hand, Lightbulb, MonitorPlay, Plane, Rocket, Tag, Volume2, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { PLACES } from "@/lib/places";
 import { useState } from "react";
 import DemoBanner from "@/components/DemoBanner";
 import { Cheer, KidCard, WhereBar } from "@/components/kid/KidUI";
@@ -50,6 +51,7 @@ export default function ChapterView({ id }: { id: string }) {
   const prev = CHAPTERS[idx - 1];
   const next = CHAPTERS[idx + 1];
   const color = LAB_COLOR[c.lab];
+  const place = PLACES.find((pl) => pl.chapter === c.id); // 이 장과 이어진 3D 장소(있으면)
   const LayerIcon = LAYER_ICON[c.layer];
   const LabIcon = LAB_ICON[c.lab];
 
@@ -72,9 +74,16 @@ export default function ChapterView({ id }: { id: string }) {
       <div className="mx-auto grid min-w-0 max-w-3xl gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <WhereBar trail={[{ label: "제주 자연 도감", href: "/jeju" }, { label: layer.title, icon: LayerIcon }, { label: `제${c.no}장` }]} />
-          <Link href={`/lesson/jeju/${c.id}`} className="flex min-h-11 items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-bold shadow-sm">
-            <MonitorPlay size={16} className="text-[#ff8a3d]" aria-hidden="true" /> 큰 화면으로 수업하기
-          </Link>
+          <span className="flex flex-wrap gap-2">
+            {place && (
+              <Link href={`/?place=${place.id}`} className="flex min-h-11 items-center gap-1.5 rounded-full bg-[#5a2e14] px-3 py-1.5 text-sm font-bold text-white shadow-sm">
+                <Plane size={16} aria-hidden="true" /> 3D로 날아가기
+              </Link>
+            )}
+            <Link href={`/lesson/jeju/${c.id}`} className="flex min-h-11 items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-bold shadow-sm">
+              <MonitorPlay size={16} className="text-[#ff8a3d]" aria-hidden="true" /> 큰 화면으로 수업하기
+            </Link>
+          </span>
         </div>
 
         {/* 맨 위: 그 장 그림 + 제목 + 큰 질문 */}
