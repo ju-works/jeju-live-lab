@@ -716,100 +716,49 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
     let shownView: ViewpointId | null = viewRef.current;
     let shownPlace: string | null = null;
     // 장소 핀: 감귤색 동그라미 + 흰 테두리 + 아래로 뾰족(바람귤 색)
-    // 장소 핀(요즘 지도 앱 스타일): 항상 화면을 보는 물방울 핀 그림 + 땅에 퍼지는 물결 + 은은한 빛기둥
+    // 장소 표시(게임 순간이동 지점 스타일): 하늘로 솟는 가는 빛기둥 + 천천히 도는 빛나는 다이아몬드 + 땅에 퍼지는 빛 고리.
+    // 실사 지형을 가리지 않게 모두 반투명 · 빛(더하기 섞기)으로만 그립니다.
     const pin = new THREE.Group();
-    const pinCanvas = document.createElement("canvas");
-    pinCanvas.width = 128;
-    pinCanvas.height = 160;
-    {
-      const g = pinCanvas.getContext("2d")!;
-      g.shadowColor = "rgba(0,0,0,0.25)";
-      g.shadowBlur = 10;
-      g.shadowOffsetY = 4;
-      g.beginPath();
-      g.moveTo(64, 150);
-      g.bezierCurveTo(40, 112, 14, 92, 14, 62);
-      g.arc(64, 62, 50, Math.PI, 0);
-      g.bezierCurveTo(114, 92, 88, 112, 64, 150);
-      g.fillStyle = "#ffffff";
-      g.fill();
-      g.shadowColor = "transparent";
-      g.beginPath();
-      g.arc(64, 62, 40, 0, Math.PI * 2);
-      g.fillStyle = "#ff8a3d";
-      g.fill();
-      // 새싹 아이콘(바람귤 머리의 잎)
-      g.strokeStyle = "#ffffff";
-      g.lineWidth = 6;
-      g.lineCap = "round";
-      g.beginPath();
-      g.moveTo(64, 86);
-      g.lineTo(64, 58);
-      g.stroke();
-      g.fillStyle = "#ffffff";
-      g.beginPath();
-      g.ellipse(50, 50, 15, 9, -0.5, 0, Math.PI * 2);
-      g.ellipse(78, 46, 15, 9, 0.5, 0, Math.PI * 2);
-      g.fill();
-    }
-    const pinTexture = new THREE.CanvasTexture(pinCanvas);
-    pinTexture.colorSpace = THREE.SRGBColorSpace;
-    const pinHead = new THREE.Sprite(new THREE.SpriteMaterial({ map: pinTexture, depthTest: false, transparent: true }));
-    pinHead.center.set(0.5, 0);
-    pinHead.scale.set(0.09, 0.1125, 1);
-    pinHead.renderOrder = 10;
-    const pinRing = new THREE.Mesh(new THREE.RingGeometry(0.02, 0.028, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
-    pinRing.rotation.x = -Math.PI / 2;
-    pinRing.position.y = 0.003;
-    const pinBeam = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.004, 0.012, 0.12, 16, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0xffc38a, transparent: true, opacity: 0.35, depthWrite: false }),
+    const beamMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      uniforms: { time: { value: 0 } },
+      vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+      fragmentShader:
+        "uniform float time; varying vec2 vUv; void main(){ float fade = pow(1.0 - vUv.y, 1.6); float edge = 1.0 - abs(vUv.x - 0.5) * 2.0; float flow = 0.75 + 0.25 * sin(vUv.y * 40.0 - time * 4.0); gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * flow, fade * edge * 0.75); }",
+    });
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.5, 24, 1, true), beamMat);
+    beam.position.y = 0.25;
+    const gem = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.016, 0),
+      new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: 0xff9a3d, emissiveIntensity: 1.6, roughness: 0.25, metalness: 0.2, flatShading: true }),
     );
-    pinBeam.position.y = 0.06;
-    pin.add(pinBeam, pinRing, pinHead);
+    gem.scale.set(1, 1.6, 1);
+    const haloCanvas = document.createElement("canvas");
+    haloCanvas.width = haloCanvas.height = 128;
+    {
+      const g = haloCanvas.getContext("2d")!;
+      const grad = g.createRadialGradient(64, 64, 10, 64, 64, 64);
+      grad.addColorStop(0, "rgba(255,210,150,0.0)");
+      grad.addColorStop(0.55, "rgba(255,190,120,0.55)");
+      grad.addColorStop(0.7, "rgba(255,230,190,0.9)");
+      grad.addColorStop(1, "rgba(255,190,120,0)");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 128, 128);
+    }
+    const haloTexture = new THREE.CanvasTexture(haloCanvas);
+    const pinRing = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.12, 0.12),
+      new THREE.MeshBasicMaterial({ map: haloTexture, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
+    );
+    pinRing.rotation.x = -Math.PI / 2;
+    pinRing.position.y = 0.004;
+    const pinHead = gem;
+    pin.add(beam, pinRing, gem);
     pin.visible = false;
     scene.add(pin);
-    // 장소 소품(도착한 곳만): 백록담 물 · 분화구 둘레 · 현무암 · 숲 · 용천수 웅덩이
-    const placeProps = new THREE.Group();
-    scene.add(placeProps);
-    const buildPlaceProps = (id: string, x: number, y: number, z: number) => {
-      placeProps.clear();
-      const add = (m: THREE.Object3D) => placeProps.add(m);
-      const mat = (c: number, o = 1) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, transparent: o < 1, opacity: o });
-      if (id === "hallasan" || id === "spring") {
-        const pond = new THREE.Mesh(new THREE.CircleGeometry(id === "hallasan" ? 0.03 : 0.02, 32), mat(0x6fc7e8, 0.9));
-        pond.rotation.x = -Math.PI / 2;
-        pond.position.set(x, y + 0.004, z);
-        add(pond);
-      }
-      if (id === "darangshi" || id === "seongsan") {
-        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.004, 8, 48), mat(0xe8f5c8, 0.8));
-        rim.rotation.x = -Math.PI / 2;
-        rim.position.set(x, y + 0.01, z);
-        add(rim);
-      }
-      const scatter = (n: number, make: (k: number) => THREE.Object3D, r: number) => {
-        for (let k = 0; k < n; k++) {
-          const a = hash2(k, 31) * Math.PI * 2;
-          const d = 0.04 + hash2(k, 32) * r;
-          const px = x + Math.cos(a) * d;
-          const pz = z + Math.sin(a) * d;
-          const o = make(k);
-          o.position.set(px, metersToY(Math.max(0, groundAt(px, pz))) + 0.004, pz);
-          add(o);
-        }
-      };
-      if (id === "haenyeo" || id === "seongsan" || id === "spring") {
-        scatter(14, (k) => new THREE.Mesh(new THREE.DodecahedronGeometry(0.006 + hash2(k, 33) * 0.006), mat(0x3a3a42)), 0.08);
-      }
-      if (id === "gotjawal") {
-        scatter(26, (k) => {
-          const tree = new THREE.Mesh(new THREE.ConeGeometry(0.008, 0.03 + hash2(k, 34) * 0.02, 7), mat(k % 2 ? 0x3f7f45 : 0x4f9a55));
-          tree.geometry.translate(0, 0.015, 0);
-          return tree;
-        }, 0.09);
-      }
-    };
     let flying = 0;
     const flyFrom = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
     const flyTo = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
@@ -840,7 +789,6 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
           const { x, z } = lngLatToModel(p.lng, p.lat);
           const y = metersToY(Math.max(0, heightAt(grid, p.lng, p.lat)));
           pin.position.set(x, y, z);
-          buildPlaceProps(p.id, x, y, z);
           pin.visible = true;
           flying = 1;
           flyFrom.pos.copy(camera.position);
@@ -850,7 +798,6 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
           controls.autoRotate = true;
         } else {
           pin.visible = false;
-          placeProps.clear();
           controls.autoRotate = false;
           shownView = null; // 아래에서 시점으로 다시 날아가게
           if (p?.id === "space") viewRef.current = "space";
@@ -994,10 +941,12 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       }
 
       if (pin.visible) {
-        pinHead.position.y = 0.012 + Math.sin(t * 2.5) * 0.004;
-        const wave = (t * 0.6) % 1;
-        pinRing.scale.setScalar(1 + wave * 2.2);
-        (pinRing.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - wave);
+        pinHead.position.y = 0.07 + Math.sin(t * 2) * 0.006;
+        pinHead.rotation.y = t * 1.2;
+        beamMat.uniforms.time.value = t;
+        const wave = (t * 0.5) % 1;
+        pinRing.scale.setScalar(0.6 + wave * 1.4);
+        (pinRing.material as THREE.MeshBasicMaterial).opacity = 1 - wave;
         controls.autoRotate = flying <= 0; // 도착하면 천천히 한 바퀴
         controls.autoRotateSpeed = 0.6;
       }
