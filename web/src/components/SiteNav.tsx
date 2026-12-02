@@ -1,0 +1,71 @@
+"use client";
+
+// 모든 화면 공통 메뉴. 넓은 화면은 위쪽 막대, 휴대폰은 아래쪽 탭(엄지로 누르기 쉽게). 인쇄할 때는 숨깁니다.
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+export const NAV = [
+  { href: "/", label: "오늘의 제주", short: "제주", emoji: "🏝️" },
+  { href: "/labs", label: "연구소", short: "연구소", emoji: "🔬" },
+  { href: "/missions", label: "탐구 미션", short: "미션", emoji: "🎯" },
+  { href: "/play", label: "놀이", short: "놀이", emoji: "🎈" },
+  { href: "/teacher", label: "선생님", short: "선생님", emoji: "👩‍🏫" },
+];
+
+function isActive(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export default function SiteNav() {
+  const pathname = usePathname() ?? "/";
+  return (
+    <>
+      <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur print:hidden">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
+          <Link href="/" className="flex items-baseline gap-2">
+            <span className="font-mono text-xs tracking-widest text-muted">JEJU LIVE LAB</span>
+            <span className="font-bold">제주 라이브랩</span>
+          </Link>
+          <nav aria-label="주 메뉴" className="hidden md:block">
+            <ul className="flex gap-1">
+              {NAV.map((item) => {
+                const on = isActive(pathname, item.href);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={on ? "page" : undefined}
+                      className={`rounded-pill px-3 py-1.5 text-sm ${on ? "bg-ink text-white" : "text-ink hover:bg-mist"}`}
+                    >
+                      <span aria-hidden="true">{item.emoji}</span> {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </div>
+      </header>
+
+      <nav aria-label="주 메뉴" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur md:hidden print:hidden">
+        <ul className="grid grid-cols-5">
+          {NAV.map((item) => {
+            const on = isActive(pathname, item.href);
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={on ? "page" : undefined}
+                  className={`flex flex-col items-center gap-0.5 py-2 text-[11px] ${on ? "font-bold text-ink" : "text-muted"}`}
+                >
+                  <span aria-hidden="true" className="text-lg leading-none">{item.emoji}</span>
+                  {item.short}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </>
+  );
+}

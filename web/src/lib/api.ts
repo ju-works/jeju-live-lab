@@ -10,3 +10,13 @@ export async function fetchNow(signal?: AbortSignal): Promise<JejuNow> {
   if (!response.ok) throw new Error(`서버가 ${response.status} 로 답했어요.`);
   return (await response.json()) as JejuNow;
 }
+
+/** 데모 모드를 켜 둘지(서버 없이 배포할 때 NEXT_PUBLIC_DEMO=1). */
+export const DEMO_ONLY = process.env.NEXT_PUBLIC_DEMO === "1";
+
+/** 서버가 꺼져 있을 때 보여 줄 데모 데이터: 2026-12-01 에 실제로 받은 응답을 서버와 같은 방법으로 읽은 값. */
+export async function fetchDemo(signal?: AbortSignal): Promise<JejuNow> {
+  const response = await fetch("/demo/now.json", { signal });
+  if (!response.ok) throw new Error(`데모 데이터를 읽지 못했어요 (${response.status}).`);
+  return (await response.json()) as JejuNow;
+}

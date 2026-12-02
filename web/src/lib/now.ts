@@ -57,4 +57,6 @@ export type JejuNow = {
     space: { iss: Iss; source: string } | null;
   };
   errors: Record<string, string>;
+  /** 데모 데이터일 때만 있습니다(public/demo/now.json, api/tools/make_demo.py 로 만든 실제 과거 응답). */
+  demo?: { note: string; recorded: string };
 };

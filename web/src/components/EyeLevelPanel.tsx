@@ -26,7 +26,18 @@ function speak(text: string) {
   window.speechSynthesis.speak(u);
 }
 
-export default function EyeLevelPanel({ data, sunAltitude }: { data: JejuNow; sunAltitude: number | null }) {
+export default function EyeLevelPanel({
+  data,
+  sunAltitude,
+  engine,
+  title = "오늘 제주 이야기",
+}: {
+  data: JejuNow;
+  sunAltitude: number | null;
+  /** 주면 그 연구소 주제만 보여 줍니다. */
+  engine?: Story["engine"];
+  title?: string;
+}) {
   const [age, setAge] = useState<AgeKey>("g34");
   const [voice, setVoice] = useState(false);
   useEffect(() => {
@@ -38,14 +49,14 @@ export default function EyeLevelPanel({ data, sunAltitude }: { data: JejuNow; su
     };
   }, []);
 
-  const list = stories(data, age, sunAltitude);
+  const list = stories(data, age, sunAltitude).filter((s) => !engine || s.engine === engine);
   const kinder = age === "k";
 
   return (
     <section className="grid gap-3 rounded-card border border-line bg-surface p-4" aria-labelledby="eyelevel-title">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 id="eyelevel-title" className="font-bold">오늘 제주 이야기</h2>
+          <h2 id="eyelevel-title" className="font-bold">{title}</h2>
           <p className="text-sm text-muted">같은 오늘 값을, 누가 읽느냐에 맞춰 바꿔 말해요.</p>
         </div>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="누가 읽을까요">

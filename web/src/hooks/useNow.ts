@@ -2,7 +2,7 @@
 
 // 지금의 제주를 불러오고, 10분마다 새로 받습니다(서버도 10분 동안 같은 값을 줍니다).
 import { useEffect, useState } from "react";
-import { fetchNow } from "@/lib/api";
+import { DEMO_ONLY, fetchDemo, fetchNow } from "@/lib/api";
 import type { JejuNow } from "@/lib/now";
 
 const REFRESH_MS = 10 * 60 * 1000;
@@ -20,11 +20,18 @@ export function useNow(): NowState {
     const controller = new AbortController();
     const load = async () => {
       try {
-        const data = await fetchNow(controller.signal);
+        const data = DEMO_ONLY ? await fetchDemo(controller.signal) : await fetchNow(controller.signal);
         if (alive) setState({ status: "ready", data });
       } catch (error) {
-        // 이미 데이터가 있으면 그대로 두고(화면이 비지 않게), 처음 불러올 때만 오류를 보여 줍니다.
-        if (alive) setState((prev) => (prev.status === "ready" ? prev : { status: "error", message: String(error) }));
+        if (!alive) return;
+        // 이미 진짜 데이터가 있으면 그대로 둡니다(화면이 비지 않게).
+        // 처음부터 서버에 닿지 못하면 데모 데이터(실제 과거 응답)로 보여 주고, 화면에 "데모"라고 크게 표시합니다.
+        try {
+          const demo = await fetchDemo(controller.signal);
+          if (alive) setState((prev) => (prev.status === "ready" && !prev.data.demo ? prev : { status: "ready", data: demo }));
+        } catch {
+          if (alive) setState((prev) => (prev.status === "ready" ? prev : { status: "error", message: String(error) }));
+        }
       }
     };
     load();

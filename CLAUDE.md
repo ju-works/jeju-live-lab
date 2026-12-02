@@ -346,6 +346,21 @@ MVP에 먼저 필요한 것 ★
 - 확인 ✅: vitest 43개(사전 14개: 아이디 중복 없음 · 네 연령 다 있음 · 연령별 길이 · 금지어 · 어떤 값이든 주제마다 카드 정확히 1장 · 남은 `{}` 없음 · 데이터 없으면 빈 목록), 타입 · lint · build, 브라우저(넓은 화면 · 375 폭) 가로 넘침·콘솔 오류 없음 — 실제 API 대신 테스트용 값으로 확인
 - 아직 ⏳: 교사용 말투, 유치원 그림 카드, Gemini 다듬기
 
+### 2026-12-01 — 웹앱 구성 확장: 메뉴 · 연구소 · 놀이 · 선생님 · 데모 모드 (클라우드 세션, patch 로 전달)
+- 벤치마킹(디자인 구성 참고만, 그림·이름은 가져오지 않음)
+  - NASA's Eyes (science.nasa.gov/eyes) — 3D 화면이 주인공, 그 위에 얇은 정보 패널 · 시간 이동 → 홈 3D + 오른쪽 사다리 카드 구조와 같음, "시간 이동"은 다음 할 일
+  - NASA Space Place (spaceplace.nasa.gov) — 주제별 큰 입구 카드 + 놀이·만들기·읽기 구분 → `/labs` 큰 카드, 메뉴의 미션·놀이 구분
+  - earth.nullschool.net — 데이터 겹 바꾸기, 누르면 그 자리 값 → 3D 위 데이터 겹 바꾸기는 다음 할 일
+- 화면(공통 메뉴 `components/SiteNav.tsx`: 넓은 화면은 위 막대, 휴대폰은 아래 탭 5개, 인쇄 때 숨김)
+  - 🏝️ `/` 오늘의 제주 · 🔬 `/labs` 연구소 4곳(+ `/labs/energy|space|earth|bio`: 큰 질문 → 지금 값 3개 → 그 연구소 이야기 → 미션 → 이어지는 직업)
+  - 🎯 `/missions` — 미션 카드(`components/MissionCard.tsx`)가 **예측을 먼저 고른 뒤에만** 정답·이론 이름을 보여 줌(학습 원칙). 예측은 저장 안 함
+  - 🎈 `/play` 후~ 불어서 풍차 돌리기 — 마이크 소리 크기 → 내 풍차, 옆에 오늘 제주 바람 풍차. 마이크 없으면 누르고 있기. 소리는 녹음·저장·전송 안 함, "입김 세기는 실제 풍속이 아님" 표시
+  - 👩‍🏫 `/teacher` 학습지 — 학년·미션 고르기 → 관찰(오늘 값 자동, 없으면 빈칸) → 예측 → 확인 → 내 생각 → 미래 연결 질문, 선생님용 정답 쪽(다음 쪽으로 인쇄), "오늘 바깥 관찰 참고" 한 줄(판단은 선생님). AI 없이 템플릿(`lib/worksheet.ts`)
+- 데모 모드: `api/tools/make_demo.py` 가 tests/fixtures 의 2026-12-01 실제 응답을 서버 parse 함수로 읽어 `web/public/demo/now.json` 저장. 제주시 칸만 실황 응답이 저장돼 있지 않아 같은 날 초단기예보 10시 값을 쓰고 출처에 그렇게 적음
+  - 웹은 서버에 닿지 못하면 데모를 보여 주고 모든 화면에 "데모 화면이에요" 띠. `NEXT_PUBLIC_DEMO=1` 이면 처음부터 데모(서버 없이 Vercel 시연용)
+- 확인 ✅: vitest 51개 · 타입 · lint · build, 브라우저(1280 · 375 폭)에서 모든 새 화면 데모 띠·가로 넘침 없음·콘솔 오류 없음. 마이크 놀이는 헤드리스 브라우저라 실제 입김으로는 확인 못 함 ⏳ (맥북에서 확인)
+- 다음 할 일 후보: 우주 집 잡기(satellite.js + CelesTrak 로 오늘 밤 통과 시각), 3D 위 데이터 겹 바꾸기·시간 이동, 데이터 일기, 학급 코드(서버 저장 필요), Gemini 다듬기, Vercel 배포(먼저 NEXT_PUBLIC_DEMO=1 로 웹만)
+
 ## 13. 다른 컴퓨터(맥북)에서 처음 시작하기
 학교 PC 에서만 있던 것: `api/.env`(키), `api/.venv`, `web/node_modules`, `web/.env.local`, `C:\work\jeju\.claude\launch.json`. 이것들은 GitHub 에 없으니 새로 만듭니다.
 
@@ -365,7 +380,7 @@ cp .env.example .env        # 그리고 .env 에 DATA_GO_KR_KEY(공공데이터�
 cd web
 npm install
 echo "NEXT_PUBLIC_API_URL=http://localhost:8100" > .env.local
-npx vitest run              # 43개 통과 확인
+npx vitest run              # 51개 통과 확인
 npm run dev -- -p 3100      # http://localhost:3100
 ```
 - 맥에서는 `.venv/Scripts/...` 대신 `.venv/bin/...`

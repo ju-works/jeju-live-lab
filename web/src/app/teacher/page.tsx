@@ -1,0 +1,170 @@
+"use client";
+
+// 선생님 화면: 학년과 미션을 고르면, 오늘의 실제 데이터가 채워진 학습지를 바로 인쇄합니다(AI 없이 템플릿).
+// 학습지 순서: 관찰(오늘 값 자동) → 예측 → 확인 → 내 생각 → 미래 연결 질문.
+import { useMemo, useState } from "react";
+import DemoBanner from "@/components/DemoBanner";
+import { MISSIONS, type Age } from "@/data/missions";
+import { useNow } from "@/hooks/useNow";
+import { sunAltitudeAt } from "@/lib/sun";
+import { buildWorksheet, outdoorNote } from "@/lib/worksheet";
+
+const AGES: Age[] = ["유치원", "1~2학년", "3~4학년", "5학년"];
+
+function Lines({ n = 2 }: { n?: number }) {
+  return (
+    <div aria-hidden="true" className="grid gap-5 pt-3">
+      {Array.from({ length: n }, (_, i) => (
+        <div key={i} className="border-b border-dashed border-line" />
+      ))}
+    </div>
+  );
+}
+
+export default function TeacherPage() {
+  const now = useNow();
+  const data = now.status === "ready" ? now.data : null;
+  const [age, setAge] = useState<Age>("3~4학년");
+  const choices = useMemo(() => MISSIONS.filter((m) => m.ages.includes(age)), [age]);
+  const [missionId, setMissionId] = useState<string>(choices[0]?.id ?? MISSIONS[0].id);
+  const [withKey, setWithKey] = useState(true);
+  const mission = choices.find((m) => m.id === missionId) ?? choices[0];
+  const ws = mission ? buildWorksheet(mission, age, data, data ? sunAltitudeAt(data.updated_at) : null) : null;
+  const note = outdoorNote(data);
+  const kinder = age === "유치원";
+
+  return (
+    <main className="mx-auto grid max-w-5xl gap-4 px-4 py-5 print:max-w-none print:p-0">
+      <header className="print:hidden">
+        <h1 className="text-2xl font-bold">👩‍🏫 선생님 화면</h1>
+        <p className="text-sm text-muted">오늘의 실제 제주 데이터가 채워진 학습지를 만들어 인쇄해요. 아이 개인정보는 받지 않아요.</p>
+      </header>
+      <DemoBanner data={data} />
+
+      <section className="grid gap-3 rounded-card border border-line bg-surface p-4 print:hidden" aria-label="학습지 고르기">
+        {note && (
+          <p className="rounded-xl bg-mist px-3 py-2 text-sm">
+            <b>오늘 바깥 관찰 참고</b> · {note} <span className="text-muted">(판단은 선생님이 해 주세요)</span>
+          </p>
+        )}
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="학년">
+          {AGES.map((a) => (
+            <button
+              key={a}
+              type="button"
+              aria-pressed={age === a}
+              onClick={() => {
+                setAge(a);
+                setMissionId(MISSIONS.find((m) => m.ages.includes(a))?.id ?? MISSIONS[0].id);
+              }}
+              className={`rounded-pill border px-3 py-1.5 text-sm ${age === a ? "border-ink bg-ink text-white" : "border-line bg-surface"}`}
+            >
+              {a}
+            </button>
+          ))}
+        </div>
+        <label className="grid min-w-0 gap-1 text-sm">
+          미션
+          <select value={mission?.id} onChange={(e) => setMissionId(e.target.value)} className="w-full min-w-0 rounded-lg border border-line bg-surface px-2.5 py-2">
+            {choices.map((m) => (
+              <option key={m.id} value={m.id}>
+                [{m.kind}] {m.title} · {m.minutes}분
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={withKey} onChange={(e) => setWithKey(e.target.checked)} />
+            선생님용 정답 쪽 함께 인쇄
+          </label>
+          <button type="button" onClick={() => window.print()} className="rounded-pill bg-ink px-4 py-2 text-sm text-white">
+            🖨️ 인쇄하기
+          </button>
+        </div>
+      </section>
+
+      {ws && (
+        <article className="grid gap-4 rounded-card border border-line bg-surface p-6 print:rounded-none print:border-0 print:p-0" aria-label="학습지 미리 보기">
+          <header className="grid gap-1 border-b-2 border-ink pb-3">
+            <p className="font-mono text-xs tracking-widest text-muted">JEJU LIVE LAB · 오늘의 제주 학습지 · {ws.age}</p>
+            <h2 className="text-2xl font-bold">{ws.title}</h2>
+            <div className="flex flex-wrap gap-6 text-sm">
+              <span>날짜: ______________</span>
+              <span>이름(별명): ______________</span>
+            </div>
+          </header>
+
+          {ws.reading.length > 0 && (
+            <section className="grid gap-1">
+              <h3 className="font-bold">오늘의 제주 읽기</h3>
+              {ws.reading.map((t) => (
+                <p key={t} className={kinder ? "text-lg" : ""}>
+                  {t}
+                </p>
+              ))}
+            </section>
+          )}
+
+          <section className="grid gap-2">
+            <h3 className="font-bold">1. 관찰 · 오늘 제주의 값</h3>
+            <table className="w-full border-collapse text-sm">
+              <tbody>
+                {ws.observation.map((r) => (
+                  <tr key={r.label} className="border-b border-line">
+                    <th scope="row" className="py-1.5 pr-3 text-left font-normal text-muted">{r.label}</th>
+                    <td className="py-1.5 font-mono tabular-nums">{r.value}</td>
+                    <td className="py-1.5 text-right text-xs text-muted">{r.source}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="text-xs text-muted">
+              {ws.dataTime && `데이터 시각 ${ws.dataTime}. `}
+              {ws.demo && "데모 데이터(과거에 실제로 받은 값)예요. "}빈칸(______)은 직접 관찰해서 적어요.
+            </p>
+          </section>
+
+          <section>
+            <h3 className="font-bold">2. 예측 · {ws.question}</h3>
+            <p className="text-sm text-muted">내 생각: 맞다 ○ / 모르겠다 △ / 아니다 ✕ 에 표시하고 까닭을 적어요.</p>
+            <Lines n={kinder ? 1 : 2} />
+          </section>
+
+          <section>
+            <h3 className="font-bold">3. 확인 · 실제 데이터는?</h3>
+            <p className="text-sm text-muted">{ws.howToCheck}</p>
+            <Lines n={1} />
+          </section>
+
+          {!kinder && (
+            <section>
+              <h3 className="font-bold">4. 내 생각 · 예측과 같았나요? 왜 그랬을까요?</h3>
+              <Lines n={2} />
+            </section>
+          )}
+
+          <section>
+            <h3 className="font-bold">{kinder ? "4" : "5"}. 미래 연결 · {ws.futureQuestion}</h3>
+            <Lines n={kinder ? 1 : 2} />
+          </section>
+
+          <footer className="text-xs text-muted">데이터: 기상청 · 국립해양조사원 · 한국천문연구원 · Where the ISS at (공공데이터포털) · 미션 내용은 샘플(버전 0)</footer>
+        </article>
+      )}
+
+      {ws && withKey && (
+        <article className="grid gap-2 rounded-card border border-dashed border-line bg-surface p-6 print:break-before-page print:border-0 print:p-0" aria-label="선생님용 정답">
+          <h2 className="text-lg font-bold">선생님용 · {ws.title}</h2>
+          <p>
+            <span className="text-muted">오늘의 정답(실제 데이터):</span> <b>{ws.answerKey ?? "데이터로 확인할 수 없는 미션이에요 — 관찰 결과로 이야기 나눠요"}</b>
+          </p>
+          <p>
+            <span className="text-muted">이름 붙이기(이론):</span> <b>{ws.theory}</b>
+          </p>
+          <p className="text-sm text-muted">진행 순서: 이론을 먼저 알려 주지 않고, 예측 → 관찰 → 놀람 → 이름 붙이기 순서로 해요.</p>
+        </article>
+      )}
+    </main>
+  );
+}
