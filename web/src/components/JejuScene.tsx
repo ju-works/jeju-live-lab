@@ -22,6 +22,7 @@ import { HueSaturationShader } from "three/examples/jsm/shaders/HueSaturationSha
 import { VerticalTiltShiftShader } from "three/examples/jsm/shaders/VerticalTiltShiftShader.js";
 import { VignetteShader } from "three/examples/jsm/shaders/VignetteShader.js";
 import { cameraPullBack, lngLatToModel, SIZE_X, SIZE_Z } from "@/lib/jejuModel";
+import { placeById } from "@/lib/places";
 import type { JejuNow } from "@/lib/now";
 import {
   bearingDeg,
@@ -369,12 +370,15 @@ type Props = {
   layer?: LayerId;
   /** 땅을 눌렀을 때: 그곳 높이(m)와 어림 기온. 바다를 누르면 null. */
   onPick?: (info: { meters: number; temp: number | null } | null) => void;
+  /** 장소로 날아가기(lib/places.ts). 고르면 그 자리로 날아가 핀을 꽂고 천천히 돕니다. */
+  place?: string | null;
 };
 
-export default function JejuScene({ data, viewpoint, quality, className = "", onUnsupported, time = null, layer = "base", onPick }: Props) {
+export default function JejuScene({ data, viewpoint, quality, className = "", onUnsupported, time = null, layer = "base", onPick, place = null }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const dataRef = useRef<JejuNow | null>(data);
   const viewRef = useRef<ViewpointId>(viewpoint);
+  const placeRef = useRef<string | null>(place);
   const timeRef = useRef<Date | null>(time);
   const layerRef = useRef<LayerId>(layer);
   const pickRef = useRef(onPick);
@@ -386,6 +390,9 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
   useEffect(() => {
     viewRef.current = viewpoint;
   }, [viewpoint]);
+  useEffect(() => {
+    placeRef.current = place;
+  }, [place]);
   useEffect(() => {
     timeRef.current = time;
   }, [time]);
@@ -706,7 +713,22 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
     resizer.observe(holder);
 
     // 시점 바꾸기: 고른 시점으로 카메라를 부드럽게 옮깁니다.
-    let shownView = viewRef.current;
+    let shownView: ViewpointId | null = viewRef.current;
+    let shownPlace: string | null = null;
+    // 장소 핀: 감귤색 동그라미 + 흰 테두리 + 아래로 뾰족(바람귤 색)
+    const pin = new THREE.Group();
+    const pinPaint = new THREE.MeshStandardMaterial({ color: 0xff8a3d, roughness: 0.5 });
+    const pinHead = new THREE.Mesh(new THREE.SphereGeometry(0.03, 20, 16), pinPaint);
+    pinHead.position.y = 0.09;
+    const pinTip = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.06, 16), pinPaint);
+    pinTip.rotation.x = Math.PI;
+    pinTip.position.y = 0.05;
+    const pinRing = new THREE.Mesh(new THREE.RingGeometry(0.03, 0.045, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
+    pinRing.rotation.x = -Math.PI / 2;
+    pinRing.position.y = 0.004;
+    pin.add(pinHead, pinTip, pinRing);
+    pin.visible = false;
+    scene.add(pin);
     let flying = 0;
     const flyFrom = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
     const flyTo = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
@@ -729,7 +751,29 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
         lastSky = -10; // 시각이 바뀌면 해·달을 바로 다시 계산
       }
 
-      if (viewRef.current !== shownView) {
+      // 장소로 날아가기: 땅 높이를 알아야 해서 지형을 받은 뒤에 계산합니다.
+      if (grid && placeRef.current !== shownPlace) {
+        shownPlace = placeRef.current;
+        const p = placeById(shownPlace);
+        if (p && p.id !== "space") {
+          const { x, z } = lngLatToModel(p.lng, p.lat);
+          const y = metersToY(Math.max(0, heightAt(grid, p.lng, p.lat)));
+          pin.position.set(x, y, z);
+          pin.visible = true;
+          flying = 1;
+          flyFrom.pos.copy(camera.position);
+          flyFrom.target.copy(controls.target);
+          flyTo.target.set(x, y + 0.02, z);
+          flyTo.pos.set(x + p.dist * 0.75, y + p.lift, z + p.dist);
+          controls.autoRotate = true;
+        } else {
+          pin.visible = false;
+          controls.autoRotate = false;
+          shownView = null; // 아래에서 시점으로 다시 날아가게
+          if (p?.id === "space") viewRef.current = "space";
+        }
+      }
+      if (viewRef.current !== shownView && !pin.visible) {
         shownView = viewRef.current;
         flying = 1;
         flyFrom.pos.copy(camera.position);
@@ -866,6 +910,13 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
         }
       }
 
+      if (pin.visible) {
+        pinHead.position.y = 0.09 + Math.sin(t * 3) * 0.008;
+        pinRing.scale.setScalar(1 + ((t * 0.8) % 1) * 0.6);
+        (pinRing.material as THREE.MeshBasicMaterial).opacity = 0.8 * (1 - ((t * 0.8) % 1));
+        controls.autoRotate = flying <= 0; // 도착하면 천천히 한 바퀴
+        controls.autoRotateSpeed = 0.6;
+      }
       controls.update();
       if (composer) composer.render();
       else renderer.render(scene, camera);

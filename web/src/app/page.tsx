@@ -36,6 +36,7 @@ export default function Home() {
   const [minutes, setMinutes] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [pick, setPick] = useState<Pick>(null);
+  const [place, setPlace] = useState<string | null>(null);
   // 휴대폰처럼 작은 화면은 처음부터 가볍게 그립니다(그림자 끔, 해상도 낮춤). 단추로 바꾸면 그 선택을 따릅니다.
   const smallScreen = useSyncExternalStore(subscribeSmall, isSmallScreen, () => false);
   const [chosen, setChosen] = useState<Quality | null>(null);
@@ -84,6 +85,7 @@ export default function Home() {
                 time={data ? timeOf(data, minutes) : null}
                 layer={layer}
                 onPick={setPick}
+                place={place}
                 className="h-full"
               />
             )}
@@ -114,7 +116,7 @@ export default function Home() {
             </div>
           </div>
           {data && !no3d && (
-            <SceneControls data={data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} />
+            <SceneControls data={data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} place={place} onPlace={setPlace} />
           )}
           {data && (
             <ul className="grid gap-1 text-xs text-muted sm:grid-cols-2">

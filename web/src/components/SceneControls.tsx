@@ -4,6 +4,7 @@
 import { useEffect } from "react";
 import type { JejuNow } from "@/lib/now";
 import { num } from "@/lib/format";
+import { PLACES, placeById } from "@/lib/places";
 import { dayStart, kstHHMM, LAYERS, sceneStateAt, sourceLabel, tempColor, type LayerId } from "@/lib/timeline";
 
 const STEP = 15; // 분
@@ -19,6 +20,8 @@ type Props = {
   playing: boolean;
   onPlaying: (p: boolean) => void;
   pick: Pick;
+  place?: string | null;
+  onPlace?: (id: string | null) => void;
 };
 
 /** 막대 값 → 장면 시각. */
@@ -26,7 +29,7 @@ export function timeOf(data: JejuNow, minutes: number | null): Date | null {
   return minutes == null ? null : new Date(dayStart(data).getTime() + minutes * 60000);
 }
 
-export default function SceneControls({ data, layer, onLayer, minutes, onMinutes, playing, onPlaying, pick }: Props) {
+export default function SceneControls({ data, layer, onLayer, minutes, onMinutes, playing, onPlaying, pick, place = null, onPlace }: Props) {
   // 재생: 0.25초마다 15분씩(하루를 약 24초에). 끝나면 멈춤.
   useEffect(() => {
     if (!playing) return;
@@ -48,6 +51,34 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
 
   return (
     <div className="grid gap-2 rounded-card border border-line bg-surface p-3 text-sm">
+      {onPlace && (
+        <div className="grid gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="장소로 날아가기">
+            <span className="mr-1 font-bold">장소로 날아가기</span>
+            {PLACES.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                aria-pressed={place === p.id}
+                onClick={() => onPlace(place === p.id ? null : p.id)}
+                className={`rounded-pill border px-3 py-1 ${place === p.id ? "border-ink bg-ink text-white" : "border-line hover:bg-mist"}`}
+              >
+                {p.name}
+              </button>
+            ))}
+          </div>
+          {placeById(place) && (
+            <p role="status" className="rounded-xl bg-mist px-3 py-2">
+              <b>{placeById(place)!.name}</b> · 지금 {placeById(place)!.fact(data)}
+              {placeById(place)!.chapter && (
+                <a href={`/jeju/${placeById(place)!.chapter}`} className="ml-2 font-bold underline">
+                  도감에서 보기 →
+                </a>
+              )}
+            </p>
+          )}
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="데이터 겹 고르기">
         <span className="mr-1 font-bold">데이터 겹</span>
         {LAYERS.map((l) => (

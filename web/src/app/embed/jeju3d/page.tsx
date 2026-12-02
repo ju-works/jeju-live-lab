@@ -24,7 +24,7 @@ function Embed() {
   const onUnsupported = useCallback(() => {}, []);
   return (
     <div className="fixed inset-0 z-50 bg-[#dce9ef]">
-      <JejuSceneView data={now.status === "ready" ? now.data : null} viewpoint={t.view} layer={t.layer} quality={params.get("q") === "low" ? "low" : "high"} onUnsupported={onUnsupported} className="h-full" />
+      <JejuSceneView data={now.status === "ready" ? now.data : null} viewpoint={t.view} layer={t.layer} quality={params.get("q") === "low" ? "low" : "high"} onUnsupported={onUnsupported} place={params.get("place")} className="h-full" />
     </div>
   );
 }
