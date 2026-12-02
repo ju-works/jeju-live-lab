@@ -560,7 +560,7 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
     let sea: Uint8Array | null = null;
     let paintedSnow: boolean | null = null;
     let paintedKey = "";
-    let cityLights: THREE.Points | null = null;
+    let cityLights: THREE.Group | null = null;
     let forest: THREE.InstancedMesh | null = null;
     let foam: THREE.Mesh | null = null;
     let satellite: THREE.Texture | null = null;
@@ -605,21 +605,81 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
         scene.add(terrain);
         forest = buildForest(grid, high ? 22000 : 6000);
         scene.add(forest);
-        // 마을 불빛: 바다와 가까운 낮은 땅(마을이 많은 높이)에 따뜻한 불빛 점. 밤에만 보입니다(표현용, 실제 건물 위치 아님).
+        // 야경 불빛(표현용, 실제 건물 위치 아님): 제주시 · 서귀포 시내에 빽빽하게, 읍면 마을은 작게,
+        // 해안 일주도로를 따라 얇은 줄로 이어지게. 중산간 · 한라산(높이 250m 넘는 곳)은 어둡게 둡니다.
+        // 작고 크기가 다양한 은은한 불빛 — 따뜻한 주황 · 연노랑 · 흰빛을 섞고, 크기는 세 묶음(작음이 대부분).
         {
-          const spots: number[] = [];
-          for (let k = 0; spots.length < 2400 * 3 && k < 60000; k++) {
-            const col = Math.floor(hash2(k, 41) * grid.cols);
-            const row = Math.floor(hash2(k, 42) * grid.rows);
+          const towns: [number, number, number, number][] = [
+            // 경도, 위도, 퍼짐(도), 불빛 수
+            [126.53, 33.497, 0.035, 1500], // 제주시
+            [126.49, 33.485, 0.02, 500], // 제주시 신제주 · 노형
+            [126.56, 33.252, 0.03, 900], // 서귀포 시내
+            [126.42, 33.252, 0.012, 160], // 중문
+            [126.33, 33.462, 0.01, 120], // 애월
+            [126.265, 33.41, 0.012, 150], // 한림
+            [126.25, 33.222, 0.012, 130], // 대정 · 모슬포
+            [126.72, 33.28, 0.01, 90], // 남원
+            [126.83, 33.33, 0.01, 100], // 표선
+            [126.92, 33.455, 0.012, 140], // 성산
+            [126.86, 33.52, 0.009, 80], // 세화
+            [126.67, 33.543, 0.012, 130], // 조천 · 함덕
+          ];
+          const tiers = [
+            { size: 1.3, pts: [] as number[], cols: [] as number[] },
+            { size: 2.0, pts: [] as number[], cols: [] as number[] },
+            { size: 3.0, pts: [] as number[], cols: [] as number[] },
+          ];
+          const palette = [
+            [1.0, 0.62, 0.3], // 따뜻한 주황
+            [1.0, 0.86, 0.55], // 연노랑
+            [1.0, 0.96, 0.88], // 흰빛
+          ];
+          let seed = 0;
+          const put = (x: number, m: number, z: number) => {
+            seed++;
+            const r = hash2(seed, 51);
+            const t = tiers[r < 0.72 ? 0 : r < 0.94 ? 1 : 2];
+            const c = palette[Math.floor(hash2(seed, 52) * 3)];
+            const glow = 0.45 + 0.55 * hash2(seed, 53); // 밝기도 조금씩 다르게
+            t.pts.push(x, metersToY(m) + 0.004, z);
+            t.cols.push(c[0] * glow, c[1] * glow, c[2] * glow);
+          };
+          const cellOf = (lng: number, lat: number) => lngLatToModel(lng, lat);
+          for (const [lng0, lat0, spread, n] of towns) {
+            for (let k = 0; k < n; k++) {
+              seed++;
+              // 가운데가 빽빽한 퍼짐(두 난수의 곱으로 반지름을 줄임)
+              const a = hash2(seed, 61) * Math.PI * 2;
+              const rr = spread * hash2(seed, 62) * hash2(seed, 63) * 1.6;
+              const lng = lng0 + Math.cos(a) * rr * 1.2;
+              const lat = lat0 + Math.sin(a) * rr;
+              const m = heightAt(grid, lng, lat);
+              if (m <= 0 || m > 250) continue;
+              const { x, z } = cellOf(lng, lat);
+              put(x, m, z);
+            }
+          }
+          // 해안 일주도로: 바닷가 낮은 띠(높이 5~45m)에 듬성듬성 작은 불빛
+          for (let k = 0; k < 90000; k++) {
+            const col = Math.floor(hash2(k, 71) * grid.cols);
+            const row = Math.floor(hash2(k, 72) * grid.rows);
             const m = grid.heights[row * grid.cols + col];
-            if (m <= 0 || m > 160 || hash2(k, 43) > 1 - m / 200) continue;
+            if (m < 5 || m > 45 || hash2(k, 73) > 0.05) continue;
             const lx = (col / (grid.cols - 1) - 0.5) * SIZE_X;
             const lz = (row / (grid.rows - 1) - 0.5) * SIZE_Z;
-            spots.push(lx, metersToY(m) + 0.004, lz);
+            seed++;
+            const c = palette[hash2(seed, 74) < 0.6 ? 0 : 1];
+            const glow = 0.35 + 0.35 * hash2(seed, 75);
+            tiers[0].pts.push(lx, metersToY(m) + 0.004, lz);
+            tiers[0].cols.push(c[0] * glow, c[1] * glow, c[2] * glow);
           }
-          const geo = new THREE.BufferGeometry();
-          geo.setAttribute("position", new THREE.Float32BufferAttribute(spots, 3));
-          cityLights = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffc77a, size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+          cityLights = new THREE.Group();
+          for (const t of tiers) {
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute("position", new THREE.Float32BufferAttribute(t.pts, 3));
+            geo.setAttribute("color", new THREE.Float32BufferAttribute(t.cols, 3));
+            cityLights.add(new THREE.Points(geo, new THREE.PointsMaterial({ size: t.size, vertexColors: true, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })));
+          }
           scene.add(cityLights);
         }
         for (const site of TURBINE_SITES) {
@@ -877,7 +937,7 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
         const age = now?.layers.sky?.moon_age ?? null;
         // 달 모양은 천문연구원 달 나이로만 그립니다. 데이터가 없으면 달을 그리지 않습니다.
         moonSprite.visible = age != null && moonPos.altitude > 0;
-        moonLight.intensity = moonSprite.visible ? 0.35 * (1 - dayness) : 0;
+        moonLight.intensity = (moonSprite.visible ? 0.6 : 0.35) * (1 - dayness); // 달이 없어도 옅은 밤빛으로 능선 결이 보이게
         if (age != null && age !== drawnMoonAge) {
           drawMoon(moonCanvas, moonPhase(age));
           moonTexture.needsUpdate = true;
@@ -910,11 +970,14 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       }
 
       sunLight.intensity = 3.4 * Math.pow(dayness, 1.5);
-      fillLight.intensity = 0.55 + 0.45 * dayness; // 밤에도 달빛처럼 섬 모양이 보이게
-      fillLight.color.setRGB(0.55 + 0.17 * dayness, 0.65 + 0.18 * dayness, 0.95);
-      if (cityLights) (cityLights.material as THREE.PointsMaterial).opacity = Math.max(0, 1 - dayness * 1.6) * 0.9;
+      fillLight.intensity = 0.85 + 0.15 * dayness; // 밤에도 주변광을 넉넉히 — 한라산 · 오름 · 해안선 실루엣이 은은하게
+      fillLight.color.setRGB(0.5 + 0.22 * dayness, 0.6 + 0.23 * dayness, 0.92); // 밤은 푸른 달빛 색
+      if (cityLights) {
+        const o = Math.max(0, 1 - dayness * 1.6) * 0.85;
+        cityLights.children.forEach((c) => (((c as THREE.Points).material as THREE.PointsMaterial).opacity = o));
+      }
       if (layerRef.current === "temp") fillLight.intensity = Math.max(fillLight.intensity, 1.4); // 기온 색은 밤에도 보이게
-      renderer.toneMappingExposure = 0.75 - 0.05 * dayness;
+      renderer.toneMappingExposure = 0.92 - 0.22 * dayness; // 밤에 땅이 묻히지 않게 노출을 조금 더
       starPaint.opacity = Math.pow(1 - dayness, 2);
       fog.color.setRGB(0.05 + 0.7 * dayness, 0.07 + 0.76 * dayness, 0.12 + 0.76 * dayness);
 
