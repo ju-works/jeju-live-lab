@@ -113,3 +113,8 @@ export function Stamp({ done, small = false }: { done: boolean; small?: boolean 
     </span>
   );
 }
+
+/** 글자 사이에 넣는 작은 선 아이콘(제목 · 단추 앞) */
+export function InlineIcon({ icon: Icon, size = 18, color = KID.tangerine }: { icon: LucideIcon; size?: number; color?: string }) {
+  return <Icon size={size} aria-hidden="true" className="mr-1 inline-block shrink-0 -translate-y-px align-middle" style={{ color }} />;
+}

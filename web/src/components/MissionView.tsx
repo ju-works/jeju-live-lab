@@ -1,9 +1,10 @@
 "use client";
 
 // 미션 상세: 학습 단계(예측 → 확인 → 이름 붙이기 → 미래 연결)를 한 장의 큰 카드로. 옆에는 같은 연구소의 다음 미션.
+import { MonitorPlay, Target } from "lucide-react";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
-import { KidCard, KidPage, PageHead, Stamp } from "@/components/kid/KidUI";
+import { InlineIcon, KidCard, KidPage, PageHead, Stamp } from "@/components/kid/KidUI";
 import MissionCard from "@/components/MissionCard";
 import { MISSIONS } from "@/data/missions";
 import { useNow } from "@/hooks/useNow";
@@ -31,7 +32,7 @@ export default function MissionView({ id }: { id: string }) {
         </Link>{" "}
         / {lab.emoji} {lab.title}
       </nav>
-      <PageHead emoji="🎯" title={m.title} say="먼저 내 생각을 골라 봐. 그다음에 오늘 제주가 정답을 알려 줄게!" mood="think" right={<Stamp done={!!p.mission[m.id]} />} />
+      <PageHead icon={Target} title={m.title} say="먼저 내 생각을 골라 봐. 그다음에 오늘 제주가 정답을 알려 줄게!" mood="think" right={<Stamp done={!!p.mission[m.id]} />} />
       <ol className="flex flex-wrap items-center gap-1.5 text-sm" aria-label="탐구 순서">
         {STEPS.map((s, i) => (
           <li key={s} className="flex items-center gap-1.5">
@@ -49,7 +50,7 @@ export default function MissionView({ id }: { id: string }) {
         </ul>
         <div className="grid content-start gap-4">
           <Link href={`/lesson/mission/${m.id}`} className="rounded-[28px] bg-[#2f3a8f] p-4 font-bold text-white shadow-lg">
-            📺 큰 화면으로 함께 하기 →
+            <InlineIcon icon={MonitorPlay} color="currentColor" />큰 화면으로 함께 하기 →
           </Link>
           {same.length > 0 && (
             <KidCard className="grid gap-2">

@@ -2,6 +2,8 @@
 
 // 탐구 미션 카드 한 장. 학습 원칙(예측 → 관찰 → 놀람 → 이름 붙이기)대로, 정답과 이론 이름은
 // 아이가 먼저 예측을 고른 뒤에만 보여 줍니다. 예측은 이 화면 안에서만 쓰고 저장하지 않습니다.
+import { CircleCheck, Lightbulb, Tag } from "lucide-react";
+import { InlineIcon } from "@/components/kid/KidUI";
 import { useState } from "react";
 import type { Lab, Mission } from "@/data/missions";
 import { markDone } from "@/lib/progress";
@@ -13,7 +15,7 @@ export const LAB_COLOR: Record<Lab, string> = {
   bio: "var(--color-land)",
 };
 
-const GUESSES = ["🙆 맞을 것 같아요", "🤷 잘 모르겠어요", "🙅 아닐 것 같아요"];
+const GUESSES = ["맞을 것 같아요", "잘 모르겠어요", "아닐 것 같아요"];
 
 export default function MissionCard({ mission, answer, loading }: { mission: Mission; answer: string | null; loading: boolean }) {
   const [guess, setGuess] = useState<string | null>(null);
@@ -67,16 +69,16 @@ export default function MissionCard({ mission, answer, loading }: { mission: Mis
               내 예측: {guess}
               {note && ` · “${note}”`}
             </p>
-            <p className="text-sm text-muted">✅ {mission.howToCheck}</p>
+            <p className="text-sm text-muted"><InlineIcon icon={CircleCheck} size={16} />{mission.howToCheck}</p>
             <div className="rounded-2xl bg-[#f2f7f9] p-3 text-sm">
               <p className="font-mono text-[11px] tracking-wider text-muted">2. 확인 · 오늘의 실제 데이터</p>
               <p className="font-bold">{answerText}</p>
             </div>
             <p className="text-sm">
-              <span className="text-muted">🏷️ 3. 이름 붙이기 ·</span> <b>{mission.theory}</b>
+              <span className="text-muted"><InlineIcon icon={Tag} size={16} />3. 이름 붙이기 ·</span> <b>{mission.theory}</b>
             </p>
             <p className="text-sm">
-              💡 {mission.futureLink} <span className="text-muted">— {mission.career}</span>
+              <InlineIcon icon={Lightbulb} size={16} />{mission.futureLink} <span className="text-muted">— {mission.career}</span>
             </p>
             <button
               type="button"

@@ -3,6 +3,7 @@
 // 탐구 미션 — "오늘의 미션 + 학년별 화면" 구성.
 // 맨 위 오늘의 미션 하나를 크게. 유치원~2학년을 고르면 큰 그림 카드만, 3~5학년(또는 모두)은 시간 · 단계가 보이는 목록.
 // 예측 · 정답 확인은 미션 상세(/missions/[id])에서 해요.
+import { Target } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import DemoBanner from "@/components/DemoBanner";
@@ -16,10 +17,10 @@ import { missionOfDay, stampCount } from "@/lib/progress";
 
 const LAB_PILLS: { id: Lab | "all"; label: string }[] = [
   { id: "all", label: "전체" },
-  { id: "energy", label: "⚡ 에너지" },
-  { id: "space", label: "🛰️ 우주" },
-  { id: "earth", label: "🌊 바다·한라산" },
-  { id: "bio", label: "🌱 바이오" },
+  { id: "energy", label: "에너지" },
+  { id: "space", label: "우주" },
+  { id: "earth", label: "바다·한라산" },
+  { id: "bio", label: "바이오" },
 ];
 const AGES: (Age | "all")[] = ["all", "유치원", "1~2학년", "3~4학년", "5학년"];
 
@@ -36,14 +37,14 @@ export default function MissionsPage() {
 
   return (
     <KidPage>
-      <PageHead emoji="🎯" title="오늘의 도전" sub="먼저 예측하고, 실제 제주 데이터로 확인해요. 정답은 그날그날 바뀌어요." say="예측이 맞았는지는 오늘 제주가 알려 줘!" mood="think" />
+      <PageHead icon={Target} title="오늘의 도전" sub="먼저 예측하고, 실제 제주 데이터로 확인해요. 정답은 그날그날 바뀌어요." say="예측이 맞았는지는 오늘 제주가 알려 줘!" mood="think" />
       <DemoBanner data={data} />
 
       {/* 오늘의 미션 */}
       <Link href={`/missions/${today.id}`} className="grid overflow-hidden rounded-[28px] bg-[#ff8a3d] text-white shadow-[0_12px_40px_rgba(255,138,61,0.3)] transition hover:-translate-y-0.5 sm:grid-cols-[minmax(0,1fr)_260px]">
         <div className="grid content-center gap-2 p-5">
           <span className="flex items-center gap-2">
-            <span className="w-fit rounded-full bg-white/25 px-2.5 py-0.5 text-xs font-bold">오늘의 미션</span>
+            <span className="w-fit rounded-full bg-white/25 px-2.5 py-0.5 text-xs font-bold">오늘의 도전</span>
             <Stamp done={!!p.mission[today.id]} small />
           </span>
           <b className="text-2xl">{today.title}</b>
@@ -51,14 +52,14 @@ export default function MissionsPage() {
           <span className="text-sm opacity-90">
             {today.kind} · {today.ages.join(" · ")} · {today.minutes}분
           </span>
-          <span className="mt-1 w-fit rounded-full bg-[#5a2a10] px-4 py-1.5 text-sm font-bold">미션 시작 →</span>
+          <span className="mt-1 w-fit rounded-full bg-[#5a2a10] px-4 py-1.5 text-sm font-bold">도전 시작 →</span>
         </div>
         <img src={today.image} alt="" width={320} height={200} className="hidden h-full w-full object-cover sm:block" />
       </Link>
 
       <KidCard className="grid gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-bold">🗂️ 골라서 하는 미션</h2>
+          <h2 className="text-lg font-extrabold">골라서 하는 도전</h2>
           <p className="text-sm text-muted">
             {MISSIONS.length}개 중 <b className="text-ink">{stampCount(p, "mission")}개</b> 해 봤어요
           </p>
@@ -78,7 +79,7 @@ export default function MissionsPage() {
           ))}
         </div>
         <p className="text-sm text-muted" aria-live="polite">
-          {shown.length}개의 미션
+          {shown.length}개의 도전
         </p>
 
         {young ? (

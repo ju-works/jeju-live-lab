@@ -3,10 +3,11 @@
 // 📓 나의 탐구 노트(데이터 일기, 핵심 혁신 4, 3~5학년). "기록 먼저" 구성:
 // 맨 위 나의 기록(이번 주 도장 달력 · 며칠째 · 바람 예측 맞힘) → 오늘 쓰기(한 카드씩 넘기기) → 옆에 일주일 그래프 · 규칙 찾기.
 // 기록은 이 기기에만 저장합니다(이름 · 위치 없음).
+import { CalendarDays, ChartColumn, List, NotebookPen, Pencil, Printer, Search, Target } from "lucide-react";
 import { useEffect, useState } from "react";
 import ClassBox from "@/components/ClassBox";
 import DemoBanner from "@/components/DemoBanner";
-import { KidCard, KidPage, PageHead } from "@/components/kid/KidUI";
+import { InlineIcon, KidCard, KidPage, PageHead } from "@/components/kid/KidUI";
 import WeekChart from "@/components/WeekChart";
 import { useNow } from "@/hooks/useNow";
 import {
@@ -162,13 +163,13 @@ export default function DiaryPage() {
   return (
     <KidPage>
       <PageHead
-        emoji="📓"
+        icon={NotebookPen}
         title="나의 탐구 노트"
         sub="하루에 한 번, 비슷한 시각에 오늘의 제주를 적어요. 일주일이 모이면 나만의 규칙을 찾아봐요. (3~5학년)"
         say={todays ? "오늘 일기 다 적었네! 내일 바람이 맞았는지 보러 와." : "오늘 제주는 어땠어? 같이 적어 보자!"}
         right={
           <button type="button" onClick={() => window.print()} className="rounded-full bg-white px-4 py-1.5 text-sm font-bold shadow-sm">
-            🖨️ 인쇄
+            <InlineIcon icon={Printer} color="currentColor" />인쇄
           </button>
         }
       />
@@ -177,7 +178,7 @@ export default function DiaryPage() {
       {/* 나의 기록 */}
       <KidCard className="grid gap-3 print:hidden" aria-labelledby="me-h">
         <h2 id="me-h" className="font-bold">
-          🗓️ 나의 기록
+          <InlineIcon icon={CalendarDays} />나의 기록
         </h2>
         <div className="grid gap-3 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <ol className="grid grid-cols-7 gap-1.5" aria-label="이번 주 일기">
@@ -212,7 +213,7 @@ export default function DiaryPage() {
           {/* 오늘 쓰기 */}
           <KidCard className="grid gap-3 print:hidden" aria-labelledby="today-h">
             <h2 id="today-h" className="text-lg font-bold">
-              ✏️ 오늘 일기 {today && <span className="text-base font-normal text-muted">· {shortDate(today)}</span>}
+              <InlineIcon icon={Pencil} />오늘 일기 {today && <span className="text-base font-normal text-muted">· {shortDate(today)}</span>}
             </h2>
             {now.status === "loading" && <p className="text-muted">오늘의 제주를 불러오는 중이에요…</p>}
             {now.status === "error" && <p>오늘 값을 받지 못했어요. 잠시 뒤에 다시 열어 주세요.</p>}
@@ -242,7 +243,7 @@ export default function DiaryPage() {
         <div className="grid content-start gap-4">
           <KidCard className="grid gap-3" aria-labelledby="week-h">
             <h2 id="week-h" className="text-lg font-bold">
-              📊 일주일 그래프
+              <InlineIcon icon={ChartColumn} />일주일 그래프
             </h2>
             {loaded && list.length === 0 ? (
               <p className="rounded-2xl border-2 border-dashed border-[#f1e6d8] p-4 text-muted">아직 일기가 없어요. 오늘부터 적으면 매일 막대가 하나씩 생겨요.</p>
@@ -260,7 +261,7 @@ export default function DiaryPage() {
           {checks.length > 0 && (
             <KidCard className="grid gap-2" aria-labelledby="check-h">
               <h2 id="check-h" className="text-lg font-bold">
-                🎯 자연이 채점한 내 바람 예측
+                <InlineIcon icon={Target} />자연이 채점한 내 바람 예측
               </h2>
               <p className="text-sm text-muted">
                 맞힌 횟수 {checks.filter((c) => c.hit).length} / {checks.length}. 바람 차이가 1 m/s 보다 작으면 &ldquo;비슷해요&rdquo;로 봐요.
@@ -277,7 +278,7 @@ export default function DiaryPage() {
 
           <KidCard className="grid gap-2" aria-labelledby="clue-h">
             <h2 id="clue-h" className="text-lg font-bold">
-              🔍 규칙 찾기
+              <InlineIcon icon={Search} />규칙 찾기
             </h2>
             {clues.length === 0 ? (
               <p className="text-muted">3일 이상 적으면 내 기록에서 찾은 단서와 질문이 나타나요.</p>
@@ -299,7 +300,7 @@ export default function DiaryPage() {
       {list.length > 0 && (
         <KidCard className="grid gap-2" aria-labelledby="list-h">
           <h2 id="list-h" className="text-lg font-bold">
-            🗂️ 내 일기 ({list.length}일)
+            <InlineIcon icon={List} />내 일기 ({list.length}일)
           </h2>
           <ul className="grid gap-2">
             {[...list].reverse().map((e) => {

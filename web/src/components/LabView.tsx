@@ -1,21 +1,23 @@
 "use client";
 
 // 연구소 화면: 큰 질문 → 탐구 순서(예측 → 관찰 → 놀람 → 이름 붙이기) → 지금 값 → 오늘 이야기(나이별) → 탐구 미션 → 이어지는 일.
+import { Eye, Lightbulb, Sparkles, Tag, Telescope } from "lucide-react";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
 import EyeLevelPanel from "@/components/EyeLevelPanel";
-import { KidCard, KidPage, Stamp } from "@/components/kid/KidUI";
+import { InlineIcon, KidCard, KidPage, Stamp } from "@/components/kid/KidUI";
 import type { Lab } from "@/data/missions";
 import { useNow } from "@/hooks/useNow";
 import { useProgress } from "@/hooks/useProgress";
+import { LAB_ICON } from "@/lib/icons";
 import { LAB_ORDER, LABS, labCareers, labMissions } from "@/lib/labs";
 import { sunAltitudeAt } from "@/lib/sun";
 
 const STEPS = [
-  ["🤔", "예측", "오늘 값이 어떨지 먼저 생각해요"],
-  ["👀", "관찰", "지금 값과 3D 제주를 봐요"],
-  ["😮", "놀람", "내 생각과 달랐던 점을 찾아요"],
-  ["🏷️", "이름 붙이기", "과학자들이 부르는 이름을 알아요"],
+  [Lightbulb, "예측", "오늘 값이 어떨지 먼저 생각해요"],
+  [Eye, "관찰", "지금 값과 3D 제주를 봐요"],
+  [Sparkles, "놀람", "내 생각과 달랐던 점을 찾아요"],
+  [Tag, "이름 붙이기", "과학자들이 부르는 이름을 알아요"],
 ] as const;
 
 export default function LabView({ lab }: { lab: Lab }) {
@@ -42,7 +44,8 @@ export default function LabView({ lab }: { lab: Lab }) {
             className={`rounded-full px-3 py-1 font-bold shadow-sm ${id === lab ? "text-white" : "bg-white"}`}
             style={id === lab ? { background: LABS[id].color } : undefined}
           >
-            {LABS[id].emoji} {LABS[id].title.replace(" 연구소", "")}
+            <InlineIcon icon={LAB_ICON[id]} size={15} color="currentColor" />
+            {LABS[id].title.replace(" 연구소", "")}
           </Link>
         ))}
       </nav>
@@ -57,11 +60,11 @@ export default function LabView({ lab }: { lab: Lab }) {
       </header>
 
       <ol className="grid gap-2 sm:grid-cols-4" aria-label="탐구 순서">
-        {STEPS.map(([e, t, d], i) => (
+        {STEPS.map(([Icon, t, d], i) => (
           <li key={t} className="grid gap-0.5 rounded-3xl bg-white/95 p-3 shadow-sm">
             <span className="text-xs font-bold text-[#e0661a]">{i + 1}단계</span>
             <b>
-              <span aria-hidden="true">{e}</span> {t}
+              <InlineIcon icon={Icon} /> {t}
             </b>
             <span className="text-xs text-muted">{d}</span>
           </li>
@@ -84,7 +87,7 @@ export default function LabView({ lab }: { lab: Lab }) {
 
       <section aria-labelledby="gauges-title" className="grid gap-2">
         <h2 id="gauges-title" className="font-bold">
-          👀 지금 값
+          <InlineIcon icon={Eye} />지금 값
         </h2>
         <ul className="grid gap-3 sm:grid-cols-3">
           {gauges.map((g) => (
@@ -130,7 +133,7 @@ export default function LabView({ lab }: { lab: Lab }) {
 
       <KidCard className="grid gap-2" aria-labelledby="careers">
         <h2 id="careers" className="font-bold">
-          🔭 이 연구소와 이어지는 일
+          <InlineIcon icon={Telescope} />이 연구소와 이어지는 일
         </h2>
         <ul className="flex flex-wrap gap-2">
           {labCareers(lab).map((c) => (

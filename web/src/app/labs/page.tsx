@@ -1,9 +1,10 @@
 "use client";
 
 // 연구소 고르기 — 연구소마다 색깔 있는 큰 카드: 지금 값 · 내가 해 본 미션 수 · 미래 연결 한 줄.
+import { FlaskConical, Telescope } from "lucide-react";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
-import { KidPage, PageHead } from "@/components/kid/KidUI";
+import { InlineIcon, KidPage, PageHead } from "@/components/kid/KidUI";
 import { useNow } from "@/hooks/useNow";
 import { useProgress } from "@/hooks/useProgress";
 import { LAB_ORDER, LABS, labCareers, labMissions } from "@/lib/labs";
@@ -17,7 +18,7 @@ export default function LabsPage() {
 
   return (
     <KidPage>
-      <PageHead emoji="🔬" title="미래 연구소" sub="제주의 미래를 만드는 세 가지 성장엔진(에너지 · 우주 · 바이오)과 바다·한라산 과학. 어디부터 탐구할까요?" say="오늘은 어느 연구소의 연구원이 되어 볼까?" />
+      <PageHead icon={FlaskConical} title="미래 연구소" sub="제주의 미래를 만드는 세 가지 성장엔진(에너지 · 우주 · 바이오)과 바다·한라산 과학. 어디부터 탐구할까요?" say="오늘은 어느 연구소의 연구원이 되어 볼까?" />
       <DemoBanner data={data} />
       <ul className="grid gap-4 sm:grid-cols-2">
         {LAB_ORDER.map((id) => {
@@ -54,7 +55,7 @@ export default function LabsPage() {
                     </span>
                   </span>
                   <span className="text-sm">
-                    🔭 이어지는 일 · <span className="text-muted">{labCareers(id).slice(0, 3).join(", ")}</span>
+                    <InlineIcon icon={Telescope} size={16} />이어지는 일 · <span className="text-muted">{labCareers(id).slice(0, 3).join(", ")}</span>
                   </span>
                   <span className="w-fit rounded-full px-4 py-1.5 text-sm font-bold text-white" style={{ background: lab.color }}>
                     연구소 들어가기 →

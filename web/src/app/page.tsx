@@ -118,11 +118,11 @@ export default function Home() {
           )}
           {data && (
             <ul className="grid gap-1 text-xs text-muted sm:grid-cols-2">
-              <li>🌀 풍차 빠르기 = 제주시 바람 {num(data.layers.coast?.wind, " m/s")}</li>
-              <li>🌊 바다 높이 = 제주항 조위 {num(data.layers.sea?.tide_cm, " cm", 0)} · {tideTrendLabel(data.layers.sea?.tide_trend)}</li>
-              <li>☀️🌙 하늘빛·해·달 자리 = 지금 시각으로 계산 · 달 모양 = 달 나이 {num(data.layers.sky?.moon_age, "일")}</li>
-              <li>❄️ 한라산 눈 = 한라산 기온이 영하일 때 (지금 {num(data.layers.hallasan?.temp, "℃")})</li>
-              <li>☁️ 구름 양 = 기상청 하늘 상태 ({data.layers.coast?.sky_label ?? "—"}) · 흘러가는 쪽 = 실제 바람 방향</li>
+              <li>풍차 빠르기 = 제주시 바람 {num(data.layers.coast?.wind, " m/s")}</li>
+              <li>바다 높이 = 제주항 조위 {num(data.layers.sea?.tide_cm, " cm", 0)} · {tideTrendLabel(data.layers.sea?.tide_trend)}</li>
+              <li>하늘빛·해·달 자리 = 지금 시각으로 계산 · 달 모양 = 달 나이 {num(data.layers.sky?.moon_age, "일")}</li>
+              <li>한라산 눈 = 한라산 기온이 영하일 때 (지금 {num(data.layers.hallasan?.temp, "℃")})</li>
+              <li>구름 양 = 기상청 하늘 상태 ({data.layers.coast?.sky_label ?? "—"}) · 흘러가는 쪽 = 실제 바람 방향</li>
               <li className="sm:col-span-2">
                 땅은 실제 높이 자료(약 30m 간격)로 세우고 높이만 2.5배 키웠어요. 바다 높이 변화와 풍력발전기 크기는 잘 보이게 크게 그렸고,
                 풍력발전기는 실제 풍력단지가 있는 지역(행원·가시리·신창)의 대략적 위치에 세웠어요. 바닷속은 자료에 깊이가 없어서 해안에서 멀수록 깊어 보이게 칠한 표현이에요.

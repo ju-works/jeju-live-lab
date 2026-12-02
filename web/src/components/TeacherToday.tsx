@@ -2,6 +2,8 @@
 
 // 선생님 화면 오른쪽 "우리 반 오늘": 이 기기에서 만든 첫 학급의 오늘 낸 일기 수와 하늘 고른 수.
 // 선생님 열쇠는 이 기기에만 있고(학급 코드 화면에서 만든 것), 아이 이름은 받지 않아요.
+import { School } from "lucide-react";
+import { InlineIcon } from "@/components/kid/KidUI";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DEMO_ONLY, fetchClassDiary, type ClassDiary } from "@/lib/api";
@@ -36,7 +38,7 @@ export default function TeacherToday() {
   return (
     <section className="grid content-start gap-3 rounded-[28px] bg-[#2f3a8f] p-4 text-white shadow-lg" aria-labelledby="class-today">
       <h2 id="class-today" className="font-bold">
-        🏫 우리 반 오늘
+        <InlineIcon icon={School} />우리 반 오늘
       </h2>
       {!ready ? null : DEMO_ONLY ? (
         <p className="text-sm opacity-90">데모 모드에서는 학급 코드를 쓸 수 없어요.</p>

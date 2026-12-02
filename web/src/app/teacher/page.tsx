@@ -2,10 +2,11 @@
 
 // 선생님 화면: 학년과 미션을 고르면, 오늘의 실제 데이터가 채워진 학습지를 바로 인쇄합니다(AI 없이 템플릿).
 // 학습지 순서: 관찰(오늘 값 자동) → 예측 → 확인 → 내 생각 → 미래 연결 질문.
+import { Compass, GraduationCap, MonitorPlay, Printer } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import DemoBanner from "@/components/DemoBanner";
-import { KidCard, KidPage, PageHead, Pill } from "@/components/kid/KidUI";
+import { InlineIcon, KidCard, KidPage, PageHead, Pill } from "@/components/kid/KidUI";
 import TeacherToday from "@/components/TeacherToday";
 import { CHAPTERS } from "@/data/jeju";
 import { MISSIONS, type Age } from "@/data/missions";
@@ -43,7 +44,7 @@ export default function TeacherPage() {
 
   return (
     <KidPage me={false}>
-      <PageHead emoji="👩‍🏫" title="선생님 화면" sub="오늘의 실제 제주 데이터가 채워진 학습지를 만들어 인쇄하거나 큰 화면으로 수업해요. 아이 개인정보는 받지 않아요." say="선생님, 오늘 제주로 수업 준비해 볼까요?" />
+      <PageHead icon={GraduationCap} title="선생님 화면" sub="오늘의 실제 제주 데이터가 채워진 학습지를 만들어 인쇄하거나 큰 화면으로 수업해요. 아이 개인정보는 받지 않아요." say="선생님, 오늘 제주로 수업 준비해 볼까요?" />
       <DemoBanner data={data} />
       {note && (
         <p className="rounded-[20px] bg-white/95 px-4 py-2 text-sm shadow-sm print:hidden">
@@ -53,7 +54,7 @@ export default function TeacherPage() {
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] print:block">
       <KidCard className="grid gap-4 print:hidden" aria-label="수업 준비 3단계">
-        <h2 className="font-bold">🧭 수업 준비 3단계</h2>
+        <h2 className="text-lg font-extrabold"><InlineIcon icon={Compass} />수업 준비 3단계</h2>
         <div className="grid gap-2">
           <p className="text-sm font-bold">
             <span className="mr-1 rounded-full bg-[#ff8a3d] px-2 text-white">1</span> 학년 고르기
@@ -119,13 +120,13 @@ export default function TeacherPage() {
           </p>
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" onClick={() => window.print()} className="rounded-full bg-[#ff8a3d] px-4 py-2 text-sm font-bold text-white">
-            🖨️ 학습지 인쇄하기
+            <InlineIcon icon={Printer} color="currentColor" />학습지 인쇄하기
           </button>
           <Link
             href={kind === "chapter" ? `/lesson/jeju/${chapter.id}` : `/lesson/mission/${mission?.id ?? MISSIONS[0].id}`}
             className="rounded-full bg-[#2f3a8f] px-4 py-2 text-sm font-bold text-white"
           >
-            📺 큰 화면으로 수업하기
+            <InlineIcon icon={MonitorPlay} color="currentColor" />큰 화면으로 수업하기
           </Link>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={withKey} onChange={(e) => setWithKey(e.target.checked)} />

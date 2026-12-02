@@ -2,6 +2,8 @@
 
 // 선생님: 학급 코드 만들기 · 큰 화면에 코드 띄우기 · 우리 반 데이터 일기 모아 보기.
 // 열쇠(teacher_key)는 코드를 만든 이 브라우저에만 저장됩니다. 아이 기록은 닉네임과 일기 칸뿐이에요.
+import { MonitorPlay, School } from "lucide-react";
+import { InlineIcon } from "@/components/kid/KidUI";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { createClass, deleteClassEntry, DEMO_ONLY, fetchClassDiary, type ClassDiary } from "@/lib/api";
@@ -98,7 +100,7 @@ export default function TeacherClassPage() {
     <main className="mx-auto grid max-w-6xl gap-4 px-4 py-5">
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold">🏫 학급 코드 · 우리 반 데이터 일기</h1>
+          <h1 className="text-2xl font-bold"><InlineIcon icon={School} size={24} />학급 코드 · 우리 반 데이터 일기</h1>
           <p className="text-sm text-muted">아이들은 로그인 없이 별명과 학급 코드로 일기를 내요. 진짜 이름·위치는 받지 않아요.</p>
         </div>
         <Link href="/teacher" className="text-sm underline">
@@ -137,7 +139,7 @@ export default function TeacherClassPage() {
           <div className="flex flex-wrap items-center gap-3">
             <p className="font-mono text-3xl font-bold tracking-widest">{prettyCode(current.code)}</p>
             <button type="button" onClick={() => setBig(true)} className="rounded-pill border border-line px-3 py-1.5 text-sm">
-              📺 큰 화면에 코드 띄우기
+              <InlineIcon icon={MonitorPlay} color="currentColor" />큰 화면에 코드 띄우기
             </button>
             <button type="button" onClick={() => refresh(current)} className="rounded-pill border border-line px-3 py-1.5 text-sm">
               ↻ 새로 받기

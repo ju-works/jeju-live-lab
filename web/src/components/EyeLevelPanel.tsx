@@ -2,16 +2,18 @@
 
 // 오늘 제주 이야기: 같은 실제 값을 나이에 맞는 말로 보여 줍니다.
 // 문장은 미리 검토한 눈높이 문장 사전(data/eyelevel.json)에서만 고르고, 숫자만 오늘 값으로 채웁니다.
+import { Sparkles, Tag, Volume2 } from "lucide-react";
+import { InlineIcon } from "@/components/kid/KidUI";
 import { useEffect, useState } from "react";
 import { DEMO_ONLY, polishCards } from "@/lib/api";
 import { AGES, speakable, stories, type AgeKey, type Story } from "@/lib/eyeLevel";
 import type { JejuNow } from "@/lib/now";
 
 const ENGINE: Record<Story["engine"], { label: string; color: string }> = {
-  energy: { label: "⚡ 에너지", color: "var(--color-energy)" },
-  space: { label: "🛰️ 우주", color: "var(--color-space)" },
-  earth: { label: "🌍 지구", color: "var(--color-sea)" },
-  bio: { label: "🌱 바이오", color: "var(--color-land)" },
+  energy: { label: "에너지", color: "var(--color-energy)" },
+  space: { label: "우주", color: "var(--color-space)" },
+  earth: { label: "지구", color: "var(--color-sea)" },
+  bio: { label: "바이오", color: "var(--color-land)" },
 };
 
 function canSpeak() {
@@ -115,7 +117,7 @@ export default function EyeLevelPanel({
                     className="rounded-pill border border-line px-2.5 py-1 text-xs"
                     aria-label={`${s.title} 이야기 읽어 주기`}
                   >
-                    🔊 읽어 주기
+                    <InlineIcon icon={Volume2} size={14} color="currentColor" />읽어 주기
                   </button>
                 )}
               </div>
@@ -123,7 +125,7 @@ export default function EyeLevelPanel({
               {s.ai && <p className="text-xs font-bold text-space">✨ AI가 다듬은 말이에요 · 숫자는 오늘 관측값 그대로</p>}
               {!kinder && (age === "g34" || age === "g5") && (
                 <p className="text-sm">
-                  <span className="text-muted">🏷️ 이름 붙이기 · </span>
+                  <span className="text-muted"><InlineIcon icon={Tag} size={16} />이름 붙이기 · </span>
                   <b>{s.science}</b>
                 </p>
               )}
@@ -145,7 +147,7 @@ export default function EyeLevelPanel({
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <label className="flex items-center gap-1.5">
             <input type="checkbox" checked={useAi} onChange={(e) => setUseAi(e.target.checked)} />
-            ✨ AI(Gemini)로 말투 다듬기
+            <InlineIcon icon={Sparkles} size={14} color="currentColor" />AI(Gemini)로 말투 다듬기
           </label>
           <span className="text-xs text-muted">사실·숫자는 바꾸지 않고 말투만. 서버가 검사해서 통과한 문장만 바뀌어요.</span>
           {useAi && !aiNote && polished?.key !== polishKey && <span role="status" className="text-xs text-muted">AI가 다듬는 중… (30초쯤 걸릴 수 있어요)</span>}

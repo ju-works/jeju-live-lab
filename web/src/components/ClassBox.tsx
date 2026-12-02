@@ -1,6 +1,8 @@
 "use client";
 
 // 아이: 학급 코드로 들어가서 오늘 일기를 선생님께 보내기. 로그인 없이 닉네임 + 코드만.
+import { School } from "lucide-react";
+import { InlineIcon } from "@/components/kid/KidUI";
 import { useEffect, useState } from "react";
 import { DEMO_ONLY, getClass, submitClassDiary } from "@/lib/api";
 import { loadStudent, nicknameProblem, NICK_MAX, normalizeCode, prettyCode, saveStudent, type StudentClass } from "@/lib/classroom";
@@ -55,7 +57,7 @@ export default function ClassBox({ today }: { today?: DiaryEntry }) {
 
   return (
     <section aria-labelledby="class-h" className="grid gap-2 rounded-[28px] bg-white/95 p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)] print:hidden">
-      <h2 id="class-h" className="text-lg font-bold">🏫 우리 반에 내기</h2>
+      <h2 id="class-h" className="text-lg font-bold"><InlineIcon icon={School} />우리 반에 내기</h2>
       {DEMO_ONLY ? (
         <p className="text-sm text-muted">데모 화면에서는 서버가 없어서 학급 코드를 쓸 수 없어요. 일기는 이 기기에 저장돼요.</p>
       ) : student ? (
