@@ -1,10 +1,12 @@
 "use client";
 
-// 📓 나만의 데이터 일기 (핵심 혁신 4, 3~5학년). 매일 한 번: 오늘 값 자동 기입 → 하늘·느낌·한 줄 생각 → 내일 바람 예측.
-// 일주일이 모이면 그래프로 보고 규칙을 찾습니다. 기록은 이 기기에만 저장합니다(이름·위치 없음).
+// 📓 나의 탐구 노트(데이터 일기, 핵심 혁신 4, 3~5학년). "기록 먼저" 구성:
+// 맨 위 나의 기록(이번 주 도장 달력 · 며칠째 · 바람 예측 맞힘) → 오늘 쓰기(한 카드씩 넘기기) → 옆에 일주일 그래프 · 규칙 찾기.
+// 기록은 이 기기에만 저장합니다(이름 · 위치 없음).
 import { useEffect, useState } from "react";
 import ClassBox from "@/components/ClassBox";
 import DemoBanner from "@/components/DemoBanner";
+import { KidCard, KidPage, PageHead } from "@/components/kid/KidUI";
 import WeekChart from "@/components/WeekChart";
 import { useNow } from "@/hooks/useNow";
 import {
@@ -30,8 +32,10 @@ import {
   type SkyKey,
 } from "@/lib/diary";
 import { num } from "@/lib/format";
+import { streakDays, weekDates } from "@/lib/progress";
 
 const CHARTS = VALUE_META.filter((m) => ["temp", "wind", "hallasan_temp", "moon_age"].includes(m.key));
+const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 
 function Choice<K extends string>({ items, value, onChange, name }: { items: readonly { key: K; label: string; emoji?: string }[]; value: K | null; onChange: (k: K) => void; name: string }) {
   return (
@@ -45,7 +49,7 @@ function Choice<K extends string>({ items, value, onChange, name }: { items: rea
             role="radio"
             aria-checked={on}
             onClick={() => onChange(item.key)}
-            className={`rounded-pill border px-3 py-1.5 text-sm ${on ? "border-ink bg-ink text-white" : "border-line bg-surface hover:bg-mist"}`}
+            className={`rounded-full px-4 py-2 font-bold shadow-sm transition ${on ? "bg-[#ff8a3d] text-white" : "bg-white hover:-translate-y-0.5"}`}
           >
             {item.emoji && <span aria-hidden="true">{item.emoji} </span>}
             {item.label}
@@ -58,44 +62,62 @@ function Choice<K extends string>({ items, value, onChange, name }: { items: rea
 
 type Pick = { sky: SkyKey | null; feel: FeelKey | null; note: string; predict_wind: PredictKey | null };
 
-/** 오늘 적을 칸들. 오늘 이미 적었다면 그 내용으로 시작합니다(고쳐 쓰기). */
+/** 오늘 쓰기: 질문을 한 카드씩 넘겨요. 오늘 이미 적었다면 그 내용으로 시작합니다(고쳐 쓰기). */
 function TodayForm({ initial, onSave, message }: { initial?: DiaryEntry; onSave: (pick: Pick) => void; message: string }) {
   const [sky, setSky] = useState<SkyKey | null>(initial?.sky ?? null);
   const [feel, setFeel] = useState<FeelKey | null>(initial?.feel ?? null);
   const [note, setNote] = useState(initial?.note ?? "");
   const [predict, setPredict] = useState<PredictKey | null>(initial?.predict_wind ?? null);
+  const [step, setStep] = useState(0);
+  const steps = [
+    { title: "창밖 하늘은 어때요?", body: <Choice name="하늘" items={SKY_CHOICES} value={sky} onChange={setSky} /> },
+    { title: "바깥 공기는 어떤 느낌이에요?", body: <Choice name="느낌" items={FEEL_CHOICES} value={feel} onChange={setFeel} /> },
+    {
+      title: `오늘 알게 된 것 한 줄 (${note.length}/${NOTE_MAX})`,
+      body: (
+        <>
+          <input value={note} maxLength={NOTE_MAX} onChange={(e) => setNote(e.target.value)} placeholder="예: 한라산 꼭대기는 영하였어요" aria-label="오늘 알게 된 것 한 줄" className="rounded-2xl border border-[#f1e6d8] bg-white px-4 py-3" />
+          <span className="text-xs text-muted">이름이나 사는 곳은 적지 않아요.</span>
+        </>
+      ),
+    },
+    { title: "내일 이맘때 바람은? (내일 일기에서 실제 값으로 채점해요)", body: <Choice name="내일 바람 예측" items={PREDICT_CHOICES} value={predict} onChange={setPredict} /> },
+  ];
+  const last = step === steps.length - 1;
   return (
-    <>
-            <div className="grid gap-1">
-              <p className="text-sm font-bold">2. 창밖 하늘은 어때요?</p>
-              <Choice name="하늘" items={SKY_CHOICES} value={sky} onChange={setSky} />
-            </div>
-            <div className="grid gap-1">
-              <p className="text-sm font-bold">3. 바깥 공기는 어떤 느낌이에요?</p>
-              <Choice name="느낌" items={FEEL_CHOICES} value={feel} onChange={setFeel} />
-            </div>
-            <label className="grid gap-1">
-              <span className="text-sm font-bold">4. 오늘 알게 된 것 한 줄 ({note.length}/{NOTE_MAX})</span>
-              <input
-                value={note}
-                maxLength={NOTE_MAX}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="예: 한라산 꼭대기는 영하였어요"
-                className="rounded-xl border border-line px-3 py-2"
-              />
-              <span className="text-xs text-muted">이름이나 사는 곳은 적지 않아요.</span>
-            </label>
-            <div className="grid gap-1">
-              <p className="text-sm font-bold">5. 내일 이맘때 바람은? (내일 일기에서 실제 값으로 채점해요)</p>
-              <Choice name="내일 바람 예측" items={PREDICT_CHOICES} value={predict} onChange={setPredict} />
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <button type="button" onClick={() => onSave({ sky, feel, note, predict_wind: predict })} className="rounded-pill bg-ink px-5 py-2 font-bold text-white">
-                {initial ? "오늘 일기 고쳐 쓰기" : "오늘 일기 적기"}
-              </button>
-              {message && <p role="status" className="text-sm">{message}</p>}
-            </div>
-    </>
+    <div className="grid gap-3">
+      <div className="flex items-center gap-1.5" aria-hidden="true">
+        {steps.map((_, i) => (
+          <span key={i} className={`h-2 flex-1 rounded-full ${i <= step ? "bg-[#ff8a3d]" : "bg-[#f1e6d8]"}`} />
+        ))}
+      </div>
+      <div className="grid gap-3 rounded-3xl bg-[#fff8ee] p-4">
+        <p className="text-xs font-bold text-[#e0661a]">
+          {step + 2} / 5
+        </p>
+        <p className="text-lg font-bold">{steps[step].title}</p>
+        {steps[step].body}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} className="rounded-full bg-white px-4 py-2 font-bold shadow-sm disabled:opacity-40">
+          ← 이전
+        </button>
+        {last ? (
+          <button type="button" onClick={() => onSave({ sky, feel, note, predict_wind: predict })} className="rounded-full bg-[#ff8a3d] px-5 py-2 font-bold text-white">
+            {initial ? "오늘 일기 고쳐 쓰기" : "오늘 일기 적기"}
+          </button>
+        ) : (
+          <button type="button" onClick={() => setStep((s) => s + 1)} className="rounded-full bg-[#5a2a10] px-5 py-2 font-bold text-white">
+            다음 →
+          </button>
+        )}
+        {message && (
+          <p role="status" className="text-sm">
+            {message}
+          </p>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -119,6 +141,9 @@ export default function DiaryPage() {
   const endDate = today ?? list[list.length - 1]?.date ?? null;
   const checks = checkPredictions(list);
   const clues = findClues(list);
+  const dates = list.map((e) => e.date);
+  const week = endDate ? weekDates(endDate) : [];
+  const streak = endDate ? streakDays(dates, endDate) : 0;
 
   const save = (pick: Pick) => {
     if (!data) return;
@@ -135,108 +160,160 @@ export default function DiaryPage() {
   };
 
   return (
-    <main className="mx-auto grid max-w-5xl gap-4 px-4 py-5">
-      <header className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-bold">📓 나만의 데이터 일기</h1>
-          <p className="text-sm text-muted">하루에 한 번, 비슷한 시각에 오늘의 제주를 적어요. 일주일이 모이면 나만의 규칙을 찾아봐요. (3~5학년)</p>
-        </div>
-        <button type="button" onClick={() => window.print()} className="rounded-pill border border-line bg-surface px-3 py-1.5 text-sm print:hidden">
-          🖨️ 인쇄
-        </button>
-      </header>
+    <KidPage>
+      <PageHead
+        emoji="📓"
+        title="나의 탐구 노트"
+        sub="하루에 한 번, 비슷한 시각에 오늘의 제주를 적어요. 일주일이 모이면 나만의 규칙을 찾아봐요. (3~5학년)"
+        say={todays ? "오늘 일기 다 적었네! 내일 바람이 맞았는지 보러 와." : "오늘 제주는 어땠어? 같이 적어 보자!"}
+        right={
+          <button type="button" onClick={() => window.print()} className="rounded-full bg-white px-4 py-1.5 text-sm font-bold shadow-sm">
+            🖨️ 인쇄
+          </button>
+        }
+      />
       <DemoBanner data={data} />
 
-      <section aria-labelledby="today-h" className="grid gap-3 rounded-card border border-line bg-surface p-4 print:hidden">
-        <h2 id="today-h" className="text-lg font-bold">
-          ✏️ 오늘 일기 {today && <span className="text-base font-normal text-muted">· {shortDate(today)}</span>}
+      {/* 나의 기록 */}
+      <KidCard className="grid gap-3 print:hidden" aria-labelledby="me-h">
+        <h2 id="me-h" className="font-bold">
+          🗓️ 나의 기록
         </h2>
-        {now.status === "loading" && <p className="text-muted">오늘의 제주를 불러오는 중이에요…</p>}
-        {now.status === "error" && <p>오늘 값을 받지 못했어요. 잠시 뒤에 다시 열어 주세요.</p>}
-        {values && (
-          <>
-            <div>
-              <p className="mb-1 text-sm font-bold">1. 오늘 제주의 값 (자동으로 적혀요)</p>
-              <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {VALUE_META.map((m) => (
-                  <div key={m.key} className="rounded-xl bg-mist px-3 py-2">
-                    <dt className="text-xs text-muted">{m.label}</dt>
-                    <dd className="font-mono text-lg">{num(values[m.key], ` ${m.unit}`, m.digits)}</dd>
-                  </div>
+        <div className="grid gap-3 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <ol className="grid grid-cols-7 gap-1.5" aria-label="이번 주 일기">
+            {week.map((d) => {
+              const on = dates.includes(d);
+              return (
+                <li key={d} className={`grid justify-items-center gap-1 rounded-2xl py-2 text-xs ${d === today ? "bg-[#fff4e2] ring-2 ring-[#ff8a3d]" : "bg-[#f7f9fa]"}`}>
+                  <span className="text-muted">{WEEK[new Date(`${d}T00:00:00Z`).getUTCDay()]}</span>
+                  <span className={`flex h-8 w-8 items-center justify-center rounded-full font-bold ${on ? "bg-[#ff8a3d] text-white" : "border-2 border-dashed border-[#f1e6d8] text-muted"}`}>{on ? "✓" : Number(d.slice(8))}</span>
+                  <span className="sr-only">{on ? "적었어요" : "안 적었어요"}</span>
+                </li>
+              );
+            })}
+          </ol>
+          <div className="grid grid-cols-2 gap-2">
+            <p className="grid content-center rounded-2xl bg-[#ffe9e0] p-3 text-center">
+              <span className="text-xs text-muted">이어서 적은 날</span>
+              <b className="text-2xl">{streak}일</b>
+            </p>
+            <p className="grid content-center rounded-2xl bg-[#f2f7f9] p-3 text-center">
+              <span className="text-xs text-muted">바람 예측 맞힘</span>
+              <b className="text-2xl">
+                {checks.filter((c) => c.hit).length}/{checks.length}
+              </b>
+            </p>
+          </div>
+        </div>
+      </KidCard>
+
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className="grid content-start gap-4">
+          {/* 오늘 쓰기 */}
+          <KidCard className="grid gap-3 print:hidden" aria-labelledby="today-h">
+            <h2 id="today-h" className="text-lg font-bold">
+              ✏️ 오늘 일기 {today && <span className="text-base font-normal text-muted">· {shortDate(today)}</span>}
+            </h2>
+            {now.status === "loading" && <p className="text-muted">오늘의 제주를 불러오는 중이에요…</p>}
+            {now.status === "error" && <p>오늘 값을 받지 못했어요. 잠시 뒤에 다시 열어 주세요.</p>}
+            {values && (
+              <>
+                <div>
+                  <p className="mb-1 text-sm font-bold">1 / 5 · 오늘 제주의 값 (자동으로 적혀요)</p>
+                  <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {VALUE_META.map((m) => (
+                      <div key={m.key} className="rounded-2xl bg-[#f2f7f9] px-3 py-2">
+                        <dt className="text-xs text-muted">{m.label}</dt>
+                        <dd className="font-mono text-lg">{num(values[m.key], ` ${m.unit}`, m.digits)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {data && <p className="mt-1 text-xs text-muted">출처: 기상청 · 국립해양조사원 · 한국천문연구원 (서버가 모은 시각 {data.updated_at.slice(0, 16).replace("T", " ")}). — 는 받지 못한 값이에요.</p>}
+                </div>
+                {loaded && <TodayForm key={todays?.date ?? "new"} initial={todays} onSave={save} message={message} />}
+                {data?.demo && <p className="text-xs text-muted">데모 데이터는 {data.demo.recorded} 날짜로 적혀요. 지금 제주의 값이 아니라서 오늘 날짜로 적지 않아요.</p>}
+              </>
+            )}
+          </KidCard>
+
+          <ClassBox today={todays} />
+        </div>
+
+        <div className="grid content-start gap-4">
+          <KidCard className="grid gap-3" aria-labelledby="week-h">
+            <h2 id="week-h" className="text-lg font-bold">
+              📊 일주일 그래프
+            </h2>
+            {loaded && list.length === 0 ? (
+              <p className="rounded-2xl border-2 border-dashed border-[#f1e6d8] p-4 text-muted">아직 일기가 없어요. 오늘부터 적으면 매일 막대가 하나씩 생겨요.</p>
+            ) : (
+              endDate && (
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+                  {CHARTS.map((m) => (
+                    <WeekChart key={m.key} title={m.label} unit={m.unit} color={m.color} digits={m.digits} points={weekSeries(list, m.key, endDate)} />
+                  ))}
+                </div>
+              )
+            )}
+          </KidCard>
+
+          {checks.length > 0 && (
+            <KidCard className="grid gap-2" aria-labelledby="check-h">
+              <h2 id="check-h" className="text-lg font-bold">
+                🎯 자연이 채점한 내 바람 예측
+              </h2>
+              <p className="text-sm text-muted">
+                맞힌 횟수 {checks.filter((c) => c.hit).length} / {checks.length}. 바람 차이가 1 m/s 보다 작으면 &ldquo;비슷해요&rdquo;로 봐요.
+              </p>
+              <ul className="grid gap-1 text-sm">
+                {checks.slice(-7).map((c) => (
+                  <li key={c.date}>
+                    {c.hit ? "⭕" : "❌"} {shortDate(c.date)}: 예측 &ldquo;{PREDICT_CHOICES.find((p) => p.key === c.predicted)?.label}&rdquo; → 실제 {c.wind_before.toFixed(1)} → {c.wind_after.toFixed(1)} m/s
+                  </li>
                 ))}
-              </dl>
-              {data && <p className="mt-1 text-xs text-muted">출처: 기상청 · 국립해양조사원 · 한국천문연구원 (서버가 모은 시각 {data.updated_at.slice(0, 16).replace("T", " ")}). — 는 받지 못한 값이에요.</p>}
-            </div>
-            {loaded && <TodayForm key={todays?.date ?? "new"} initial={todays} onSave={save} message={message} />}
-            {data?.demo && <p className="text-xs text-muted">데모 데이터는 {data.demo.recorded} 날짜로 적혀요. 지금 제주의 값이 아니라서 오늘 날짜로 적지 않아요.</p>}
-          </>
-        )}
-      </section>
+              </ul>
+            </KidCard>
+          )}
 
-      <ClassBox today={todays} />
-
-      <section aria-labelledby="week-h" className="grid gap-3">
-        <h2 id="week-h" className="text-lg font-bold">📊 일주일 그래프</h2>
-        {loaded && list.length === 0 ? (
-          <p className="rounded-card border border-dashed border-line bg-surface p-4 text-muted">아직 일기가 없어요. 오늘부터 적으면 매일 막대가 하나씩 생겨요.</p>
-        ) : (
-          endDate && (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {CHARTS.map((m) => (
-                <WeekChart key={m.key} title={m.label} unit={m.unit} color={m.color} digits={m.digits} points={weekSeries(list, m.key, endDate)} />
-              ))}
-            </div>
-          )
-        )}
-      </section>
-
-      {checks.length > 0 && (
-        <section aria-labelledby="check-h" className="grid gap-2 rounded-card border border-line bg-surface p-4">
-          <h2 id="check-h" className="text-lg font-bold">🎯 자연이 채점한 내 바람 예측</h2>
-          <p className="text-sm text-muted">
-            맞힌 횟수 {checks.filter((c) => c.hit).length} / {checks.length}. 바람 차이가 1 m/s 보다 작으면 &ldquo;비슷해요&rdquo;로 봐요.
-          </p>
-          <ul className="grid gap-1 text-sm">
-            {checks.slice(-7).map((c) => (
-              <li key={c.date}>
-                {c.hit ? "⭕" : "❌"} {shortDate(c.date)}: 예측 &ldquo;{PREDICT_CHOICES.find((p) => p.key === c.predicted)?.label}&rdquo; → 실제 {c.wind_before.toFixed(1)} → {c.wind_after.toFixed(1)} m/s
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section aria-labelledby="clue-h" className="grid gap-2 rounded-card border border-line bg-surface p-4">
-        <h2 id="clue-h" className="text-lg font-bold">🔍 규칙 찾기</h2>
-        {clues.length === 0 ? (
-          <p className="text-muted">3일 이상 적으면 내 기록에서 찾은 단서와 질문이 나타나요.</p>
-        ) : (
-          <ul className="grid list-disc gap-2 pl-5">
-            {clues.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ul>
-        )}
-        <p className="text-sm">
-          💡 <b>내가 찾은 규칙:</b> ______________________________________
-        </p>
-        <p className="text-sm text-muted">🔭 미래 연결: 날마다 같은 시각에 재고 기록하는 일은 기상 연구원과 에너지 연구원이 가장 먼저 하는 일이에요. 기록이 쌓여야 내일을 예측할 수 있거든요.</p>
-      </section>
+          <KidCard className="grid gap-2" aria-labelledby="clue-h">
+            <h2 id="clue-h" className="text-lg font-bold">
+              🔍 규칙 찾기
+            </h2>
+            {clues.length === 0 ? (
+              <p className="text-muted">3일 이상 적으면 내 기록에서 찾은 단서와 질문이 나타나요.</p>
+            ) : (
+              <ul className="grid list-disc gap-2 pl-5">
+                {clues.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ul>
+            )}
+            <p className="text-sm">
+              💡 <b>내가 찾은 규칙:</b> ______________________________
+            </p>
+            <p className="text-sm text-muted">🔭 미래 연결: 날마다 같은 시각에 재고 기록하는 일은 기상 연구원과 에너지 연구원이 가장 먼저 하는 일이에요. 기록이 쌓여야 내일을 예측할 수 있거든요.</p>
+          </KidCard>
+        </div>
+      </div>
 
       {list.length > 0 && (
-        <section aria-labelledby="list-h" className="grid gap-2">
-          <h2 id="list-h" className="text-lg font-bold">🗂️ 내 일기 ({list.length}일)</h2>
+        <KidCard className="grid gap-2" aria-labelledby="list-h">
+          <h2 id="list-h" className="text-lg font-bold">
+            🗂️ 내 일기 ({list.length}일)
+          </h2>
           <ul className="grid gap-2">
             {[...list].reverse().map((e) => {
               const s = SKY_CHOICES.find((x) => x.key === e.sky);
               const f = FEEL_CHOICES.find((x) => x.key === e.feel);
               return (
-                <li key={e.date} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card border border-line bg-surface px-3 py-2 text-sm">
+                <li key={e.date} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-[#f7f9fa] px-3 py-2 text-sm">
                   <b>{shortDate(e.date)}</b>
-                  {e.demo && <span className="rounded-pill bg-energy/10 px-2 text-xs">데모</span>}
+                  {e.demo && <span className="rounded-full bg-[#fff4e2] px-2 text-xs">데모</span>}
                   <span>{s ? `${s.emoji} ${s.label}` : "하늘 —"}</span>
                   <span>{f ? `${f.emoji} ${f.label}` : ""}</span>
-                  <span className="font-mono">{num(e.values.temp, "℃")} · {num(e.values.wind, " m/s")}</span>
+                  <span className="font-mono">
+                    {num(e.values.temp, "℃")} · {num(e.values.wind, " m/s")}
+                  </span>
                   {e.note && <span className="min-w-0 flex-1">“{e.note}”</span>}
                   <button type="button" onClick={() => remove(e.date)} className="ml-auto text-xs text-muted underline print:hidden">
                     지우기
@@ -246,8 +323,8 @@ export default function DiaryPage() {
             })}
           </ul>
           <p className="text-xs text-muted print:hidden">일기는 이 기기(브라우저)에만 저장돼요. 다른 기기에서는 보이지 않아요.</p>
-        </section>
+        </KidCard>
       )}
-    </main>
+    </KidPage>
   );
 }

@@ -1,15 +1,22 @@
 "use client";
 
-// 연구소 화면: 큰 질문 → 지금 값 계기판 → 오늘 이야기(나이별) → 탐구 미션 → 이 연구소와 이어지는 직업.
+// 연구소 화면: 큰 질문 → 탐구 순서(예측 → 관찰 → 놀람 → 이름 붙이기) → 지금 값 → 오늘 이야기(나이별) → 탐구 미션 → 이어지는 일.
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
 import EyeLevelPanel from "@/components/EyeLevelPanel";
-import MissionCard from "@/components/MissionCard";
+import { KidCard, KidPage, Stamp } from "@/components/kid/KidUI";
 import type { Lab } from "@/data/missions";
 import { useNow } from "@/hooks/useNow";
+import { useProgress } from "@/hooks/useProgress";
 import { LAB_ORDER, LABS, labCareers, labMissions } from "@/lib/labs";
-import { liveAnswer } from "@/lib/missions";
 import { sunAltitudeAt } from "@/lib/sun";
+
+const STEPS = [
+  ["🤔", "예측", "오늘 값이 어떨지 먼저 생각해요"],
+  ["👀", "관찰", "지금 값과 3D 제주를 봐요"],
+  ["😮", "놀람", "내 생각과 달랐던 점을 찾아요"],
+  ["🏷️", "이름 붙이기", "과학자들이 부르는 이름을 알아요"],
+] as const;
 
 export default function LabView({ lab }: { lab: Lab }) {
   const info = LABS[lab];
@@ -17,89 +24,123 @@ export default function LabView({ lab }: { lab: Lab }) {
   const data = now.status === "ready" ? now.data : null;
   const sun = data ? sunAltitudeAt(data.updated_at) : null;
   const gauges = info.gauges(data, sun);
+  const p = useProgress();
+  const missions = labMissions(lab);
 
   return (
-    <main className="mx-auto grid max-w-6xl gap-5 px-4 py-5">
+    <KidPage>
       <nav aria-label="다른 연구소" className="flex flex-wrap gap-1.5 text-sm">
-        <Link href="/labs" className="text-muted underline-offset-2 hover:underline">
+        <Link href="/labs" className="self-center text-muted underline-offset-2 hover:underline">
           연구소
         </Link>
-        <span className="text-muted">/</span>
+        <span className="self-center text-muted">/</span>
         {LAB_ORDER.map((id) => (
           <Link
             key={id}
             href={`/labs/${id}`}
             aria-current={id === lab ? "page" : undefined}
-            className={`rounded-pill px-2.5 py-0.5 ${id === lab ? "bg-ink text-white" : "border border-line bg-surface"}`}
+            className={`rounded-full px-3 py-1 font-bold shadow-sm ${id === lab ? "text-white" : "bg-white"}`}
+            style={id === lab ? { background: LABS[id].color } : undefined}
           >
             {LABS[id].emoji} {LABS[id].title.replace(" 연구소", "")}
           </Link>
         ))}
       </nav>
 
-      <header className="grid gap-2 rounded-card p-5 text-white" style={{ background: `linear-gradient(135deg, ${info.color}, var(--color-basalt))` }}>
+      <header className="grid gap-2 rounded-[28px] p-5 text-white shadow-lg" style={{ background: `linear-gradient(135deg, ${info.color}, #2a2f33)` }}>
         <p className="text-xs opacity-80">{info.engine}</p>
         <h1 className="text-3xl font-bold">
           <span aria-hidden="true">{info.emoji}</span> {info.title}
         </h1>
         <p className="opacity-90">{info.tagline}</p>
-        <p className="mt-1 justify-self-start rounded-pill bg-white/15 px-3 py-1 text-sm">오늘의 큰 질문 · {info.bigQuestion}</p>
+        <p className="mt-1 justify-self-start rounded-full bg-white/15 px-3 py-1 text-sm">오늘의 큰 질문 · {info.bigQuestion}</p>
       </header>
+
+      <ol className="grid gap-2 sm:grid-cols-4" aria-label="탐구 순서">
+        {STEPS.map(([e, t, d], i) => (
+          <li key={t} className="grid gap-0.5 rounded-3xl bg-white/95 p-3 shadow-sm">
+            <span className="text-xs font-bold text-[#e0661a]">{i + 1}단계</span>
+            <b>
+              <span aria-hidden="true">{e}</span> {t}
+            </b>
+            <span className="text-xs text-muted">{d}</span>
+          </li>
+        ))}
+      </ol>
 
       <DemoBanner data={data} />
 
       {(lab === "space" || lab === "energy") && (
-        <Link
-          href={lab === "space" ? "/play/iss" : "/play/windmill"}
-          className="flex items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 hover:shadow-md"
-        >
+        <Link href={lab === "space" ? "/play/iss" : "/play/windmill"} className="flex items-center justify-between gap-3 rounded-[28px] bg-[#fff4e2] p-4 transition hover:-translate-y-0.5">
           <span>
             <b>{lab === "space" ? "🛰️ 우주 집 잡기" : "🌬️ 후~ 불어서 풍차 돌리기"}</b>
-            <span className="block text-sm text-muted">
-              {lab === "space" ? "오늘 밤 우주 집이 제주 하늘을 지나가는 시각을 알아보고 잡아 봐요." : "내 입김 풍차와 오늘 제주 바람 풍차를 비교해요."}
-            </span>
+            <span className="block text-sm text-muted">{lab === "space" ? "오늘 밤 우주 집이 제주 하늘을 지나가는 시각을 알아보고 잡아 봐요." : "내 입김 풍차와 오늘 제주 바람 풍차를 비교해요."}</span>
           </span>
-          <span className="font-bold" style={{ color: info.color }}>놀이 →</span>
+          <span className="shrink-0 rounded-full px-4 py-1.5 text-sm font-bold text-white" style={{ background: info.color }}>
+            놀이 →
+          </span>
         </Link>
       )}
 
       <section aria-labelledby="gauges-title" className="grid gap-2">
-        <h2 id="gauges-title" className="font-bold">지금 값</h2>
+        <h2 id="gauges-title" className="font-bold">
+          👀 지금 값
+        </h2>
         <ul className="grid gap-3 sm:grid-cols-3">
           {gauges.map((g) => (
-            <li key={g.label} className="rounded-card border border-line bg-surface p-4">
+            <KidCard as="li" key={g.label}>
               <p className="text-sm text-muted">{g.label}</p>
               <p className="font-mono text-2xl font-bold tabular-nums" style={{ color: info.color }}>
                 {now.status === "loading" ? "…" : g.value}
               </p>
               {g.hint && <p className="text-xs text-muted">{g.hint}</p>}
-            </li>
+            </KidCard>
           ))}
         </ul>
       </section>
 
       {data && <EyeLevelPanel data={data} sunAltitude={sun} engine={lab} title={`${info.title} · 오늘 이야기`} />}
 
-      <section aria-labelledby="lab-missions" className="grid gap-2">
-        <h2 id="lab-missions" className="font-bold">탐구 미션</h2>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {labMissions(lab).map((m) => (
-            <MissionCard key={m.id} mission={m} answer={liveAnswer(m.answerFrom, data, sun ?? undefined)} loading={now.status === "loading"} />
+      <KidCard className="grid gap-2" aria-labelledby="lab-missions">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="lab-missions" className="font-bold">
+            🎯 탐구 미션
+          </h2>
+          <p className="text-sm text-muted">
+            {missions.length}개 중 <b className="text-ink">{missions.filter((m) => p.mission[m.id]).length}개</b> 해 봤어요
+          </p>
+        </div>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {missions.map((m) => (
+            <li key={m.id}>
+              <Link href={`/missions/${m.id}`} className="grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 rounded-3xl bg-[#f7f9fa] p-2 pr-3 hover:bg-[#fff1e4]">
+                <img src={m.image} alt="" width={64} height={40} className="aspect-[8/5] w-16 rounded-2xl object-cover" />
+                <span className="grid min-w-0">
+                  <b className="truncate text-sm">{m.title}</b>
+                  <span className="truncate text-xs text-muted">
+                    {m.kind} · {m.ages.join(" · ")} · {m.minutes}분
+                  </span>
+                </span>
+                <Stamp done={!!p.mission[m.id]} small />
+              </Link>
+            </li>
           ))}
         </ul>
-      </section>
+      </KidCard>
 
-      <section aria-labelledby="careers" className="grid gap-2 rounded-card border border-line bg-surface p-4">
-        <h2 id="careers" className="font-bold">이 연구소와 이어지는 일</h2>
+      <KidCard className="grid gap-2" aria-labelledby="careers">
+        <h2 id="careers" className="font-bold">
+          🔭 이 연구소와 이어지는 일
+        </h2>
         <ul className="flex flex-wrap gap-2">
           {labCareers(lab).map((c) => (
-            <li key={c} className="rounded-pill bg-mist px-3 py-1 text-sm">
+            <li key={c} className="rounded-full bg-[#fff4e2] px-3 py-1 text-sm">
               {c}
             </li>
           ))}
         </ul>
         <p className="text-xs text-muted">미션 카드에 적힌 직업이에요. 미션 내용은 샘플(버전 0)이에요.</p>
-      </section>
-    </main>
+      </KidCard>
+    </KidPage>
   );
 }

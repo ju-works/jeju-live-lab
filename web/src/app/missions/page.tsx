@@ -1,15 +1,20 @@
 "use client";
 
-// 탐구 미션 카드 목록(샘플 20개). 연구소 · 나이로 골라 보고, 카드마다 "오늘의 정답"을 실제 데이터로 보여 줍니다.
+// 탐구 미션 — "오늘의 미션 + 학년별 화면" 구성.
+// 맨 위 오늘의 미션 하나를 크게. 유치원~2학년을 고르면 큰 그림 카드만, 3~5학년(또는 모두)은 시간 · 단계가 보이는 목록.
+// 예측 · 정답 확인은 미션 상세(/missions/[id])에서 해요.
+import Link from "next/link";
 import { useMemo, useState } from "react";
-import { MISSIONS, type Age, type Lab } from "@/data/missions";
 import DemoBanner from "@/components/DemoBanner";
-import MissionCard from "@/components/MissionCard";
+import { KidCard, KidPage, PageHead, Pill, Stamp } from "@/components/kid/KidUI";
+import { LAB_COLOR } from "@/components/MissionCard";
+import { MISSIONS, type Age, type Lab } from "@/data/missions";
 import { useNow } from "@/hooks/useNow";
-import { liveAnswer } from "@/lib/missions";
-import { sunAltitudeAt } from "@/lib/sun";
+import { useProgress } from "@/hooks/useProgress";
+import { LABS } from "@/lib/labs";
+import { missionOfDay, stampCount } from "@/lib/progress";
 
-const LABS: { id: Lab | "all"; label: string }[] = [
+const LAB_PILLS: { id: Lab | "all"; label: string }[] = [
   { id: "all", label: "전체" },
   { id: "energy", label: "⚡ 에너지" },
   { id: "space", label: "🛰️ 우주" },
@@ -18,75 +23,107 @@ const LABS: { id: Lab | "all"; label: string }[] = [
 ];
 const AGES: (Age | "all")[] = ["all", "유치원", "1~2학년", "3~4학년", "5학년"];
 
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={on}
-      className={`rounded-pill border px-3 py-1.5 text-sm ${on ? "border-ink bg-ink text-white" : "border-line bg-surface text-ink"}`}
-    >
-      {children}
-    </button>
-  );
-}
-
 export default function MissionsPage() {
   const now = useNow();
   const data = now.status === "ready" ? now.data : null;
+  const p = useProgress();
   const [lab, setLab] = useState<Lab | "all">("all");
   const [age, setAge] = useState<Age | "all">("all");
-  // 해 높이(도): 지금 시각으로 계산합니다(자외선 자료를 신청하기 전 대신 쓰는 값).
-  const sunAltitude = data ? (sunAltitudeAt(data.updated_at) ?? undefined) : undefined;
+  const today = missionOfDay(data ? new Date(data.updated_at) : new Date());
+  const young = age === "유치원" || age === "1~2학년";
 
-  const shown = useMemo(
-    () => MISSIONS.filter((m) => (lab === "all" || m.lab === lab) && (age === "all" || m.ages.includes(age))),
-    [lab, age],
-  );
+  const shown = useMemo(() => MISSIONS.filter((m) => (lab === "all" || m.lab === lab) && (age === "all" || m.ages.includes(age))), [lab, age]);
 
   return (
-    <main className="mx-auto grid max-w-6xl gap-4 px-4 py-5">
-      <header className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-bold">탐구 미션</h1>
-          <p className="text-sm text-muted">먼저 예측하고, 실제 제주 데이터로 확인해요. 정답은 그날그날 바뀌어요.</p>
-        </div>
-        <p className="rounded-pill border border-line bg-surface px-3 py-1 text-xs text-muted">샘플 미션 20개 · 버전 0</p>
-      </header>
-
+    <KidPage>
+      <PageHead emoji="🎯" title="탐구 미션" sub="먼저 예측하고, 실제 제주 데이터로 확인해요. 정답은 그날그날 바뀌어요." say="예측이 맞았는지는 오늘 제주가 알려 줘!" mood="think" />
       <DemoBanner data={data} />
 
-      <div className="grid gap-2">
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="연구소 고르기">
-          {LABS.map((item) => (
-            <Chip key={item.id} on={lab === item.id} onClick={() => setLab(item.id)}>
-              {item.label}
-            </Chip>
+      {/* 오늘의 미션 */}
+      <Link href={`/missions/${today.id}`} className="grid overflow-hidden rounded-[28px] bg-[#ff8a3d] text-white shadow-[0_12px_40px_rgba(255,138,61,0.3)] transition hover:-translate-y-0.5 sm:grid-cols-[minmax(0,1fr)_260px]">
+        <div className="grid content-center gap-2 p-5">
+          <span className="flex items-center gap-2">
+            <span className="w-fit rounded-full bg-white/25 px-2.5 py-0.5 text-xs font-bold">오늘의 미션</span>
+            <Stamp done={!!p.mission[today.id]} small />
+          </span>
+          <b className="text-2xl">{today.title}</b>
+          <span>🤔 {today.question}</span>
+          <span className="text-sm opacity-90">
+            {today.kind} · {today.ages.join(" · ")} · {today.minutes}분
+          </span>
+          <span className="mt-1 w-fit rounded-full bg-[#5a2a10] px-4 py-1.5 text-sm font-bold">미션 시작 →</span>
+        </div>
+        <img src={today.image} alt="" width={320} height={200} className="hidden h-full w-full object-cover sm:block" />
+      </Link>
+
+      <KidCard className="grid gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-bold">🗂️ 골라서 하는 미션</h2>
+          <p className="text-sm text-muted">
+            {MISSIONS.length}개 중 <b className="text-ink">{stampCount(p, "mission")}개</b> 해 봤어요
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="학년 고르기">
+          {AGES.map((a) => (
+            <Pill key={a} on={age === a} onClick={() => setAge(a)}>
+              {a === "all" ? "모든 학년" : a}
+            </Pill>
           ))}
         </div>
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="나이 고르기">
-          {AGES.map((item) => (
-            <Chip key={item} on={age === item} onClick={() => setAge(item)}>
-              {item === "all" ? "모든 나이" : item}
-            </Chip>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="연구소 고르기">
+          {LAB_PILLS.map((l) => (
+            <Pill key={l.id} on={lab === l.id} onClick={() => setLab(l.id)} color={l.id === "all" ? "#5a2a10" : LAB_COLOR[l.id]}>
+              {l.label}
+            </Pill>
           ))}
         </div>
-      </div>
+        <p className="text-sm text-muted" aria-live="polite">
+          {shown.length}개의 미션
+        </p>
 
-      <p className="text-sm text-muted" aria-live="polite">
-        {shown.length}개의 미션
-      </p>
+        {young ? (
+          // 유치원 ~ 2학년: 그림이 큰 카드
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {shown.map((m) => (
+              <li key={m.id}>
+                <Link href={`/missions/${m.id}`} className="relative grid overflow-hidden rounded-3xl bg-[#fff8e6] transition hover:-translate-y-0.5">
+                  <img src={m.image} alt="" width={320} height={200} className="aspect-[8/5] w-full object-cover" />
+                  <span className="absolute right-2 top-2">
+                    <Stamp done={!!p.mission[m.id]} />
+                  </span>
+                  <b className="p-3 text-lg">{m.title}</b>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          // 3 ~ 5학년(또는 모두): 시간 · 단계가 보이는 목록
+          <ul className="grid gap-2">
+            {shown.map((m) => (
+              <li key={m.id}>
+                <Link href={`/missions/${m.id}`} className="grid grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-3 rounded-3xl bg-[#f7f9fa] p-2 pr-4 transition hover:bg-[#fff1e4]" style={{ borderLeft: `5px solid ${LAB_COLOR[m.lab]}` }}>
+                  <img src={m.image} alt="" width={72} height={45} className="aspect-[8/5] w-[72px] rounded-2xl object-cover" />
+                  <span className="grid min-w-0 gap-0.5">
+                    <b className="truncate">{m.title}</b>
+                    <span className="truncate text-xs text-muted">
+                      {LABS[m.lab].emoji} {m.kind} · {m.ages.join(" · ")} · {m.minutes}분
+                    </span>
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <Stamp done={!!p.mission[m.id]} small />
+                    <span className="text-sm font-bold text-[#e0661a]">시작 →</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </KidCard>
 
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {shown.map((mission) => (
-          <MissionCard key={mission.id} mission={mission} answer={liveAnswer(mission.answerFrom, data, sunAltitude)} loading={now.status === "loading"} />
-        ))}
-      </ul>
-
-      <footer className="grid gap-1 border-t border-line pt-3 text-xs text-muted">
+      <footer className="grid gap-1 px-2 text-xs text-muted">
         <p>미션 내용은 샘플이에요. 정답은 기상청 · 국립해양조사원 · 한국천문연구원 · Where the ISS at 의 실제 값으로 계산해요.</p>
         <p>그림: 이 프로젝트에서 직접 그린 그림(CC0, 누구나 자유롭게 사용 가능).</p>
       </footer>
-    </main>
+    </KidPage>
   );
 }

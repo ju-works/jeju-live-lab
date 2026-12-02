@@ -54,7 +54,7 @@ export default function ClassBox({ today }: { today?: DiaryEntry }) {
   };
 
   return (
-    <section aria-labelledby="class-h" className="grid gap-2 rounded-card border border-line bg-surface p-4 print:hidden">
+    <section aria-labelledby="class-h" className="grid gap-2 rounded-[28px] bg-white/95 p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)] print:hidden">
       <h2 id="class-h" className="text-lg font-bold">🏫 우리 반에 내기</h2>
       {DEMO_ONLY ? (
         <p className="text-sm text-muted">데모 화면에서는 서버가 없어서 학급 코드를 쓸 수 없어요. 일기는 이 기기에 저장돼요.</p>
@@ -64,7 +64,7 @@ export default function ClassBox({ today }: { today?: DiaryEntry }) {
             <b>{student.name}</b> <span className="font-mono">({prettyCode(student.code)})</span> · 닉네임 <b>{student.nickname}</b>
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" disabled={!today || busy} onClick={send} className="rounded-pill bg-ink px-4 py-1.5 font-bold text-white disabled:opacity-40">
+            <button type="button" disabled={!today || busy} onClick={send} className="rounded-full bg-[#ff8a3d] px-4 py-1.5 font-bold text-white disabled:opacity-40">
               오늘 일기 선생님께 보내기
             </button>
             <button
@@ -86,13 +86,13 @@ export default function ClassBox({ today }: { today?: DiaryEntry }) {
         <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
           <label className="grid gap-1 text-sm">
             학급 코드
-            <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="ABC-DEF" autoCapitalize="characters" className="rounded-xl border border-line px-3 py-2 font-mono uppercase" />
+            <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="ABC-DEF" autoCapitalize="characters" className="rounded-2xl border border-[#f1e6d8] px-3 py-2 font-mono uppercase" />
           </label>
           <label className="grid gap-1 text-sm">
             닉네임 (별명, {NICK_MAX}글자까지)
-            <input value={nick} maxLength={NICK_MAX} onChange={(e) => setNick(e.target.value)} placeholder="예: 바람돌이" className="rounded-xl border border-line px-3 py-2" />
+            <input value={nick} maxLength={NICK_MAX} onChange={(e) => setNick(e.target.value)} placeholder="예: 바람돌이" className="rounded-2xl border border-[#f1e6d8] px-3 py-2" />
           </label>
-          <button type="button" disabled={busy} onClick={join} className="rounded-pill bg-ink px-4 py-2 font-bold text-white disabled:opacity-40">
+          <button type="button" disabled={busy} onClick={join} className="rounded-full bg-[#ff8a3d] px-4 py-2 font-bold text-white disabled:opacity-40">
             들어가기
           </button>
           <p className="text-xs text-muted sm:col-span-3">진짜 이름·전화번호·사는 곳은 적지 않아요. 선생님만 우리 반 일기를 볼 수 있어요.</p>

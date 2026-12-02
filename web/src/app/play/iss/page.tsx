@@ -8,6 +8,7 @@ import { useNow } from "@/hooks/useNow";
 import { useTle } from "@/hooks/useTle";
 import { domeXY, findPasses, fists, kstClock, kstDay, passPath, satrecOf, skyPoint, type Pass, type SkyPoint } from "@/lib/passes";
 import { compassName } from "@/lib/scene";
+import { markDone } from "@/lib/progress";
 
 const R = 130;
 
@@ -70,6 +71,9 @@ function SkyDome({ path, dot, dotLabel, onCatch, caught }: { path: SkyPoint[]; d
 }
 
 export default function IssGamePage() {
+  useEffect(() => {
+    markDone("play", "iss"); // 놀이 화면을 열면 도장(이 기기에만)
+  }, []);
   const tleState = useTle();
   const now = useNow();
   const weather = now.status === "ready" ? now.data : null;

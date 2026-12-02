@@ -11,6 +11,7 @@ import { AGES, speakable, type AgeKey } from "@/lib/eyeLevel";
 import Spark from "@/components/Spark";
 import { jejuLive } from "@/lib/jeju";
 import { LABS } from "@/lib/labs";
+import { markDone } from "@/lib/progress";
 import { sunAltitudeAt } from "@/lib/sun";
 
 export default function ChapterView({ id }: { id: string }) {
@@ -66,7 +67,14 @@ export default function ChapterView({ id }: { id: string }) {
         {!shown ? (
           <>
             <input value={guess} onChange={(e) => setGuess(e.target.value)} maxLength={60} placeholder="내 생각을 짧게 적어 봐요 (안 적어도 돼요)" aria-label="내 생각" className="rounded-lg border border-line px-3 py-2" />
-            <button type="button" onClick={() => setShown(true)} className="justify-self-start rounded-pill bg-ink px-4 py-2 text-sm text-white">
+            <button
+              type="button"
+              onClick={() => {
+                setShown(true);
+                markDone("chapter", c.id); // 교과서 사다리 길에 도장(이 기기에만)
+              }}
+              className="justify-self-start rounded-pill bg-[#ff8a3d] px-4 py-2 text-sm font-bold text-white"
+            >
               이야기 열기 →
             </button>
           </>

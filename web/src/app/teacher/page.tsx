@@ -5,6 +5,8 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import DemoBanner from "@/components/DemoBanner";
+import { KidCard, KidPage, PageHead, Pill } from "@/components/kid/KidUI";
+import TeacherToday from "@/components/TeacherToday";
 import { CHAPTERS } from "@/data/jeju";
 import { MISSIONS, type Age } from "@/data/missions";
 import { useNow } from "@/hooks/useNow";
@@ -40,48 +42,51 @@ export default function TeacherPage() {
   const kinder = age === "유치원";
 
   return (
-    <main className="mx-auto grid max-w-5xl gap-4 px-4 py-5 print:max-w-none print:p-0">
-      <header className="print:hidden">
-        <h1 className="text-2xl font-bold">👩‍🏫 선생님 화면</h1>
-        <p className="text-sm text-muted">오늘의 실제 제주 데이터가 채워진 학습지를 만들어 인쇄해요. 아이 개인정보는 받지 않아요.</p>
-        <Link href="/teacher/class" className="mt-1 inline-block rounded-pill border border-line bg-surface px-3 py-1.5 text-sm">
-          🏫 학급 코드 · 우리 반 데이터 일기 →
-        </Link>
-      </header>
+    <KidPage me={false}>
+      <PageHead emoji="👩‍🏫" title="선생님 화면" sub="오늘의 실제 제주 데이터가 채워진 학습지를 만들어 인쇄하거나 큰 화면으로 수업해요. 아이 개인정보는 받지 않아요." say="선생님, 오늘 제주로 수업 준비해 볼까요?" />
       <DemoBanner data={data} />
+      {note && (
+        <p className="rounded-[20px] bg-white/95 px-4 py-2 text-sm shadow-sm print:hidden">
+          <b>오늘 바깥 관찰 참고</b> · {note} <span className="text-muted">(판단은 선생님이 해 주세요)</span>
+        </p>
+      )}
 
-      <section className="grid gap-3 rounded-card border border-line bg-surface p-4 print:hidden" aria-label="학습지 고르기">
-        {note && (
-          <p className="rounded-xl bg-mist px-3 py-2 text-sm">
-            <b>오늘 바깥 관찰 참고</b> · {note} <span className="text-muted">(판단은 선생님이 해 주세요)</span>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] print:block">
+      <KidCard className="grid gap-4 print:hidden" aria-label="수업 준비 3단계">
+        <h2 className="font-bold">🧭 수업 준비 3단계</h2>
+        <div className="grid gap-2">
+          <p className="text-sm font-bold">
+            <span className="mr-1 rounded-full bg-[#ff8a3d] px-2 text-white">1</span> 학년 고르기
           </p>
-        )}
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="학년">
-          {AGES.map((a) => (
-            <button
-              key={a}
-              type="button"
-              aria-pressed={age === a}
-              onClick={() => {
-                setAge(a);
-                setMissionId(MISSIONS.find((m) => m.ages.includes(a))?.id ?? MISSIONS[0].id);
-              }}
-              className={`rounded-pill border px-3 py-1.5 text-sm ${age === a ? "border-ink bg-ink text-white" : "border-line bg-surface"}`}
-            >
-              {a}
-            </button>
-          ))}
+          <div className="flex flex-wrap gap-2" role="group" aria-label="학년">
+            {AGES.map((a) => (
+              <Pill
+                key={a}
+                on={age === a}
+                onClick={() => {
+                  setAge(a);
+                  setMissionId(MISSIONS.find((m) => m.ages.includes(a))?.id ?? MISSIONS[0].id);
+                }}
+              >
+                {a}
+              </Pill>
+            ))}
+          </div>
         </div>
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="학습지 종류">
+        <div className="grid gap-2">
+          <p className="text-sm font-bold">
+            <span className="mr-1 rounded-full bg-[#ff8a3d] px-2 text-white">2</span> 활동 고르기
+          </p>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="학습지 종류">
           {(
             [
               ["mission", "🎯 탐구 미션"],
               ["chapter", "📖 제주 자연 교과서"],
             ] as const
           ).map(([k, label]) => (
-            <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`rounded-pill border px-3 py-1.5 text-sm ${kind === k ? "border-ink bg-ink text-white" : "border-line bg-surface"}`}>
+            <Pill key={k} on={kind === k} onClick={() => setKind(k)} color="#5a2a10">
               {label}
-            </button>
+            </Pill>
           ))}
         </div>
         {kind === "chapter" ? (
@@ -107,22 +112,32 @@ export default function TeacherPage() {
           </select>
         </label>
         )}
+        </div>
+        <div className="grid gap-2">
+          <p className="text-sm font-bold">
+            <span className="mr-1 rounded-full bg-[#ff8a3d] px-2 text-white">3</span> 인쇄 또는 큰 화면
+          </p>
         <div className="flex flex-wrap items-center gap-3">
+          <button type="button" onClick={() => window.print()} className="rounded-full bg-[#ff8a3d] px-4 py-2 text-sm font-bold text-white">
+            🖨️ 학습지 인쇄하기
+          </button>
+          <Link
+            href={kind === "chapter" ? `/lesson/jeju/${chapter.id}` : `/lesson/mission/${mission?.id ?? MISSIONS[0].id}`}
+            className="rounded-full bg-[#2f3a8f] px-4 py-2 text-sm font-bold text-white"
+          >
+            📺 큰 화면으로 수업하기
+          </Link>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={withKey} onChange={(e) => setWithKey(e.target.checked)} />
             선생님용 정답 쪽 함께 인쇄
           </label>
-          <button type="button" onClick={() => window.print()} className="rounded-pill bg-ink px-4 py-2 text-sm text-white">
-            🖨️ 인쇄하기
-          </button>
-          <Link
-            href={kind === "chapter" ? `/lesson/jeju/${chapter.id}` : `/lesson/mission/${mission?.id ?? MISSIONS[0].id}`}
-            className="rounded-pill border border-ink px-4 py-2 text-sm font-bold"
-          >
-            📺 큰 화면으로 수업하기
-          </Link>
         </div>
-      </section>
+        </div>
+      </KidCard>
+      <div className="print:hidden">
+        <TeacherToday />
+      </div>
+      </div>
 
       {ws && (
         <article className="grid gap-4 rounded-card border border-line bg-surface p-6 print:rounded-none print:border-0 print:p-0" aria-label="학습지 미리 보기">
@@ -205,6 +220,6 @@ export default function TeacherPage() {
           <p className="text-sm text-muted">진행 순서: 이론을 먼저 알려 주지 않고, 예측 → 관찰 → 놀람 → 이름 붙이기 순서로 해요.</p>
         </article>
       )}
-    </main>
+    </KidPage>
   );
 }

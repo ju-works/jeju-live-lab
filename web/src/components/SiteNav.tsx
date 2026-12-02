@@ -21,7 +21,7 @@ export default function SiteNav() {
   const pathname = usePathname() ?? "/";
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur print:hidden">
+      <header className="sticky top-0 z-30 border-b border-[#f3e4cf] bg-[#fffaf2]/90 backdrop-blur print:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
           <Link href="/" className="flex items-baseline gap-2">
             <span className="font-mono text-xs tracking-widest text-muted">JEJU LIVE LAB</span>
@@ -36,7 +36,7 @@ export default function SiteNav() {
                     <Link
                       href={item.href}
                       aria-current={on ? "page" : undefined}
-                      className={`whitespace-nowrap rounded-pill px-3 py-1.5 text-sm ${on ? "bg-ink text-white" : "text-ink hover:bg-mist"}`}
+                      className={`whitespace-nowrap rounded-pill px-3 py-1.5 text-sm ${on ? "bg-[#ff8a3d] font-bold text-white" : "text-ink hover:bg-[#fff1e4]"}`}
                     >
                       <span aria-hidden="true">{item.emoji}</span> {item.label}
                     </Link>
@@ -48,7 +48,7 @@ export default function SiteNav() {
         </div>
       </header>
 
-      <nav aria-label="주 메뉴" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:hidden print:hidden">
+      <nav aria-label="주 메뉴" className="fixed inset-x-0 bottom-0 z-30 border-t border-[#f3e4cf] bg-[#fffaf2]/95 backdrop-blur lg:hidden print:hidden">
         <ul className="grid grid-cols-6">
           {NAV.map((item) => {
             const on = isActive(pathname, item.href);
@@ -57,7 +57,7 @@ export default function SiteNav() {
                 <Link
                   href={item.href}
                   aria-current={on ? "page" : undefined}
-                  className={`flex flex-col items-center gap-0.5 py-2 text-[11px] ${on ? "font-bold text-ink" : "text-muted"}`}
+                  className={`flex flex-col items-center gap-0.5 py-2 text-[11px] ${on ? "font-bold text-[#e0661a]" : "text-muted"}`}
                 >
                   <span aria-hidden="true" className="text-lg leading-none">{item.emoji}</span>
                   {item.short}

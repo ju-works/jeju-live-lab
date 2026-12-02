@@ -9,11 +9,15 @@ import { useNow } from "@/hooks/useNow";
 import { num } from "@/lib/format";
 import { windFriend } from "@/lib/missions";
 import { breathLevel, breathName, breathToSpin } from "@/lib/play";
+import { markDone } from "@/lib/progress";
 import { windToSpin } from "@/lib/scene";
 
 type Mic = "off" | "on" | "denied" | "unsupported";
 
 export default function PlayPage() {
+  useEffect(() => {
+    markDone("play", "windmill"); // 놀이 화면을 열면 도장(이 기기에만)
+  }, []);
   const now = useNow();
   const data = now.status === "ready" ? now.data : null;
   const wind = data?.layers.coast?.wind ?? null;
