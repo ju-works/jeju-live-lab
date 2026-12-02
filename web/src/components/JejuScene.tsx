@@ -849,7 +849,7 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
           // 줄의 머리(+x)가 바람이 불어 가는 쪽을 보게 돌리고, 바람이 셀수록 길고 진하게
           arrowTurn.setFromAxisAngle(arrowPos.set(0, 1, 0), Math.atan2(-arrow.z, arrow.x));
           const w = Math.min(state.wind ?? 0, 15);
-          arrowScale.set(0.2 + w * 0.03, 1, 0.012 + w * 0.0008);
+          arrowScale.set(0.12 + w * 0.025, 1, 0.005 + w * 0.0004);
           windUniforms.time.value = t;
           windUniforms.strength.value = 0.75 + Math.min(w, 10) * 0.025;
           arrowSpots.forEach((spot, i) => {

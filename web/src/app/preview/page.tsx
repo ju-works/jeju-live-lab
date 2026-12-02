@@ -43,8 +43,8 @@ import type { LayerId } from "@/lib/timeline";
 
 // ── 색 (한 가지 주제색: 감귤 피치) ─────────────────────
 const C = {
-  bg: "#ffeedd",
-  panel: "#fffaf5",
+  bg: "#f7f2ea", // 아이보리~베이지 사이 연한 바탕
+  panel: "#ffffff",
   orange: "#ff8a3d",
   orangeDeep: "#e8621a",
   peach: "#ffe2cc",
@@ -56,7 +56,7 @@ const C = {
 
 // 은은한 바람 · 별 무늬 배경(직접 그린 SVG)
 const PATTERN = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><g fill='none' stroke='#ffd7b8' stroke-width='3' stroke-linecap='round'><path d='M14 30 q10 -10 20 0 t20 0'/><path d='M74 92 q8 -8 16 0 t16 0'/></g><g fill='#ffd7b8'><path d='M92 22 l3 6 6 1 -4.5 4 1 6 -5.5 -3 -5.5 3 1 -6 -4.5 -4 6 -1z'/><circle cx='30' cy='86' r='3'/></g></svg>`,
+  `<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><g fill='none' stroke='#ece2d4' stroke-width='3' stroke-linecap='round'><path d='M14 30 q10 -10 20 0 t20 0'/><path d='M74 92 q8 -8 16 0 t16 0'/></g><g fill='#ece2d4'><path d='M92 22 l3 6 6 1 -4.5 4 1 6 -5.5 -3 -5.5 3 1 -6 -4.5 -4 6 -1z'/><circle cx='30' cy='86' r='3'/></g></svg>`,
 )}")`;
 
 type TopicId = "wind" | "sun" | "sea" | "mountain" | "space";
@@ -211,7 +211,7 @@ export default function PreviewHome() {
 
       <main className="mx-auto grid max-w-[1240px] gap-4 px-4 py-4 lg:grid-cols-[250px_minmax(0,1fr)]">
         {/* ── 왼쪽: 나의 자리 ── */}
-        <aside className="grid content-start gap-4 rounded-[28px] p-4" style={{ background: "#fff5ec" }}>
+        <aside className="grid content-start gap-4 rounded-[28px] p-4" style={{ background: "#fffdf9" }}>
           <div className="grid justify-items-center gap-1.5 text-center">
             <div className="grid h-28 w-28 place-items-center rounded-full" style={{ background: C.peach }}>
               <Mascot size={110} mood="hi" />
@@ -286,39 +286,34 @@ export default function PreviewHome() {
             />
             <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_220px]">
               <div className="grid gap-3">
-                <div className="flex flex-wrap gap-2" role="group" aria-label="무엇을 볼까요">
-                  {TOPICS.map((x) => {
-                    const on = topic === x.id;
-                    return (
-                      <button
-                        key={x.id}
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => setTopic(x.id)}
-                        className={`flex items-center gap-1.5 rounded-full border-2 px-3.5 py-1.5 text-sm font-extrabold transition ${on ? "text-white" : "bg-white"}`}
-                        style={{ borderColor: x.color, background: on ? x.color : undefined, color: on ? "#fff" : x.color }}
-                      >
-                        <x.icon size={16} strokeWidth={2.6} /> {x.label}
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="relative h-[420px] overflow-hidden rounded-[24px] md:h-[480px]">
+                <div className="relative h-[420px] overflow-hidden rounded-[20px] md:h-[500px]">
                   <JejuSceneView data={data} viewpoint={t.view} quality="high" layer={t.layer} onUnsupported={onUnsupported} className="h-full" />
-                  <div className="pointer-events-none absolute left-3 top-3 rounded-[22px] bg-white/92 px-4 py-3 shadow-lg backdrop-blur" style={{ borderLeft: `6px solid ${t.color}` }}>
-                    <p className="text-xs font-extrabold" style={{ color: t.color }}>
-                      {b.title}
-                    </p>
-                    <p className="text-3xl font-black leading-tight">{b.big}</p>
-                    <p className="text-sm" style={{ color: C.muted }}>
-                      {b.small}
-                    </p>
+                  {/* 주제 고르기: 지도 안쪽 위, 차분한 반투명 단추 묶음 */}
+                  <div className="absolute left-1/2 top-3 flex -translate-x-1/2 gap-0.5 rounded-full bg-black/35 p-1 backdrop-blur-md" role="group" aria-label="무엇을 볼까요">
+                    {TOPICS.map((x) => {
+                      const on = topic === x.id;
+                      return (
+                        <button
+                          key={x.id}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => setTopic(x.id)}
+                          className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition sm:px-3 sm:text-[13px] ${on ? "bg-white text-[#3b2b24] shadow" : "text-white/85 hover:text-white"}`}
+                        >
+                          <x.icon size={14} strokeWidth={2.2} /> {x.label}
+                        </button>
+                      );
+                    })}
                   </div>
-                  <div className="pointer-events-none absolute bottom-2 right-3 flex items-end gap-1">
-                    <p className="mb-8 max-w-[220px] rounded-[18px] rounded-br-sm bg-white px-3 py-2 text-sm font-bold shadow-lg">{b.say}</p>
-                    <Mascot size={88} mood={topic === "space" ? "wow" : "hi"} spin={false} />
+                  {/* 지금 값: 작은 반투명 칩 */}
+                  <div className="pointer-events-none absolute left-3 top-14 flex items-center gap-2 rounded-xl bg-black/40 px-3 py-1.5 text-white backdrop-blur-md">
+                    <span className="h-2 w-2 rounded-full" style={{ background: t.color, boxShadow: `0 0 0 3px ${t.color}55` }} />
+                    <span className="text-[11px] text-white/75">{b.title}</span>
+                    <b className="text-sm">{b.big}</b>
+                    <span className="hidden text-[11px] text-white/75 sm:inline">· {b.small}</span>
                   </div>
-                  <Link href="/" className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold shadow">
+                  <p className="pointer-events-none absolute bottom-3 right-3 max-w-[60%] rounded-xl bg-black/40 px-3 py-1.5 text-xs text-white backdrop-blur-md">🍊 {b.say}</p>
+                  <Link href="/" className="absolute bottom-3 left-3 rounded-full bg-black/40 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md hover:bg-black/55">
                     데이터 겹 · 시간 이동 →
                   </Link>
                 </div>
@@ -326,7 +321,7 @@ export default function PreviewHome() {
               <div className="grid content-start gap-2">
                 <h3 className="text-sm font-extrabold">지금 제주는</h3>
                 {nowCards.map((c) => (
-                  <div key={c.label} className="flex items-center gap-3 rounded-2xl bg-white p-2.5">
+                  <div key={c.label} className="flex items-center gap-3 rounded-2xl p-2.5" style={{ background: "#faf6f0" }}>
                     <IconDot icon={c.icon} color={c.color} />
                     <div className="grid">
                       <span className="text-xs" style={{ color: C.muted }}>
@@ -456,7 +451,7 @@ export default function PreviewHome() {
         </div>
       </main>
 
-      <footer className="mt-2 border-t py-4" style={{ borderColor: "#f3d6c0", background: "#fff3e8" }}>
+      <footer className="mt-2 border-t py-4" style={{ borderColor: "#e9e1d5", background: "#f1ebe2" }}>
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-4 gap-y-1 px-4 text-xs" style={{ color: C.muted }}>
           <b style={{ color: C.orange }}>JEJU LIVE LAB</b>
           <span>오늘의 제주가 오늘의 교과서가 된다</span>
