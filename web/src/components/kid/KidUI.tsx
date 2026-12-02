@@ -2,7 +2,7 @@
 
 // 어린이 화면 공통 틀 — 새 메인 시안(/preview)과 같은 모양: 아이보리 바탕, 둥근 흰 카드, 감귤 단추, 바람귤.
 // KidPage: 넓은 화면은 왼쪽 "나" 칸 + 가운데 내용, 휴대폰은 위에 얇은 "나" 띠.
-import { Check, type LucideIcon } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, House, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import Mascot from "@/components/Mascot";
 import MeSidebar from "./MeSidebar";
@@ -86,7 +86,7 @@ export function Pill({ on, onClick, children, color = KID.tangerine, role, ...re
       aria-pressed={role ? undefined : on}
       aria-checked={role === "radio" ? on : undefined}
       onClick={onClick}
-      className={`rounded-full px-4 py-1.5 text-sm font-bold shadow-sm transition ${on ? "text-white" : "bg-white text-ink hover:-translate-y-0.5"}`}
+      className={`min-h-11 rounded-full px-4 py-1.5 text-sm font-bold shadow-sm transition ${on ? "text-white" : "bg-white text-ink hover:-translate-y-0.5"}`}
       style={on ? { background: color } : undefined}
       {...rest}
     >
@@ -117,4 +117,48 @@ export function Stamp({ done, small = false }: { done: boolean; small?: boolean 
 /** 글자 사이에 넣는 작은 선 아이콘(제목 · 단추 앞) */
 export function InlineIcon({ icon: Icon, size = 18, color = KID.tangerine }: { icon: LucideIcon; size?: number; color?: string }) {
   return <Icon size={size} aria-hidden="true" className="mr-1 inline-block shrink-0 -translate-y-px align-middle" style={{ color }} />;
+}
+
+/**
+ * "지금 여기" 막대: 언제든 돌아갈 수 있게 뒤로 · 처음 단추를 늘 보여 주고, 지금 있는 곳을 적어요.
+ * (어린이 앱 벤치마킹: 길을 잃지 않게 현 위치를 위에 표시하고, 뒤로가기 · 홈을 항상 노출)
+ */
+export function WhereBar({ trail, back }: { trail: { label: string; href?: string; icon?: LucideIcon }[]; back?: string }) {
+  const parent = back ?? [...trail].reverse().find((t) => t.href)?.href ?? "/";
+  return (
+    <nav aria-label="지금 여기" className="flex min-w-0 flex-wrap items-center gap-2 text-sm print:hidden">
+      <Link href={parent} className="flex min-h-11 items-center gap-1 rounded-full bg-white px-3.5 font-bold shadow-sm hover:bg-[#fff3e6]">
+        <ChevronLeft size={18} className="text-[#ff8a3d]" aria-hidden="true" /> 뒤로
+      </Link>
+      <Link href="/" aria-label="처음 화면(오늘의 제주)" className="grid h-11 w-11 place-items-center rounded-full bg-white shadow-sm hover:bg-[#fff3e6]">
+        <House size={18} className="text-[#ff8a3d]" aria-hidden="true" />
+      </Link>
+      <span className="flex min-w-0 flex-wrap items-center gap-1 rounded-full bg-[#fff3e6] px-3 py-1.5 text-muted">
+        <span className="text-xs font-bold text-[#e8621a]">지금 여기</span>
+        {trail.map((t, i) => (
+          <span key={t.label} className="flex min-w-0 items-center gap-1">
+            {i > 0 && <ChevronRight size={14} aria-hidden="true" />}
+            {t.icon && <t.icon size={14} aria-hidden="true" />}
+            {t.href ? (
+              <Link href={t.href} className="truncate underline-offset-2 hover:underline">
+                {t.label}
+              </Link>
+            ) : (
+              <b className="truncate text-ink">{t.label}</b>
+            )}
+          </span>
+        ))}
+      </span>
+    </nav>
+  );
+}
+
+/** 바람귤 한마디(중간 응원). 기다리게 하지 않도록 움직임 없이 한 줄만. */
+export function Cheer({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="flex items-center gap-2 text-sm font-bold text-[#5a2e14]" role="status">
+      <Mascot size={36} mood="wow" spin={false} className="shrink-0" />
+      <span className="rounded-2xl rounded-bl-sm bg-[#fff3e6] px-3 py-1.5">{children}</span>
+    </p>
+  );
 }

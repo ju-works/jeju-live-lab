@@ -3,8 +3,7 @@
 // 선생님: 학급 코드 만들기 · 큰 화면에 코드 띄우기 · 우리 반 데이터 일기 모아 보기.
 // 열쇠(teacher_key)는 코드를 만든 이 브라우저에만 저장됩니다. 아이 기록은 닉네임과 일기 칸뿐이에요.
 import { MonitorPlay, School } from "lucide-react";
-import { InlineIcon } from "@/components/kid/KidUI";
-import Link from "next/link";
+import { InlineIcon, WhereBar } from "@/components/kid/KidUI";
 import { useCallback, useEffect, useState } from "react";
 import { createClass, deleteClassEntry, DEMO_ONLY, fetchClassDiary, type ClassDiary } from "@/lib/api";
 import { classTable, loadTeacherClasses, prettyCode, saveTeacherClasses, skyTally, type TeacherClass } from "@/lib/classroom";
@@ -98,14 +97,12 @@ export default function TeacherClassPage() {
 
   return (
     <main className="mx-auto grid max-w-6xl gap-4 px-4 py-5">
+      <WhereBar trail={[{ label: "선생님", href: "/teacher" }, { label: "학급 코드" }]} />
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="text-2xl font-bold"><InlineIcon icon={School} size={24} />학급 코드 · 우리 반 데이터 일기</h1>
           <p className="text-sm text-muted">아이들은 로그인 없이 별명과 학급 코드로 일기를 내요. 진짜 이름·위치는 받지 않아요.</p>
         </div>
-        <Link href="/teacher" className="text-sm underline">
-          ← 학습지 만들기
-        </Link>
       </header>
 
       {DEMO_ONLY && <p className="rounded-card border border-energy/40 bg-energy/10 px-3 py-2 text-sm">데모 화면에서는 서버가 없어서 학급 코드를 쓸 수 없어요.</p>}

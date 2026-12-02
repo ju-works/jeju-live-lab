@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Hand, Lightbulb, MonitorPlay, Rocket, 
 import Link from "next/link";
 import { useState } from "react";
 import DemoBanner from "@/components/DemoBanner";
-import { KidCard } from "@/components/kid/KidUI";
+import { Cheer, KidCard, WhereBar } from "@/components/kid/KidUI";
 import { LAB_COLOR } from "@/components/MissionCard";
 import Spark from "@/components/Spark";
 import { CHAPTERS, LAYERS } from "@/data/jeju";
@@ -25,6 +25,15 @@ const STEPS: { label: string; short?: string; icon: LucideIcon }[] = [
   { label: "제주 이야기", short: "제주", icon: Tag },
   { label: "해 보기", icon: Hand },
   { label: "미래 연결", short: "미래", icon: Rocket },
+];
+
+// 단계마다 바람귤 한마디(중간 응원). 중간 결과를 보여 줘서 끝까지 가게 도와요.
+const CHEERS = [
+  "정답보다 내 생각이 먼저야. 틀려도 괜찮아!",
+  "이야기를 읽었어! 도감에 도장을 찍었어.",
+  "벌써 절반을 넘었어. 진짜 제주 이야기야.",
+  "이제 직접 해 볼 차례! 거의 다 왔어.",
+  "한 장 끝! 오늘 배운 것이 제주의 미래와 이어져.",
 ];
 
 export default function ChapterView({ id }: { id: string }) {
@@ -62,15 +71,8 @@ export default function ChapterView({ id }: { id: string }) {
     <main className="min-h-screen bg-[#f7f2ea] px-4 py-5">
       <div className="mx-auto grid min-w-0 max-w-3xl gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <nav aria-label="위치" className="flex items-center gap-1.5 text-sm text-muted">
-            <Link href="/jeju" className="font-bold text-ink underline-offset-2 hover:underline">
-              제주 자연 도감
-            </Link>
-            <span>/</span>
-            <LayerIcon size={14} aria-hidden="true" /> {layer.title}
-            <span>/</span> 제{c.no}장
-          </nav>
-          <Link href={`/lesson/jeju/${c.id}`} className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-bold shadow-sm">
+          <WhereBar trail={[{ label: "제주 자연 도감", href: "/jeju" }, { label: layer.title, icon: LayerIcon }, { label: `제${c.no}장` }]} />
+          <Link href={`/lesson/jeju/${c.id}`} className="flex min-h-11 items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-bold shadow-sm">
             <MonitorPlay size={16} className="text-[#ff8a3d]" aria-hidden="true" /> 큰 화면으로 수업하기
           </Link>
         </div>
@@ -99,7 +101,7 @@ export default function ChapterView({ id }: { id: string }) {
               role="tab"
               aria-selected={step === i}
               onClick={() => go(i)}
-              className={`flex items-center justify-center gap-1 rounded-full px-1 py-2 text-xs font-bold sm:text-sm ${step === i ? "bg-[#ff8a3d] text-white" : i < step ? "text-[#e8621a]" : "text-muted"}`}
+              className={`flex min-h-11 items-center justify-center gap-1 rounded-full px-1 py-2 text-xs font-bold sm:text-sm ${step === i ? "bg-[#ff8a3d] text-white" : i < step ? "text-[#e8621a]" : "text-muted"}`}
             >
               <s.icon size={15} aria-hidden="true" className="hidden shrink-0 sm:block" />
               <span className="truncate sm:hidden">{s.short ?? s.label}</span>
@@ -182,6 +184,9 @@ export default function ChapterView({ id }: { id: string }) {
                   <li key={s}>{s}</li>
                 ))}
               </ol>
+              <p className="rounded-2xl bg-[#fff3e6] p-3 text-sm">
+                <b className="text-[#e8621a]">가족과 함께 · </b>집에 가서 오늘 알게 된 것을 가족에게 한 가지 말해 봐요.
+              </p>
             </>
           )}
 
@@ -206,16 +211,18 @@ export default function ChapterView({ id }: { id: string }) {
           )}
         </KidCard>
 
+        <Cheer>{CHEERS[step]}</Cheer>
+
         {/* 이전 / 다음 단추 */}
         <div className="flex items-center justify-between gap-2">
-          <button type="button" onClick={() => go(step - 1)} disabled={step === 0} className="flex items-center gap-1 rounded-full bg-white px-4 py-2 text-sm font-bold shadow-sm disabled:opacity-40">
+          <button type="button" onClick={() => go(step - 1)} disabled={step === 0} className="flex min-h-11 items-center gap-1 rounded-full bg-white px-4 py-2 text-sm font-bold shadow-sm disabled:opacity-40">
             <ArrowLeft size={16} aria-hidden="true" /> 이전
           </button>
           <span className="text-sm text-muted">
             {step + 1} / {STEPS.length}
           </span>
           {step < STEPS.length - 1 ? (
-            <button type="button" onClick={() => go(step + 1)} className="flex items-center gap-1 rounded-full bg-[#ff8a3d] px-4 py-2 text-sm font-bold text-white">
+            <button type="button" onClick={() => go(step + 1)} className="flex min-h-11 items-center gap-1 rounded-full bg-[#ff8a3d] px-5 py-2 text-sm font-bold text-white">
               {step === 0 ? "이야기 열기" : "다음"} <ArrowRight size={16} aria-hidden="true" />
             </button>
           ) : next ? (

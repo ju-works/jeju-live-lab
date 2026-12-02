@@ -4,7 +4,7 @@
 // 하늘 지도(가운데가 머리 위, 가장자리가 지평선)에 지금 위치와 지나가는 길을 그립니다.
 // "연습"은 다음 통과를 빨리 감아 보여 주는 놀이이고, 화면에 연습이라고 적습니다.
 import { Satellite } from "lucide-react";
-import { InlineIcon } from "@/components/kid/KidUI";
+import { InlineIcon, WhereBar } from "@/components/kid/KidUI";
 import { useEffect, useMemo, useState } from "react";
 import { useNow } from "@/hooks/useNow";
 import { useTle } from "@/hooks/useTle";
@@ -127,6 +127,7 @@ export default function IssGamePage() {
 
   return (
     <main className="mx-auto grid max-w-5xl gap-4 px-4 py-5">
+      <WhereBar trail={[{ label: "바람귤 놀이터", href: "/play" }, { label: "우주 집 잡기", icon: Satellite }]} />
       <header>
         <h1 className="text-2xl font-extrabold"><InlineIcon icon={Satellite} size={26} />우주 집 잡기</h1>
         <p className="text-sm text-muted">유치원 ~ 5학년 · 5분 · 사람이 사는 우주 집(국제우주정거장)이 제주 하늘을 지나가는 시각을 알아봐요.</p>

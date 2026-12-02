@@ -4,7 +4,8 @@
 import { MonitorPlay, Target } from "lucide-react";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
-import { InlineIcon, KidCard, KidPage, PageHead, Stamp } from "@/components/kid/KidUI";
+import { InlineIcon, KidCard, KidPage, PageHead, Stamp, WhereBar } from "@/components/kid/KidUI";
+import { LAB_ICON } from "@/lib/icons";
 import MissionCard from "@/components/MissionCard";
 import { MISSIONS } from "@/data/missions";
 import { useNow } from "@/hooks/useNow";
@@ -26,12 +27,7 @@ export default function MissionView({ id }: { id: string }) {
 
   return (
     <KidPage>
-      <nav aria-label="위치" className="text-sm text-muted print:hidden">
-        <Link href="/missions" className="underline-offset-2 hover:underline">
-          오늘의 도전
-        </Link>{" "}
-        / {lab.emoji} {lab.title}
-      </nav>
+      <WhereBar trail={[{ label: "오늘의 도전", href: "/missions" }, { label: lab.title, icon: LAB_ICON[m.lab] }, { label: m.title }]} />
       <PageHead icon={Target} title={m.title} say="먼저 내 생각을 골라 봐. 그다음에 오늘 제주가 정답을 알려 줄게!" mood="think" right={<Stamp done={!!p.mission[m.id]} />} />
       <ol className="flex flex-wrap items-center gap-1.5 text-sm" aria-label="탐구 순서">
         {STEPS.map((s, i) => (
@@ -55,7 +51,7 @@ export default function MissionView({ id }: { id: string }) {
           {same.length > 0 && (
             <KidCard className="grid gap-2">
               <h2 className="text-sm font-bold">
-                {lab.emoji} {lab.title}의 다른 미션
+                {lab.title}의 다른 도전
               </h2>
               <ul className="grid gap-1.5">
                 {same.slice(0, 5).map((x) => (

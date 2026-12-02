@@ -5,7 +5,7 @@ import { Eye, Lightbulb, Sparkles, Tag, Telescope } from "lucide-react";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
 import EyeLevelPanel from "@/components/EyeLevelPanel";
-import { InlineIcon, KidCard, KidPage, Stamp } from "@/components/kid/KidUI";
+import { InlineIcon, KidCard, KidPage, Stamp, WhereBar } from "@/components/kid/KidUI";
 import type { Lab } from "@/data/missions";
 import { useNow } from "@/hooks/useNow";
 import { useProgress } from "@/hooks/useProgress";
@@ -31,17 +31,14 @@ export default function LabView({ lab }: { lab: Lab }) {
 
   return (
     <KidPage>
+      <WhereBar trail={[{ label: "미래 연구소", href: "/labs" }, { label: info.title, icon: LAB_ICON[lab] }]} />
       <nav aria-label="다른 연구소" className="flex flex-wrap gap-1.5 text-sm">
-        <Link href="/labs" className="self-center text-muted underline-offset-2 hover:underline">
-          미래 연구소
-        </Link>
-        <span className="self-center text-muted">/</span>
         {LAB_ORDER.map((id) => (
           <Link
             key={id}
             href={`/labs/${id}`}
             aria-current={id === lab ? "page" : undefined}
-            className={`rounded-full px-3 py-1 font-bold shadow-sm ${id === lab ? "text-white" : "bg-white"}`}
+            className={`flex min-h-11 items-center rounded-full px-3.5 font-bold shadow-sm ${id === lab ? "text-white" : "bg-white"}`}
             style={id === lab ? { background: LABS[id].color } : undefined}
           >
             <InlineIcon icon={LAB_ICON[id]} size={15} color="currentColor" />

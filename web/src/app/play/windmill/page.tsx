@@ -3,7 +3,7 @@
 // 놀이: 후~ 불어서 풍차 돌리기 (/play/windmill). 내 입김 풍차와 오늘 제주 바람 풍차를 나란히 놓고 비교합니다.
 // 마이크 소리는 이 브라우저 안에서 크기만 재고, 녹음·저장·전송하지 않습니다.
 import { Mic, Wind } from "lucide-react";
-import { InlineIcon } from "@/components/kid/KidUI";
+import { InlineIcon, WhereBar } from "@/components/kid/KidUI";
 import { useEffect, useRef, useState } from "react";
 import DemoBanner from "@/components/DemoBanner";
 import Windmill from "@/components/Windmill";
@@ -78,6 +78,7 @@ export default function PlayPage() {
 
   return (
     <main className="mx-auto grid max-w-4xl gap-4 px-4 py-5">
+      <WhereBar trail={[{ label: "바람귤 놀이터", href: "/play" }, { label: "풍차 돌리기", icon: Wind }]} />
       <header>
         <h1 className="text-2xl font-extrabold"><InlineIcon icon={Wind} size={26} />후~ 불어서 풍차 돌리기</h1>
         <p className="text-sm text-muted">유치원 ~ 2학년 · 5분 · 선생님이 큰 화면에 띄우고 함께 해요.</p>
