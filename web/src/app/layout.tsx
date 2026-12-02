@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ko">
-      <body className="pb-16 md:pb-0 print:pb-0">
+      <body className="pb-16 lg:pb-0 print:pb-0">
         <SiteNav />
         {children}
       </body>

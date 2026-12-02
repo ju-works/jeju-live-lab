@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 
 export const NAV = [
   { href: "/", label: "오늘의 제주", short: "제주", emoji: "🏝️" },
+  { href: "/jeju", label: "제주 교과서", short: "교과서", emoji: "📖" },
   { href: "/labs", label: "연구소", short: "연구소", emoji: "🔬" },
   { href: "/missions", label: "탐구 미션", short: "미션", emoji: "🎯" },
   { href: "/play", label: "놀이", short: "놀이", emoji: "🎈" },
@@ -26,7 +27,7 @@ export default function SiteNav() {
             <span className="font-mono text-xs tracking-widest text-muted">JEJU LIVE LAB</span>
             <span className="font-bold">제주 라이브랩</span>
           </Link>
-          <nav aria-label="주 메뉴" className="hidden md:block">
+          <nav aria-label="주 메뉴" className="hidden lg:block">
             <ul className="flex gap-1">
               {NAV.map((item) => {
                 const on = isActive(pathname, item.href);
@@ -35,7 +36,7 @@ export default function SiteNav() {
                     <Link
                       href={item.href}
                       aria-current={on ? "page" : undefined}
-                      className={`rounded-pill px-3 py-1.5 text-sm ${on ? "bg-ink text-white" : "text-ink hover:bg-mist"}`}
+                      className={`whitespace-nowrap rounded-pill px-3 py-1.5 text-sm ${on ? "bg-ink text-white" : "text-ink hover:bg-mist"}`}
                     >
                       <span aria-hidden="true">{item.emoji}</span> {item.label}
                     </Link>
@@ -47,8 +48,8 @@ export default function SiteNav() {
         </div>
       </header>
 
-      <nav aria-label="주 메뉴" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur md:hidden print:hidden">
-        <ul className="grid grid-cols-5">
+      <nav aria-label="주 메뉴" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:hidden print:hidden">
+        <ul className="grid grid-cols-6">
           {NAV.map((item) => {
             const on = isActive(pathname, item.href);
             return (

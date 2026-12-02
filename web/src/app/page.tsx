@@ -4,11 +4,13 @@
 // 데이터는 hooks/useNow → lib/api.ts → 서버 /now 로만 받습니다.
 import { useCallback, useState, useSyncExternalStore } from "react";
 import JejuSceneView, { type Quality } from "@/components/JejuSceneView";
+import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
 import EyeLevelPanel from "@/components/EyeLevelPanel";
 import LadderPanel from "@/components/LadderPanel";
 import { useNow } from "@/hooks/useNow";
 import { num, tideTrendLabel } from "@/lib/format";
+import { chapterOfDay } from "@/lib/jeju";
 import { VIEWPOINTS, type ViewpointId } from "@/lib/scene";
 import { sunAltitudeAt } from "@/lib/sun";
 
@@ -45,6 +47,20 @@ export default function Home() {
         {data && <p className="text-sm text-muted">서버가 데이터를 모은 시각 {data.updated_at.slice(11, 16)}</p>}
       </header>
       <DemoBanner data={data} />
+      {data && (() => {
+        const today = chapterOfDay(new Date(data.updated_at));
+        return (
+          <Link href={`/jeju/${today.id}`} className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface px-4 py-3 hover:shadow-md">
+            <span className="text-3xl" aria-hidden="true">{today.emoji}</span>
+            <span className="grid min-w-0 flex-1">
+              <span className="text-xs text-muted">📖 제주 자연 교과서 · 오늘의 한 장</span>
+              <b>제{today.no}장 {today.title}</b>
+              <span className="text-sm text-muted">🤔 {today.question}</span>
+            </span>
+            <span className="text-sm font-bold">읽기 →</span>
+          </Link>
+        );
+      })()}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <section className="grid gap-2">

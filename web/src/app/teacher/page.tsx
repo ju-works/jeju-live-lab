@@ -4,10 +4,11 @@
 // 학습지 순서: 관찰(오늘 값 자동) → 예측 → 확인 → 내 생각 → 미래 연결 질문.
 import { useMemo, useState } from "react";
 import DemoBanner from "@/components/DemoBanner";
+import { CHAPTERS } from "@/data/jeju";
 import { MISSIONS, type Age } from "@/data/missions";
 import { useNow } from "@/hooks/useNow";
 import { sunAltitudeAt } from "@/lib/sun";
-import { buildWorksheet, outdoorNote } from "@/lib/worksheet";
+import { buildChapterWorksheet, buildWorksheet, outdoorNote } from "@/lib/worksheet";
 
 const AGES: Age[] = ["유치원", "1~2학년", "3~4학년", "5학년"];
 
@@ -28,8 +29,12 @@ export default function TeacherPage() {
   const choices = useMemo(() => MISSIONS.filter((m) => m.ages.includes(age)), [age]);
   const [missionId, setMissionId] = useState<string>(choices[0]?.id ?? MISSIONS[0].id);
   const [withKey, setWithKey] = useState(true);
+  const [kind, setKind] = useState<"mission" | "chapter">("mission");
+  const [chapterId, setChapterId] = useState(CHAPTERS[0].id);
   const mission = choices.find((m) => m.id === missionId) ?? choices[0];
-  const ws = mission ? buildWorksheet(mission, age, data, data ? sunAltitudeAt(data.updated_at) : null) : null;
+  const sun = data ? sunAltitudeAt(data.updated_at) : null;
+  const chapter = CHAPTERS.find((c) => c.id === chapterId) ?? CHAPTERS[0];
+  const ws = kind === "chapter" ? buildChapterWorksheet(chapter, age, data, sun) : mission ? buildWorksheet(mission, age, data, sun) : null;
   const note = outdoorNote(data);
   const kinder = age === "유치원";
 
@@ -63,6 +68,30 @@ export default function TeacherPage() {
             </button>
           ))}
         </div>
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="학습지 종류">
+          {(
+            [
+              ["mission", "🎯 탐구 미션"],
+              ["chapter", "📖 제주 자연 교과서"],
+            ] as const
+          ).map(([k, label]) => (
+            <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`rounded-pill border px-3 py-1.5 text-sm ${kind === k ? "border-ink bg-ink text-white" : "border-line bg-surface"}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+        {kind === "chapter" ? (
+          <label className="grid min-w-0 gap-1 text-sm">
+            제주 자연 교과서
+            <select value={chapter.id} onChange={(e) => setChapterId(e.target.value)} className="w-full min-w-0 rounded-lg border border-line bg-surface px-2.5 py-2">
+              {CHAPTERS.map((c) => (
+                <option key={c.id} value={c.id}>
+                  제{c.no}장 {c.title} · {c.activity.minutes}분
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
         <label className="grid min-w-0 gap-1 text-sm">
           미션
           <select value={mission?.id} onChange={(e) => setMissionId(e.target.value)} className="w-full min-w-0 rounded-lg border border-line bg-surface px-2.5 py-2">
@@ -73,6 +102,7 @@ export default function TeacherPage() {
             ))}
           </select>
         </label>
+        )}
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={withKey} onChange={(e) => setWithKey(e.target.checked)} />

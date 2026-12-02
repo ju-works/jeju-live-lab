@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { MISSIONS } from "@/data/missions";
 import type { JejuNow } from "@/lib/now";
-import { buildWorksheet, observationRows, outdoorNote } from "@/lib/worksheet";
+import { CHAPTERS } from "@/data/jeju";
+import { buildChapterWorksheet, buildWorksheet, observationRows, outdoorNote } from "@/lib/worksheet";
 import demo from "../../public/demo/now.json";
 
 const DATA = demo as unknown as JejuNow;
@@ -30,5 +31,16 @@ describe("학습지", () => {
     const windy = { ...DATA, layers: { ...DATA.layers, coast: { ...DATA.layers.coast!, wind: 15 } } };
     expect(outdoorNote(windy)).toContain("강풍");
     expect(outdoorNote(null)).toBeNull();
+  });
+});
+
+describe("제주 교과서 학습지", () => {
+  it("12장 모두 학습지가 되고, 이야기와 제주 사실이 들어가요", () => {
+    for (const c of CHAPTERS) {
+      const ws = buildChapterWorksheet(c, "3~4학년", DATA, 30);
+      expect(ws.question).toBe(c.question);
+      expect(ws.reading[0]).toBe(c.story.g34);
+      expect(ws.reading.length).toBe(1 + c.jejuFacts.length);
+    }
   });
 });

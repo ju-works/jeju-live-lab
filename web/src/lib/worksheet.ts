@@ -1,5 +1,7 @@
 // 학습지 만들기(AI 없음): 미션 템플릿 + 오늘의 실제 값. 순수 함수라 화면 없이 테스트합니다.
+import type { Chapter } from "@/data/jeju";
 import type { Age, Mission } from "@/data/missions";
+import { jejuLive } from "@/lib/jeju";
 import type { AgeKey } from "@/lib/eyeLevel";
 import { stories } from "@/lib/eyeLevel";
 import { num, tideTrendLabel } from "@/lib/format";
@@ -73,4 +75,22 @@ export function outdoorNote(data: JejuNow | null): string | null {
   if (c.pty != null && c.pty > 0) return `지금 제주시에 ${c.pty_label ?? "비·눈"} — 창가 관찰을 추천해요.`;
   if (c.wind != null && c.wind >= 14) return `지금 제주시 바람 초속 ${c.wind}m — 강풍이에요. 안에서 관찰을 추천해요.`;
   return "지금 제주시는 비·눈 없음, 강풍 아님 (기상청 값 기준).";
+}
+
+/** 제주 자연 교과서 한 장으로 만드는 학습지(같은 틀: 관찰 → 예측 → 확인 → 내 생각 → 미래 연결). */
+export function buildChapterWorksheet(chapter: Chapter, age: Age, data: JejuNow | null, sunAltitude: number | null): Worksheet {
+  const live = jejuLive(chapter.live, data, sunAltitude);
+  return {
+    title: `제${chapter.no}장 ${chapter.title}`,
+    age,
+    question: chapter.question,
+    howToCheck: `해 보기 · ${chapter.activity.title}: ${chapter.activity.steps.join(" → ")}`,
+    reading: [chapter.story[AGE_KEY[age]], ...chapter.jejuFacts],
+    observation: observationRows(data),
+    answerKey: live ? `${live.label}: ${live.value}` : null,
+    theory: chapter.science,
+    futureQuestion: FUTURE_Q[chapter.lab],
+    dataTime: data?.updated_at ? data.updated_at.slice(0, 16).replace("T", " ") : "",
+    demo: Boolean(data?.demo),
+  };
 }
