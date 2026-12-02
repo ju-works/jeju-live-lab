@@ -57,7 +57,7 @@ Claude 는 여기 적힌 결정을 다시 뒤집지 않습니다.
 ## 4. 지금 상태 (2026-12-02)
 - 서버 `api/`(FastAPI: `/now` · `/space/tle` · `/class` 학급 코드(SQLite `api/data/`) · `/ai/polish` Gemini 말투 다듬기) + 웹 `web/`(Next.js 16: 3D 제주(데이터 겹 · 시간 이동), 미션 20, 놀이, 교과서 12장, 데이터 일기 `/diary`, 선생님 학습지 · 학급 코드 `/teacher/class`, 큰 화면 수업 모드, 데모 모드)
 - 테스트: 서버 32개, 웹 94개 통과
-- **작업 PC 바뀜(2026-12-02):** 처음 교육용 PC 는 초기화됨. 지금 PC 의 저장소는 `C:\Users\user\jeju-live-lab`. `api/.env` 는 새로 만들어야 함(`docs/setup.md`)
+- **작업 PC 바뀜(2026-12-02):** 처음 교육용 PC 는 초기화됨. 지금 PC 의 저장소는 `C:\work\jeju\jeju-live-lab`. `api/.env` 가 없으면 새로 만듦(`docs/setup.md`)
 - **클라우드 세션은 GitHub 에 못 씀**(학교 계정이 GitHub 연결 · Remote Control 막음) → 클라우드 작업은 patch 로 받아 PC 에서 `git am` 후 push
 - 실행: 저장소의 `.claude/launch.json` — `livelab-api`(8100) · `livelab-web`(3100)
   - 직접: `cd api` → `.venv/Scripts/python -m pytest` / `.venv/Scripts/uvicorn main:app --reload --port 8100`, `cd web` → `npx vitest run` / `npm run dev -- -p 3100`

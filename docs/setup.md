@@ -2,7 +2,7 @@
 
 ## Windows (지금 PC, cmd 창)
 ```
-cd C:\Users\user\jeju-live-lab
+cd C:\work\jeju\jeju-live-lab
 git pull
 
 cd api
@@ -14,7 +14,7 @@ python -m venv .venv
 .venv\Scripts\uvicorn main:app --reload --port 8100
 
 :: 새 cmd 창
-cd C:\Users\user\jeju-live-lab\web
+cd C:\work\jeju\jeju-live-lab\web
 npm install
 echo NEXT_PUBLIC_API_URL=http://localhost:8100> .env.local
 npx vitest run

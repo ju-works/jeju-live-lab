@@ -137,7 +137,7 @@
 
 
 ### 2026-12-02 — 배포 준비 · 데이터 일기 · 3D 데이터 겹/시간 이동 · 학급 코드 · Gemini 다듬기 (클라우드 세션, patch 로 전달)
-- 학교 계정이 Claude 의 GitHub 연결 · Remote Control 을 막아서, 사용자가 GitHub zip 을 올려 클라우드에서 작업 → patch 로 전달. 처음 교육용 PC 는 초기화됨, 지금 PC 저장소는 `C:\Users\user\jeju-live-lab`
+- 학교 계정이 Claude 의 GitHub 연결 · Remote Control 을 막아서, 사용자가 GitHub zip 을 올려 클라우드에서 작업 → patch 로 전달. 처음 교육용 PC 는 초기화됨, 지금 PC 저장소는 `C:\work\jeju\jeju-live-lab`
 - 클라우드 환경 `jeju-live-lab`(개인) 새로 만듦: celestrak.org · api.wheretheiss.at · apis.data.go.kr 허용. 키는 넣지 않음(공공데이터포털 키는 주소에 붙는 방식이라 네트워크 시크릿으로 안 됨)
 - **배포 준비** `docs/deploy.md`: Vercel 화면에서 Root Directory `web` + `NEXT_PUBLIC_DEMO=1` → Redeploy. 기획안은 `web/public/plan.html` 로도(맨 위 `index.html` 복사본). `NEXT_PUBLIC_DEMO=1 npm run build` ✅. Vercel 화면 설정은 아직 안 함 ⏳
 - **데이터 일기** `/diary` (`lib/diary.ts`, 놀이 화면에 카드): 오늘 값 6개 자동 기입(없으면 —), 하늘·느낌·한 줄 생각(60자)·내일 바람 예측 → 다음 날 실제 값으로 채점(1 m/s 미만 차이는 "비슷"), 일주일 막대그래프(기록 없는 날 —), 3일 이상이면 기록 속 사실로 "규칙 찾기" 질문. 이 기기(localStorage)에만 저장. 데모 데이터는 데모 날짜(12-01)로 적고 "데모" 표시
