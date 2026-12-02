@@ -1,0 +1,11 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    # 아주 새 Flutter(3.47 이후)는 material.dart 를 material_ui 로 옮기라고 알립니다.
+    # 학교 PC 와 강사님 샘플은 material.dart 를 쓰므로 같은 방식을 지키고 이 안내만 끕니다.
+    deprecated_member_use: ignore
+  exclude:
+    - build/**
+    - android/**
+    - web/**

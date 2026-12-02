@@ -1,0 +1,38 @@
+name: jeju_live_lab
+description: "제주 라이브랩 — 오늘의 제주 데이터로 배우는 어린이 탐구 앱 (웹 화면을 앱으로 옮김)"
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.6.0
+  # 데이터 일기 · 학급(이 기기에만 저장)
+  shared_preferences: ^2.5.3
+  # 마스코트 바람귤(SVG)
+  flutter_svg: ^2.2.1
+  # 3D 제주 · 놀이처럼 웹에서 만든 화면을 앱에 끼워 넣기
+  webview_flutter: ^4.13.1
+  webview_flutter_web: ^0.2.3+4
+  # 선생님 화면(인쇄용 학습지)을 바깥 브라우저로 열기
+  url_launcher: ^6.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Pretendard
+      fonts:
+        - asset: assets/fonts/Pretendard-Regular.otf
+        - asset: assets/fonts/Pretendard-Bold.otf
+          weight: 700
+  assets:
+    - assets/data/
+    - assets/images/

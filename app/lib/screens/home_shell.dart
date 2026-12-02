@@ -1,0 +1,70 @@
+import 'package:flutter/material.dart';
+
+import '../app_scope.dart';
+import '../brand.dart';
+import '../theme.dart';
+import 'chapters_screen.dart';
+import 'diary_screen.dart';
+import 'home_screen.dart';
+import 'play_screen.dart';
+import 'teacher_screen.dart';
+
+/// 탭 5개. 좁은 화면은 하단 탭, 넓은 화면은 왼쪽 메뉴(강사님 샘플과 같은 틀).
+class HomeShell extends StatelessWidget {
+  const HomeShell({super.key});
+
+  static const tabs = [
+    (icon: Icons.landscape_outlined, selected: Icons.landscape, label: '오늘 제주'),
+    (icon: Icons.menu_book_outlined, selected: Icons.menu_book, label: '교과서'),
+    (icon: Icons.edit_note_outlined, selected: Icons.edit_note, label: '데이터 일기'),
+    (icon: Icons.celebration_outlined, selected: Icons.celebration, label: '놀이'),
+    (icon: Icons.school_outlined, selected: Icons.school, label: '선생님'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final tab = AppScope.of(context).tab;
+    return ValueListenableBuilder<int>(
+      valueListenable: tab,
+      builder: (context, index, _) {
+        final body = IndexedStack(index: index, children: const [HomeScreen(), ChaptersScreen(), DiaryScreen(), PlayScreen(), TeacherScreen()]);
+        if (MediaQuery.sizeOf(context).width >= 900) {
+          return Scaffold(
+            body: Row(
+              children: [
+                NavigationRail(
+                  selectedIndex: index,
+                  onDestinationSelected: (i) => tab.value = i,
+                  labelType: NavigationRailLabelType.all,
+                  backgroundColor: AppColors.surface,
+                  leading: const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: Text(
+                      Brand.name,
+                      style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary),
+                    ),
+                  ),
+                  destinations: [for (final t in tabs) NavigationRailDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selected), label: Text(t.label))],
+                ),
+                const VerticalDivider(width: 1, color: AppColors.line),
+                Expanded(
+                  child: Center(
+                    child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 760), child: body),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+        return Scaffold(
+          body: body,
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: index,
+            onDestinationSelected: (i) => tab.value = i,
+            destinations: [for (final t in tabs) NavigationDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selected), label: t.label)],
+          ),
+        );
+      },
+    );
+  }
+}
