@@ -537,6 +537,57 @@ def main_jeju():
     print(f"도감 {len(JEJU_ART)}장 저장: {OUT_JEJU}")
 
 
+
+# ── 바람귤 놀이터 카드 그림 (web/public/play/<이름>.svg) ─────────────
+OUT_PLAY = ROOT / "web" / "public" / "play"
+
+
+def binoculars(cx, cy):
+    return (f'<circle cx="{cx-9}" cy="{cy}" r="9" fill="#6f7a99" {L}/><circle cx="{cx+9}" cy="{cy}" r="9" fill="#6f7a99" {L}/>'
+            f'<circle cx="{cx-9}" cy="{cy}" r="5" fill="#bfe9ff" {LT}/><circle cx="{cx+9}" cy="{cy}" r="5" fill="#bfe9ff" {LT}/>'
+            f'<rect x="{cx-3}" y="{cy-5}" width="6" height="8" rx="2" fill="#6f7a99" {LT}/>')
+
+
+def notebook(cx, cy):
+    lines = "".join(f'<line x1="{cx-22}" y1="{cy - 10 + 8*k}" x2="{cx+18}" y2="{cy - 10 + 8*k}" stroke="#c9d6e8" stroke-width="1.6"/>' for k in range(4))
+    return (f'<rect x="{cx-30}" y="{cy-24}" width="60" height="46" rx="6" fill="#ffffff" {L}/>{lines}'
+            f'<rect x="{cx-30}" y="{cy-24}" width="8" height="46" rx="3" fill="#ffb3b3" {LT}/>'
+            f'<path d="M{cx-12} {cy+2} l6 6 l12 -14" fill="none" stroke="#5fa85a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
+            f'<path d="M{cx+24} {cy-30} l12 -12 l5 5 l-12 12 Z" fill="#ffd66b" {LT}/>')
+
+
+def flag(x, ground):
+    return (f'<path d="M{x} {ground} V{ground-80}" stroke="#8a5a32" stroke-width="4" stroke-linecap="round"/>'
+            f'<path d="M{x} {ground-80} q24 -6 40 4 q-14 10 0 22 q-18 -8 -40 0 Z" fill="#ff8a7a" {L}/>' + star(x + 18, ground - 68, 6))
+
+
+def flask(cx, cy):
+    return (f'<path d="M{cx-8} {cy-30} h16 v14 l18 30 q4 10 -8 10 h-36 q-12 0 -8 -10 l18 -30 Z" fill="#ffffff" {L}/>'
+            f'<path d="M{cx-17} {cy+2} h34 l9 14 q3 8 -6 8 h-40 q-9 0 -6 -8 Z" fill="#9fe0cf"/>'
+            f'<circle cx="{cx-4}" cy="{cy+12}" r="3" fill="#ffffff"/><circle cx="{cx+7}" cy="{cy+6}" r="2" fill="#ffffff"/>'
+            f'<circle cx="{cx+2}" cy="{cy-40}" r="4" fill="#c9f1e6" {LT}/><circle cx="{cx-6}" cy="{cy-50}" r="3" fill="#c9f1e6" {LT}/>')
+
+
+PLAY_ART = {
+    "windmill": ("energy", "day", mascot(40, 52, 125, "wow") + wind_curl(150, 96, 0.6) + pinwheel(226, 84, 28, 66)),
+    "iss": ("night", "night", iss(236, 56, 1.0) + '<path d="M150 96 Q 200 60 236 60" fill="none" stroke="#ffe066" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round"/>'
+            + mascot(40, 60, 120, "wow") + binoculars(100, 112)),
+    "diary": ("bio", "day", notebook(236, 110) + mascot(36, 56, 120, "think")),
+    "missions": ("energy", "day", flag(240, 170) + sparkle(270, 70, 6, "#ffd66b") + mascot(40, 56, 120, "hi")),
+    "labs": ("space", "day", flask(240, 118) + sparkle(276, 60, 6, "#8fa2ff") + mascot(36, 56, 120, "wow")),
+}
+
+
+def main_play():
+    OUT_PLAY.mkdir(parents=True, exist_ok=True)
+    for name, (theme, kind, body) in PLAY_ART.items():
+        key = f"play-{name}"
+        SCENE[key] = kind
+        (OUT_PLAY / f"{name}.svg").write_text(frame(theme if kind != "night" else "night", body, None, key), encoding="utf-8")
+    print(f"놀이터 {len(PLAY_ART)}장 저장: {OUT_PLAY}")
+
+
 if __name__ == "__main__":
     main()
     main_jeju()
+    main_play()
