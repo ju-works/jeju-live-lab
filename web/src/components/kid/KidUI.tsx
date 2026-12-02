@@ -2,6 +2,7 @@
 
 // 어린이 화면 공통 틀 — 새 메인 시안(/preview)과 같은 모양: 아이보리 바탕, 둥근 흰 카드, 감귤 단추, 바람귤.
 // KidPage: 넓은 화면은 왼쪽 "나" 칸 + 가운데 내용, 휴대폰은 위에 얇은 "나" 띠.
+import { Check, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import Mascot from "@/components/Mascot";
 import MeSidebar from "./MeSidebar";
@@ -36,15 +37,38 @@ export function KidCard({ children, className = "", as: Tag = "section", ...rest
   );
 }
 
-/** 화면 머리: 바람귤 한마디 + 제목 */
-export function PageHead({ emoji, title, sub, say, mood = "hi", right }: { emoji: string; title: string; sub?: string; say: string; mood?: "hi" | "wow" | "think"; right?: React.ReactNode }) {
+/** 동그란 선 아이콘(/preview 의 IconDot 과 같은 모양) */
+export function IconDot({ icon: Icon, color = KID.tangerine, size = 40 }: { icon: LucideIcon; color?: string; size?: number }) {
+  return (
+    <span className="grid shrink-0 place-items-center rounded-full" style={{ width: size, height: size, background: `${color}1f`, color }} aria-hidden="true">
+      <Icon size={size * 0.5} strokeWidth={2.4} />
+    </span>
+  );
+}
+
+/** 섹션 제목: 굵은 제목 + 세로줄 + 작은 설명(/preview 와 같은 모양) */
+export function SectionTitle({ title, sub, right, icon }: { title: string; sub?: string; right?: React.ReactNode; icon?: LucideIcon }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      {icon && <IconDot icon={icon} size={32} />}
+      <h2 className="text-lg font-extrabold">{title}</h2>
+      {sub && <p className="border-l border-[#f0d9c8] pl-3 text-sm text-muted">{sub}</p>}
+      {right && <div className="ml-auto">{right}</div>}
+    </div>
+  );
+}
+
+/** 화면 머리: 바람귤 한마디 + 제목(선 아이콘 또는 강조 이모지 하나) */
+export function PageHead({ emoji, icon, title, sub, say, mood = "hi", right }: { emoji?: string; icon?: LucideIcon; title: string; sub?: string; say: string; mood?: "hi" | "wow" | "think"; right?: React.ReactNode }) {
   return (
     <header className="flex flex-wrap items-center gap-3 print:hidden">
       <Mascot size={64} mood={mood} spin={false} className="shrink-0" />
       <div className="grid min-w-[200px] flex-1 gap-1">
-        <p className="w-fit rounded-2xl rounded-bl-sm bg-[#fff4e2] px-3 py-1 text-sm">🍊 {say}</p>
-        <h1 className="text-2xl font-bold">
-          <span aria-hidden="true">{emoji}</span> {title}
+        <p className="w-fit rounded-2xl rounded-bl-sm bg-[#fff4e2] px-3 py-1 text-sm">{say}</p>
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold">
+          {icon && <IconDot icon={icon} size={36} />}
+          {emoji && <span aria-hidden="true">{emoji}</span>}
+          {title}
         </h1>
         {sub && <p className="text-sm text-muted">{sub}</p>}
       </div>
@@ -85,7 +109,7 @@ export function Stamp({ done, small = false }: { done: boolean; small?: boolean 
   if (!done) return null;
   return (
     <span className={`inline-flex items-center justify-center rounded-full bg-[#ff8a3d] font-bold text-white ${small ? "h-5 w-5 text-[10px]" : "h-7 w-7 text-xs"}`} title="해 봤어요" aria-label="해 봤어요">
-      ✓
+      <Check size={small ? 12 : 16} strokeWidth={3} aria-hidden="true" />
     </span>
   );
 }

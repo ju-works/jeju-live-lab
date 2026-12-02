@@ -3,6 +3,7 @@
 // "나" 칸 — 어느 메뉴에서나 왼쪽에 붙어 있는 내 자리(초등 학습 서비스의 공통 구성).
 // 바람귤 · 내 별명(학급 코드로 들어왔을 때만) · 오늘 날짜 · 이번 달 나의 탐구 · 나의 탐구 노트.
 // 모든 값은 이 기기(브라우저)에만 있는 기록이에요. 서버로 보내지 않아요.
+import { BookOpen, ChevronRight, NotebookPen, Puzzle, Sparkles, Target, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Mascot from "@/components/Mascot";
@@ -31,10 +32,10 @@ export default function MeSidebar() {
   const hits = checks.filter((c) => c.hit).length;
   const n = pieces(p);
 
-  const rows: [string, string, string][] = [
-    ["📖", "자연 도감", `${stampCount(p, "chapter")}/${TOTALS.chapter}장`],
-    ["🎯", "도전", `${stampCount(p, "mission")}/${TOTALS.mission}개`],
-    ["🎈", "놀이터", `${stampCount(p, "play")}/${TOTALS.play}개`],
+  const rows: [LucideIcon, string, string][] = [
+    [BookOpen, "자연 도감", `${stampCount(p, "chapter")}/${TOTALS.chapter}장`],
+    [Target, "도전", `${stampCount(p, "mission")}/${TOTALS.mission}개`],
+    [Sparkles, "놀이터", `${stampCount(p, "play")}/${TOTALS.play}개`],
   ];
 
   return (
@@ -49,7 +50,7 @@ export default function MeSidebar() {
           </span>
         </p>
         <Link href="/diary" className="shrink-0 rounded-full bg-[#ff8a3d] px-3 py-1.5 text-xs font-bold text-white">
-          📓 탐구 노트
+          탐구 노트
         </Link>
       </div>
 
@@ -74,26 +75,28 @@ export default function MeSidebar() {
           <h2 className="text-sm font-bold">이번 달 나의 탐구</h2>
           <div className="grid gap-1.5 rounded-2xl bg-[#ffe9e0] p-3 text-sm">
             <p className="flex justify-between">
-              📓 데이터 일기 <b>{diary.length}일</b>
+              데이터 일기 <b>{diary.length}일</b>
             </p>
             <p className="flex justify-between">
-              🎯 바람 예측 맞힘{" "}
+              바람 예측 맞힘{" "}
               <b>
                 {hits}/{checks.length}
               </b>
             </p>
           </div>
-          {rows.map(([e, k, v]) => (
+          {rows.map(([Icon, k, v]) => (
             <p key={k} className="flex justify-between px-1 text-sm">
-              <span>
-                <span aria-hidden="true">{e}</span> {k}
+              <span className="flex items-center gap-1.5">
+                <Icon size={15} className="text-[#ff8a3d]" aria-hidden="true" /> {k}
               </span>
               <b>{v}</b>
             </p>
           ))}
           <div className="grid gap-1 px-1 pt-1">
             <p className="flex justify-between text-sm">
-              🧩 제주 미래 조각{" "}
+              <span className="flex items-center gap-1.5">
+                <Puzzle size={15} className="text-[#ff8a3d]" aria-hidden="true" /> 제주 미래 조각
+              </span>
               <b>
                 {n}/{PIECES}
               </b>
@@ -107,9 +110,11 @@ export default function MeSidebar() {
         </section>
 
         <Link href="/diary" className="flex items-center justify-between rounded-[28px] bg-white/95 p-4 font-bold shadow-[0_8px_30px_rgba(28,35,39,0.08)] hover:bg-[#fff8ee]">
-          📓 나의 탐구 노트
+          <span className="flex items-center gap-2">
+            <NotebookPen size={18} className="text-[#ff8a3d]" aria-hidden="true" /> 나의 탐구 노트
+          </span>
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#ff8a3d] text-white" aria-hidden="true">
-            →
+            <ChevronRight size={18} />
           </span>
         </Link>
         <p className="px-2 text-[11px] text-muted">기록은 이 기기에만 저장돼요. 이름 · 사는 곳은 받지 않아요.</p>

@@ -10,5 +10,5 @@ export function generateStaticParams() {
 export default async function ChapterPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!CHAPTERS.some((c) => c.id === id)) notFound();
-  return <ChapterView id={id} />;
+  return <ChapterView key={id} id={id} />;
 }
