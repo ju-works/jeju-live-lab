@@ -19,6 +19,8 @@ function isActive(pathname: string, href: string) {
 
 export default function SiteNav() {
   const pathname = usePathname() ?? "/";
+  // 새 메인 시안(/preview)은 자기만의 위쪽 막대를 씁니다. 앱에 끼워 넣는 화면(/embed)도 메뉴 없이.
+  if (pathname.startsWith("/preview") || pathname.startsWith("/embed")) return null;
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-[#f3e4cf] bg-[#fffaf2]/90 backdrop-blur print:hidden">
