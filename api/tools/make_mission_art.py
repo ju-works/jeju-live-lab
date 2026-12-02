@@ -1,208 +1,228 @@
 """탐구 미션 카드 그림 20장을 코드로 그립니다(SVG). 개발할 때 한 번만 실행합니다.
 
 실행(api 폴더):  .venv/Scripts/python tools/make_mission_art.py
-결과: web/public/missions/*.svg
+결과: web/public/missions/*.svg  (320×200, 파일 이름은 web/src/data/missions.ts 와 같음)
 
-왜 직접 그리나: 인터넷의 사진·그림은 저작권과 이용 조건을 하나하나 확인해야 합니다.
+그림체 (2026-12-02 바꿈): 마스코트 바람귤과 같은 말랑한 손그림체 — 가는 갈색 테두리, 파스텔 단색, 점 눈.
+바람귤 그림은 앱의 app/assets/images/mascot_*.svg (웹 components/Mascot.tsx 와 같은 그림)를 그대로 불러와 씁니다.
 이 그림들은 이 저장소에서 처음부터 만든 것이라 다른 사람의 저작권이 없고, CC0(누구나 자유롭게 사용)로 둡니다.
-모양은 단순한 도형(원, 선, 다각형)만 씁니다.
 """
 
 import math
+import re
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[2] / "web" / "public" / "missions"
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "web" / "public" / "missions"
+MASCOT_DIR = ROOT / "app" / "assets" / "images"
 
-# 연구소별 바탕색 (기획안과 같은 색 계열)
+LINE = "#3b2b24"
+W = 'stroke="#3b2b24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"'
+W2 = 'stroke="#3b2b24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"'
+
+# 연구소별 바탕(파스텔 단색) · 땅 색
 THEME = {
-    "energy": ("#fde6d3", "#f6b98a", "#c9500c"),
-    "space": ("#dfe4ff", "#9aa8ff", "#2f45c4"),
-    "earth": ("#d7ecf1", "#8fc3d1", "#2d6b89"),
-    "bio": ("#dcefdc", "#9fd1a1", "#2a7449"),
+    "energy": ("#fff1e3", "#ffe0c4"),
+    "space": ("#e8ebff", "#d6dcff"),
+    "night": ("#2e3a6e", "#3d4a85"),
+    "earth": ("#e3f3f5", "#cbe8ec"),
+    "bio": ("#e8f6e3", "#d2ecc8"),
 }
-INK = "#1c2327"
 
 
-def frame(theme: str, body: str) -> str:
-    light, mid, deep = THEME[theme]
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{light}"/><stop offset="1" stop-color="{mid}"/></linearGradient></defs>
-<rect width="320" height="200" rx="18" fill="url(#bg)"/>
-{body}
-</svg>
-"""
+def mascot_inner(mood: str) -> str:
+    """바람귤 SVG 의 속 내용(바깥 <svg> 를 뗀 것)."""
+    text = (MASCOT_DIR / f"mascot_{mood}.svg").read_text(encoding="utf-8")
+    return re.sub(r"^.*?<svg[^>]*>|</svg>\s*$", "", text, flags=re.S)
 
 
-def sun(cx, cy, r, color="#ffb627", rays=True):
-    s = f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{color}"/>'
-    if rays:
-        for k in range(12):
-            a = k * math.pi / 6
-            x1, y1 = cx + math.cos(a) * (r + 6), cy + math.sin(a) * (r + 6)
-            x2, y2 = cx + math.cos(a) * (r + 16), cy + math.sin(a) * (r + 16)
-            s += f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{color}" stroke-width="5" stroke-linecap="round"/>'
-    return s
+def mascot(x: float, y: float, size: float, mood: str = "hi", flip: bool = False) -> str:
+    """(x, y) = 바람귤 그림 왼쪽 위, size = 너비(px). 원본은 200×200."""
+    s = size / 200
+    t = f"translate({x + (size if flip else 0):.1f} {y:.1f}) scale({-s if flip else s:.3f} {s:.3f})"
+    return f'<g transform="{t}">{mascot_inner(mood)}</g>'
 
 
-def cloud(cx, cy, s=1.0, color="#ffffff", opacity=0.95):
-    return (f'<g fill="{color}" opacity="{opacity}"><ellipse cx="{cx}" cy="{cy}" rx="{38*s:.0f}" ry="{16*s:.0f}"/>'
-            f'<circle cx="{cx-14*s:.0f}" cy="{cy-10*s:.0f}" r="{16*s:.0f}"/><circle cx="{cx+10*s:.0f}" cy="{cy-16*s:.0f}" r="{20*s:.0f}"/></g>')
+def frame(theme: str, body: str, ground: str | None = None) -> str:
+    bg, deep = THEME[theme]
+    dots = "".join(
+        f'<circle cx="{(k * 53) % 320}" cy="{(k * 37) % 200}" r="2" fill="{deep}"/>' for k in range(1, 18)
+    )
+    g = f'<path d="M0 168 Q 80 156 160 166 T 320 160 V200 H0 Z" fill="{ground}"/>' if ground else ""
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">'
+        f'<rect width="320" height="200" rx="18" fill="{bg}"/>{dots}{g}{body}</svg>\n'
+    )
 
 
-def turbine(x, ground, h=90, angle=0, color="#ffffff"):
-    top = ground - h
-    s = f'<path d="M{x-3} {ground} L{x-1.5} {top} L{x+1.5} {top} L{x+3} {ground} Z" fill="{color}" stroke="{INK}" stroke-width="1.5"/>'
-    for k in range(3):
-        a = math.radians(angle + k * 120)
-        bx, by = x + math.sin(a) * 42, top - math.cos(a) * 42
-        s += f'<line x1="{x}" y1="{top}" x2="{bx:.1f}" y2="{by:.1f}" stroke="{color}" stroke-width="7" stroke-linecap="round"/>'
-        s += f'<line x1="{x}" y1="{top}" x2="{bx:.1f}" y2="{by:.1f}" stroke="{INK}" stroke-width="1" stroke-linecap="round" opacity="0.4"/>'
-    s += f'<circle cx="{x}" cy="{top}" r="6" fill="{color}" stroke="{INK}" stroke-width="1.5"/>'
-    return s
+# ── 소품(같은 손그림체) ─────────────────────────
+
+def wind_curl(x, y, s=1.0):
+    return (f'<path d="M{x} {y} q{20*s} {-12*s} {38*s} 0 q{10*s} {8*s} 0 {14*s}" fill="none" {W}/>'
+            f'<path d="M{x+6*s} {y+16*s} h{30*s}" fill="none" {W}/>')
 
 
-def hill(color="#5b8a4a", y=170):
-    return f'<path d="M0 {y} Q80 {y-30} 160 {y-8} T320 {y-14} V200 H0 Z" fill="{color}"/>'
+def sun(cx, cy, r=18):
+    rays = "".join(
+        f'<line x1="{cx + math.cos(a) * (r + 6):.1f}" y1="{cy + math.sin(a) * (r + 6):.1f}" '
+        f'x2="{cx + math.cos(a) * (r + 13):.1f}" y2="{cy + math.sin(a) * (r + 13):.1f}" {W}/>'
+        for a in [k * math.pi / 4 for k in range(8)]
+    )
+    return f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#ffd66b" {W}/>{rays}'
 
 
-def hallasan(color="#3d5946", snow=False):
-    s = f'<path d="M20 175 Q110 150 150 80 Q160 66 170 80 Q210 150 300 175 V200 H20 Z" fill="{color}"/>'
-    if snow:
-        s += '<path d="M138 98 Q150 76 160 72 Q170 76 182 98 Q170 92 160 100 Q150 92 138 98 Z" fill="#ffffff"/>'
-    return s
+def cloud(cx, cy, s=1.0, fill="#ffffff"):
+    return (f'<path d="M{cx-34*s} {cy+10*s} q{-14*s} {-2*s} {-10*s} {-16*s} q{4*s} {-14*s} {20*s} {-10*s} '
+            f'q{6*s} {-18*s} {28*s} {-14*s} q{18*s} {2*s} {20*s} {16*s} q{14*s} {2*s} {12*s} {14*s} '
+            f'q{-2*s} {10*s} {-14*s} {10*s} Z" fill="{fill}" {W}/>')
 
 
-def waves(y=150, color="#2d6b89", light="#5fb1c4"):
-    s = f'<rect x="0" y="{y}" width="320" height="{200-y}" fill="{color}"/>'
-    for row in range(3):
-        yy = y + 12 + row * 14
-        d = f"M0 {yy} " + " ".join(f"q20 -8 40 0 t40 0" for _ in range(4))
-        s += f'<path d="{d}" fill="none" stroke="{light}" stroke-width="3" stroke-linecap="round" opacity="0.8"/>'
-    return s
+def turbine(x, ground, h=86, angle=10, scale=1.0):
+    top = ground - h * scale
+    blades = "".join(
+        f'<path d="M{x} {top} L{x + math.sin(math.radians(angle + k * 120)) * 40 * scale:.1f} '
+        f'{top - math.cos(math.radians(angle + k * 120)) * 40 * scale:.1f}" fill="none" stroke="#ffffff" stroke-width="{8*scale:.1f}" stroke-linecap="round"/>'
+        f'<path d="M{x} {top} L{x + math.sin(math.radians(angle + k * 120)) * 40 * scale:.1f} '
+        f'{top - math.cos(math.radians(angle + k * 120)) * 40 * scale:.1f}" fill="none" stroke="{LINE}" stroke-width="1.6" stroke-linecap="round"/>'
+        for k in range(3)
+    )
+    return (f'<path d="M{x-4*scale} {ground} L{x-2*scale} {top} L{x+2*scale} {top} L{x+4*scale} {ground} Z" fill="#ffffff" {W2}/>'
+            f'{blades}<circle cx="{x}" cy="{top}" r="{5*scale}" fill="#ffffff" {W2}/>')
+
+
+def pinwheel(cx, cy, r=20, stick=50):
+    cols = ["#ff9e9e", "#ffd66b", "#9ed86f", "#8fb4ff"]
+    wings = "".join(
+        f'<path d="M{cx} {cy} L{cx + r*math.cos(a):.1f} {cy + r*math.sin(a):.1f} '
+        f'L{cx + r*math.cos(a+0.9):.1f} {cy + r*math.sin(a+0.9):.1f} Z" fill="{c}" {W2}/>'
+        for a, c in zip([k * math.pi / 2 + 0.3 for k in range(4)], cols)
+    )
+    return f'<line x1="{cx}" y1="{cy}" x2="{cx+4}" y2="{cy+stick}" {W}/>{wings}<circle cx="{cx}" cy="{cy}" r="3" fill="#fff" {W2}/>'
+
+
+def star(cx, cy, r=7, fill="#ffe066"):
+    pts = []
+    for k in range(10):
+        rr = r if k % 2 == 0 else r * 0.45
+        a = -math.pi / 2 + k * math.pi / 5
+        pts.append(f"{cx + rr*math.cos(a):.1f},{cy + rr*math.sin(a):.1f}")
+    return f'<polygon points="{" ".join(pts)}" fill="{fill}" {W2}/>'
+
+
+def sparkle(cx, cy, s=6, color="#8fa2ff"):
+    return f'<path d="M{cx} {cy-s} V{cy+s} M{cx-s} {cy} H{cx+s}" stroke="{color}" stroke-width="2.6" stroke-linecap="round"/>'
 
 
 def iss(cx, cy, s=1.0):
-    return (f'<g transform="translate({cx} {cy}) scale({s})">'
-            f'<rect x="-60" y="-14" width="34" height="28" fill="#2f45c4" stroke="{INK}" stroke-width="2"/>'
-            f'<rect x="26" y="-14" width="34" height="28" fill="#2f45c4" stroke="{INK}" stroke-width="2"/>'
-            f'<line x1="-26" y1="0" x2="26" y2="0" stroke="{INK}" stroke-width="4"/>'
-            f'<rect x="-12" y="-9" width="24" height="18" rx="4" fill="#e9ecf5" stroke="{INK}" stroke-width="2"/>'
-            f'<line x1="-60" y1="-5" x2="-26" y2="-5" stroke="#9aa8ff" stroke-width="1"/><line x1="26" y1="5" x2="60" y2="5" stroke="#9aa8ff" stroke-width="1"/></g>')
+    return (f'<rect x="{cx-30*s}" y="{cy-8*s}" width="{18*s}" height="{16*s}" rx="2" fill="#8fb4ff" {W2}/>'
+            f'<rect x="{cx+12*s}" y="{cy-8*s}" width="{18*s}" height="{16*s}" rx="2" fill="#8fb4ff" {W2}/>'
+            f'<line x1="{cx-12*s}" y1="{cy}" x2="{cx+12*s}" y2="{cy}" {W2}/>'
+            f'<rect x="{cx-7*s}" y="{cy-6*s}" width="{14*s}" height="{12*s}" rx="4" fill="#ffffff" {W2}/>')
 
 
-def moon(cx, cy, r, phase):
-    """phase 0 삭 · 0.25 상현(오른쪽 밝음) · 0.5 보름 · 0.75 하현(왼쪽 밝음)."""
-    s = f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#39425a"/>'
-    k = math.cos(phase * 2 * math.pi)  # 1 삭 → -1 보름
-    right = phase < 0.5
-    sweep_outer = 1 if right else 0
-    rx = abs(k) * r
-    sweep_inner = (0 if k > 0 else 1) if right else (1 if k > 0 else 0)
-    s += (f'<path d="M{cx} {cy-r} A{r} {r} 0 0 {sweep_outer} {cx} {cy+r} A{rx:.1f} {r} 0 0 {sweep_inner} {cx} {cy-r} Z" fill="#f3efd9"/>')
-    return s
+def moon(cx, cy, r=20, fill="#fff3b0", bg="#2e3a6e"):
+    return f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{fill}" {W2}/><circle cx="{cx+r*0.45}" cy="{cy-r*0.2}" r="{r*0.9}" fill="{bg}"/>'
 
 
-def stars(n=14, seed=1, area=(0, 0, 320, 120)):
-    s = ""
-    for k in range(n):
-        x = area[0] + ((k * 73 + seed * 37) % 100) / 100 * (area[2] - area[0])
-        y = area[1] + ((k * 41 + seed * 59) % 100) / 100 * (area[3] - area[1])
-        r = 1.2 + (k % 3) * 0.8
-        s += f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r}" fill="#ffffff"/>'
-    return s
+def mountain(x, ground, w=150, h=100, snow=False):
+    peak = (x + w / 2, ground - h)
+    body = f'<path d="M{x} {ground} Q {x+w*0.3} {ground-h*0.55} {peak[0]-8} {peak[1]+4} Q {peak[0]} {peak[1]-4} {peak[0]+8} {peak[1]+4} Q {x+w*0.7} {ground-h*0.55} {x+w} {ground} Z" fill="#b9dca0" {W}/>'
+    cap = (f'<path d="M{peak[0]-20} {peak[1]+22} Q {peak[0]-6} {peak[1]-2} {peak[0]} {peak[1]-1} Q {peak[0]+6} {peak[1]-2} {peak[0]+20} {peak[1]+22} '
+           f'q-7 6 -13 0 q-7 6 -14 0 q-7 6 -13 0 Z" fill="#ffffff" {W2}/>') if snow else ""
+    return body + cap
 
 
-def night_sky():
-    return '<rect width="320" height="200" rx="18" fill="#141d36"/>'
+def thermometer(x, y, level=0.4):
+    return (f'<rect x="{x-7}" y="{y}" width="14" height="58" rx="7" fill="#ffffff" {W2}/>'
+            f'<rect x="{x-3}" y="{y + 54 - 44*level}" width="6" height="{44*level+6}" rx="3" fill="#ff8a7a"/>'
+            f'<circle cx="{x}" cy="{y+64}" r="11" fill="#ff8a7a" {W2}/>')
 
 
-def arrow(x1, y1, x2, y2, color=INK):
+def clock(cx, cy, r=20, h=2, m=0):
+    ha = math.radians(h * 30 + m * 0.5 - 90)
+    ma = math.radians(m * 6 - 90)
+    return (f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#ffffff" {W}/>'
+            f'<line x1="{cx}" y1="{cy}" x2="{cx + math.cos(ha)*r*0.5:.1f}" y2="{cy + math.sin(ha)*r*0.5:.1f}" {W}/>'
+            f'<line x1="{cx}" y1="{cy}" x2="{cx + math.cos(ma)*r*0.75:.1f}" y2="{cy + math.sin(ma)*r*0.75:.1f}" {W2}/>')
+
+
+def arrow(x1, y1, x2, y2):
     a = math.atan2(y2 - y1, x2 - x1)
-    hx1, hy1 = x2 - 12 * math.cos(a - 0.5), y2 - 12 * math.sin(a - 0.5)
-    hx2, hy2 = x2 - 12 * math.cos(a + 0.5), y2 - 12 * math.sin(a + 0.5)
-    return (f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{color}" stroke-width="5" stroke-linecap="round"/>'
-            f'<path d="M{x2} {y2} L{hx1:.1f} {hy1:.1f} L{hx2:.1f} {hy2:.1f} Z" fill="{color}"/>')
+    h1 = (x2 - 10 * math.cos(a - 0.5), y2 - 10 * math.sin(a - 0.5))
+    h2 = (x2 - 10 * math.cos(a + 0.5), y2 - 10 * math.sin(a + 0.5))
+    return (f'<path d="M{x1} {y1} L{x2} {y2} M{h1[0]:.1f} {h1[1]:.1f} L{x2} {y2} L{h2[0]:.1f} {h2[1]:.1f}" fill="none" {W}/>')
 
 
-def thermometer(x, y, level, color="#c9500c"):
-    return (f'<rect x="{x-8}" y="{y}" width="16" height="90" rx="8" fill="#ffffff" stroke="{INK}" stroke-width="2"/>'
-            f'<rect x="{x-4}" y="{y+90-level}" width="8" height="{level}" rx="4" fill="{color}"/>'
-            f'<circle cx="{x}" cy="{y+96}" r="12" fill="{color}" stroke="{INK}" stroke-width="2"/>')
+def label(x, y, text, size=18, fill=LINE):
+    return f'<text x="{x}" y="{y}" font-family="Pretendard, sans-serif" font-size="{size}" font-weight="800" fill="{fill}">{text}</text>'
 
 
-def face(cx, cy, mood):
-    eyes = f'<circle cx="{cx-9}" cy="{cy-4}" r="3" fill="{INK}"/><circle cx="{cx+9}" cy="{cy-4}" r="3" fill="{INK}"/>'
-    mouth = (f'<path d="M{cx-10} {cy+6} Q{cx} {cy+16} {cx+10} {cy+6}" stroke="{INK}" stroke-width="3" fill="none" stroke-linecap="round"/>'
-             if mood == "happy" else f'<ellipse cx="{cx}" cy="{cy+9}" rx="7" ry="9" fill="{INK}"/>')
-    return eyes + mouth
+def waves(y, color="#8fd3e0"):
+    return (f'<path d="M0 {y} q20 -10 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V200 H0 Z" fill="{color}" {W2}/>')
 
 
-def plant(x, ground):
-    return (f'<path d="M{x} {ground} C{x} {ground-40} {x} {ground-50} {x} {ground-70}" stroke="#2a7449" stroke-width="5" fill="none"/>'
-            f'<path d="M{x} {ground-40} C{x-40} {ground-60} {x-50} {ground-30} {x} {ground-34} Z" fill="#4f9a55"/>'
-            f'<path d="M{x} {ground-55} C{x+40} {ground-80} {x+52} {ground-45} {x} {ground-50} Z" fill="#62b06a"/>'
-            f'<circle cx="{x}" cy="{ground-74}" r="8" fill="#e76f6f"/>')
+def solar_panel(x, y):
+    cells = "".join(f'<line x1="{x + 16*k}" y1="{y}" x2="{x + 16*k - 10}" y2="{y+30}" stroke="#3b2b24" stroke-width="1.4"/>' for k in range(1, 4))
+    return (f'<path d="M{x} {y} H{x+64} L{x+54} {y+30} H{x-10} Z" fill="#6f8fe0" {W2}/>{cells}'
+            f'<line x1="{x+22}" y1="{y+30}" x2="{x+22}" y2="{y+52}" {W}/>')
 
+
+# ── 미션 20장 ─────────────────────────────────
+
+GROUND = {"energy": "#ffe7cc", "earth": "#d9efd0", "bio": "#cfeabf", "space": "#dfe3ff", "night": "#4a5794"}
 
 ART = {
-    # 에너지
-    "e01-wind-friend": ("energy", hill() + cloud(110, 70, 1.3) + face(110, 64, "open") +
-                        "".join(f'<path d="M{150+i*30} {60+i*8} q20 -10 40 0" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round"/>' for i in range(3))),
-    "e02-blow-pinwheel": ("energy", hill() + turbine(200, 170, 100, 15) +
-                          "".join(f'<path d="M{40+i*12} {90+i*14} q30 -12 70 0" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round" opacity="{1-i*0.25}"/>' for i in range(3))),
-    "e03-turbine-spinning": ("energy", hill() + turbine(110, 170, 95, 0) + turbine(220, 172, 80, 40) + sun(280, 40, 16)),
-    "e04-wind-direction": ("energy", hill() + '<circle cx="160" cy="95" r="58" fill="#ffffff" stroke="#1c2327" stroke-width="3"/>'
-                           '<text x="160" y="52" font-size="16" text-anchor="middle" font-family="sans-serif" fill="#1c2327">북</text>'
-                           + arrow(205, 120, 118, 72, "#c9500c")),
-    "e05-next-hour-wind": ("energy", hill() + turbine(90, 170, 90, 10) + '<circle cx="225" cy="90" r="40" fill="#ffffff" stroke="#1c2327" stroke-width="3"/>'
-                           '<line x1="225" y1="90" x2="225" y2="62" stroke="#1c2327" stroke-width="4" stroke-linecap="round"/><line x1="225" y1="90" x2="246" y2="98" stroke="#c9500c" stroke-width="4" stroke-linecap="round"/>'),
-    "e06-double-wind": ("energy", hill() + turbine(80, 172, 70, 0) + turbine(230, 172, 70, 30) +
-                        '<text x="80" y="40" font-size="22" text-anchor="middle" font-family="sans-serif" fill="#1c2327">×2</text>'
-                        '<text x="230" y="40" font-size="22" text-anchor="middle" font-family="sans-serif" fill="#c9500c">×8</text>'),
-    "e07-daylight-hours": ("energy", hill("#7aa35c") + sun(70, 120, 18) + sun(250, 120, 18, "#ff8f3d") +
-                           '<path d="M70 120 Q160 10 250 120" fill="none" stroke="#c9500c" stroke-width="4" stroke-dasharray="8 8"/>' + sun(160, 52, 20)),
-    "e08-cloud-solar": ("energy", sun(120, 70, 26) + cloud(170, 80, 1.4) +
-                        '<g transform="translate(70 130)"><rect width="180" height="40" fill="#2f45c4" stroke="#1c2327" stroke-width="2" transform="skewX(-20)"/>'
-                        '<line x1="45" y1="0" x2="45" y2="40" stroke="#9aa8ff" stroke-width="2" transform="skewX(-20)"/><line x1="90" y1="0" x2="90" y2="40" stroke="#9aa8ff" stroke-width="2" transform="skewX(-20)"/>'
-                        '<line x1="135" y1="0" x2="135" y2="40" stroke="#9aa8ff" stroke-width="2" transform="skewX(-20)"/></g>'),
-    # 우주
-    "s01-find-iss": ("space", night_sky() + stars(20, 2) + iss(170, 80, 0.9) +
-                     '<path d="M30 150 Q170 60 300 120" fill="none" stroke="#9aa8ff" stroke-width="2" stroke-dasharray="4 8"/>' + hill("#0f1a2c", 182)),
-    "s02-iss-where": ("space", night_sky() + stars(12, 5) + '<circle cx="160" cy="210" r="140" fill="#2d6b89"/>'
-                      '<path d="M60 150 q40 -30 80 -10 t70 -6" fill="#3d7a52"/>' + iss(170, 45, 0.6)),
-    "s03-iss-speed": ("space", night_sky() + stars(10, 7) + iss(210, 90, 0.7) +
-                      "".join(f'<line x1="{20+i*10}" y1="{75+i*10}" x2="{120+i*10}" y2="{75+i*10}" stroke="#9aa8ff" stroke-width="4" stroke-linecap="round" opacity="{0.9-i*0.25}"/>' for i in range(3))),
-    "s04-moon-shape": ("space", night_sky() + stars(16, 3) + moon(60, 90, 22, 0.15) + moon(130, 90, 22, 0.3) + moon(200, 90, 22, 0.5) + moon(270, 90, 22, 0.8)),
-    "s05-moonrise": ("space", night_sky() + stars(14, 9) + moon(220, 110, 26, 0.55) + waves(150, "#1b3d55", "#3f6d8a")),
-    "s06-stars-after-sunset": ("space", '<rect width="320" height="200" rx="18" fill="#2a2f5a"/>' +
-                               '<rect width="320" height="90" rx="18" fill="#141d36"/>' + stars(18, 4, (0, 0, 320, 90)) + sun(160, 175, 26, "#ff8f3d", False) + hill("#1c2327", 180)),
-    "s07-why-not-fall": ("space", night_sky() + stars(10, 11) + '<circle cx="160" cy="110" r="46" fill="#2d6b89"/><path d="M130 100 q20 -14 40 -2" fill="#3d7a52"/>'
-                         '<ellipse cx="160" cy="110" rx="110" ry="60" fill="none" stroke="#9aa8ff" stroke-width="2" stroke-dasharray="6 6"/>' + iss(262, 96, 0.35) + arrow(262, 120, 262, 150, "#ffb627")),
-    "s08-hallasan-vs-space": ("space", night_sky() + stars(12, 6) + hallasan("#3d5946") + iss(220, 40, 0.45) +
-                              '<line x1="160" y1="72" x2="220" y2="52" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 4"/>'),
-    # 바다 · 한라산
-    "l01-hallasan-colder": ("earth", hallasan("#3d5946", True) + thermometer(48, 70, 70) + thermometer(272, 50, 25, "#2f45c4") + waves(182)),
-    "l02-tide-in-out": ("earth", '<rect x="0" y="0" width="320" height="200" rx="18" fill="#d7ecf1"/>' +
-                        '<path d="M0 120 Q90 110 160 130 T320 125 V200 H0 Z" fill="#e7d9b0"/>' + waves(140) + arrow(260, 100, 200, 100, "#2d6b89") + arrow(60, 100, 120, 100, "#c9500c")),
-    # 바이오
-    "b01-sun-hat": ("bio", sun(250, 50, 22) + hill("#7aa35c") +
-                    '<circle cx="120" cy="120" r="30" fill="#f6d2b0" stroke="#1c2327" stroke-width="2"/>' + face(120, 122, "happy") +
-                    '<ellipse cx="120" cy="96" rx="52" ry="10" fill="#e9c46a" stroke="#1c2327" stroke-width="2"/><path d="M92 96 Q120 56 148 96 Z" fill="#e9c46a" stroke="#1c2327" stroke-width="2"/>'),
-    "b02-plant-shield": ("bio", sun(70, 50, 20) + hill("#7aa35c") + plant(190, 172) +
-                         '<path d="M150 70 Q190 40 232 70" fill="none" stroke="#2a7449" stroke-width="4" stroke-dasharray="6 6"/>'),
+    "e01-wind-friend": ("energy", wind_curl(196, 64) + wind_curl(226, 104, 0.8) + mascot(60, 46, 130, "hi"), True),
+    "e02-blow-pinwheel": ("energy", mascot(40, 52, 125, "wow") + '<path d="M172 108 q10 -4 16 0 M172 118 q12 0 18 4" fill="none" ' + W + "/>" + pinwheel(226, 84, 26, 66), True),
+    "e03-turbine-spinning": ("energy", turbine(218, 168, 110) + turbine(272, 168, 80, 40, 0.7) + mascot(40, 54, 120, "think"), True),
+    "e04-wind-direction": ("energy",
+                           '<circle cx="230" cy="92" r="46" fill="#ffffff" ' + W + "/>" + label(222, 60, "N", 16) + arrow(206, 116, 254, 68)
+                           + mascot(34, 56, 118, "hi"), True),
+    "e05-next-hour-wind": ("energy", clock(224, 78, 30, 3, 0) + wind_curl(196, 126, 0.8) + mascot(36, 54, 120, "think"), True),
+    "e06-double-wind": ("energy", turbine(206, 168, 70, 20, 0.75) + turbine(270, 168, 110, 70) + label(222, 46, "×2", 22, "#e8621a")
+                        + mascot(24, 62, 112, "wow"), True),
+    "e07-daylight-hours": ("energy", '<path d="M150 156 Q 230 10 310 156" fill="none" stroke="#e8a64a" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round"/>'
+                           + sun(230, 72, 18) + mascot(30, 56, 118, "hi"), True),
+    "e08-cloud-solar": ("energy", sun(250, 54, 18) + cloud(236, 74, 1.0) + solar_panel(196, 116) + mascot(28, 60, 112, "think"), True),
+    "s01-find-iss": ("night", "".join(star(x, y, r) for x, y, r in [(60, 40, 6), (120, 26, 5), (290, 30, 6), (200, 20, 4)])
+                     + iss(236, 64, 1.1) + '<path d="M180 92 q24 -14 46 -22" fill="none" stroke="#ffe066" stroke-width="2.4" stroke-dasharray="3 6" stroke-linecap="round"/>'
+                     + mascot(40, 62, 118, "wow"), True),
+    "s02-iss-where": ("space", '<path d="M150 200 Q 236 120 320 200 Z" fill="#9ed2ff" ' + W + "/>" + '<circle cx="236" cy="150" r="5" fill="#ff8a3d" ' + W2 + "/>"
+                      + '<path d="M236 146 L262 70" fill="none" stroke="#3b2b24" stroke-width="2.4" stroke-dasharray="5 6" stroke-linecap="round"/>'
+                      + iss(268, 58, 0.9) + mascot(30, 58, 118, "think"), False),
+    "s03-iss-speed": ("space", iss(232, 82, 1.2) + "".join(f'<line x1="{150 + k*6}" y1="{66 + k*14}" x2="{186 + k*6}" y2="{66 + k*14}" {W}/>' for k in range(3))
+                      + label(206, 140, "1초에 몇 km?", 15) + mascot(24, 58, 116, "wow"), False),
+    "s04-moon-shape": ("night", moon(236, 82, 34) + "".join(star(x, y, 5) for x, y in [(160, 36), (290, 140), (300, 40)]) + mascot(36, 60, 118, "hi"), True),
+    "s05-moonrise": ("night", moon(236, 112, 26) + '<path d="M0 138 Q 160 128 320 138 V200 H0 Z" fill="#4a5794"/>' + clock(282, 46, 18, 9, 30)
+                     + mascot(30, 62, 116, "think"), True),
+    "s06-stars-after-sunset": ("night", '<path d="M0 150 Q 160 120 320 150 V200 H0 Z" fill="#ffb38a"/>'
+                               + "".join(star(x, y, r) for x, y, r in [(180, 40, 7), (230, 70, 5), (270, 34, 6), (300, 90, 4), (150, 90, 4)])
+                               + mascot(34, 60, 118, "wow"), True),
+    "s07-why-not-fall": ("space", '<circle cx="232" cy="104" r="40" fill="#9ed2ff" ' + W + "/>"
+                         + '<ellipse cx="232" cy="104" rx="70" ry="30" fill="none" stroke="#3b2b24" stroke-width="2.4" stroke-dasharray="5 7"/>'
+                         + iss(296, 98, 0.6) + mascot(20, 60, 110, "think"), False),
+    "s08-hallasan-vs-space": ("space", mountain(170, 172, 140, 80) + arrow(240, 84, 240, 30) + iss(276, 26, 0.6) + label(250, 62, "400km", 14)
+                              + mascot(26, 62, 112, "think"), True),
+    "l01-hallasan-colder": ("earth", mountain(150, 172, 160, 120, snow=True) + thermometer(292, 70, 0.3) + mascot(22, 66, 110, "wow"), True),
+    "l02-tide-in-out": ("earth", waves(126) + arrow(230, 110, 280, 110) + arrow(270, 96, 220, 96) + mascot(40, 30, 116, "hi"), False),
+    "b01-sun-hat": ("bio", sun(252, 52, 20)
+                    + mascot(54, 58, 128, "hi")
+                    + '<path d="M84 108 q34 -30 68 0 Z" fill="#ffe08a" ' + W + "/>"
+                    + '<path d="M66 108 q52 -8 104 0 q6 6 -4 8 q-48 -6 -96 0 q-10 -2 -4 -8 Z" fill="#ffd66b" ' + W + "/>"
+                    + '<path d="M90 100 q28 -6 56 0" fill="none" stroke="#ff9e9e" stroke-width="5" stroke-linecap="round"/>', True),
+    "b02-plant-shield": ("bio", sun(270, 46, 16)
+                         + '<path d="M222 168 V 104" fill="none" ' + W + "/>"
+                         + '<path d="M222 132 q-30 -6 -34 -30 q28 0 34 30 Z M222 118 q28 -8 34 -32 q-30 2 -34 32 Z" fill="#9ed86f" ' + W2 + "/>"
+                         + mascot(30, 56, 118, "hi"), True),
 }
 
 
-def main() -> None:
+def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, (theme, body) in ART.items():
-        (OUT / f"{name}.svg").write_text(frame(theme, body), encoding="utf-8")
-    (OUT / "LICENSE.txt").write_text(
-        "web/public/missions/*.svg — 제주 라이브랩 저장소에서 코드(api/tools/make_mission_art.py)로 직접 그린 그림입니다.\n"
-        "다른 사람의 저작물을 쓰지 않았으며, CC0 1.0 (퍼블릭 도메인)으로 누구나 자유롭게 사용할 수 있습니다.\n",
-        encoding="utf-8",
-    )
-    print(f"그림 {len(ART)}장을 만들었어요: {OUT}")
+    for name, (theme, body, has_ground) in ART.items():
+        ground = GROUND["night" if theme == "night" else theme] if has_ground else None
+        (OUT / f"{name}.svg").write_text(frame(theme, body, ground), encoding="utf-8")
+    print(f"{len(ART)}장 저장: {OUT}")
 
 
 if __name__ == "__main__":
