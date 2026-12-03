@@ -1,27 +1,28 @@
 "use client";
 
-// 어른 확인 문. 선생님 화면(학습지 · 학급 코드 지우기 · 큰 화면 수업)에 아이가 실수로 들어가지 않게, 글로 적힌 곱셈 하나를 물어봐요.
-// (어린이 앱 벤치마킹: 설정 · 관리 화면 앞의 "보호자 확인") 보안 장치가 아니라 실수 막기예요.
+// 어른 확인 문. 선생님 화면(학습지 · 학급 코드 지우기 · 큰 화면 수업)에 아이가 들어가지 않게, 어른 · 선생님 비밀번호를 물어봐요.
+// (어린이 앱 벤치마킹: 설정 · 관리 화면 앞의 "보호자 확인") 비밀번호는 서버 환경변수(ADULT_PIN)에만 있고, 맞는지는 서버(/api/adult)가 판단해요.
 // 통과는 이 창(탭)을 닫을 때까지만 기억하고, 위쪽 '어른 메뉴 나가기'로 바로 잠글 수 있어요. 세 번 틀리면 30초 쉬어요.
 import { Lock, LogOut } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { makeQuestion, MAX_TRIES, WAIT_MS, type GateQuestion } from "@/lib/adultGate";
+import { checkPin, MAX_TRIES, WAIT_MS, type PinResult } from "@/lib/adultGate";
 
 const KEY = "jejulivelab.adult.v1";
 
 export default function AdultGate({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [ok, setOk] = useState<boolean | null>(null);
-  const [q, setQ] = useState<GateQuestion>({ text: "", answer: -1 });
   const [answer, setAnswer] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<PinResult | null>(null); // 설정 안 됨 · 연결 안 됨 안내
   const [wrong, setWrong] = useState(0);
   const [waitUntil, setWaitUntil] = useState(0);
   const [left, setLeft] = useState(0); // 쉬는 시간(초)
 
   useEffect(() => {
-    // 브라우저에만 있는 값과 무작위 수라서 화면이 뜬 뒤에 정해요.
+    // 브라우저에만 있는 값이라 화면이 뜬 뒤에 정해요.
     let pass = false;
     try {
       pass = sessionStorage.getItem(KEY) === "1";
@@ -31,7 +32,6 @@ export default function AdultGate({ children }: { children: React.ReactNode }) {
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setOk(pass);
-    setQ(makeQuestion());
   }, []);
 
   useEffect(() => {
@@ -41,7 +41,6 @@ export default function AdultGate({ children }: { children: React.ReactNode }) {
       if (s <= 0) {
         setWaitUntil(0);
         setWrong(0);
-        setQ(makeQuestion());
       }
       setLeft(Math.max(0, s));
     }, 1000);
@@ -75,10 +74,18 @@ export default function AdultGate({ children }: { children: React.ReactNode }) {
     );
 
   const waiting = waitUntil > 0;
-  const check = (e: React.FormEvent) => {
+  const check = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (waiting) return;
-    if (Number(answer) === q.answer) {
+    if (waiting || busy || !answer) return;
+    setBusy(true);
+    const r = await checkPin(answer);
+    setBusy(false);
+    if (r === "unset" || r === "offline") {
+      setProblem(r);
+      return;
+    }
+    setProblem(null);
+    if (r === "ok") {
       try {
         sessionStorage.setItem(KEY, "1");
       } catch {
@@ -91,7 +98,6 @@ export default function AdultGate({ children }: { children: React.ReactNode }) {
     setWrong(n);
     setAnswer("");
     if (n >= MAX_TRIES) setWaitUntil(Date.now() + WAIT_MS);
-    else setQ(makeQuestion());
   };
 
   return (
@@ -101,14 +107,16 @@ export default function AdultGate({ children }: { children: React.ReactNode }) {
           <Lock size={26} aria-hidden="true" />
         </span>
         <h1 className="text-xl font-extrabold">어른 메뉴 · 선생님 · 보호자 확인</h1>
-        <p className="text-sm text-muted">여기는 어른이 쓰는 화면이에요. 아래 곱셈의 답을 숫자로 적어 주세요.</p>
+        <p className="text-sm text-muted">여기는 어른이 쓰는 화면이에요. 어른 · 선생님 비밀번호를 적어 주세요.</p>
         <label className="grid gap-1 text-lg font-bold">
-          {q.text} = ?
+          비밀번호
           <input
+            type="password"
             value={answer}
-            onChange={(e) => setAnswer(e.target.value.replace(/\D/g, ""))}
-            inputMode="numeric"
-            aria-label="곱셈의 답"
+            onChange={(e) => setAnswer(e.target.value)}
+            maxLength={64}
+            autoComplete="off"
+            aria-label="어른 · 선생님 비밀번호"
             disabled={waiting}
             className="min-h-11 rounded-2xl border border-[#d8dcf0] px-3 text-center disabled:bg-[#f3f4f9]"
             autoFocus
@@ -116,17 +124,27 @@ export default function AdultGate({ children }: { children: React.ReactNode }) {
         </label>
         {waiting ? (
           <p className="text-sm font-bold text-[#d64545]" role="status">
-            {MAX_TRIES}번 틀렸어요. {left || WAIT_MS / 1000}초 뒤에 새 문제가 나와요.
+            {MAX_TRIES}번 틀렸어요. {left || WAIT_MS / 1000}초 뒤에 다시 적을 수 있어요.
           </p>
         ) : (
           wrong > 0 && (
             <p className="text-sm font-bold text-[#d64545]" role="status">
-              답이 달라요. 새 문제예요. (남은 기회 {MAX_TRIES - wrong}번)
+              비밀번호가 달라요. (남은 기회 {MAX_TRIES - wrong}번)
             </p>
           )
         )}
-        <button type="submit" disabled={waiting} className="min-h-11 rounded-full bg-[#2f3a8f] font-bold text-white disabled:opacity-40">
-          들어가기
+        {problem === "unset" && (
+          <p className="text-sm text-[#d64545]" role="status">
+            아직 비밀번호가 정해지지 않았어요. 관리하는 분이 서버 환경변수 <b>ADULT_PIN</b> 을 정해 주세요.
+          </p>
+        )}
+        {problem === "offline" && (
+          <p className="text-sm text-[#d64545]" role="status">
+            지금은 확인할 수 없어요. 인터넷 연결을 보고 다시 눌러 주세요.
+          </p>
+        )}
+        <button type="submit" disabled={waiting || busy} className="min-h-11 rounded-full bg-[#2f3a8f] font-bold text-white disabled:opacity-40">
+          {busy ? "확인하는 중…" : "들어가기"}
         </button>
         <Link href="/" className="flex min-h-14 items-center justify-center rounded-full bg-[#ff8a3d] text-base font-extrabold text-white">
           어린이는 여기! 처음 화면으로

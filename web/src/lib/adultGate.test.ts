@@ -1,17 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { koreanNum, makeQuestion } from "./adultGate";
+import { checkPin } from "./adultGate";
+import { expectedHash, pinMatches, sha256Hex } from "./adultPin";
 
-describe("어른 확인 문제", () => {
-  it("수를 한글로 읽어요", () => {
-    expect(koreanNum(17)).toBe("십칠");
-    expect(koreanNum(40)).toBe("사십");
-    expect(koreanNum(6)).toBe("육");
-    expect(koreanNum(87)).toBe("팔십칠");
+describe("어른 메뉴 비밀번호", () => {
+  it("환경변수가 없으면 설정 안 됨(null)", () => {
+    expect(expectedHash({})).toBeNull();
+    expect(expectedHash({ ADULT_PIN: "  " })).toBeNull();
   });
-  it("글로 적힌 곱셈과 답", () => {
-    const q = makeQuestion(() => 0);
-    expect(q).toEqual({ text: "십삼 곱하기 삼", answer: 39 });
-    const r = makeQuestion(() => 0.999);
-    expect(r.answer).toBe(87 * 9);
+  it("ADULT_PIN 또는 ADULT_PIN_SHA256 으로 맞춰 봐요", () => {
+    const h = expectedHash({ ADULT_PIN: "test-1234" })!;
+    expect(pinMatches("test-1234", h)).toBe(true);
+    expect(pinMatches("test-1235", h)).toBe(false);
+    const h2 = expectedHash({ ADULT_PIN: "x", ADULT_PIN_SHA256: sha256Hex("other").toUpperCase() })!;
+    expect(pinMatches("other", h2)).toBe(true);
+    expect(pinMatches("x", h2)).toBe(false);
+  });
+  it("화면은 서버 답을 ok · wrong · unset · offline 로 바꿔요", async () => {
+    const reply = (body: object) => (async () => new Response(JSON.stringify(body))) as unknown as typeof fetch;
+    expect(await checkPin("1", reply({ ok: true }))).toBe("ok");
+    expect(await checkPin("1", reply({ ok: false }))).toBe("wrong");
+    expect(await checkPin("1", reply({ ok: false, reason: "unset" }))).toBe("unset");
+    const fail = (async () => {
+      throw new Error("x");
+    }) as unknown as typeof fetch;
+    expect(await checkPin("1", fail)).toBe("offline");
   });
 });

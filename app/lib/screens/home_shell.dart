@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_scope.dart';
 import '../brand.dart';
 import '../theme.dart';
+import '../widgets/adult_gate.dart';
 import 'chapters_screen.dart';
 import 'diary_screen.dart';
 import 'home_screen.dart';
@@ -27,7 +28,17 @@ class HomeShell extends StatelessWidget {
     return ValueListenableBuilder<int>(
       valueListenable: tab,
       builder: (context, index, _) {
-        final body = IndexedStack(index: index, children: const [HomeScreen(), ChaptersScreen(), DiaryScreen(), PlayScreen(), TeacherScreen()]);
+        // 선생님 탭은 어른 확인 문(지문 → 안 되면 비밀번호) 뒤에. 다른 탭으로 나가면 다시 잠겨요.
+        final body = IndexedStack(
+          index: index,
+          children: [
+            const HomeScreen(),
+            const ChaptersScreen(),
+            const DiaryScreen(),
+            const PlayScreen(),
+            AdultGate(active: index == 4, onKidExit: () => tab.value = 0, child: const TeacherScreen()),
+          ],
+        );
         if (MediaQuery.sizeOf(context).width >= 900) {
           return Scaffold(
             body: Row(

@@ -259,3 +259,9 @@
 - 탐구 노트(`/diary`): 위치 막대 + 연령 고르기. 유아는 그림 단추 2번(하늘 · 느낌)만, 저학년은 하늘 · 느낌 · 예측 + 쓰기는 선택, 고학년은 전부 + 그래프 · 채점 · 규칙 찾기. 고를 때마다 짧은 응원(Cheer). 고학년 두 칸이 겹치던 것과 학급 코드 칸 넘침 고침.
 - 어른 메뉴: 메뉴에서 '선생님'을 빼고 오른쪽 끝 자물쇠 '어른 메뉴'로 분리, 아이 메뉴에 '나의 탐구 노트' 추가. 어른 확인 문은 글로 적힌 곱셈(예: 사십일 곱하기 육), 3번 틀리면 30초 쉼, 통과는 창 닫을 때까지만(sessionStorage), 위쪽 '어른 메뉴 나가기(잠그기)'.
 - 1단계 화면은 연령 단추 한 줄 · 대상 글자만, 3D 지도 안 건드림. tsc · eslint 통과, vitest 105개 통과, 노트(유아 · 고학년) · 확인 문 · 선생님 화면 스크린샷 확인. 휴대폰 화면은 이번엔 안 봄.
+
+## 2026-12-03 — 어른 확인: 웹 비밀번호 · 앱 지문 + 비밀번호
+- 웹: 곱셈 문제를 없애고 비밀번호 입력. 맞는지는 서버(`web/src/app/api/adult/route.ts`, `lib/adultPin.ts`)가 환경변수 `ADULT_PIN`(또는 `ADULT_PIN_SHA256`)과 해시로 비교. 값은 코드 · 화면 번들에 없음(임시 비밀번호로 띄워 `.next/static` 에 안 들어간 것 확인). 3번 틀리면 30초, 통과는 창 닫을 때까지. 설정이 없으면 '아직 정해지지 않았어요' 안내.
+- 앱: `local_auth`(지문) · `crypto`(해시) 추가. 선생님 탭 = `AdultGate`(`lib/widgets/adult_gate.dart`): 탭에 들어오면 지문 창 → 지문 미등록 · 미지원 · 실패면 비밀번호(`env.json` 의 `ADULT_PIN_SHA256`). 다른 탭으로 나가면 다시 잠김. Android: `FlutterFragmentActivity`, 테마 AppCompat(안드로이드 8 이하 오류 방지).
+- 테스트: 웹 vitest 106 · 앱 flutter test 15 통과, flutter analyze 깨끗, `flutter build apk --debug` 성공. 웹 확인 문 화면 · 틀린/맞는 비밀번호 확인. 실제 폰 지문은 못 해 봄.
+- 할 일: 사용자가 `web/.env.local` · Vercel 에 `ADULT_PIN`, 앱 `env.json` 에 `ADULT_PIN_SHA256` 넣기.

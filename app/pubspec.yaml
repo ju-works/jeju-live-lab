@@ -19,6 +19,8 @@ dependencies:
   webview_flutter_web: ^0.2.3+4
   # 선생님 화면(인쇄용 학습지)을 바깥 브라우저로 열기
   url_launcher: ^6.3.2
+  local_auth: ^3.0.2
+  crypto: ^3.0.8
 
 dev_dependencies:
   flutter_test:
