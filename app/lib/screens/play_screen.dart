@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../app_scope.dart';
 import '../config.dart';
@@ -52,7 +51,7 @@ class PlayScreen extends StatelessWidget {
                         Expanded(
                           child: SizedBox(
                             width: double.infinity,
-                            child: SvgPicture.asset('assets/play/${g.id}.svg', fit: BoxFit.cover),
+                            child: Container(color: const Color(0xFFFDF3E4), padding: const EdgeInsets.all(8), child: Image.asset((g.id == 'windmill' ? Crew.sallang : g.id == 'iss' ? Crew.banjjak : Crew.gyul).asset, fit: BoxFit.contain)),
                           ),
                         ),
                         Padding(
