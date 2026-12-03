@@ -12,6 +12,11 @@ class NewClass(BaseModel):
     name: str = ""
 
 
+class Family(BaseModel):
+    nickname: str
+    invite: str = ""
+
+
 class Submit(BaseModel):
     nickname: str
     entry: dict
@@ -55,3 +60,15 @@ def diary(code: str, x_teacher_key: str = Header(default="")):
 @router.delete("/{code}/diary/{nickname}/{date}")
 def remove(code: str, nickname: str, date: str, x_teacher_key: str = Header(default="")):
     return _call(classroom.remove_entry, code, x_teacher_key, nickname, date)
+
+
+@router.get("/{code}/family/{nickname}/invite")
+def invite(code: str, nickname: str, x_teacher_key: str = Header(default="")):
+    """선생님: 아이 별명 하나의 보호자 초대 코드 만들기(저장하지 않고 계산)."""
+    return _call(classroom.family_invite, code, x_teacher_key, nickname)
+
+
+@router.post("/{code}/family")
+def family(code: str, body: Family):
+    """보호자: 학급 코드 + 별명 + 초대 코드로 우리 아이 기록만 보기. 초대 코드는 주소가 아니라 본문으로 받아요(기록에 남지 않게)."""
+    return _call(classroom.family_diary, code, body.nickname, body.invite)

@@ -5,7 +5,7 @@
 import { MonitorPlay, School } from "lucide-react";
 import { InlineIcon, WhereBar } from "@/components/kid/KidUI";
 import { useCallback, useEffect, useState } from "react";
-import { createClass, deleteClassEntry, DEMO_ONLY, fetchClassDiary, type ClassDiary } from "@/lib/api";
+import { createClass, deleteClassEntry, DEMO_ONLY, familyInvite, fetchClassDiary, type ClassDiary } from "@/lib/api";
 import { classTable, loadTeacherClasses, prettyCode, saveTeacherClasses, skyTally, type TeacherClass } from "@/lib/classroom";
 import { FEEL_CHOICES, PREDICT_CHOICES, SKY_CHOICES, shortDate } from "@/lib/diary";
 import { num } from "@/lib/format";
@@ -18,6 +18,7 @@ export default function TeacherClassPage() {
   const [big, setBig] = useState(false);
   const [msg, setMsg] = useState("");
   const [day, setDay] = useState<string | null>(null);
+  const [invites, setInvites] = useState<Record<string, string>>({}); // 별명 → 보호자 초대 코드(화면에만)
 
   useEffect(() => {
     const list = loadTeacherClasses();
@@ -55,6 +56,16 @@ export default function TeacherClassPage() {
       setCurrent(c);
       setName("");
       setMsg("학급 코드를 만들었어요. 이 브라우저에 열쇠가 저장돼서, 다른 컴퓨터에서는 이 반 일기를 볼 수 없어요.");
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const invite = async (nickname: string) => {
+    if (!current) return;
+    try {
+      const r = await familyInvite(current.code, current.key, nickname);
+      setInvites((m) => ({ ...m, [nickname]: r.invite }));
     } catch (e) {
       setMsg(e instanceof Error ? e.message : String(e));
     }
@@ -171,6 +182,7 @@ export default function TeacherClassPage() {
                       </th>
                     ))}
                     <th className="p-2">바람 예측</th>
+                    <th className="p-2" title="보호자에게 학급 코드 · 별명과 함께 건네요">보호자 초대 코드</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -187,6 +199,15 @@ export default function TeacherClassPage() {
                         );
                       })}
                       <td className="p-2 font-mono">{r.checks ? `${r.hits}/${r.checks}` : "—"}</td>
+                      <td className="p-2">
+                        {invites[r.nickname] ? (
+                          <b className="font-mono tracking-wider">{invites[r.nickname]}</b>
+                        ) : (
+                          <button type="button" onClick={() => invite(r.nickname)} className="rounded-full bg-[#eef0f8] px-3 py-1 text-xs font-bold text-[#2f3a8f]">
+                            만들기
+                          </button>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

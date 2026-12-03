@@ -3,8 +3,7 @@
 import { expectedHash, pinMatches } from "@/lib/adultPin";
 
 export async function POST(req: Request) {
-  const hash = expectedHash(process.env);
-  if (!hash) return Response.json({ ok: false, reason: "unset" }, { status: 503 });
+  const hash = expectedHash(process.env); // 환경변수가 없으면 기본 0000
   let pin = "";
   try {
     const body = (await req.json()) as { pin?: unknown };

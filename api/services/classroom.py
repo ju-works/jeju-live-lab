@@ -156,3 +156,45 @@ def remove_entry(code: str, teacher_key: str, nickname: str, date: str, path: Pa
     with _connect(path) as con:
         con.execute("DELETE FROM diary WHERE code = ? AND nickname = ? AND date = ?", (normalize_code(code), nickname, date))
     return {"ok": True}
+
+
+# ── 보호자 초대 코드 ────────────────────────────────────────────────
+# 회원가입 · 새 표 없이: 선생님이 아이 별명마다 초대 코드를 만들어 보호자에게 건네고,
+# 보호자는 학급 코드 + 별명 + 초대 코드로 그 아이 기록만 봅니다.
+# 초대 코드는 서버에만 있는 학급 열쇠 해시로 계산(HMAC)해서, 저장하지 않아도 서버가 맞는지 알 수 있어요.
+INVITE_LEN = 8
+
+
+def _invite_for(key_hash: str, code: str, nick: str) -> str:
+    import hmac
+
+    digest = hmac.new(key_hash.encode(), f"family|{code}|{nick}".encode(), hashlib.sha256).digest()
+    chars = "".join(CODE_CHARS[b % len(CODE_CHARS)] for b in digest[:INVITE_LEN])
+    return f"{chars[:4]}-{chars[4:]}"
+
+
+def family_invite(code: str, teacher_key: str, nickname: str, path: Path | None = None) -> dict:
+    """선생님: 아이 별명 하나에 대한 보호자 초대 코드."""
+    code = normalize_code(code)
+    nick = clean_nickname(nickname)
+    class_diary(code, teacher_key, path)  # 열쇠 확인
+    with _connect(path) as con:
+        (key_hash,) = con.execute("SELECT key_hash FROM classes WHERE code = ?", (code,)).fetchone()
+    return {"code": code, "nickname": nick, "invite": _invite_for(key_hash, code, nick)}
+
+
+def family_diary(code: str, nickname: str, invite: str, path: Path | None = None) -> dict:
+    """보호자: 초대 코드가 맞으면 그 아이(별명) 기록만 돌려줍니다."""
+    code = normalize_code(code)
+    nick = clean_nickname(nickname)
+    given = (invite or "").strip().upper().replace(" ", "")
+    if "-" not in given and len(given) == INVITE_LEN:
+        given = f"{given[:4]}-{given[4:]}"
+    with _connect(path) as con:
+        row = con.execute("SELECT name, key_hash FROM classes WHERE code = ?", (code,)).fetchone()
+        if not row:
+            raise LookupError("그런 학급 코드가 없어요.")
+        if not secrets.compare_digest(_invite_for(row[1], code, nick), given):
+            raise PermissionError("초대 코드가 맞지 않아요. 선생님께 받은 코드를 확인해 주세요.")
+        rows = con.execute("SELECT entry FROM diary WHERE code = ? AND nickname = ? ORDER BY date", (code, nick)).fetchall()
+    return {"code": code, "name": row[0], "nickname": nick, "entries": [json.loads(e) for (e,) in rows]}

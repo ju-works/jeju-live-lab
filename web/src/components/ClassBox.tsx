@@ -97,7 +97,7 @@ export default function ClassBox({ today }: { today?: DiaryEntry }) {
           <button type="button" disabled={busy} onClick={join} className="rounded-full bg-[#ff8a3d] px-4 py-2 font-bold text-white disabled:opacity-40">
             들어가기
           </button>
-          <p className="text-xs text-muted sm:col-span-3">진짜 이름·전화번호·사는 곳은 적지 않아요. 선생님만 우리 반 일기를 볼 수 있어요.</p>
+          <p className="text-xs text-muted sm:col-span-3">진짜 이름·전화번호·사는 곳은 적지 않아요. 선생님만 우리 반 일기를 보고, 보호자는 선생님께 받은 초대 코드로 내 기록만 볼 수 있어요.</p>
         </div>
       )}
       {msg && (

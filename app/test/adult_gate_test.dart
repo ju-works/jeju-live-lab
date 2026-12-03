@@ -85,11 +85,25 @@ void main() {
     expect(find.byKey(const Key('adult-pin')), findsOneWidget);
   });
 
-  testWidgets('비밀번호가 설정 안 되면 막고 안내, 어린이 단추는 홈으로', (tester) async {
-    var exited = false;
-    await tester.pumpWidget(gate(FakeAuth(bio: false), hash: '', onKidExit: () => exited = true));
+  test('설정이 없으면 기본 0000, 지정하면 그 값이 우선', () {
+    expect(pinMatches('0000', effectivePinHash('')), isTrue);
+    expect(pinMatches('0000', effectivePinHash(testHash)), isFalse);
+    expect(pinMatches('test-only-pin', effectivePinHash(testHash)), isTrue);
+  });
+
+  testWidgets('설정이 없으면 0000 으로 통과', (tester) async {
+    await tester.pumpWidget(gate(FakeAuth(bio: false), hash: ''));
     await tester.pumpAndSettle();
-    expect(find.textContaining('ADULT_PIN_SHA256'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('adult-pin')), '0000');
+    await tester.tap(find.byKey(const Key('adult-enter')));
+    await tester.pump();
+    expect(find.text('선생님 내용'), findsOneWidget);
+  });
+
+  testWidgets('어린이 단추는 홈으로', (tester) async {
+    var exited = false;
+    await tester.pumpWidget(gate(FakeAuth(bio: false), onKidExit: () => exited = true));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('adult-kid-exit')));
     expect(exited, isTrue);
   });

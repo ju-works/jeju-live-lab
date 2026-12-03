@@ -1,16 +1,18 @@
 // 어른 메뉴 비밀번호 확인(서버에서만 실행). 비밀번호는 코드에 넣지 않고 서버 환경변수에서 읽어요.
 //   ADULT_PIN        : 비밀번호 그대로 (web/.env.local 또는 Vercel 환경변수. NEXT_PUBLIC_ 을 붙이지 않아서 화면 코드에는 안 들어가요)
 //   ADULT_PIN_SHA256 : 또는 비밀번호의 SHA-256 값(16진수 64자). 둘 다 있으면 이쪽을 써요.
+//   둘 다 없으면 기본 비밀번호 0000 (교실 시연용. 실제로 쓸 때는 환경변수로 바꿔 주세요).
 import { createHash, timingSafeEqual } from "node:crypto";
 
 export const sha256Hex = (s: string) => createHash("sha256").update(s, "utf8").digest("hex");
+export const DEFAULT_PIN = "0000";
 
-/** 설정된 비밀번호의 SHA-256 값. 설정이 없으면 null */
-export function expectedHash(env: Record<string, string | undefined>): string | null {
+/** 쓸 비밀번호의 SHA-256 값. 환경변수가 없으면 기본 0000 */
+export function expectedHash(env: Record<string, string | undefined>): string {
   const h = env.ADULT_PIN_SHA256?.trim().toLowerCase();
   if (h && /^[0-9a-f]{64}$/.test(h)) return h;
   const pin = env.ADULT_PIN?.trim();
-  return pin ? sha256Hex(pin) : null;
+  return sha256Hex(pin || DEFAULT_PIN);
 }
 
 /** 입력한 비밀번호가 맞는지(시간 차로 알아내지 못하게 같은 길이 해시끼리 비교) */

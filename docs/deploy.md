@@ -10,7 +10,7 @@
    - **Root Directory** 를 `web` 으로 바꾸고 저장 (Framework 는 Next.js 로 자동 인식)
 2. **Settings → Environment Variables**
    - 이름 `NEXT_PUBLIC_DEMO`, 값 `1`, 환경 Production · Preview 모두 체크 → 저장
-   - 이름 `ADULT_PIN`, 값 = 어른 메뉴(선생님 · 보호자) 비밀번호 → 저장. `NEXT_PUBLIC_` 을 붙이지 않아서 화면 코드에는 안 들어가요. 없으면 어른 메뉴에 못 들어가요
+   - 이름 `ADULT_PIN`, 값 = 어른 메뉴(선생님 · 보호자) 비밀번호 → 저장. `NEXT_PUBLIC_` 을 붙이지 않아서 화면 코드에는 안 들어가요. 없으면 기본 `0000` 으로 들어가요(시연용, 실제로 쓸 때는 꼭 넣어요)
 3. **Deployments** → 맨 위 배포의 `…` → **Redeploy**
 
 ## 2. 확인할 것

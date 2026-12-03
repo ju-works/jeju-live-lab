@@ -15,7 +15,7 @@ export const NAV: { href: string; label: string; short: string; icon: LucideIcon
   { href: "/diary", label: "나의 탐구 노트", short: "노트", icon: NotebookPen },
 ];
 /** 어른 메뉴: 아이 메뉴와 떨어진 오른쪽 끝, 작은 자물쇠 단추. 들어가면 어른 확인 문(AdultGate)이 먼저 나와요. */
-export const ADULT = { href: "/teacher", label: "어른 메뉴" };
+export const ADULT = { href: "/adult", label: "어른 메뉴" };
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -53,7 +53,7 @@ export default function SiteNav() {
           </nav>
           <Link
             href={ADULT.href}
-            aria-current={isActive(pathname, ADULT.href) ? "page" : undefined}
+            aria-current={isActive(pathname, ADULT.href) || isActive(pathname, "/teacher") ? "page" : undefined}
             className="ml-2 flex shrink-0 items-center gap-1 rounded-full border border-[#d8dcf0] bg-white px-2.5 py-1 text-xs font-bold text-[#2f3a8f] hover:bg-[#eef0f8]"
           >
             <Lock size={12} aria-hidden="true" /> {ADULT.label}

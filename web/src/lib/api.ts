@@ -69,6 +69,12 @@ export const submitClassDiary = (code: string, nickname: string, entry: DiaryEnt
   call<{ ok: true }>(`/class/${encodeURIComponent(code)}/diary`, json("POST", { nickname, entry }));
 export const fetchClassDiary = (code: string, key: string) =>
   call<ClassDiary>(`/class/${encodeURIComponent(code)}/diary`, { headers: { "X-Teacher-Key": key } });
+/** 선생님: 아이 별명 하나의 보호자 초대 코드 */
+export const familyInvite = (code: string, key: string, nickname: string) =>
+  call<{ code: string; nickname: string; invite: string }>(`/class/${encodeURIComponent(code)}/family/${encodeURIComponent(nickname)}/invite`, { headers: { "X-Teacher-Key": key } });
+/** 보호자: 학급 코드 + 아이 별명 + 초대 코드로 그 아이 기록만 */
+export const fetchFamilyDiary = (code: string, nickname: string, invite: string) =>
+  call<ClassInfo & { nickname: string; entries: DiaryEntry[] }>(`/class/${encodeURIComponent(code)}/family`, json("POST", { nickname, invite }));
 export const deleteClassEntry = (code: string, key: string, nickname: string, date: string) =>
   call<{ ok: true }>(`/class/${encodeURIComponent(code)}/diary/${encodeURIComponent(nickname)}/${date}`, { method: "DELETE", headers: { "X-Teacher-Key": key } });
 

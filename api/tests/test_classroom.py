@@ -64,3 +64,21 @@ def test_teacher_removes_entry(client):
     client.post(f"/class/{code}/diary", json={"nickname": "별", "entry": ENTRY})
     assert client.delete(f"/class/{code}/diary/별/2026-12-01", headers={"X-Teacher-Key": key}).status_code == 200
     assert client.get(f"/class/{code}/diary", headers={"X-Teacher-Key": key}).json()["entries"] == []
+
+
+def test_family_invite_shows_only_own_child(client):
+    made = client.post("/class", json={"name": "2반"}).json()
+    code, key = made["code"], made["teacher_key"]
+    client.post(f"/class/{code}/diary", json={"nickname": "바람돌이", "entry": ENTRY})
+    client.post(f"/class/{code}/diary", json={"nickname": "귤이", "entry": ENTRY})
+
+    # 열쇠 없으면 초대 코드를 못 만들어요
+    assert client.get(f"/class/{code}/family/바람돌이/invite").status_code == 403
+    inv = client.get(f"/class/{code}/family/바람돌이/invite", headers={"X-Teacher-Key": key}).json()["invite"]
+    assert len(inv) == 9 and inv[4] == "-"
+
+    got = client.post(f"/class/{code}/family", json={"nickname": "바람돌이", "invite": inv.replace("-", "").lower()}).json()
+    assert got["nickname"] == "바람돌이" and len(got["entries"]) == 1 and "nickname" not in got["entries"][0]
+    # 같은 초대 코드로 다른 아이 기록은 못 봐요
+    assert client.post(f"/class/{code}/family", json={"nickname": "귤이", "invite": inv}).status_code == 403
+    assert client.post(f"/class/{code}/family", json={"nickname": "바람돌이", "invite": "AAAA-AAAA"}).status_code == 403

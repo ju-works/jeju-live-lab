@@ -77,6 +77,16 @@ function write(key: string, value: unknown) {
   }
 }
 
+// 어른 로그인(회원가입 없이): 어른 확인을 지난 뒤 고른 역할과, 보호자가 연결한 아이(학급 코드 · 별명 · 초대 코드)
+const ROLE_KEY = "jll-adult-role-v1";
+const FAMILY_KEY = "jll-family-v1";
+export type AdultRole = "teacher" | "guardian";
+export type FamilyLink = { code: string; name: string; nickname: string; invite: string };
+export const loadRole = () => read<AdultRole>(ROLE_KEY);
+export const saveRole = (r: AdultRole | null) => write(ROLE_KEY, r);
+export const loadFamily = () => read<FamilyLink>(FAMILY_KEY);
+export const saveFamily = (f: FamilyLink | null) => write(FAMILY_KEY, f);
+
 export const loadStudent = () => read<StudentClass>(STUDENT_KEY);
 export const saveStudent = (s: StudentClass | null) => write(STUDENT_KEY, s);
 export const loadTeacherClasses = () => read<TeacherClass[]>(TEACHER_KEY) ?? [];

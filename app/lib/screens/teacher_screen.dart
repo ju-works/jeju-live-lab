@@ -13,6 +13,7 @@ class TeacherScreen extends StatelessWidget {
     (path: '/teacher', icon: Icons.print_outlined, title: '오늘 데이터 학습지 만들기', text: '학년 · 미션을 고르면 오늘 실제 값이 채워진 학습지를 인쇄해요.'),
     (path: '/teacher/class', icon: Icons.groups_outlined, title: '학급 코드 · 우리 반 탐구 노트', text: '코드를 만들어 큰 화면에 띄우고, 아이들이 낸 노트를 모아 봐요.'),
     (path: '/jeju', icon: Icons.cast_for_education_outlined, title: '큰 화면 수업 모드', text: '교과서 장을 열고 오른쪽 위 "큰 화면" 단추로 수업해요.'),
+    (path: '/adult/family', icon: Icons.family_restroom_outlined, title: '보호자로 시작하기 · 우리 아이 탐구 노트', text: '학급 코드 · 아이 별명 · 선생님께 받은 초대 코드로 우리 아이 기록만 봐요.'),
   ];
 
   @override
