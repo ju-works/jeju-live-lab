@@ -76,7 +76,7 @@ export default function ChapterView({ id }: { id: string }) {
           <WhereBar trail={[{ label: "제주 자연 도감", href: "/jeju" }, { label: layer.title, icon: LayerIcon }, { label: `제${c.no}장` }]} />
           <span className="flex flex-wrap gap-2">
             {place && (
-              <Link href={`/?place=${place.id}`} className="flex min-h-11 items-center gap-1.5 rounded-full bg-[#5a2e14] px-3 py-1.5 text-sm font-bold text-white shadow-sm">
+              <Link href={`/map?place=${place.id}`} className="flex min-h-11 items-center gap-1.5 rounded-full bg-[#5a2e14] px-3 py-1.5 text-sm font-bold text-white shadow-sm">
                 <Plane size={16} aria-hidden="true" /> 3D로 날아가기
               </Link>
             )}

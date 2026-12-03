@@ -230,7 +230,7 @@ export const CHAPTERS: Chapter[] = [
     future: "화산 지형 자료로 3D 지도를 만드는 사람을 공간정보 전문가라고 해요.",
     career: "공간정보 전문가",
     live: "oreumSun",
-    related: [{ href: "/", label: "🏝️ 3D 제주에서 오름 보기" }],
+    related: [{ href: "/map", label: "🏝️ 3D 제주에서 오름 보기" }],
     sources: [
       { label: "공공데이터포털 — 제주특별자치도 제주오름 요약설명", url: "https://www.data.go.kr/data/15096996/fileData.do" },
       { label: "Wikipedia — Jeju oreum", url: "https://en.wikipedia.org/wiki/Jeju_oreum" },

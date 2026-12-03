@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 export const NAV: { href: string; label: string; short: string; icon: LucideIcon }[] = [
-  { href: "/", label: "오늘의 제주", short: "제주", icon: MapIcon },
+  { href: "/map", label: "오늘의 제주", short: "제주", icon: MapIcon },
   { href: "/jeju", label: "제주 자연 도감", short: "도감", icon: BookOpen },
   { href: "/labs", label: "미래 연구소", short: "연구소", icon: FlaskConical },
   { href: "/missions", label: "오늘의 도전", short: "도전", icon: Target },
@@ -20,8 +20,8 @@ function isActive(pathname: string, href: string) {
 
 export default function SiteNav() {
   const pathname = usePathname() ?? "/";
-  // 새 메인 시안(/preview)은 자기만의 위쪽 막대를 씁니다. 앱에 끼워 넣는 화면(/embed)도 메뉴 없이.
-  if (pathname.startsWith("/preview") || pathname.startsWith("/embed")) return null;
+  // 메인(/ · 예전 /preview)은 자기만의 위쪽 막대를 씁니다. 앱에 끼워 넣는 화면(/embed)도 메뉴 없이.
+  if (pathname === "/" || pathname.startsWith("/preview") || pathname.startsWith("/embed")) return null;
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-[#f3e4cf] bg-[#fffaf2]/90 backdrop-blur print:hidden">
