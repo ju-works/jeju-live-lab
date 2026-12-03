@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app_scope.dart';
@@ -63,7 +64,7 @@ class _ChapterCard extends StatelessWidget {
               children: [
                 AspectRatio(
                   aspectRatio: 8 / 5,
-                  child: Container(color: const Color(0xFFFDF3E4), padding: const EdgeInsets.all(8), child: Image.asset(crewOfChapter(c.id).asset, fit: BoxFit.contain)),
+                  child: SvgPicture.asset('assets/jeju/${c.id}.svg', fit: BoxFit.cover),
                 ),
                 Positioned(left: 8, top: 8, child: Tag('제${c.no}장', bg: const Color(0xE6FFFFFF))),
                 if (today) const Positioned(left: 8, bottom: 8, child: Tag('오늘의 한 장', bg: AppColors.orange, fg: Colors.white)),
@@ -233,7 +234,7 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
                 children: [
                   AspectRatio(
                     aspectRatio: 2 / 1,
-                    child: Container(color: const Color(0xFFFDF3E4), padding: const EdgeInsets.all(8), child: Image.asset(crewOfChapter(c.id).asset, fit: BoxFit.contain)),
+                    child: SvgPicture.asset('assets/jeju/${c.id}.svg', fit: BoxFit.cover),
                   ),
                   Padding(
                     padding: const EdgeInsets.all(16),
@@ -298,7 +299,7 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
           // 바람귤 중간 응원
           Row(
             children: [
-              Mascot(size: 40, mood: MascotMood.wow, who: crewOfChapter(c.id)),
+              const Mascot(size: 40, mood: MascotMood.wow),
               const SizedBox(width: 8),
               Flexible(
                 child: Container(
