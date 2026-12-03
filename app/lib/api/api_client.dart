@@ -1,5 +1,5 @@
 // 서버와 통하는 유일한 문(강사님 샘플과 같은 방식). 화면과 컨트롤러는 http 를 직접 부르지 않습니다.
-// 우리 서버(api/)의 주소: GET /now · GET /class/{code} · POST /class/{code}/diary
+// 우리 서버(api/)의 주소: GET /now · GET /class/{code} · POST /class/{code}/diary · POST /ai/polish
 import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
@@ -37,6 +37,20 @@ class ApiClient {
   Future<({String code, String name})> getClass(String code) async {
     final j = await _send('GET', '/class/${Uri.encodeComponent(code)}') as Map<String, dynamic>;
     return (code: j['code'] as String, name: j['name'] as String);
+  }
+
+  /// AI 말투 다듬기(웹 EyeLevelPanel 과 같은 서버 /ai/polish). 검토한 문장만 보내고, 아이 닉네임 등은 보내지 않아요.
+  /// 키는 서버 api/.env 에만 있어요. 키가 없거나 실패하면 서버가 mode 'rule' 로 원래 문장을 그대로 돌려줘요(횟수 제한 없음).
+  Future<({String mode, String reason, Map<String, String> texts})> polishCards(String age, List<({String id, String text})> items) async {
+    final j = await _send('POST', '/ai/polish', body: {
+      'age': age,
+      'items': [for (final i in items) {'id': i.id, 'text': i.text}],
+    }) as Map<String, dynamic>;
+    final texts = <String, String>{
+      for (final i in (j['items'] as List).cast<Map<String, dynamic>>())
+        if (i['polished'] == true) i['id'] as String: i['text'] as String,
+    };
+    return (mode: j['mode'] as String? ?? 'rule', reason: j['reason'] as String? ?? '', texts: texts);
   }
 
   /// 오늘 일기를 선생님께 내기(닉네임 + 일기 칸만).

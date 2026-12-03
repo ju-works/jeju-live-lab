@@ -60,3 +60,13 @@ def test_route_without_key():
     r = client.post("/ai/polish", json={"age": "g34", "items": CARDS})
     assert r.status_code == 200 and r.json()["mode"] == "rule"
     assert client.post("/ai/polish", json={"age": "어른", "items": CARDS}).status_code == 400
+
+
+def test_kids_feature_has_no_limit_or_user_key():
+    """아이 기능은 '3회 무료' 같은 횟수 제한도, 사용자 본인 키도 요구하지 않아요(키는 서버 .env 에만)."""
+    client = TestClient(main.app)
+    main.settings.gemini_api_key = ""
+    for _ in range(10):
+        r = client.post("/ai/polish", json={"age": "g12", "items": CARDS})
+        assert r.status_code == 200 and r.json()["mode"] == "rule"
+        assert [i["text"] for i in r.json()["items"]] == [c["text"] for c in CARDS]
