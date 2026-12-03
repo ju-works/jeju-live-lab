@@ -353,3 +353,10 @@
 
 ## 2026-12-03 — 다음 계획 정리
 - docs/plan-next.md: 화면 통일 · 도전 카드 · 친구 닉네임 · 귤 보상 · 제주 밤하늘 별자리. 개인 PC(Antigravity)에서 1번부터.
+
+## 2026-12-03 — 이어하기 메모 (Gemini · Antigravity 용)
+- 브랜치 my-jeju (모두 push 됨). 먼저 `git pull`, 그다음 CLAUDE.md → docs/plan-next.md(1~21번, 맨 아래 '순서 갱신') 읽기.
+- 첫 작업: 8 · 15 버그(앱 기본 캐릭터 등대 고정, 앱 메인 3D 가 곶자왈 장소를 처음에 띄움).
+- 21번(체험 학습 장소)은 CLAUDE.md 결정과 부딪힘 → 만들기 전 사용자 확인.
+- 서버: https://jeju-live-lab-api.vercel.app (키는 Vercel 환경변수에만). 웹: https://jeju-live-lab.vercel.app (main 코드, 데모 꺼짐).
+- 로컬 전용(커밋 안 됨): api/.env, web/.env.local, app/env.json — 다른 PC 에서는 docs/setup.md 보고 새로 만들기.
