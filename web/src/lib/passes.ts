@@ -37,6 +37,8 @@ export type SkyPoint = {
   altitudeKm: number;
 };
 
+export type { SatRec };
+
 export function satrecOf(tle: Tle): SatRec {
   return twoline2satrec(tle.line1, tle.line2);
 }

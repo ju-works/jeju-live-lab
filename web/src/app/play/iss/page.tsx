@@ -8,6 +8,7 @@ import CrewBubble from "@/components/CrewBubble";
 import { InlineIcon, WhereBar } from "@/components/kid/KidUI";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import IssGlobe from "@/components/IssGlobe";
 import IssTonightCard from "@/components/IssTonightCard";
 import Mascot from "@/components/Mascot";
 import { useNow } from "@/hooks/useNow";
@@ -300,6 +301,7 @@ export default function IssGamePage() {
                 가족과 함께 창밖 보기 카드 인쇄 →
               </Link>
             )}
+            {satrec && <IssGlobe satrec={satrec} clock={clock} />}
             <div className="rounded-card border border-line bg-surface p-4">
               <h2 className="font-bold">앞으로 이틀 동안 지나가는 때 (10도보다 높이)</h2>
               <p className="text-xs text-muted">&ldquo;안 보여요&rdquo;는 하늘이 밝은 낮·초저녁이거나, 우주 집이 지구 그림자 속에 있을 때예요.</p>
