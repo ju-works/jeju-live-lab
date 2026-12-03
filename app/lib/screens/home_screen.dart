@@ -519,32 +519,24 @@ class _NowPanel extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Positioned(
-                    left: 10,
-                    right: 10,
-                    bottom: 10,
-                    child: IgnorePointer(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: glass,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          '🍊 ${b.say}  ·  ${b.small}',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
                 ],
               ),
+            ),
+          ),
+          // 바람귤 한마디는 3D 아래로(3D 아래쪽의 '바다 · 땅 · 한라산 누르기 + 에너지 · 우주 · 바이오' 판을 가리지 않게)
+          const SizedBox(height: 8),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: AppColors.cream,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              '🍊 ${b.say}  ·  ${b.small}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12),
             ),
           ),
           const SizedBox(height: 14),
