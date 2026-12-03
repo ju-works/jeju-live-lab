@@ -339,3 +339,10 @@
 - 손으로 합친 곳: play/page.tsx 는 PC 쪽 놀이 카드(새 마스코트 · 그림 카드)를 지키고 밀물썰물 · 위성 카드만 같은 형식으로 추가. play/iss/page.tsx 는 WhereBar 유지 + 새 그림 머리말. lib/api.ts 는 Gemini 도우미(aiHelper) 유지 + fetchSatellite 추가, 기본 서버 주소 8100(resolveApiUrl 유지).
 - 테스트: 웹 tsc 통과 · vitest 144개 통과, 서버 pytest 52개 통과. 앱 flutter test · 화면 확인은 안 함.
 - 다음: 서버(8100)는 --reload 가 아니라 새 /space/satellite 를 쓰려면 다시 켜야 함. 위성 사진 키 이름은 api/.env.example 참고.
+
+## 2026-12-03 — 서버(api/) Vercel 배포
+- 새 Vercel 프로젝트 ju-0410/jeju-live-lab-api → https://jeju-live-lab-api.vercel.app. 키 4개는 Vercel 환경변수(Production · Preview)에만, `api/.vercelignore` 로 .env · .venv · data · tests 안 올림.
+- 학급 DB: Vercel 에서는 /tmp/classes.db (`CLASS_DB_PATH` 로 바꿀 수 있음). 콜드 스타트 때 비워짐 → 시연용.
+- 확인: /now · /space/tle 200(실시간), 학급 만들기 OK, /ai/helper mode=ai, CORS(https://jeju-live-lab.vercel.app) OK. pytest 52 통과.
+- 로컬 설정(커밋 안 됨): web/.env.local · app/env.json 의 서버 주소를 배포 주소로 바꿈. 로컬 웹 /map 이 배포 서버 값으로 뜸 확인. 앱은 다시 빌드 안 함.
+- 안 한 것: 웹 Vercel 프로젝트(main) 환경변수 바꾸기 · Redeploy.

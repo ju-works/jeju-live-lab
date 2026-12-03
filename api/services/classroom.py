@@ -10,13 +10,18 @@
 
 import hashlib
 import json
+import os
 import re
 import secrets
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-DB_PATH = Path(__file__).resolve().parent.parent / "data" / "classes.db"
+# Vercel 같은 서버리스는 /tmp 만 쓸 수 있어요(다시 켜지면 비워짐). CLASS_DB_PATH 로 바꿀 수 있어요.
+DB_PATH = Path(
+    os.environ.get("CLASS_DB_PATH")
+    or ("/tmp/classes.db" if os.environ.get("VERCEL") else Path(__file__).resolve().parent.parent / "data" / "classes.db")
+)
 
 # 헷갈리는 글자(0 O 1 I L)를 뺀 글자로 6자리. 큰 화면에 띄워 아이들이 보고 적기 쉽게.
 CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"

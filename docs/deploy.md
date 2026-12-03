@@ -18,7 +18,13 @@
 - 기획안은 https://jeju-live-lab.vercel.app/plan.html 로 계속 볼 수 있음 (`web/public/plan.html` 은 맨 위 `index.html` 의 복사본. 기획안을 고치면 둘 다 고침)
 - 데모 데이터는 2026-12-01 실제 응답(`web/public/demo/now.json`). 학급 코드 · 데이터 일기 모으기처럼 서버가 필요한 기능은 데모에서 "이 기기에만 저장"으로 동작
 
-## 3. 나중에 서버까지 올릴 때 (아직 안 함)
+## 3. 서버(api/) 배포 — 2026-12-03 완료
+- Vercel 프로젝트 `ju-0410/jeju-live-lab-api`, 주소 https://jeju-live-lab-api.vercel.app (`cd api` → `npx vercel deploy --prod`)
+- 키는 Vercel 환경변수에만: `DATA_GO_KR_KEY` · `GEMINI_API_KEY` · `GEMINI_MODEL` · `ALLOWED_ORIGINS`. `api/.vercelignore` 로 `.env` 는 올리지 않음
+- 학급 코드 DB 는 Vercel 에서 `/tmp/classes.db`(서버가 다시 켜지면 비워짐 — 시연용). 오래 두려면 외부 DB 필요
+- 웹 Vercel 프로젝트에 연결하려면: `NEXT_PUBLIC_DEMO` 지우고 `NEXT_PUBLIC_API_URL` 에 위 주소 → Redeploy (아직 안 함, main 배포라 사용자 확인 후)
+
+### (예전 메모)
 - 서버는 Python(FastAPI)이라 Render · Railway · Fly.io 같은 곳에 따로 올림. 키는 그곳의 환경변수에만 (`DATA_GO_KR_KEY`, `GEMINI_API_KEY`)
 - 서버의 `ALLOWED_ORIGINS` 에 `https://jeju-live-lab.vercel.app` 추가
 - Vercel 의 `NEXT_PUBLIC_DEMO` 를 지우고 `NEXT_PUBLIC_API_URL` 에 서버 주소를 넣은 뒤 Redeploy
