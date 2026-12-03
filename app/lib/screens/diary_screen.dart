@@ -8,6 +8,7 @@ import '../models/now.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/crew_card.dart';
+import '../widgets/helper_card.dart';
 import '../widgets/mascot.dart';
 
 /// 나만의 탐구 노트(데이터 일기) — 웹 /diary 를 앱으로 옮김. 오늘 값 자동 기입 → 하늘 · 느낌 · 한 줄 → 내일 바람 예측,
@@ -42,6 +43,26 @@ class DiaryScreen extends StatelessWidget {
                 const SoftCard(child: Text('오늘의 제주를 불러오는 중이에요…'))
               else
                 _TodayForm(key: ValueKey(today?.date ?? 'new'), data: data, initial: today),
+              if (today != null) ...[
+                const SizedBox(height: 12),
+                SoftCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SectionTitle(title: '오늘 관찰 한마디'),
+                      HelperCard(
+                        kind: 'note',
+                        mascot: 'camellia',
+                        topic: '${shortDate(today.date)} 관찰',
+                        facts: [
+                          '기온 ${_v(today.values['temp'], '℃')}, 바람 ${_v(today.values['wind'], ' m/s')}, 한라산 ${_v(today.values['hallasan_temp'], '℃')}',
+                          '하늘: ${skyChoices.where((x) => x.key == today.sky).firstOrNull?.label ?? '안 적음'}, 느낌: ${feelChoices.where((x) => x.key == today.feel).firstOrNull?.label ?? '안 적음'}',
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 12),
               _ClassBox(today: today),
               const SizedBox(height: 12),
@@ -356,3 +377,6 @@ class _NoteCards extends StatelessWidget {
     );
   }
 }
+
+/// 관측값 글자(없으면 —, 지어내지 않음)
+String _v(double? v, String unit) => v == null ? '—' : '${v.toStringAsFixed(1)}$unit';

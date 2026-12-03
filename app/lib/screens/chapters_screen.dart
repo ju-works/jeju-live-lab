@@ -7,6 +7,8 @@ import '../models/chapter.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/mascot.dart';
+import '../models/crew.dart';
+import '../widgets/helper_card.dart';
 import '../widgets/wonder_box.dart';
 
 /// 제주 자연 도감 12장 — 웹 /jeju 와 같은 그림 카드 격자. 카드마다 그 장 그림(assets/jeju/<장 id>.svg) · 장 번호 · 제목 · 큰 질문.
@@ -209,6 +211,8 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
                   ),
                 ),
               ),
+              const SizedBox(height: 8),
+              HelperCard(kind: 'book', mascot: crewOfChapter[c.id] ?? 'sprout', topic: c.title, facts: [c.story[age] ?? '', '이름 붙이기: ${c.science}', if (c.jejuFacts.isNotEmpty) c.jejuFacts.first].where((f) => f.isNotEmpty).toList()),
             ],
           ],
         );

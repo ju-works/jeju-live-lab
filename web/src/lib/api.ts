@@ -94,3 +94,19 @@ export const deleteClassEntry = (code: string, key: string, nickname: string, da
 // ── AI 말투 다듬기 (서버가 Gemini 답을 검사하고, 키가 없거나 실패하면 원래 문장을 돌려줌) ──
 export type Polished = { mode: "ai" | "rule"; reason?: string; items: { id: string; text: string; polished: boolean }[] };
 export const polishCards = (age: string, items: { id: string; text: string }[]) => call<Polished>("/ai/polish", json("POST", { age, items }));
+
+/** AI 도우미 카드(채팅 아님). 서버 /ai/helper 가 facts 안에서만 {제목 · 설명 · 팁} 을 만들어요. */
+export type HelperKind = "note" | "book" | "wonder";
+export type HelperCardData = { mode: "ai" | "rule"; reason: string; title: string; body: string; tip: string };
+export const aiHelper = (req: { kind: HelperKind; mascot: string; topic: string; facts: string[] }) =>
+  call<HelperCardData>("/ai/helper", json("POST", { ...req, facts: req.facts.slice(0, 4) }));
+/** 서버에도 닿지 못할 때 화면이 직접 만드는 정해진 카드(서버의 helper.fallback 과 같은 규칙). */
+export const HELPER_TIP: Record<HelperKind, string> = {
+  note: "내일도 같은 시각에 재 보면 달라진 점이 보여!",
+  book: "오늘 제주 값과 이어서 한 번 더 살펴보자!",
+  wonder: "더 궁금하면 선생님께 같이 물어보자!",
+};
+export function helperFallback(kind: HelperKind, topic: string, facts: string[], reason: string): HelperCardData {
+  const body = facts.slice(0, 2).join(" ");
+  return { mode: "rule", reason, title: (topic || "오늘의 탐구").slice(0, 24), body: body.length > 120 ? `${body.slice(0, 119).trimEnd()}…` : body, tip: HELPER_TIP[kind] };
+}

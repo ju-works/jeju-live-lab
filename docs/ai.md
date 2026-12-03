@@ -8,7 +8,7 @@
 
 ### 수업 자료에서 확인한 것 (코드 기준)
 - 구조: `web/`(Next.js, 화면만) → `api/`(FastAPI) → 외부 API·AI. 화면에서 AI 나 외부 API 를 직접 부르지 않음
-- AI: Google Gemini, 파이썬 `google-genai` SDK. 키 `GEMINI_API_KEY`, 모델 `GEMINI_MODEL`(수업 자료 기본값 `gemini-3.8-flash`) — **`api/.env` 에만**
+- AI: Google Gemini, 파이썬 `google-genai` SDK. 키 `GEMINI_API_KEY`, 모델 `GEMINI_MODEL`(기본값 `gemini-3.5-flash-lite` — 2026-12-03 실측: 3.8-flash 는 504 시간 초과, 3.5-flash-lite 는 약 1초) — **`api/.env` 에만**
 - AI 에게 **도구(함수)를 쥐여 주고**, 도구가 돌려준 데이터만 쓰게 함 (`search_spots`, `get_weather`)
 - AI 답(JSON)을 **그대로 믿지 않고 검사** — 도구로 보여 준 것이 아니면 버림 (`build_plan_from_ai`)
 - **전략 패턴:** AI 방식 → 실패하면 규칙 방식. 키가 없거나 시간 초과·이상한 답이어도 서비스는 답을 줌 (`choose_planners`)

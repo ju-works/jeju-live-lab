@@ -4,6 +4,8 @@
 // 단계: 질문(내 생각 → 오늘 제주 값) → 이야기(나이별 · 이름 붙이기) → 제주 이야기(출처) → 해 보기 → 미래 연결.
 // 학습 원칙(예측 → 관찰 → 놀람 → 이름 붙이기)대로, 질문 단계에서 먼저 생각을 적고 나서 이야기로 넘어가요.
 import ArtCard from "@/components/ArtCard";
+import HelperCard from "@/components/HelperCard";
+import { CREW_OF_CHAPTER } from "@/data/crew";
 import { artSlot } from "@/lib/art";
 import { ArrowLeft, ArrowRight, BookOpen, Hand, Lightbulb, MonitorPlay, Plane, Rocket, Tag, Volume2, type LucideIcon } from "lucide-react";
 import Link from "next/link";
@@ -159,6 +161,7 @@ export default function ChapterView({ id }: { id: string }) {
                   <b>{c.science}</b>
                 </p>
               )}
+              {age !== "k" && <HelperCard kind="book" mascot={CREW_OF_CHAPTER[c.id] ?? "sprout"} topic={c.title} facts={[c.story[age], `이름 붙이기: ${c.science}`, c.jejuFacts[0]].filter(Boolean)} />}
             </>
           )}
 

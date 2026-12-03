@@ -12,6 +12,7 @@ import '../models/chapter.dart';
 import '../models/crew.dart';
 import '../models/wonder.dart';
 import 'crew_card.dart';
+import 'helper_card.dart';
 import '../theme.dart';
 import 'common.dart';
 
@@ -222,6 +223,7 @@ class _WonderBoxState extends State<WonderBox> {
                           ],
                         ),
                         if (c != null) ...[
+                          HelperCard(kind: 'wonder', mascot: crew, topic: c.question, facts: [...base, '이름 붙이기: ${c.science}']),
                           Wrap(
                             crossAxisAlignment: WrapCrossAlignment.center,
                             spacing: 8,

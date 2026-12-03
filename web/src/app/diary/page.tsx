@@ -12,6 +12,7 @@ import ClassBox from "@/components/ClassBox";
 import DemoBanner from "@/components/DemoBanner";
 import { AgeSwitch, Cheer, InlineIcon, KidCard, KidPage, PageHead, useAge, WhereBar } from "@/components/kid/KidUI";
 import ArtCard from "@/components/ArtCard";
+import HelperCard from "@/components/HelperCard";
 import { artSlot } from "@/lib/art";
 import type { Band } from "@/lib/ageBand";
 import WeekChart from "@/components/WeekChart";
@@ -267,6 +268,22 @@ export default function DiaryPage() {
             )}
           </KidCard>
 
+          {todays && (
+            <KidCard className="grid gap-2 print:hidden">
+              <h2 className="text-lg font-bold">
+                <InlineIcon icon={Pencil} />오늘 관찰 한마디
+              </h2>
+              <HelperCard
+                kind="note"
+                mascot="camellia"
+                topic={`${shortDate(todays.date)} 관찰`}
+                facts={[
+                  `기온 ${num(todays.values.temp, "℃")}, 바람 ${num(todays.values.wind, " m/s")}, 한라산 ${num(todays.values.hallasan_temp, "℃")}`,
+                  `하늘: ${SKY_CHOICES.find((x) => x.key === todays.sky)?.label ?? "안 적음"}, 느낌: ${FEEL_CHOICES.find((x) => x.key === todays.feel)?.label ?? "안 적음"}`,
+                ]}
+              />
+            </KidCard>
+          )}
           <ClassBox today={todays} />
           <KidCard className="grid gap-2">
             <h2 className="text-lg font-bold">

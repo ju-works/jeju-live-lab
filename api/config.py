@@ -23,7 +23,7 @@ class Settings:
 
     # Gemini. 없으면 AI 없이 문장 사전으로만 답합니다. (CLAUDE.md 11장)
     gemini_api_key = _env("GEMINI_API_KEY")
-    gemini_model = _env("GEMINI_MODEL", "gemini-3.8-flash")
+    gemini_model = _env("GEMINI_MODEL", "gemini-3.5-flash-lite")  # 빠르고 싼 Flash-Lite(2026-12-03 실측 1초)
 
     # 이 서버를 불러도 되는 화면 주소들(쉼표로 구분)
     allowed_origins = [o.strip() for o in _env("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()]

@@ -7,6 +7,7 @@ import { ChevronRight, HelpCircle, Send } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import ArtCard from "@/components/ArtCard";
+import HelperCard from "@/components/HelperCard";
 import { SectionTitle, useAge } from "@/components/kid/KidUI";
 import CrewAvatar from "@/components/CrewAvatar";
 import { CREW, CREW_OF_CHAPTER } from "@/data/crew";
@@ -129,6 +130,7 @@ export default function WonderBox({ first }: { first?: string }) {
               {useAi && !polished && ai?.key === key && ai.note && <span className="text-muted">{ai.note}</span>}
             </div>
           )}
+          {card && ch && <HelperCard kind="wonder" mascot={crew.id} topic={ch.question} facts={[...base, `이름 붙이기: ${ch.science}`]} />}
         </div>
       )}
       <p className="text-xs text-muted">물어본 글은 저장하지 않고, AI에도 보내지 않아요. 답은 도감의 출처 있는 이야기에서만 골라요.</p>

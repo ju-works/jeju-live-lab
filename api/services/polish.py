@@ -85,7 +85,7 @@ def gemini_call(api_key: str, model: str):
         from google import genai
         from google.genai import types
 
-        # 2026-12-02 실제 PC 에서 20초 제한이면 504 DEADLINE_EXCEEDED 가 났음 → 생각은 짧게(LOW), 제한 45초, 다시 시도 안 함
+        # 2026-12-02 gemini-3.8-flash 는 504 DEADLINE_EXCEEDED 가 잦았음 → 기본을 gemini-3.5-flash-lite 로(2026-12-03), 제한 45초, 다시 시도 안 함
         client = genai.Client(
             api_key=api_key,
             http_options=types.HttpOptions(timeout=45_000, retry_options=types.HttpRetryOptions(attempts=1)),
@@ -96,7 +96,9 @@ def gemini_call(api_key: str, model: str):
             config=types.GenerateContentConfig(
                 temperature=0.4,
                 response_mime_type="application/json",
-                thinking_config=types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW),
+                max_output_tokens=600,
+                # Flash-Lite 는 생각 설정 없이(빠름). 다른 모델이면 생각은 짧게
+                **({} if "lite" in model else {"thinking_config": types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW)}),
             ),
         )
         return response.text or ""

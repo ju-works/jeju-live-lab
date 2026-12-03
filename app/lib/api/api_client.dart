@@ -1,5 +1,5 @@
 // 서버와 통하는 유일한 문(강사님 샘플과 같은 방식). 화면과 컨트롤러는 http 를 직접 부르지 않습니다.
-// 우리 서버(api/)의 주소: GET /now · GET /class/{code} · POST /class/{code}/diary · POST /ai/polish
+// 우리 서버(api/)의 주소: GET /now · GET /class/{code} · POST /class/{code}/diary · POST /ai/polish · POST /ai/helper
 import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
@@ -8,6 +8,23 @@ import 'package:http/http.dart' as http;
 import '../config.dart';
 import '../models/diary.dart';
 import '../models/now.dart';
+
+/// AI 도우미 카드 {제목 · 설명 · 팁}. mode 가 'rule' 이면 정해진 카드.
+typedef HelperResult = ({String mode, String reason, String title, String body, String tip});
+
+const helperTip = {
+  'note': '내일도 같은 시각에 재 보면 달라진 점이 보여!',
+  'book': '오늘 제주 값과 이어서 한 번 더 살펴보자!',
+  'wonder': '더 궁금하면 선생님께 같이 물어보자!',
+};
+
+/// 서버에도 닿지 못할 때 앱이 직접 만드는 정해진 카드(서버 helper.fallback · 웹 helperFallback 과 같은 규칙).
+HelperResult helperFallback(String kind, String topic, List<String> facts, String reason) {
+  var body = facts.take(2).join(' ');
+  if (body.length > 120) body = '${body.substring(0, 119).trimRight()}…';
+  final title = topic.isEmpty ? '오늘의 탐구' : topic;
+  return (mode: 'rule', reason: reason, title: title.length > 24 ? title.substring(0, 24) : title, body: body, tip: helperTip[kind] ?? '');
+}
 
 class ApiException implements Exception {
   final String message;
@@ -51,6 +68,12 @@ class ApiClient {
         if (i['polished'] == true) i['id'] as String: i['text'] as String,
     };
     return (mode: j['mode'] as String? ?? 'rule', reason: j['reason'] as String? ?? '', texts: texts);
+  }
+
+  /// AI 도우미 카드(채팅 아님). 키는 서버에만, 보내는 것은 종류 · 친구 · 주제 · 사실 4줄뿐.
+  Future<HelperResult> aiHelper({required String kind, required String mascot, required String topic, required List<String> facts}) async {
+    final j = await _send('POST', '/ai/helper', body: {'kind': kind, 'mascot': mascot, 'topic': topic, 'facts': facts.take(4).toList()}) as Map<String, dynamic>;
+    return (mode: j['mode'] as String? ?? 'rule', reason: j['reason'] as String? ?? '', title: j['title'] as String? ?? '', body: j['body'] as String? ?? '', tip: j['tip'] as String? ?? '');
   }
 
   /// 오늘 일기를 선생님께 내기(닉네임 + 일기 칸만).
