@@ -2,6 +2,7 @@
 
 // 제주 자연 도감 — 12장을 그림 카드 격자로. 카드마다 그 장 그림(public/jeju/<장 id>.svg) · 장 번호 · 제목 · 큰 질문 한 줄.
 // 위의 높이 단추(바다 ~ 우주)로 골라 볼 수 있고, 오늘의 한 장에는 "오늘" 표시. 이야기를 본 장에는 도장(이 기기에만 저장).
+import { CREW_OF_CHAPTER, crewImg } from "@/data/crew";
 import { Award, BookOpen, ChevronRight, LayoutGrid } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -78,7 +79,7 @@ export default function JejuBookPage() {
                   className={`group grid h-full content-start overflow-hidden rounded-[22px] bg-[#fff8ee] transition hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(232,98,26,0.15)] ${isToday ? "ring-[3px] ring-[#ff8a3d]" : ""}`}
                 >
                   <span className="relative block">
-                    <img src={`/jeju/${c.id}.svg`} alt="" width={320} height={200} className="aspect-[8/5] w-full object-cover" />
+                    <img src={crewImg(CREW_OF_CHAPTER[c.id] ?? "gyul")} alt="" width={320} height={200} className="aspect-[8/5] w-full object-contain bg-[#fdf3e4] p-2" />
                     <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-xs font-extrabold" style={{ color: LAB_COLOR[c.lab] }}>
                       제{c.no}장
                     </span>

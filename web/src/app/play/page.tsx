@@ -15,7 +15,7 @@ const GAMES = [
   {
     id: "windmill",
     href: "/play/windmill",
-    img: "/play/windmill.svg",
+    img: "/crew/sallang.png",
     title: "후~ 불어서 풍차 돌리기",
     who: "유치원 ~ 2학년",
     minutes: 5,
@@ -27,7 +27,7 @@ const GAMES = [
   {
     id: "iss",
     href: "/play/iss",
-    img: "/play/iss.svg",
+    img: "/crew/banjjak.png",
     title: "우주 집 잡기",
     who: "유치원 ~ 5학년",
     minutes: 5,
@@ -39,7 +39,7 @@ const GAMES = [
   {
     id: "diary",
     href: "/diary",
-    img: "/play/diary.svg",
+    img: "/crew/gyul.png",
     title: "탐구 노트",
     who: "1 ~ 5학년",
     minutes: 5,
@@ -51,7 +51,7 @@ const GAMES = [
   {
     id: "missions",
     href: "/missions",
-    img: "/play/missions.svg",
+    img: "/crew/gyul.png",
     title: "오늘의 도전",
     who: "유치원 ~ 5학년",
     minutes: 10,
@@ -63,7 +63,7 @@ const GAMES = [
   {
     id: "labs",
     href: "/labs",
-    img: "/play/labs.svg",
+    img: "/crew/gyul.png",
     title: "미래 연구소",
     who: "3 ~ 5학년",
     minutes: 10,
@@ -89,10 +89,10 @@ export default function PlayPage() {
 
       {pick && (
         <Link href={pick.href} className="flex flex-wrap items-center gap-4 rounded-[28px] p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)] transition hover:-translate-y-0.5" style={{ background: pick.bg }}>
-          <Mascot size={72} mood="wow" spin={pick.id === "windmill"} />
+          <Mascot size={72} who={pick.id === "windmill" ? "sallang" : pick.id === "iss" ? "banjjak" : "gyul"} />
           <span className="grid min-w-0 flex-1 gap-0.5">
             <span className="text-xs font-bold" style={{ color: pick.color }}>
-              바람귤의 오늘 추천
+              {pick.id === "windmill" ? "살랑" : pick.id === "iss" ? "반짝" : "뀰"}의 오늘 추천
             </span>
             <b className="text-lg">
               {pick.id === "windmill" ? `지금 제주 바람 ${num(wind, " m/s")}! 풍차 놀이 딱 좋은 날이야.` : `지금 바람은 ${num(wind, " m/s")}로 잔잔해. 오늘은 우주 집을 잡아 볼까?`}
@@ -109,7 +109,7 @@ export default function PlayPage() {
           <li key={g.id}>
             <Link href={g.href} className="grid h-full overflow-hidden rounded-[28px] bg-white shadow-[0_8px_30px_rgba(28,35,39,0.08)] transition hover:-translate-y-1">
               <span className="relative block" style={{ background: g.bg }}>
-                <img src={g.img} alt="" width={320} height={200} className="aspect-[8/5] w-full object-cover" />
+                <img src={g.img} alt="" width={320} height={200} className="aspect-[8/5] w-full object-contain bg-[#fdf3e4] p-2" />
                 {g.stamp && (
                   <span className="absolute right-3 top-3">
                     <Stamp done={!!p.play[g.id]} />

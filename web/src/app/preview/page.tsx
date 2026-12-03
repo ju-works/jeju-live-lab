@@ -28,6 +28,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import JejuSceneView from "@/components/JejuSceneView";
 import Mascot from "@/components/Mascot";
+import { CREW_OF_CHAPTER } from "@/data/crew";
 import { CHAPTERS } from "@/data/jeju";
 import { useNow } from "@/hooks/useNow";
 import { loadStudent, type StudentClass } from "@/lib/classroom";
@@ -399,15 +400,15 @@ export default function PreviewHome() {
               <SectionTitle title="골라서 탐구" sub="더 해 보고 싶다면!" />
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { href: "/diary", img: "/play/diary.svg", label: "탐구 노트" },
-                  { href: "/play/iss", img: "/play/iss.svg", label: "우주 집 잡기" },
-                  { href: "/play/windmill", img: "/play/windmill.svg", label: "풍차 돌리기" },
-                  { href: "/missions", img: "/play/missions.svg", label: "오늘의 도전" },
-                  { href: "/labs", img: "/play/labs.svg", label: "미래 연구소" },
-                  { href: "/jeju", img: `/jeju/${today.id}.svg`, label: "자연 도감" },
+                  { href: "/diary", img: "/crew/gyul.png", label: "탐구 노트" },
+                  { href: "/play/iss", img: "/crew/banjjak.png", label: "우주 집 잡기" },
+                  { href: "/play/windmill", img: "/crew/sallang.png", label: "풍차 돌리기" },
+                  { href: "/missions", img: "/crew/gyul.png", label: "오늘의 도전" },
+                  { href: "/labs", img: "/crew/gyul.png", label: "미래 연구소" },
+                  { href: "/jeju", img: `/crew/${CREW_OF_CHAPTER[today.id] ?? "gyul"}.png`, label: "자연 도감" },
                 ].map((a) => (
                   <Link key={a.href} href={a.href} className="grid justify-items-center gap-1.5 rounded-[20px] p-1.5 pb-2.5 text-center text-sm font-extrabold hover:brightness-95" style={{ background: "#fff4d6" }}>
-                    <img src={a.img} alt="" width={160} height={100} className="aspect-[8/5] w-full rounded-[14px] object-cover" />
+                    <img src={a.img} alt="" width={160} height={100} className="aspect-[8/5] w-full rounded-[14px] object-contain bg-[#fdf3e4] p-2" />
                     {a.label}
                   </Link>
                 ))}

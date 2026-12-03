@@ -15,9 +15,29 @@ export const CREW_ORDER: CrewId[] = ["sumbi", "sallang", "gyul", "banjjak", "dol
 
 /** 오늘 제주 이야기 주제 → 안내하는 친구 */
 export const CREW_OF_TOPIC: Record<string, CrewId> = {
-  wind: "sallang", sky: "sallang", sun: "sallang", daylight: "sallang",
-  temp: "gyul", rain: "gyul",
+  wind: "sallang", sky: "sallang", temp: "sallang", rain: "sallang",
+  sun: "banjjak", daylight: "banjjak",
   mountain: "doldol",
   tide: "sumbi", seaTemp: "sumbi",
   moon: "banjjak", iss: "banjjak",
 };
+
+/** 제주 자연 도감 장 → 안내하는 친구 */
+export const CREW_OF_CHAPTER: Record<string, CrewId> = {
+  "haenyeo-tide": "sumbi", "spring-water": "sumbi",
+  "offshore-wind": "sallang", "solar-island": "sallang",
+  "iss-over-jeju": "banjjak", "small-satellite": "banjjak", canopus: "banjjak",
+  oreum: "doldol", "korean-fir": "doldol", "basalt-holes": "doldol", gotjawal: "doldol", "stone-wall": "doldol",
+};
+
+/** 도전 그림 이름(e01-…) → 친구: 바람·햇빛·기온은 살랑, 낮의 길이·우주는 반짝, 한라산은 돌돌, 바다는 숨비 */
+export function crewOfMission(name: string): CrewId {
+  if (name.startsWith("e07")) return "banjjak";
+  if (name.startsWith("s")) return "banjjak";
+  if (name.startsWith("l01")) return "doldol";
+  if (name.startsWith("l02")) return "sumbi";
+  if (name.startsWith("e") || name.startsWith("b")) return "sallang";
+  return "gyul";
+}
+
+export const crewImg = (id: CrewId) => `/crew/${id}.png`;
