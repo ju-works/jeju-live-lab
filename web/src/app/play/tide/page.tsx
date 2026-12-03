@@ -9,7 +9,7 @@ import Mascot from "@/components/Mascot";
 import MoonTideWeek from "@/components/MoonTideWeek";
 import { useNow } from "@/hooks/useNow";
 import { judgeTide, lowTides, tideSeries } from "@/lib/tide";
-import { Chip, Panel, SectionHead, Source } from "@/components/ui/Kit";
+import { Chip, Panel, SectionHead, Source, Tabs } from "@/components/ui/Kit";
 
 const W = 320;
 const H = 150;
@@ -23,6 +23,7 @@ export default function TidePlayPage() {
   const s = tideSeries(sea?.tide_predicted);
   const lows = lowTides(s);
 
+  const [view, setView] = useState<"day" | "week">("day");
   const [guess, setGuess] = useState(12);
   const [shown, setShown] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -51,11 +52,19 @@ export default function TidePlayPage() {
         </div>
       </header>
       <DemoBanner data={data} />
+      <Tabs
+        value={view}
+        onChange={setView}
+        items={[
+          { id: "day", label: "오늘 하루 그래프" },
+          { id: "week", label: "일주일 달과 바다" },
+        ]}
+      />
 
-      {now.status === "loading" && <p className="text-sm text-muted">바다 자료를 받고 있어요…</p>}
-      {data && s.length < 6 && <p className="rounded-card border border-line bg-surface p-4">오늘 물 높이 예측표를 받지 못해서 그래프를 그리지 않았어요. 선생님께 물어보자!</p>}
+      {view === "day" && now.status === "loading" && <p className="text-sm text-muted">바다 자료를 받고 있어요…</p>}
+      {view === "day" && data && s.length < 6 && <p className="rounded-card border border-line bg-surface p-4">오늘 물 높이 예측표를 받지 못해서 그래프를 그리지 않았어요. 선생님께 물어보자!</p>}
 
-      {s.length >= 6 && (
+      {view === "day" && s.length >= 6 && (
         <Panel>
           <SectionHead title="오늘 바닷물 예측" sub="가장 낮을 때는 언제?" right={<Chip tone="sea">{shown ? "정답 공개" : "예측 중"}</Chip>} />
           <div className="flex items-center gap-2">
@@ -147,7 +156,7 @@ export default function TidePlayPage() {
           </Source>
         </Panel>
       )}
-      <MoonTideWeek />
+      {view === "week" && <MoonTideWeek />}
     </main>
   );
 }

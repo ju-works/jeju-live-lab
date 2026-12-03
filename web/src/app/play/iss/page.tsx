@@ -11,6 +11,8 @@ import Link from "next/link";
 import CanopusCard from "@/components/CanopusCard";
 import IssGlobe from "@/components/IssGlobe";
 import IssTonightCard from "@/components/IssTonightCard";
+import { demoReason } from "@/components/DemoBanner";
+import { Tabs } from "@/components/ui/Kit";
 import Mascot from "@/components/Mascot";
 import { useNow } from "@/hooks/useNow";
 import { useTle } from "@/hooks/useTle";
@@ -213,6 +215,7 @@ export default function IssGamePage() {
     setFlash(true);
     setTimeout(() => setFlash(false), 900);
   };
+  const [tab, setTab] = useState<"catch" | "tonight" | "globe" | "canopus" | "list">("catch");
   const dot = practice ? practiceDot : here;
   const cloudy = weather?.layers.coast?.sky_code === 4;
 
@@ -228,16 +231,31 @@ export default function IssGamePage() {
       </header>
         <CrewBubble id="banjjak" lines={["슝~ 우주 집이 지나가요!", "하늘에서 찾아서 콕 잡아 봐!"]} />
       {demo && (
-        <p role="status" className="rounded-card border border-energy/40 bg-energy/10 px-3 py-2 text-sm">
-          <b>데모 화면이에요.</b> 서버에 닿지 못해서 2026-12-01 에 실제로 받은 궤도 자료로, 그날 시각({kstDay(clock)} {kstClock(clock)})을 기준으로 계산하고 있어요.
-        </p>
+        <details role="status" className="rounded-card border border-energy/40 bg-energy/10 px-3 py-2 text-sm">
+          <summary className="cursor-pointer">
+            <b>데모 화면이에요</b> · 2026-12-01 궤도 자료로 계산 (지금 값 아님) <span className="text-xs underline">이유 보기</span>
+          </summary>
+          <p className="pt-1 text-xs text-muted">그날 시각({kstDay(clock)} {kstClock(clock)})을 기준으로 계산하고 있어요. {demoReason()}</p>
+        </details>
       )}
 
       {tleState.status === "loading" && <p className="text-sm text-muted">궤도 자료를 불러오는 중이에요...</p>}
       {tleState.status === "error" && <p className="text-sm text-muted">궤도 자료를 받지 못했어요.</p>}
 
       {tle && (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="mx-auto grid w-full max-w-xl gap-4">
+          <Tabs
+            value={tab}
+            onChange={setTab}
+            items={[
+              { id: "catch", label: "하늘 지도" },
+              { id: "tonight", label: "오늘 밤 보기" },
+              { id: "globe", label: "지구본 퀴즈" },
+              { id: "canopus", label: "노인성" },
+              { id: "list", label: "지나가는 때" },
+            ]}
+          />
+          {tab === "catch" && (
           <section className="grid content-start gap-3 rounded-card bg-gradient-to-b from-[#1a2350] to-basalt p-4 text-white shadow-lg">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-bold">{practice ? "연습 · 빨리 감기" : "지금 제주시 하늘"}</h2>
@@ -303,16 +321,23 @@ export default function IssGamePage() {
             )}
             <p className="text-center text-xs opacity-70">하늘 지도: 가운데가 머리 위, 가장자리가 지평선, 위쪽이 북쪽이에요. 노란 점선은 지나가는 길이에요.</p>
           </section>
+          )}
 
           <section className="grid content-start gap-3">
-            <IssTonightCard pass={nextVisible} clock={clock} cloudy={cloudy} />
-            {nextVisible && (
-              <Link href="/play/iss/card" className="justify-self-start rounded-pill border border-line bg-surface px-4 py-2 text-sm font-bold">
-                가족과 함께 창밖 보기 카드 인쇄 →
-              </Link>
+            {tab === "tonight" && (
+              <>
+                <IssTonightCard pass={nextVisible} clock={clock} cloudy={cloudy} />
+                {nextVisible && (
+                  <Link href="/play/iss/card" className="justify-self-start rounded-pill bg-basalt px-5 py-2 text-sm font-bold text-white">
+                    가족과 함께 창밖 보기 카드 인쇄 →
+                  </Link>
+                )}
+              </>
             )}
-            {satrec && <IssGlobe satrec={satrec} clock={clock} />}
-            <CanopusCard clock={clock} />
+            {tab === "globe" && satrec && <IssGlobe satrec={satrec} clock={clock} />}
+            {tab === "canopus" && <CanopusCard clock={clock} />}
+            {tab === "list" && (
+            <>
             <div className="rounded-card border border-line bg-surface p-4">
               <h2 className="font-bold">앞으로 이틀 동안 지나가는 때 (10도보다 높이)</h2>
               <p className="text-xs text-muted">&ldquo;안 보여요&rdquo;는 하늘이 밝은 낮·초저녁이거나, 우주 집이 지구 그림자 속에 있을 때예요.</p>
@@ -345,6 +370,8 @@ export default function IssGamePage() {
               궤도 자료: {tle.source ?? "Where the ISS at"}{tle.epoch ? ` · 기준 시각 ${tle.epoch.slice(0, 16).replace("T", " ")} (세계 표준시)` : ""}. 궤도 계산: satellite.js(SGP4). 보는 곳: 제주시.
               궤도 자료가 며칠 지나면 시각이 몇 분 어긋날 수 있어요. &ldquo;볼 수 있어요&rdquo;는 하늘이 어둡고(해가 지평선 아래 6도보다 낮음) 우주 집이 햇빛을 받으며 10도보다 높이 뜰 때예요. 구름은 계산하지 않아요.
             </p>
+            </>
+            )}
           </section>
         </div>
       )}

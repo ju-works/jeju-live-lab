@@ -18,7 +18,7 @@ export function resolveApiUrl(raw: string, pageHost?: string): string {
 }
 
 /** 서버 주소. 비밀 값이 아니라서 NEXT_PUBLIC_ 으로 둡니다. */
-export const API_URL = resolveApiUrl(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000", typeof window !== "undefined" ? window.location.hostname : undefined);
+export const API_URL = resolveApiUrl(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8100", typeof window !== "undefined" ? window.location.hostname : undefined);
 
 export async function fetchNow(signal?: AbortSignal): Promise<JejuNow> {
   const response = await fetch(`${API_URL}/now`, { signal, cache: "no-store" });

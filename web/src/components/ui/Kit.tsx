@@ -68,3 +68,27 @@ export function SpeechTip({ children, mood = "hi" }: { children: ReactNode; mood
 export function Source({ children }: { children: ReactNode }) {
   return <p className="text-[11px] leading-snug text-muted">{children}</p>;
 }
+
+/** 위에 붙는 탭 막대: 길게 내리지 않고 화면을 바꿔 봐요. */
+export function Tabs<T extends string>({ items, value, onChange }: { items: { id: T; label: string; off?: boolean }[]; value: T; onChange: (id: T) => void }) {
+  return (
+    <div role="tablist" className="sticky top-[62px] z-20 -mx-1 flex gap-1.5 overflow-x-auto rounded-pill bg-surface/95 p-1.5 shadow-[0_2px_10px_rgba(25,32,36,0.08)] backdrop-blur print:hidden">
+      {items.map((t) => (
+        <button
+          key={t.id}
+          type="button"
+          role="tab"
+          aria-selected={value === t.id}
+          disabled={t.off}
+          onClick={() => {
+            onChange(t.id);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          className={`shrink-0 rounded-pill px-3.5 py-2 text-sm font-bold transition disabled:opacity-35 ${value === t.id ? "bg-space text-white shadow" : "text-ink hover:bg-mist"}`}
+        >
+          {t.label}
+        </button>
+      ))}
+    </div>
+  );
+}

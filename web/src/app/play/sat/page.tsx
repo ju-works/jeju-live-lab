@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import DemoBanner from "@/components/DemoBanner";
 import { useNow } from "@/hooks/useNow";
 import { fetchSatellite } from "@/lib/api";
-import { Chip, Panel, SectionHead, Source, SpeechTip, TabCard } from "@/components/ui/Kit";
+import { Chip, Panel, SectionHead, Source, SpeechTip, TabCard, Tabs } from "@/components/ui/Kit";
 
 const MINE = [
   { k: "맑음", icon: Sun, text: "파란 하늘이 넓어요" },
@@ -24,6 +24,7 @@ export default function SatPlayPage() {
   const data = now.status === "ready" ? now.data : null;
   const coast = data?.layers.coast ?? null;
   const [mine, setMine] = useState<string | null>(null);
+  const [step, setStep] = useState<"look" | "compare">("look");
   const [sat, setSat] = useState<Sat>({ status: "loading" });
 
   useEffect(() => {
@@ -53,7 +54,16 @@ export default function SatPlayPage() {
         </div>
       </header>
       <DemoBanner data={data} />
+      <Tabs
+        value={step}
+        onChange={setStep}
+        items={[
+          { id: "look", label: "① 내 눈으로 관측" },
+          { id: "compare", label: "② 세 가지 눈 비교", off: !mine },
+        ]}
+      />
 
+      {step === "look" && (
       <Panel>
         <SectionHead title="① 내 눈으로 관측" sub="창밖 하늘을 보고 골라요" right={<Chip tone="land">땅에서</Chip>} />
         <SpeechTip mood={mine ? "wow" : "think"}>
@@ -61,7 +71,10 @@ export default function SatPlayPage() {
         </SpeechTip>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {MINE.map((m) => (
-            <button key={m.k} type="button" onClick={() => setMine(m.k)} className={`grid min-h-24 place-items-center rounded-[20px] p-2 transition ${mine === m.k ? "bg-space text-white shadow-md" : "bg-[#fff8ee] hover:bg-[#ffefd9]"}`}>
+            <button key={m.k} type="button" onClick={() => {
+                setMine(m.k);
+                setTimeout(() => setStep("compare"), 450);
+              }} className={`grid min-h-24 place-items-center rounded-[20px] p-2 transition ${mine === m.k ? "bg-space text-white shadow-md" : "bg-[#fff8ee] hover:bg-[#ffefd9]"}`}>
               <span className={`grid h-10 w-10 place-items-center rounded-full ${mine === m.k ? "bg-white/20" : "bg-white"}`}><m.icon size={24} aria-hidden="true" className={mine === m.k ? "text-white" : "text-space"} /></span>
               <b>{m.k}</b>
               <span className={`text-xs ${mine === m.k ? "text-white/85" : "text-muted"}`}>{m.text}</span>
@@ -69,8 +82,9 @@ export default function SatPlayPage() {
           ))}
         </div>
       </Panel>
+      )}
 
-      {mine && (
+      {step === "compare" && mine && (
         <Panel>
           <SectionHead title="② 같은 하늘, 세 가지 눈" sub="나란히 놓고 비교해요" right={<Chip tone="space">정답 없음</Chip>} />
           <div className="grid grid-cols-2 gap-2">
