@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
+import '../art.dart';
 import '../config.dart';
 import '../models/diary.dart';
 import '../models/now.dart';
@@ -41,6 +42,10 @@ class DiaryScreen extends StatelessWidget {
               const SizedBox(height: 12),
               _ClassBox(today: today),
               const SizedBox(height: 12),
+              if (diary.entries.isNotEmpty) ...[
+                _NoteCards(entries: diary.entries),
+                const SizedBox(height: 12),
+              ],
               const SectionTitle(title: '일주일 그래프', sub: '기록이 없는 날은 —'),
               const SizedBox(height: 8),
               if (diary.entries.isEmpty || end == null)
@@ -289,6 +294,58 @@ class _WeekBars extends StatelessWidget {
                     ),
                   ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 내 일기 그림 카드(웹 /diary '내 일기' 와 같은 슬롯 note-sky-<하늘>). 최근 것부터, 차례로 떠오르며 등장.
+class _NoteCards extends StatelessWidget {
+  const _NoteCards({required this.entries});
+  final List<DiaryEntry> entries;
+
+  @override
+  Widget build(BuildContext context) {
+    final list = entries.reversed.take(14).toList();
+    return SoftCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionTitle(title: '내 일기 그림 카드', sub: '${entries.length}일'),
+          SizedBox(
+            height: 132,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: list.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              itemBuilder: (context, i) {
+                final e = list[i];
+                final sky = skyChoices.where((c) => c.key == e.sky).firstOrNull;
+                final t = e.values['temp'], w = e.values['wind'];
+                return PopIn(
+                  index: i,
+                  child: Container(
+                    key: ValueKey('note-${e.date}'),
+                    width: 104,
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(18)),
+                    child: Column(
+                      children: [
+                        SizedBox(
+                          height: 72,
+                          child: ArtSlot(slot: artSlot('note', 'sky-${e.sky ?? 'none'}'), emoji: sky?.emoji ?? '📝', emojiSize: 32, bg: Colors.white),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(shortDate(e.date), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+                        Text('${t == null ? '—' : '${t.toStringAsFixed(1)}℃'} · ${w == null ? '—' : '${w.toStringAsFixed(1)}m/s'}', style: const TextStyle(fontSize: 10, color: AppColors.muted)),
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
           ),
         ],

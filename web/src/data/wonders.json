@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "note": "궁금증 카드: 답은 도감(jeju.ts)의 검토한 나이별 이야기 앞 2문장만 써요. 여기에는 찾기용 낱말만 둡니다. 앱 app/assets/data/wonders.json 과 같은 파일이어야 해요.",
+  "fallback": ["그건 아직 준비된 카드에 없어.", "선생님께 같이 물어보자!"],
+  "cards": [
+    { "chapter": "haenyeo-tide", "keywords": ["해녀", "물때", "밀물", "썰물", "바닷물", "조석", "물질"] },
+    { "chapter": "offshore-wind", "keywords": ["풍력", "풍차", "바람개비", "해상풍력", "바닷바람"] },
+    { "chapter": "basalt-holes", "keywords": ["구멍", "현무암", "용암", "화산돌", "까만돌", "돌"] },
+    { "chapter": "stone-wall", "keywords": ["돌담", "밭담", "무너지", "방풍"] },
+    { "chapter": "spring-water", "keywords": ["빗물", "비가", "용천수", "지하수", "샘물", "솟아"] },
+    { "chapter": "oreum", "keywords": ["오름", "언덕", "동산", "기생화산", "작은화산"] },
+    { "chapter": "gotjawal", "keywords": ["곶자왈", "숲", "돌틈", "돌투성이"] },
+    { "chapter": "solar-island", "keywords": ["태양광", "햇빛", "전기", "출력제한", "카본프리", "멈추"] },
+    { "chapter": "korean-fir", "keywords": ["구상나무", "크리스마스", "산꼭대기", "추운산", "고산"] },
+    { "chapter": "canopus", "keywords": ["노인성", "별", "남쪽하늘", "장수"] },
+    { "chapter": "iss-over-jeju", "keywords": ["우주집", "우주정거장", "iss", "우주인"] },
+    { "chapter": "small-satellite", "keywords": ["위성", "인공위성", "소형위성", "우주사진"] }
+  ]
+}

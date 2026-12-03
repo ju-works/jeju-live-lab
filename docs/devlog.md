@@ -290,3 +290,12 @@
 - 테스트: 서버 34(횟수 제한 · 본인 키 없음 테스트 추가), 웹 109, 앱 22(polish_test 3개) 통과
 - 실측: 실제 키로 /ai/polish 4번 → 4번 모두 `Gemini 오류 (ServerError)` → rule(원래 문장) 5.7~24초. AI 다듬기 성공은 아직 확인 못 함
 - 아직: 앱 화면에서 켜기 단추 눈으로 확인 안 함(에뮬레이터 안 띄움)
+
+## 2026-12-03 · 궁금증 카드 + 그림 카드 슬롯 · 등장 모션 (웹 · 앱)
+- 궁금증 카드(`web/src/lib/wonder.ts` · `components/WonderBox.tsx`, 앱 `lib/models/wonder.dart` · `widgets/wonder_box.dart`): 자유 챗봇 아님. 카드 고르기(모든 나이) · 짧게 묻기(저학년 · 고학년, 40자) → 낱말로 도감 장 찾기 → 그 장의 나이별 이야기 앞 2문장. 못 찾으면 "선생님께 같이 물어보자!". 물어본 글은 저장 · 전송 안 함. 'AI로 말투 다듬기'는 답 문장만 /ai/polish(횟수 제한 · 본인 키 없음). 공용 데이터 `wonders.json`(웹 · 앱 같은 파일, 테스트로 확인)
+- 그림 카드 슬롯(`web/src/lib/art.ts` · `components/ArtCard.tsx`, 앱 `lib/art.dart`): `chapter-<id>` · `wonder-<id>` · `note-sky-<하늘>` · `note-play-<놀이>`. `art.json` 의 ready 에 적은 것만 `/art/<슬롯>.webp`(앱 `assets/art/`), 없으면 지금 svg · 이모지. 넣는 법 `web/public/art/README.md`
+- 모션: 웹 `.rise-in`(차례 등장) · `.art-card`(올려 두면 떠오름) · `.swap-in`(장 단계 · 답 바뀜) · 친구 얼굴 `boing`, 움직임 줄이기 설정이면 끔. 앱 `PopIn` · AnimatedSwitcher · 얼굴 튀기, 기기 애니메이션 끄기면 끔
+- 붙인 곳: 웹 /jeju(궁금증 상자 + 카드 그림 슬롯), 장 화면(위 그림 슬롯 · 단계 전환), /diary(일기 · 놀이 기록 그림 카드). 앱 도감(궁금증 상자 · 카드 등장 · 그림 슬롯 · 단계 전환), 탐구 노트('내 일기 그림 카드' 줄)
+- 테스트: 웹 114(+5), 앱 26(+4), 서버 34 통과
+- 실측: 브라우저(430px)에서 /jeju 카드 12장 · 그림 슬롯 24 · 고르기/묻기/모르는 질문 답 확인, AI 다듬기 켜기 → 44.1초 뒤 `Gemini 오류 (ServerError)` → 원래 문장. /diary 그림 카드 확인. 개발 서버를 다시 켜야 새 CSS 가 반영됐음
+- 아직: 앱 화면은 위젯 테스트로만 확인(에뮬레이터 안 띄움). 실제 그림(webp)은 아직 없음 → ready 비어 있음. AI 다듬기 성공은 아직 못 봄

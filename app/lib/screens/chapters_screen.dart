@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app_scope.dart';
+import '../art.dart';
 import '../models/chapter.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/mascot.dart';
+import '../widgets/wonder_box.dart';
 
 /// 제주 자연 도감 12장 — 웹 /jeju 와 같은 그림 카드 격자. 카드마다 그 장 그림(assets/jeju/<장 id>.svg) · 장 번호 · 제목 · 큰 질문.
 class ChaptersScreen extends StatelessWidget {
@@ -26,12 +27,19 @@ class ChaptersScreen extends StatelessWidget {
               child: PageHeader(title: '제주 자연 도감', sub: '바다(0m)에서 우주까지, 제주 자연 이야기 12장', mood: MascotMood.think),
             ),
           ),
+          // 궁금증 카드: 고르거나 짧게 물어보면 도감 이야기로 2줄 답(웹 /jeju 와 같음)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            sliver: SliverToBoxAdapter(
+              child: WonderBox(chapters: chapters, first: today.id, onOpen: (c) => ChapterDetailScreen.open(context, c)),
+            ),
+          ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             sliver: SliverGrid.builder(
               itemCount: chapters.length,
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: wide ? 3 : 2, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 0.78),
-              itemBuilder: (context, i) => _ChapterCard(chapter: chapters[i], today: chapters[i].id == today.id),
+              itemBuilder: (context, i) => PopIn(index: i, child: _ChapterCard(chapter: chapters[i], today: chapters[i].id == today.id)),
             ),
           ),
         ],
@@ -64,7 +72,7 @@ class _ChapterCard extends StatelessWidget {
               children: [
                 AspectRatio(
                   aspectRatio: 8 / 5,
-                  child: SvgPicture.asset('assets/jeju/${c.id}.svg', fit: BoxFit.cover),
+                  child: ArtSlot(slot: artSlot('chapter', c.id), fallbackSvg: 'assets/jeju/${c.id}.svg', emoji: c.emoji),
                 ),
                 Positioned(left: 8, top: 8, child: Tag('제${c.no}장', bg: const Color(0xE6FFFFFF))),
                 if (today) const Positioned(left: 8, bottom: 8, child: Tag('오늘의 한 장', bg: AppColors.orange, fg: Colors.white)),
@@ -279,7 +287,7 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
                 children: [
                   AspectRatio(
                     aspectRatio: 2 / 1,
-                    child: SvgPicture.asset('assets/jeju/${c.id}.svg', fit: BoxFit.cover),
+                    child: ArtSlot(slot: artSlot('chapter', c.id), fallbackSvg: 'assets/jeju/${c.id}.svg', emoji: c.emoji),
                   ),
                   Padding(
                     padding: const EdgeInsets.all(16),
@@ -336,7 +344,16 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                _body(c),
+                // 단계가 바뀔 때 부드럽게(웹 .swap-in)
+                AnimatedSwitcher(
+                  duration: MediaQuery.maybeDisableAnimationsOf(context) ?? false ? Duration.zero : const Duration(milliseconds: 280),
+                  transitionBuilder: (child, a) => FadeTransition(
+                    opacity: a,
+                    child: SlideTransition(position: Tween(begin: const Offset(0, 0.05), end: Offset.zero).animate(a), child: child),
+                  ),
+                  layoutBuilder: (cur, prev) => Stack(alignment: Alignment.topLeft, children: [...prev, ?cur]),
+                  child: KeyedSubtree(key: ValueKey(step), child: _body(c)),
+                ),
               ],
             ),
           ),

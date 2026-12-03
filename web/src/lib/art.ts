@@ -1,0 +1,26 @@
+// 그림 카드 슬롯 — Claude 로 만든 그림을 끼우는 자리. 그림이 없으면 지금 그림(도감 svg)이나 이모지로 보여 줘요.
+// 넣는 법: web/public/art/<슬롯>.webp + app/assets/art/<슬롯>.webp 에 파일을 두고 data/art.json 의 ready 에 슬롯 이름을 적기.
+// 목록에 없는 파일은 부르지 않아서, 그림이 아직 없어도 404 가 나지 않아요.
+import manifest from "@/data/art.json";
+import { CHAPTERS } from "@/data/jeju";
+import { SKY_CHOICES } from "@/lib/diary";
+
+export type ArtKind = "chapter" | "wonder" | "note";
+export const artSlot = (kind: ArtKind, id: string) => `${kind}-${id}`;
+
+/** 그림 파일 주소. 아직 준비되지 않았으면 null. */
+export function artSrc(slot: string, ready: readonly string[] = manifest.ready): string | null {
+  return ready.includes(slot) ? `/art/${slot}.${manifest.ext}` : null;
+}
+
+/** 탐구 노트 그림 카드에 쓰는 하늘 · 놀이 이름(lib/diary 의 SKY_CHOICES · 놀이 기록과 같은 key). */
+export const NOTE_SLOTS: string[] = [...SKY_CHOICES.map((s) => `sky-${s.key}`), "play-windmill", "play-iss"];
+
+/** 만들 그림 전체 목록(Claude 에게 줄 목록 · 테스트용). */
+export const ART_SLOTS: string[] = [
+  ...CHAPTERS.map((c) => artSlot("chapter", c.id)),
+  ...CHAPTERS.map((c) => artSlot("wonder", c.id)),
+  ...NOTE_SLOTS.map((n) => artSlot("note", n)),
+];
+export const ART_EXT = manifest.ext;
+export const ART_READY: readonly string[] = manifest.ready;

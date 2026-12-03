@@ -5,12 +5,15 @@
 import { Award, BookOpen, ChevronRight, Hand, LayoutGrid, Lightbulb, Rocket, Tag } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import ArtCard from "@/components/ArtCard";
 import DemoBanner from "@/components/DemoBanner";
 import { AgeSwitch, FlowSteps, KidCard, KidPage, PageHead, Pill, SectionTitle, Stamp, useAgeBand, WhereBar } from "@/components/kid/KidUI";
 import { LAB_COLOR } from "@/components/MissionCard";
+import WonderBox from "@/components/WonderBox";
 import { CHAPTERS, LAYERS, type Layer } from "@/data/jeju";
 import { useNow } from "@/hooks/useNow";
 import { useProgress } from "@/hooks/useProgress";
+import { artSlot } from "@/lib/art";
 import { LAYER_ICON } from "@/lib/icons";
 import { chapterOfDay, jejuLive } from "@/lib/jeju";
 import { stampCount } from "@/lib/progress";
@@ -80,12 +83,13 @@ export default function JejuBookPage() {
         <PageHead icon={BookOpen} title="제주 자연 도감" sub="바다(0m)에서 우주까지, 제주에만 있는 자연과 과학 이야기 12장. 장마다 오늘의 실제 제주 값이 함께 나와요." say="높이별로 골라서 탐구해 보자!" mood="think" />
       )}
       <DemoBanner data={data} />
+      <WonderBox first={today.id} />
 
       {band === "low" ? (
         <>
           {/* 저학년: 오늘의 한 장을 크게 — 그림 · 질문 한 줄 · 큰 시작 단추 */}
-          <Link href={`/jeju/${today.id}`} className="group grid overflow-hidden rounded-[32px] bg-white shadow-[0_8px_30px_rgba(28,35,39,0.08)] transition hover:-translate-y-0.5 md:grid-cols-[1.3fr_1fr]">
-            <img src={`/jeju/${today.id}.svg`} alt="" width={480} height={300} className="aspect-[8/5] w-full object-cover" />
+          <Link href={`/jeju/${today.id}`} className="art-card rise-in group grid overflow-hidden rounded-[32px] bg-white shadow-[0_8px_30px_rgba(28,35,39,0.08)] md:grid-cols-[1.3fr_1fr]">
+            <ArtCard slot={artSlot("chapter", today.id)} fallback={`/jeju/${today.id}.svg`} emoji={today.emoji} className="aspect-[8/5] w-full" />
             <span className="grid content-center gap-3 p-6">
               <span className="w-fit rounded-full bg-[#ff8a3d] px-3 py-1 text-sm font-extrabold text-white">오늘의 한 장</span>
               <b className="text-2xl leading-snug">{today.question}</b>
@@ -99,13 +103,13 @@ export default function JejuBookPage() {
             <SectionTitle title="그림을 눌러 봐!" right={bar} />
             {pills}
             <ul className="grid gap-4 sm:grid-cols-2">
-              {shown.map((c) => {
+              {shown.map((c, i) => {
                 const live = jejuLive(c.live, data, sun);
                 return (
-                  <li key={c.id}>
-                    <Link href={`/jeju/${c.id}`} className={`grid h-full content-start overflow-hidden rounded-[28px] bg-[#fff8ee] transition hover:-translate-y-0.5 ${c.id === today.id ? "ring-[3px] ring-[#ff8a3d]" : ""}`}>
+                  <li key={c.id} className="rise-in" style={{ "--d": `${Math.min(i, 8) * 60}ms` } as React.CSSProperties}>
+                    <Link href={`/jeju/${c.id}`} className={`art-card grid h-full content-start overflow-hidden rounded-[28px] bg-[#fff8ee] ${c.id === today.id ? "ring-[3px] ring-[#ff8a3d]" : ""}`}>
                       <span className="relative block">
-                        <img src={`/jeju/${c.id}.svg`} alt="" width={480} height={300} className="aspect-[8/5] w-full object-cover" />
+                        <ArtCard slot={artSlot("chapter", c.id)} fallback={`/jeju/${c.id}.svg`} emoji={c.emoji} className="aspect-[8/5] w-full" />
                         <span className="absolute right-3 top-3">
                           <Stamp done={!!p.chapter[c.id]} />
                         </span>
@@ -150,12 +154,12 @@ export default function JejuBookPage() {
                   </span>
                 </h3>
                 <ul className="grid gap-2 md:grid-cols-2">
-                  {list.map((c) => {
+                  {list.map((c, i) => {
                     const live = jejuLive(c.live, data, sun);
                     return (
-                      <li key={c.id}>
-                        <Link href={`/jeju/${c.id}`} className={`group flex h-full items-center gap-3 rounded-[18px] bg-[#fffaf3] p-2 pr-3 transition hover:bg-[#fff3e6] ${c.id === today.id ? "ring-2 ring-[#ff8a3d]" : ""}`}>
-                          <img src={`/jeju/${c.id}.svg`} alt="" width={112} height={70} className="aspect-[8/5] w-28 shrink-0 rounded-xl object-cover" />
+                      <li key={c.id} className="rise-in" style={{ "--d": `${i * 60}ms` } as React.CSSProperties}>
+                        <Link href={`/jeju/${c.id}`} className={`art-card group flex h-full items-center gap-3 rounded-[18px] bg-[#fffaf3] p-2 pr-3 hover:bg-[#fff3e6] ${c.id === today.id ? "ring-2 ring-[#ff8a3d]" : ""}`}>
+                          <ArtCard slot={artSlot("chapter", c.id)} fallback={`/jeju/${c.id}.svg`} emoji={c.emoji} className="aspect-[8/5] w-28 shrink-0 rounded-xl" />
                           <span className="grid min-w-0 flex-1 gap-0.5">
                             <span className="flex items-center gap-1.5 text-xs font-extrabold" style={{ color: LAB_COLOR[c.lab] }}>
                               제{c.no}장{c.id === today.id && <span className="rounded-full bg-[#ff8a3d] px-1.5 text-white">오늘</span>}

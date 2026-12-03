@@ -11,6 +11,8 @@ import { useEffect, useState } from "react";
 import ClassBox from "@/components/ClassBox";
 import DemoBanner from "@/components/DemoBanner";
 import { AgeSwitch, Cheer, InlineIcon, KidCard, KidPage, PageHead, useAge, WhereBar } from "@/components/kid/KidUI";
+import ArtCard from "@/components/ArtCard";
+import { artSlot } from "@/lib/art";
 import type { Band } from "@/lib/ageBand";
 import WeekChart from "@/components/WeekChart";
 import { useNow } from "@/hooks/useNow";
@@ -279,8 +281,9 @@ export default function DiaryPage() {
               </p>
             ) : (
               <ul className="grid gap-1.5">
-                {plays.slice(0, 6).map((l) => (
-                  <li key={`${l.date}-${l.game}`} className="flex items-center gap-2 rounded-xl bg-[#fff8ee] px-3 py-2 text-sm">
+                {plays.slice(0, 6).map((l, i) => (
+                  <li key={`${l.date}-${l.game}`} className="rise-in flex items-center gap-2 rounded-xl bg-[#fff8ee] px-3 py-2 text-sm" style={{ "--d": `${i * 50}ms` } as React.CSSProperties}>
+                    <ArtCard slot={artSlot("note", `play-${l.game}`)} emoji={l.game === "iss" ? "🛰️" : "🌬️"} className="h-9 w-9 shrink-0 rounded-lg" emojiClass="text-xl" bg="#fff" />
                     <InlineIcon icon={l.game === "iss" ? Satellite : Wind} size={16} />
                     <span className="text-xs text-muted">{l.date.slice(5).replace("-", "/")}</span>
                     <b className="font-medium">{l.result}</b>
@@ -354,11 +357,12 @@ export default function DiaryPage() {
             <InlineIcon icon={List} />내 일기 ({list.length}일)
           </h2>
           <ul className="grid gap-2">
-            {[...list].reverse().map((e) => {
+            {[...list].reverse().map((e, i) => {
               const s = SKY_CHOICES.find((x) => x.key === e.sky);
               const f = FEEL_CHOICES.find((x) => x.key === e.feel);
               return (
-                <li key={e.date} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-[#f7f9fa] px-3 py-2 text-sm">
+                <li key={e.date} className="art-card rise-in flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-[#f7f9fa] px-3 py-2 text-sm" style={{ "--d": `${Math.min(i, 8) * 50}ms` } as React.CSSProperties}>
+                  <ArtCard slot={artSlot("note", `sky-${e.sky ?? "none"}`)} emoji={s?.emoji ?? "📝"} alt={s?.label ?? ""} className="h-12 w-12 shrink-0 rounded-xl print:hidden" emojiClass="text-2xl" bg="#fff" />
                   <b>{shortDate(e.date)}</b>
                   {e.demo && <span className="rounded-full bg-[#fff4e2] px-2 text-xs">데모</span>}
                   <span>{s ? `${s.emoji} ${s.label}` : "하늘 —"}</span>

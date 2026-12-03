@@ -1,0 +1,5 @@
+{
+  "note": "그림 카드 슬롯. Claude 로 만든 그림을 web/public/art/<슬롯>.webp 와 app/assets/art/<슬롯>.webp 에 넣고, 슬롯 이름을 ready 에 적으면 바로 바뀌어요. 앱 app/assets/data/art.json 과 같은 파일이어야 해요.",
+  "ext": "webp",
+  "ready": []
+}
