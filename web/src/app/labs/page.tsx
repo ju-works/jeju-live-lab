@@ -31,7 +31,7 @@ export default function LabsPage() {
               {/* 질문 → 이야기 → 탐구 흐름 카드. 누르면 연구소 안(상세)으로 */}
               <Link href={`/labs/${id}`} className="group grid h-full overflow-hidden rounded-[28px] bg-white shadow-[0_6px_0_rgba(232,98,26,0.08)] transition hover:-translate-y-1">
                 <span className="relative block bg-[#fff8ee]">
-                  <img src={ms[0]?.image} alt="" width={320} height={200} className="aspect-[2/1] w-full object-contain bg-[#fdf3e4] p-2" />
+                  <img src={ms[0]?.image} alt="" width={320} height={200} className="aspect-[2/1] w-full object-cover" />
                   <span className="absolute left-3 top-3 rounded-full px-3 py-1 text-sm font-bold text-white" style={{ background: lab.color }}>
                     {lab.title}
                   </span>

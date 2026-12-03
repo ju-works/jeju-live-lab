@@ -1,4 +1,3 @@
-import { crewImg, crewOfMission } from "@/data/crew";
 // 탐구 미션 카드 — 샘플 20개 (2026-12-01, 버전 0).
 //
 // 공공데이터포털에는 "학습 활동" 자체를 담은 데이터가 없어서, 활동 내용은 직접 쓴 샘플입니다.
@@ -48,8 +47,7 @@ export type Mission = {
   sample: true;
 };
 
-// 그림: 주제를 맡은 5인방 친구 전신(투명 PNG)
-const img = (name: string) => crewImg(crewOfMission(name));
+const img = (name: string) => `/missions/${name}.svg`;
 
 export const MISSIONS: Mission[] = [
   // ---- 에너지 연구소 (8) ----

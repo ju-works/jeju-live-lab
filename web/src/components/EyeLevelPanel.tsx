@@ -17,17 +17,20 @@ const ENGINE: Record<Story["engine"], { label: string; color: string }> = {
 };
 
 // 주제마다 그림(직접 그린 그림 CC0)과 한눈에 보이는 핵심 값. 값이 없으면 "—".
-import { CREW, CREW_OF_TOPIC } from "@/data/crew";
 
-/** 주제 그림 칸: 맡은 친구 전신(투명 PNG)을 친구 색 배경 위에 잘리지 않게 */
-function CrewArt({ topic, className }: { topic: string; className: string }) {
-  const c = CREW[CREW_OF_TOPIC[topic] ?? "gyul"];
-  return (
-    <span className={`relative block w-full overflow-hidden ${className}`} style={{ background: `radial-gradient(circle at 50% 75%, #ffffff 0, ${c.color}33 70%)` }}>
-      <img src={c.img} alt={c.name} height={160} className="absolute inset-x-0 bottom-[5%] mx-auto h-[88%] w-auto object-contain drop-shadow-[0_6px_6px_rgba(0,0,0,0.12)]" />
-    </span>
-  );
-}
+const IMG: Record<string, string> = {
+  wind: "/missions/e01-wind-friend.svg",
+  sky: "/missions/e08-cloud-solar.svg",
+  rain: "/missions/e04-wind-direction.svg",
+  temp: "/missions/b01-sun-hat.svg",
+  sun: "/missions/b02-plant-shield.svg",
+  daylight: "/missions/e07-daylight-hours.svg",
+  mountain: "/missions/l01-hallasan-colder.svg",
+  tide: "/missions/l02-tide-in-out.svg",
+  seaTemp: "/jeju/haenyeo-tide.svg",
+  moon: "/missions/s04-moon-shape.svg",
+  iss: "/missions/s02-iss-where.svg",
+};
 
 function keyValue(topic: string, f: Facts, data: JejuNow): string {
   const v = f.fill;
@@ -156,7 +159,7 @@ export default function EyeLevelPanel({
           {list.map((s) => (
             <li key={s.id} className="relative">
               <button type="button" onClick={() => setOpen(s.id)} className="grid w-full overflow-hidden rounded-[22px] bg-[#fff8ee] text-left transition hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(232,98,26,0.15)]">
-                <CrewArt topic={s.topic} className="aspect-[8/5]" />
+                <img src={IMG[s.topic] ?? "/play/labs.svg"} alt="" width={320} height={200} className="aspect-[8/5] w-full object-cover" />
                 <span className="grid gap-1 p-3 pr-12">
                   <span className="text-sm font-medium text-muted">{s.title}</span>
                   <b className="text-xl leading-tight" style={{ color: ENGINE[s.engine].color }}>
@@ -177,7 +180,7 @@ export default function EyeLevelPanel({
       {shown && (
         <div role="dialog" aria-modal="true" aria-label={`${shown.title} 자세히`} className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={() => setOpen(null)}>
           <div className="grid max-h-[90vh] w-full max-w-lg overflow-auto rounded-[28px] bg-white" onClick={(e) => e.stopPropagation()}>
-            <CrewArt topic={shown.topic} className="aspect-[2/1]" />
+            <img src={IMG[shown.topic] ?? "/play/labs.svg"} alt="" width={320} height={200} className="aspect-[2/1] w-full object-cover" />
             <div className="grid gap-3 p-5">
               <div className="flex items-start justify-between gap-2">
                 <div className="grid gap-1">

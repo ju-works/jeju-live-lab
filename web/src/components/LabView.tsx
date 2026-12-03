@@ -55,7 +55,7 @@ export default function LabView({ lab }: { lab: Lab }) {
           <h1 className="text-2xl font-bold leading-snug sm:text-3xl">{info.bigQuestion}</h1>
           <p className="font-light leading-relaxed text-muted">{info.tagline}</p>
         </div>
-        {missions[0] && <img src={missions[0].image} alt="" width={320} height={200} className="hidden h-full w-full object-contain bg-[#fdf3e4] p-2 sm:block" />}
+        {missions[0] && <img src={missions[0].image} alt="" width={320} height={200} className="hidden h-full w-full object-cover sm:block" />}
       </header>
 
       <ol className="grid gap-2 sm:grid-cols-4" aria-label="탐구 순서">
@@ -99,7 +99,7 @@ export default function LabView({ lab }: { lab: Lab }) {
           {missions.map((m) => (
             <li key={m.id}>
               <Link href={`/missions/${m.id}`} className="grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 rounded-3xl bg-[#f7f9fa] p-2 pr-3 hover:bg-[#fff1e4]">
-                <img src={m.image} alt="" width={64} height={40} className="aspect-[8/5] w-16 rounded-2xl object-contain bg-[#fdf3e4] p-2" />
+                <img src={m.image} alt="" width={64} height={40} className="aspect-[8/5] w-16 rounded-2xl object-cover" />
                 <span className="grid min-w-0">
                   <b className="truncate text-sm">{m.title}</b>
                   <span className="truncate text-xs text-muted">
