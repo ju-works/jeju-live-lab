@@ -3,8 +3,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../config.dart';
+
 /// 웹에서 만든 화면(3D 제주 · 놀이 등)을 앱 안에 띄우는 웹뷰. (강사님 샘플 spot_map_3d.dart 와 같은 방식)
-/// 웹(Next.js)이 켜져 있어야 보입니다. 주소가 바뀌면 다시 불러옵니다.
+/// 내 PC 웹이 꺼져 있으면 배포된 웹(Config.deployedWebUrl)으로 대신 엽니다. 주소가 바뀌면 다시 불러옵니다.
 class WebFrame extends StatefulWidget {
   const WebFrame({super.key, required this.url});
   final String url;
@@ -23,14 +25,29 @@ class _WebFrameState extends State<WebFrame> {
     if (WebViewPlatform.instance == null) return;
     final controller = _controller = WebViewController();
     // 크롬(Flutter 웹)에서는 iframe 으로 뜨고 이 설정이 필요 없습니다(부르면 오류).
-    if (!kIsWeb) controller.setJavaScriptMode(JavaScriptMode.unrestricted);
+    if (!kIsWeb) {
+      controller.setJavaScriptMode(JavaScriptMode.unrestricted);
+      // 내 PC 웹이 꺼져 있으면(연결 거부) 같은 화면을 배포된 웹으로 한 번만 다시 엽니다.
+      controller.setNavigationDelegate(NavigationDelegate(onWebResourceError: (error) {
+        if (error.isForMainFrame == false || _fellBack) return;
+        final fallback = deployedFallback(widget.url);
+        if (fallback == null) return;
+        _fellBack = true;
+        controller.loadRequest(Uri.parse(fallback));
+      }));
+    }
     controller.loadRequest(Uri.parse(widget.url));
   }
+
+  bool _fellBack = false;
 
   @override
   void didUpdateWidget(WebFrame oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.url != widget.url) _controller?.loadRequest(Uri.parse(widget.url));
+    if (oldWidget.url != widget.url) {
+      _fellBack = false;
+      _controller?.loadRequest(Uri.parse(widget.url));
+    }
   }
 
   @override
