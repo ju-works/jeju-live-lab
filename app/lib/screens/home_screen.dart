@@ -689,7 +689,15 @@ class _EventAndBubble extends StatelessWidget {
   }
 }
 
-/// 제주 탐구 5인방(숨비 · 살랑 · 귤탐 · 반짝 · 돌돌) 단체 그림 + 대표 귤탐의 2줄 말풍선.
+/// 제주 탐구 5인방(숨비 · 살랑 · 뀰 · 반짝 · 돌돌) 전신 그림(투명 배경) + 대표 뀰의 2줄 말풍선.
+const _crew = [
+  ('sumbi', '숨비', Color(0xFF2B7BB9)),
+  ('sallang', '살랑', Color(0xFF3A9BD5)),
+  ('gyul', '뀰', Color(0xFFE8621A)),
+  ('banjjak', '반짝', Color(0xFF5560C8)),
+  ('doldol', '돌돌', Color(0xFF5D5D66)),
+];
+
 class _CrewHero extends StatelessWidget {
   const _CrewHero();
 
@@ -701,14 +709,33 @@ class _CrewHero extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(18),
-            child: Image.asset('assets/images/crew_group.jpg', semanticLabel: '제주 탐구 5인방'),
+          Container(
+            padding: const EdgeInsets.fromLTRB(4, 16, 4, 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFDFF0FF), Color(0xFFFFF6E6)]),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (final (id, name, color) in _crew)
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Image.asset('assets/images/crew_$id.png', height: id == 'gyul' ? 110 : 88, fit: BoxFit.contain),
+                        const SizedBox(height: 4),
+                        Text(name, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
           ),
           const SizedBox(height: 10),
           Row(
             children: [
-              ClipOval(child: Image.asset('assets/images/crew_gyul.png', width: 52, height: 52)),
+              Image.asset('assets/images/crew_gyul.png', height: 64, fit: BoxFit.contain),
               const SizedBox(width: 10),
               Expanded(
                 child: Container(
@@ -717,7 +744,7 @@ class _CrewHero extends StatelessWidget {
                   child: const Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('귤탐', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.orange)),
+                      Text('뀰', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.orange)),
                       Text('안녕! 오늘 제주는 어때?', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
                       Text('같이 보고, 적고, 놀라 보자!', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w300)),
                     ],

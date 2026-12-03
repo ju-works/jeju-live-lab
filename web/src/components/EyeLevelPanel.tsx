@@ -163,7 +163,7 @@ export default function EyeLevelPanel({
               <button type="button" onClick={() => setOpen(s.id)} className="grid w-full overflow-hidden rounded-[22px] bg-[#fff8ee] text-left transition hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(232,98,26,0.15)]">
                 <img src={IMG[s.topic] ?? "/play/labs.svg"} alt="" width={320} height={200} className="aspect-[8/5] w-full object-cover" />
                 {CREW_OF_TOPIC[s.topic] && (
-                  <img src={CREW[CREW_OF_TOPIC[s.topic]].img} alt={CREW[CREW_OF_TOPIC[s.topic]].name} width={40} height={40} className="absolute left-2 top-2 h-10 w-10 rounded-full border-2 border-white shadow" />
+                  <img src={CREW[CREW_OF_TOPIC[s.topic]].img} alt={CREW[CREW_OF_TOPIC[s.topic]].name} height={56} className="absolute left-2 top-2 h-14 w-auto object-contain drop-shadow-[0_2px_3px_rgba(0,0,0,0.25)]" />
                 )}
                 <span className="grid gap-1 p-3 pr-12">
                   <span className="text-sm font-medium text-muted">{s.title}</span>
