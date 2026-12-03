@@ -691,91 +691,107 @@ class _EventAndBubble extends StatelessWidget {
 
 /// 제주 탐구 5인방(숨비 · 살랑 · 뀰 · 반짝 · 돌돌) 전신 그림(투명 배경) + 대표 뀰의 2줄 말풍선.
 const _crew = [
-  ('sumbi', '숨비', Color(0xFF2B7BB9)),
-  ('sallang', '살랑', Color(0xFF3A9BD5)),
-  ('gyul', '뀰', Color(0xFFE8621A)),
-  ('banjjak', '반짝', Color(0xFF5560C8)),
-  ('doldol', '돌돌', Color(0xFF5D5D66)),
+  ('sumbi', '숨비', Color(0xFF2B7BB9), '바닷물이 쑥 들어왔다 쏙 나가요!', '지금은 밀물일까, 썰물일까?'),
+  ('sallang', '살랑', Color(0xFF3A9BD5), '후~ 바람 친구가 놀러 왔어!', '오늘은 살랑살랑일까, 쌩쌩일까?'),
+  ('gyul', '뀰', Color(0xFFE8621A), '안녕! 오늘 제주는 어때?', '같이 보고, 적고, 놀라 보자!'),
+  ('banjjak', '반짝', Color(0xFF5560C8), '저 위에 우주 집이 날아가!', '오늘 밤 달님은 어떤 모양일까?'),
+  ('doldol', '돌돌', Color(0xFF5D5D66), '영차영차, 높이 올라가 보자!', '한라산 꼭대기는 더 추울까?'),
 ];
 
-class _CrewHero extends StatelessWidget {
+/// 위: 고른 친구 한 명(전신) + 2줄 말풍선. 아래: 친구 고르기 5개(하나만 강조, 이름은 여기만).
+class _CrewHero extends StatefulWidget {
   const _CrewHero();
 
   @override
+  State<_CrewHero> createState() => _CrewHeroState();
+}
+
+class _CrewHeroState extends State<_CrewHero> {
+  int _pick = 2; // 뀰
+
+  @override
   Widget build(BuildContext context) {
+    final (id, _, color, line1, line2) = _crew[_pick];
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(color: const Color(0xFFFBF5EA), borderRadius: BorderRadius.circular(24)),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            padding: const EdgeInsets.fromLTRB(4, 16, 4, 10),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(18),
-              gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFDFF0FF), Color(0xFFFFF6E6)]),
+              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [color.withValues(alpha: 0.14), const Color(0xFFFFF6E6)]),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                for (final (id, name, color) in _crew)
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Image.asset('assets/images/crew_$id.png', height: id == 'gyul' ? 120 : 96, fit: BoxFit.contain),
-                        const SizedBox(height: 6),
-                        Text(name, maxLines: 1, softWrap: false, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color)),
-                      ],
+                Image.asset('assets/images/crew_$id.png', key: ValueKey(id), height: 140, fit: BoxFit.contain),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 36),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(line1, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, height: 1.3)),
+                          Text(line2, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w300, height: 1.3)),
+                        ],
+                      ),
                     ),
                   ),
+                ),
               ],
             ),
           ),
           const SizedBox(height: 12),
+          const Text('누구랑 탐구할까?', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.muted)),
+          const SizedBox(height: 8),
           Row(
             children: [
-              Image.asset('assets/images/crew_gyul.png', height: 72, fit: BoxFit.contain),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-                  child: const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('뀰', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.orange)),
-                      Text('안녕! 오늘 제주는 어때?', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-                      Text('같이 보고, 적고, 놀라 보자!', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w300)),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              for (final (i, (id, name, color)) in _crew.indexed) ...[
+              for (final (i, (cid, name, c, _, _)) in _crew.indexed) ...[
                 if (i > 0) const SizedBox(width: 6),
                 Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-                    child: Column(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Container(
-                            width: 44,
-                            height: 44,
-                            color: const Color(0xFFFFF3E6),
-                            child: Image.asset('assets/images/crew_$id.png', fit: BoxFit.cover, alignment: Alignment.topCenter),
-                          ),
+                  child: Semantics(
+                    selected: i == _pick,
+                    button: true,
+                    label: '$name 고르기',
+                    child: GestureDetector(
+                      onTap: () => setState(() => _pick = i),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 150),
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        decoration: BoxDecoration(
+                          color: i == _pick ? Colors.white : Colors.white.withValues(alpha: 0.6),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: i == _pick ? c : Colors.transparent, width: 2.5),
                         ),
-                        const SizedBox(height: 6),
-                        Text(name, maxLines: 1, softWrap: false, overflow: TextOverflow.fade, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color)),
-                      ],
+                        child: Column(
+                          children: [
+                            // 얼굴: 원 안에 수모 꼭대기부터 턱까지(전신 그림을 작게 놓고 아래는 가림)
+                            ClipOval(
+                              child: Container(
+                                width: 46,
+                                height: 46,
+                                color: c.withValues(alpha: 0.12),
+                                alignment: Alignment.topCenter,
+                                padding: const EdgeInsets.only(top: 4),
+                                child: OverflowBox(
+                                  alignment: Alignment.topCenter,
+                                  maxHeight: 120,
+                                  child: Image.asset('assets/images/crew_$cid.png', width: 31, fit: BoxFit.fitWidth),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(name, maxLines: 1, softWrap: false, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: i == _pick ? c : AppColors.ink)),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
