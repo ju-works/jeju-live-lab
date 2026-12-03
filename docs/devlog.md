@@ -265,3 +265,7 @@
 - 앱: `local_auth`(지문) · `crypto`(해시) 추가. 선생님 탭 = `AdultGate`(`lib/widgets/adult_gate.dart`): 탭에 들어오면 지문 창 → 지문 미등록 · 미지원 · 실패면 비밀번호(`env.json` 의 `ADULT_PIN_SHA256`). 다른 탭으로 나가면 다시 잠김. Android: `FlutterFragmentActivity`, 테마 AppCompat(안드로이드 8 이하 오류 방지).
 - 테스트: 웹 vitest 106 · 앱 flutter test 15 통과, flutter analyze 깨끗, `flutter build apk --debug` 성공. 웹 확인 문 화면 · 틀린/맞는 비밀번호 확인. 실제 폰 지문은 못 해 봄.
 - 할 일: 사용자가 `web/.env.local` · Vercel 에 `ADULT_PIN`, 앱 `env.json` 에 `ADULT_PIN_SHA256` 넣기.
+
+## 2026-12-03 — 앱 어른 확인: 지문은 선택
+- `app/lib/widgets/adult_gate.dart`: 지문은 기기에 등록 · 사용 가능할 때만 시도. 미등록 · 미지원이면 지문 창 · 안내 없이 바로 비밀번호 칸. 취소 · 실패는 안내 없이 비밀번호 칸에 커서, 미등록 · 잠김 등 '쓸 수 없음'이 나오면 지문 단추 숨김(`BioResult`).
+- 테스트 17개 통과(미등록 · 취소 · 쓸 수 없음 경우 추가), analyze 깨끗. 실제 폰 지문은 못 해 봄. 웹 · 3D 지도 안 건드림.

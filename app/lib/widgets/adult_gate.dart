@@ -28,13 +28,16 @@ bool pinMatches(String input, String sha256Hex) {
   return diff == 0;
 }
 
-/// 기기 생체인증. 시험할 때는 가짜로 바꿔 넣어요.
+/// 지문 확인 결과: 통과 · 안 됨(취소 · 불일치) · 이 기기에서 쓸 수 없음(미등록 · 미지원 · 잠김)
+enum BioResult { ok, failed, unavailable }
+
+/// 기기 생체인증(선택). 시험할 때는 가짜로 바꿔 넣어요.
 abstract class AdultAuth {
   /// 지문(생체인증)을 쓸 수 있고 등록돼 있는지
   Future<bool> canUseBiometric();
 
-  /// 지문 확인 창을 띄워요. 통과하면 true
-  Future<bool> authenticate();
+  /// 지문 확인 창을 띄워요.
+  Future<BioResult> authenticate();
 }
 
 class DeviceAdultAuth implements AdultAuth {
@@ -51,16 +54,23 @@ class DeviceAdultAuth implements AdultAuth {
   }
 
   @override
-  Future<bool> authenticate() async {
+  Future<BioResult> authenticate() async {
     try {
-      return await _auth.authenticate(localizedReason: '어른 메뉴를 열려면 지문을 대 주세요', biometricOnly: true);
+      final ok = await _auth.authenticate(localizedReason: '어른 메뉴를 열려면 지문을 대 주세요', biometricOnly: true);
+      return ok ? BioResult.ok : BioResult.failed;
+    } on LocalAuthException catch (e) {
+      return switch (e.code) {
+        LocalAuthExceptionCode.userCanceled || LocalAuthExceptionCode.systemCanceled || LocalAuthExceptionCode.userRequestedFallback || LocalAuthExceptionCode.timeout => BioResult.failed,
+        _ => BioResult.unavailable, // 미등록 · 하드웨어 없음 · 잠김 등: 이번엔 지문 단추를 숨겨요
+      };
     } catch (_) {
-      return false;
+      return BioResult.unavailable;
     }
   }
 }
 
-/// 어른 확인 문: 탭에 들어오면 지문 확인을 먼저 띄우고, 지문이 없거나 안 되면 비밀번호로 열어요.
+/// 어른 확인 문: 지문은 선택이에요. 기기에 지문이 등록돼 있고 쓸 수 있을 때만 탭에 들어오면 지문 창을 띄우고,
+/// 미등록 · 미지원이면 지문 창 · 안내 없이 바로 비밀번호 칸, 취소 · 실패해도 안내 없이 비밀번호 칸으로 이어져요.
 /// 다른 탭으로 나가면 다시 잠겨요. '어린이는 여기! 처음 화면으로'는 홈 탭으로 보내요.
 class AdultGate extends StatefulWidget {
   const AdultGate({super.key, required this.child, required this.active, required this.onKidExit, this.auth, this.pinHash = adultPinSha256});
@@ -78,6 +88,7 @@ class AdultGate extends StatefulWidget {
 class _AdultGateState extends State<AdultGate> {
   late final AdultAuth _auth = widget.auth ?? DeviceAdultAuth();
   final _pin = TextEditingController();
+  final _pinFocus = FocusNode();
   bool _open = false;
   bool? _bio; // null: 아직 확인 중
   bool _asking = false;
@@ -109,6 +120,7 @@ class _AdultGateState extends State<AdultGate> {
   void dispose() {
     _timer?.cancel();
     _pin.dispose();
+    _pinFocus.dispose();
     super.dispose();
   }
 
@@ -121,17 +133,19 @@ class _AdultGateState extends State<AdultGate> {
   Future<void> _tryBio() async {
     if (_asking) return;
     setState(() => _asking = true);
-    final ok = await _auth.authenticate();
+    final r = await _auth.authenticate();
     if (!mounted) return;
     setState(() {
       _asking = false;
-      if (ok) {
+      if (r == BioResult.ok) {
         _open = true;
         _note = null;
-      } else {
-        _note = '지문이 확인되지 않았어요. 다시 누르거나 비밀번호를 적어 주세요.';
+      } else if (r == BioResult.unavailable) {
+        _bio = false; // 쓸 수 없으면 지문 단추도 숨겨요
       }
     });
+    // 취소 · 실패 · 쓸 수 없음: 실패 안내 없이 바로 비밀번호 칸으로
+    if (r != BioResult.ok && _pinReady) _pinFocus.requestFocus();
   }
 
   void _tryPin() {
@@ -234,12 +248,13 @@ class _AdultGateState extends State<AdultGate> {
                       label: Text(_asking ? '지문 확인 중…' : '지문으로 열기', style: const TextStyle(fontWeight: FontWeight.w800)),
                     ),
                     const SizedBox(height: 12),
-                    const Text('또는 비밀번호', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                    const Text('지문은 선택이에요 · 또는 비밀번호', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     const SizedBox(height: 6),
                   ],
                   TextField(
                     key: const Key('adult-pin'),
                     controller: _pin,
+                    focusNode: _pinFocus,
                     obscureText: true,
                     enabled: !waiting && _pinReady,
                     maxLength: 64,

@@ -6,18 +6,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_live_lab/widgets/adult_gate.dart';
 
 class FakeAuth implements AdultAuth {
-  FakeAuth({required this.bio, this.pass = true});
+  FakeAuth({required this.bio, this.result = BioResult.ok});
   final bool bio;
-  final bool pass;
+  final BioResult result;
   int asked = 0;
 
   @override
   Future<bool> canUseBiometric() async => bio;
 
   @override
-  Future<bool> authenticate() async {
+  Future<BioResult> authenticate() async {
     asked++;
-    return pass;
+    return result;
   }
 }
 
@@ -59,12 +59,30 @@ void main() {
     expect(find.text('선생님 내용'), findsOneWidget);
   });
 
-  testWidgets('지문 실패하면 비밀번호 칸이 남아 있어요', (tester) async {
-    await tester.pumpWidget(gate(FakeAuth(bio: true, pass: false)));
+  testWidgets('지문 미등록이면 지문 창 없이 바로 비밀번호', (tester) async {
+    final auth = FakeAuth(bio: false);
+    await tester.pumpWidget(gate(auth));
+    await tester.pumpAndSettle();
+    expect(auth.asked, 0);
+    expect(find.byKey(const Key('adult-bio')), findsNothing);
+    expect(find.byKey(const Key('adult-pin')), findsOneWidget);
+  });
+
+  testWidgets('지문 취소 · 실패면 안내 없이 비밀번호 칸으로', (tester) async {
+    await tester.pumpWidget(gate(FakeAuth(bio: true, result: BioResult.failed)));
     await tester.pumpAndSettle();
     expect(find.text('선생님 내용'), findsNothing);
+    expect(find.textContaining('지문이 확인되지'), findsNothing);
+    final field = tester.widget<TextField>(find.byKey(const Key('adult-pin')));
+    expect(field.focusNode!.hasFocus, isTrue);
+    expect(find.byKey(const Key('adult-bio')), findsOneWidget); // 원하면 다시 시도
+  });
+
+  testWidgets('지문을 쓸 수 없다고 나오면 지문 단추를 숨겨요', (tester) async {
+    await tester.pumpWidget(gate(FakeAuth(bio: true, result: BioResult.unavailable)));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('adult-bio')), findsNothing);
     expect(find.byKey(const Key('adult-pin')), findsOneWidget);
-    expect(find.textContaining('지문이 확인되지 않았어요'), findsOneWidget);
   });
 
   testWidgets('비밀번호가 설정 안 되면 막고 안내, 어린이 단추는 홈으로', (tester) async {
