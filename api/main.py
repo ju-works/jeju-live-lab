@@ -17,10 +17,11 @@ from routers import ai, classroom, now, space
 app = FastAPI(title="제주 라이브랩 API", version="0.1.0")
 
 # 다른 주소의 화면(웹)이 이 서버를 부를 수 있게 허락합니다. 개발 중에는 localhost 의 어떤 포트든 허용.
+# 10.0.2.2 = 안드로이드 에뮬레이터에서 본 내 컴퓨터(앱 안에서 연 웹 화면이 서버를 부를 때).
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
-    allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
+    allow_origin_regex=r"http://(localhost|127\.0\.0\.1|10\.0\.2\.2)(:\d+)?",
     allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["*"],
 )

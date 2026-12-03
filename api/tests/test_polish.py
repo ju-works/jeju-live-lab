@@ -70,3 +70,12 @@ def test_kids_feature_has_no_limit_or_user_key():
         r = client.post("/ai/polish", json={"age": "g12", "items": CARDS})
         assert r.status_code == 200 and r.json()["mode"] == "rule"
         assert [i["text"] for i in r.json()["items"]] == [c["text"] for c in CARDS]
+
+
+def test_cors_allows_emulator_web():
+    """앱(에뮬레이터) 안에서 연 웹 화면(http://10.0.2.2:3100)이 서버를 부를 수 있어요."""
+    client = TestClient(main.app)
+    r = client.get("/health", headers={"Origin": "http://10.0.2.2:3100"})
+    assert r.headers.get("access-control-allow-origin") == "http://10.0.2.2:3100"
+    r = client.get("/health", headers={"Origin": "http://evil.example"})
+    assert "access-control-allow-origin" not in r.headers

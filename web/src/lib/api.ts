@@ -4,8 +4,21 @@ import type { JejuNow } from "@/lib/now";
 import type { DiaryEntry } from "@/lib/diary";
 import type { Tle } from "@/lib/passes";
 
+const LOCAL = /^(localhost|127\.0\.0\.1)$/;
+/** 서버 주소가 localhost 인데 화면을 다른 주소(에뮬레이터 10.0.2.2 · 같은 와이파이의 PC 주소)로 열었으면,
+ *  그 기기에서 localhost 는 자기 자신이라 서버에 닿지 못해 데모로 바뀌어요. 그래서 화면을 연 주소로 바꿔 불러요. */
+export function resolveApiUrl(raw: string, pageHost?: string): string {
+  try {
+    const u = new URL(raw);
+    if (pageHost && LOCAL.test(u.hostname) && !LOCAL.test(pageHost)) u.hostname = pageHost;
+    return u.toString().replace(/\/$/, "");
+  } catch {
+    return raw.replace(/\/$/, "");
+  }
+}
+
 /** 서버 주소. 비밀 값이 아니라서 NEXT_PUBLIC_ 으로 둡니다. */
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
+export const API_URL = resolveApiUrl(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000", typeof window !== "undefined" ? window.location.hostname : undefined);
 
 export async function fetchNow(signal?: AbortSignal): Promise<JejuNow> {
   const response = await fetch(`${API_URL}/now`, { signal, cache: "no-store" });
