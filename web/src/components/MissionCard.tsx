@@ -38,7 +38,7 @@ export default function MissionCard({ mission, answer, loading }: { mission: Mis
 
   return (
     <li className="grid content-start overflow-hidden rounded-[28px] bg-white shadow-[0_8px_30px_rgba(28,35,39,0.08)]" style={{ borderTop: `5px solid ${LAB_COLOR[mission.lab]}` }}>
-      <img src={mission.image} alt="" width={320} height={200} className="aspect-[8/5] w-full object-cover" />
+      <img src={mission.image} alt="" width={320} height={200} className="aspect-[8/5] w-full object-contain bg-[#fdf3e4] p-2" />
       <div className="grid gap-2 p-4">
         <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
           <span className="rounded-pill border border-line px-2 py-0.5">{mission.kind}</span>
@@ -81,7 +81,7 @@ export default function MissionCard({ mission, answer, loading }: { mission: Mis
           <>
             <div className="pop-yes flex items-center gap-3 rounded-2xl bg-[#fff3e6] p-3">
               <span className="boing">
-                <Mascot size={52} mood="wow" spin={false} />
+                <Mascot size={52} who="gyul" />
               </span>
               <span className="grid gap-0.5">
                 <b className="text-sm">예측 완료! 오늘 제주가 알려 줄게.</b>

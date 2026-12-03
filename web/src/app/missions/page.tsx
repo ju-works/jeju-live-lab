@@ -54,7 +54,7 @@ export default function MissionsPage() {
           </span>
           <span className="mt-1 w-fit rounded-full bg-[#5a2a10] px-4 py-1.5 text-sm font-bold">도전 시작 →</span>
         </div>
-        <img src={today.image} alt="" width={320} height={200} className="hidden h-full w-full object-cover sm:block" />
+        <img src={today.image} alt="" width={320} height={200} className="hidden h-full w-full object-contain bg-[#fdf3e4] p-2 sm:block" />
       </Link>
 
       <KidCard className="grid gap-3">
@@ -88,7 +88,7 @@ export default function MissionsPage() {
             {shown.map((m) => (
               <li key={m.id}>
                 <Link href={`/missions/${m.id}`} className="relative grid overflow-hidden rounded-3xl bg-[#fff8e6] transition hover:-translate-y-0.5">
-                  <img src={m.image} alt="" width={320} height={200} className="aspect-[8/5] w-full object-cover" />
+                  <img src={m.image} alt="" width={320} height={200} className="aspect-[8/5] w-full object-contain bg-[#fdf3e4] p-2" />
                   <span className="absolute right-2 top-2">
                     <Stamp done={!!p.mission[m.id]} />
                   </span>
@@ -103,7 +103,7 @@ export default function MissionsPage() {
             {shown.map((m) => (
               <li key={m.id}>
                 <Link href={`/missions/${m.id}`} className="grid grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-3 rounded-3xl bg-[#f7f9fa] p-2 pr-4 transition hover:bg-[#fff1e4]" style={{ borderLeft: `5px solid ${LAB_COLOR[m.lab]}` }}>
-                  <img src={m.image} alt="" width={72} height={45} className="aspect-[8/5] w-[72px] rounded-2xl object-cover" />
+                  <img src={m.image} alt="" width={72} height={45} className="aspect-[8/5] w-[72px] rounded-2xl object-contain bg-[#fdf3e4] p-2" />
                   <span className="grid min-w-0 gap-0.5">
                     <b className="truncate">{m.title}</b>
                     <span className="truncate text-xs text-muted">
