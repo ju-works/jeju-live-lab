@@ -2,10 +2,10 @@
 
 // 바람귤 놀이터 — 바람귤이 오늘 데이터로 놀이 하나를 추천하고, 아래는 그림이 큰 놀이 카드(public/play/*.svg): 풍차 · 우주 집 · 탐구 노트 · 오늘의 도전 · 미래 연구소.
 // "내가 모은 제주 미래 조각": 포인트 · 상점 없이, 교과서 · 미션 · 놀이를 하나 해 볼 때마다 조각 한 칸(이 기기에만 저장).
-import { ChevronRight, Clock, Puzzle, Sparkles } from "lucide-react";
+import { ChevronRight, Clock, Eye, Lightbulb, PartyPopper, Puzzle, Sparkles } from "lucide-react";
 import Link from "next/link";
 import Mascot from "@/components/Mascot";
-import { KidCard, KidPage, PageHead, SectionTitle, Stamp } from "@/components/kid/KidUI";
+import { AgeSwitch, FlowSteps, KidCard, KidPage, PageHead, SectionTitle, Stamp, useAgeBand, WhereBar } from "@/components/kid/KidUI";
 import { useNow } from "@/hooks/useNow";
 import { useProgress } from "@/hooks/useProgress";
 import { num } from "@/lib/format";
@@ -14,6 +14,8 @@ import { pieces, PIECES } from "@/lib/progress";
 const GAMES = [
   {
     id: "windmill",
+    say: "후~ 불면 풍차가 빙글빙글!",
+    low: true,
     href: "/play/windmill",
     img: "/play/windmill.svg",
     title: "후~ 불어서 풍차 돌리기",
@@ -26,6 +28,8 @@ const GAMES = [
   },
   {
     id: "iss",
+    say: "우주 집을 잡아 보자!",
+    low: true,
     href: "/play/iss",
     img: "/play/iss.svg",
     title: "우주 집 잡기",
@@ -38,6 +42,8 @@ const GAMES = [
   },
   {
     id: "diary",
+    say: "오늘 하늘을 그려 볼까?",
+    low: true,
     href: "/diary",
     img: "/play/diary.svg",
     title: "탐구 노트",
@@ -50,6 +56,8 @@ const GAMES = [
   },
   {
     id: "missions",
+    say: "맞힐까? 먼저 골라 봐!",
+    low: true,
     href: "/missions",
     img: "/play/missions.svg",
     title: "오늘의 도전",
@@ -62,6 +70,8 @@ const GAMES = [
   },
   {
     id: "labs",
+    say: "연구원이 되어 볼까?",
+    low: false,
     href: "/labs",
     img: "/play/labs.svg",
     title: "미래 연구소",
@@ -74,6 +84,14 @@ const GAMES = [
   },
 ] as const;
 
+// 고학년 보기의 놀이 흐름(학습 원칙: 예측 → 관찰 → 놀람 → 이름 붙이기)
+const PLAY_FLOW = [
+  { label: "먼저 예측", icon: Lightbulb },
+  { label: "놀이로 관찰", icon: Eye },
+  { label: "오늘 값과 비교", icon: PartyPopper },
+  { label: "조각 모으기", icon: Puzzle },
+];
+
 export default function PlayPage() {
   const now = useNow();
   const data = now.status === "ready" ? now.data : null;
@@ -82,10 +100,19 @@ export default function PlayPage() {
   // 바람이 3 m/s 넘으면 풍차, 아니면 우주 집(바람 값이 없으면 추천하지 않음)
   const pick = wind == null ? null : wind >= 3 ? GAMES[0] : GAMES[1];
   const n = pieces(p);
+  const [band, setBand] = useAgeBand();
 
   return (
     <KidPage>
-      <PageHead icon={Sparkles} title="바람귤 놀이터" sub="오늘의 실제 제주 데이터로 하는 짧은 놀이예요. 선생님이 큰 화면에 띄우고 함께 해요." say="몸으로 해 보면 더 잘 기억나!" mood="wow" />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <WhereBar trail={[{ label: "바람귤 놀이터", icon: Sparkles }]} back="/" big={band === "low"} />
+        <AgeSwitch band={band} onChange={setBand} />
+      </div>
+      {band === "low" ? (
+        <PageHead icon={Sparkles} title="바람귤 놀이터" say="몸으로 해 보면 더 잘 기억나!" mood="wow" />
+      ) : (
+        <PageHead icon={Sparkles} title="바람귤 놀이터" sub="오늘의 실제 제주 데이터로 하는 짧은 놀이예요. 선생님이 큰 화면에 띄우고 함께 해요." say="예측하고, 놀고, 오늘 값과 비교해 보자!" mood="think" />
+      )}
 
       {pick && (
         <Link href={pick.href} className="flex flex-wrap items-center gap-4 rounded-[28px] p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)] transition hover:-translate-y-0.5" style={{ background: pick.bg }}>
@@ -104,37 +131,61 @@ export default function PlayPage() {
         </Link>
       )}
 
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {GAMES.map((g) => (
-          <li key={g.id}>
-            <Link href={g.href} className="grid h-full overflow-hidden rounded-[28px] bg-white shadow-[0_8px_30px_rgba(28,35,39,0.08)] transition hover:-translate-y-1">
-              <span className="relative block" style={{ background: g.bg }}>
-                <img src={g.img} alt="" width={320} height={200} className="aspect-[8/5] w-full object-cover" />
-                {g.stamp && (
-                  <span className="absolute right-3 top-3">
-                    <Stamp done={!!p.play[g.id]} />
-                  </span>
-                )}
-              </span>
-              <span className="grid gap-2 p-5">
-                <span className="flex flex-wrap gap-1.5 text-xs font-bold">
-                  <span className="rounded-full px-2.5 py-0.5" style={{ background: g.bg, color: g.color }}>
-                    {g.who}
-                  </span>
-                  <span className="flex items-center gap-1 rounded-full bg-[#f2f7f9] px-2.5 py-0.5 text-muted">
-                    <Clock size={12} aria-hidden="true" /> {g.minutes}분
+      {band === "low" ? (
+        /* 저학년: 큰 그림 카드 · 말 한 줄 · 큰 시작 단추(1~2열) */
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {GAMES.filter((g) => g.low).map((g) => (
+            <li key={g.id}>
+              <Link href={g.href} className="grid h-full overflow-hidden rounded-[32px] bg-white shadow-[0_8px_30px_rgba(28,35,39,0.08)] transition hover:-translate-y-1">
+                <span className="relative block" style={{ background: g.bg }}>
+                  <img src={g.img} alt="" width={480} height={300} className="aspect-[8/5] w-full object-cover" />
+                  {g.stamp && (
+                    <span className="absolute right-3 top-3">
+                      <Stamp done={!!p.play[g.id]} />
+                    </span>
+                  )}
+                </span>
+                <span className="grid gap-2 p-5">
+                  <b className="text-2xl">{g.title}</b>
+                  <span className="text-lg leading-snug">{g.say}</span>
+                  <span className="mt-1 flex min-h-14 w-fit items-center gap-1 rounded-full px-6 text-lg font-extrabold text-white" style={{ background: g.color }}>
+                    시작! <ChevronRight size={22} aria-hidden="true" />
                   </span>
                 </span>
-                <b className="text-xl">{g.title}</b>
-                <span className="text-sm text-muted">{g.text}</span>
-                <span className="mt-1 flex w-fit items-center gap-1 rounded-full px-4 py-1.5 text-sm font-bold text-white" style={{ background: g.color }}>
-                  시작하기 <ChevronRight size={16} aria-hidden="true" />
-                </span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        /* 고학년: 놀이 흐름 띠 + 한 줄 목록(대상 · 시간 · 하는 일) */
+        <KidCard className="grid gap-4">
+          <SectionTitle title="놀이 5가지" sub="모든 놀이는 이 순서로 해요" />
+          <FlowSteps title="놀이 흐름" steps={PLAY_FLOW} />
+          <ul className="grid gap-2">
+            {GAMES.map((g) => (
+              <li key={g.id}>
+                <Link href={g.href} className="group flex items-center gap-3 rounded-[18px] bg-[#fffaf3] p-2 pr-3 transition hover:bg-[#fff3e6]">
+                  <img src={g.img} alt="" width={128} height={80} className="aspect-[8/5] w-32 shrink-0 rounded-xl object-cover" style={{ background: g.bg }} />
+                  <span className="grid min-w-0 flex-1 gap-1">
+                    <span className="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+                      <b className="mr-1 text-base text-ink">{g.title}</b>
+                      <span className="rounded-full px-2 py-0.5" style={{ background: g.bg, color: g.color }}>
+                        {g.who}
+                      </span>
+                      <span className="flex items-center gap-1 rounded-full bg-[#f2f7f9] px-2 py-0.5 text-muted">
+                        <Clock size={12} aria-hidden="true" /> {g.minutes}분
+                      </span>
+                    </span>
+                    <span className="line-clamp-2 text-sm text-muted">{g.text}</span>
+                  </span>
+                  {g.stamp && <Stamp done={!!p.play[g.id]} small />}
+                  <ChevronRight size={18} className="shrink-0 text-[#ff8a3d] transition group-hover:translate-x-0.5" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </KidCard>
+      )}
 
       <KidCard className="grid gap-3">
         <SectionTitle

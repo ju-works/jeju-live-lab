@@ -4,6 +4,7 @@
 // KidPage: 넓은 화면은 왼쪽 "나" 칸 + 가운데 내용, 휴대폰은 위에 얇은 "나" 띠.
 import { Check, ChevronLeft, ChevronRight, House, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { useSyncExternalStore } from "react";
 import Mascot from "@/components/Mascot";
 import MeSidebar from "./MeSidebar";
 
@@ -123,17 +124,25 @@ export function InlineIcon({ icon: Icon, size = 18, color = KID.tangerine }: { i
  * "지금 여기" 막대: 언제든 돌아갈 수 있게 뒤로 · 처음 단추를 늘 보여 주고, 지금 있는 곳을 적어요.
  * (어린이 앱 벤치마킹: 길을 잃지 않게 현 위치를 위에 표시하고, 뒤로가기 · 홈을 항상 노출)
  */
-export function WhereBar({ trail, back }: { trail: { label: string; href?: string; icon?: LucideIcon }[]; back?: string }) {
+export function WhereBar({ trail, back, big = false }: { trail: { label: string; href?: string; icon?: LucideIcon }[]; back?: string; big?: boolean }) {
   const parent = back ?? [...trail].reverse().find((t) => t.href)?.href ?? "/";
+  // big: 저학년 보기 — 단추를 엄지 2~3배 크기로, '처음으로' 글자도 함께
+  const btn = big ? "min-h-14 px-5 text-base" : "min-h-11 px-3.5";
   return (
-    <nav aria-label="지금 여기" className="flex min-w-0 flex-wrap items-center gap-2 text-sm print:hidden">
-      <Link href={parent} className="flex min-h-11 items-center gap-1 rounded-full bg-white px-3.5 font-bold shadow-sm hover:bg-[#fff3e6]">
-        <ChevronLeft size={18} className="text-[#ff8a3d]" aria-hidden="true" /> 뒤로
+    <nav aria-label="지금 여기" className={`flex min-w-0 flex-wrap items-center gap-2 print:hidden ${big ? "text-base" : "text-sm"}`}>
+      <Link href={parent} className={`flex items-center gap-1 rounded-full bg-white font-bold shadow-sm hover:bg-[#fff3e6] ${btn}`}>
+        <ChevronLeft size={big ? 24 : 18} className="text-[#ff8a3d]" aria-hidden="true" /> 뒤로
       </Link>
-      <Link href="/" aria-label="처음 화면(오늘의 제주)" className="grid h-11 w-11 place-items-center rounded-full bg-white shadow-sm hover:bg-[#fff3e6]">
-        <House size={18} className="text-[#ff8a3d]" aria-hidden="true" />
-      </Link>
-      <span className="flex min-w-0 flex-wrap items-center gap-1 rounded-full bg-[#fff3e6] px-3 py-1.5 text-muted">
+      {big ? (
+        <Link href="/" className={`flex items-center gap-1.5 rounded-full bg-[#ff8a3d] font-bold text-white shadow-sm hover:bg-[#f57a2a] ${btn}`}>
+          <House size={22} aria-hidden="true" /> 처음으로
+        </Link>
+      ) : (
+        <Link href="/" aria-label="처음 화면(오늘의 제주)" className="grid h-11 w-11 place-items-center rounded-full bg-white shadow-sm hover:bg-[#fff3e6]">
+          <House size={18} className="text-[#ff8a3d]" aria-hidden="true" />
+        </Link>
+      )}
+      <span className={`flex min-w-0 flex-wrap items-center gap-1 rounded-full bg-[#fff3e6] text-muted ${big ? "px-4 py-3" : "px-3 py-1.5"}`}>
         <span className="text-xs font-bold text-[#e8621a]">지금 여기</span>
         {trail.map((t, i) => (
           <span key={t.label} className="flex min-w-0 items-center gap-1">
@@ -150,6 +159,85 @@ export function WhereBar({ trail, back }: { trail: { label: string; href?: strin
         ))}
       </span>
     </nav>
+  );
+}
+
+/**
+ * 연령 보기(모든 어린이 탭 공통 화면 구성안):
+ * - 저학년(4~6세 · 1~2학년): 큰 위치 막대(뒤로 · 처음으로) → 오늘의 하나(큰 그림 + 말 한 줄 + 큰 시작 단추) → 큰 카드 1~2열.
+ * - 고학년(3~5학년): 탐구 흐름 띠(단계 번호) → 주제별로 묶은 한 줄 목록(번호 · 제목 · 질문 · 오늘 값 · 도장).
+ * 고른 보기는 이 기기에만 저장되고, 다른 탭에서도 같은 보기로 열려요.
+ */
+export type AgeBand = "low" | "high";
+const AGE_KEY = "jejulivelab.age.v1";
+function readAge(): AgeBand {
+  try {
+    return window.localStorage.getItem(AGE_KEY) === "high" ? "high" : "low";
+  } catch {
+    return "low"; // 못 읽으면 저학년 보기
+  }
+}
+function subscribeAge(cb: () => void) {
+  window.addEventListener("jejulivelab-age", cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener("jejulivelab-age", cb);
+    window.removeEventListener("storage", cb);
+  };
+}
+export function useAgeBand(): [AgeBand, (b: AgeBand) => void] {
+  const band = useSyncExternalStore(subscribeAge, readAge, () => "low" as AgeBand);
+  const save = (b: AgeBand) => {
+    try {
+      window.localStorage.setItem(AGE_KEY, b);
+    } catch {
+      /* 저장 못 해도 아래 알림으로 화면은 다시 읽어요 */
+    }
+    window.dispatchEvent(new Event("jejulivelab-age"));
+  };
+  return [band, save];
+}
+
+export function AgeSwitch({ band, onChange }: { band: AgeBand; onChange: (b: AgeBand) => void }) {
+  const opts: { id: AgeBand; label: string; sub: string }[] = [
+    { id: "low", label: "저학년 보기", sub: "4~6세 · 1~2학년" },
+    { id: "high", label: "고학년 보기", sub: "3~5학년" },
+  ];
+  return (
+    <div role="radiogroup" aria-label="보기 고르기" className="flex w-fit gap-1 rounded-full bg-white p-1 shadow-sm print:hidden">
+      {opts.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          role="radio"
+          aria-checked={band === o.id}
+          onClick={() => onChange(o.id)}
+          className={`grid min-h-11 rounded-full px-4 py-1 text-left leading-tight transition ${band === o.id ? "bg-[#5a2a10] text-white" : "hover:bg-[#fff3e6]"}`}
+        >
+          <b className="text-sm">{o.label}</b>
+          <span className={`text-[11px] ${band === o.id ? "text-white/80" : "text-muted"}`}>{o.sub}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** 고학년 보기의 탐구 흐름 띠: ① → ② → ③ … 한눈에 */
+export function FlowSteps({ steps, title = "탐구 흐름" }: { steps: { label: string; icon: LucideIcon }[]; title?: string }) {
+  return (
+    <ol aria-label={title} className="flex flex-wrap items-center gap-1.5 text-sm">
+      <li className="mr-1 text-xs font-bold text-[#e8621a]">{title}</li>
+      {steps.map((s, i) => (
+        <li key={s.label} className="flex items-center gap-1.5">
+          {i > 0 && <ChevronRight size={14} className="text-[#e0c9b4]" aria-hidden="true" />}
+          <span className="flex items-center gap-1.5 rounded-full bg-[#f7f2ea] py-1 pl-1 pr-3 font-bold">
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-white text-xs text-[#e8621a]">{i + 1}</span>
+            <s.icon size={14} className="text-[#e8621a]" aria-hidden="true" />
+            {s.label}
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
