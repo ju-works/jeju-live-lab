@@ -332,3 +332,10 @@
 - 웹 손님(학급 코드 없음): / · /map · /jeju · /jeju/oreum · /diary · /labs · /missions · /play · /teacher · /teacher/class 모두 예외 · 4xx 없음. 실시간 관측값으로 뜸. 탐구 노트는 기기 저장이라 코드 없이 저장됨(학급 보내기만 코드 필요).
 - 앱(에뮬레이터): 홈 · 도감 · 탐구 노트 · 놀이터 탭 손님으로 열림, Flutter 오류 로그 없음.
 - 확인 못 한 것: 웹 /teacher/class 화면에서 버튼으로 직접 만들기(서버 API 로만 확인), 앱 학급 입장 버튼 실제 누르기.
+
+## 2026-12-03 — 클라우드 패치 15개 통합 (git am)
+- 들어감 14개: 그림 카드 22장 · /try 탐구 한 판 · 체험 주제 고르기 · 우주 집 하늘 지도 · /play/tide 밀물썰물 · 오늘 밤 우주 집 카드(/play/iss/card) · ISS 지구본 · 노인성 · /play/sat 천리안 위성(서버 /space/satellite) · 3D 바다 수온 겹 · 사리 찾기 · 공용 Kit 카드 · 탭 화면/데모 이유 · 앱 웹뷰 배포 웹 대신 열기.
+- 건너뜀: 0003(그림 svg 재생성). 패치의 devlog 변경은 모두 제외(--exclude).
+- 손으로 합친 곳: play/page.tsx 는 PC 쪽 놀이 카드(새 마스코트 · 그림 카드)를 지키고 밀물썰물 · 위성 카드만 같은 형식으로 추가. play/iss/page.tsx 는 WhereBar 유지 + 새 그림 머리말. lib/api.ts 는 Gemini 도우미(aiHelper) 유지 + fetchSatellite 추가, 기본 서버 주소 8100(resolveApiUrl 유지).
+- 테스트: 웹 tsc 통과 · vitest 144개 통과, 서버 pytest 52개 통과. 앱 flutter test · 화면 확인은 안 함.
+- 다음: 서버(8100)는 --reload 가 아니라 새 /space/satellite 를 쓰려면 다시 켜야 함. 위성 사진 키 이름은 api/.env.example 참고.
