@@ -6,9 +6,9 @@ import { Cloud, CloudSun, Cloudy, Sun } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import DemoBanner from "@/components/DemoBanner";
-import Mascot from "@/components/Mascot";
 import { useNow } from "@/hooks/useNow";
 import { fetchSatellite } from "@/lib/api";
+import { Chip, Panel, SectionHead, Source, SpeechTip, TabCard } from "@/components/ui/Kit";
 
 const MINE = [
   { k: "맑음", icon: Sun, text: "파란 하늘이 넓어요" },
@@ -54,42 +54,36 @@ export default function SatPlayPage() {
       </header>
       <DemoBanner data={data} />
 
-      <section className="grid gap-3 rounded-card border border-line bg-surface p-4">
-        <div className="flex items-center gap-2">
-          <Mascot size={52} mood={mine ? "wow" : "think"} />
-          <p className="flex-1 rounded-2xl border-2 border-ink/80 bg-white px-3 py-2 font-bold leading-snug">
-            {mine ? `내 관측: ${mine}. 이제 우주에서 본 모습을 볼까?` : "1. 창밖 하늘을 보고 골라요!"}
-          </p>
-        </div>
+      <Panel>
+        <SectionHead title="① 내 눈으로 관측" sub="창밖 하늘을 보고 골라요" right={<Chip tone="land">땅에서</Chip>} />
+        <SpeechTip mood={mine ? "wow" : "think"}>
+          <b>{mine ? `내 관측: ${mine}. 이제 우주에서 본 모습을 볼까?` : "하늘에 구름이 얼마나 있나요?"}</b>
+        </SpeechTip>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {MINE.map((m) => (
-            <button key={m.k} type="button" onClick={() => setMine(m.k)} className={`grid min-h-20 place-items-center rounded-xl border-2 p-2 ${mine === m.k ? "border-space bg-space/10" : "border-ink/60 bg-white"}`}>
-              <m.icon size={28} aria-hidden="true" className="text-space" />
+            <button key={m.k} type="button" onClick={() => setMine(m.k)} className={`grid min-h-24 place-items-center rounded-[20px] p-2 transition ${mine === m.k ? "bg-space text-white shadow-md" : "bg-[#fff8ee] hover:bg-[#ffefd9]"}`}>
+              <span className={`grid h-10 w-10 place-items-center rounded-full ${mine === m.k ? "bg-white/20" : "bg-white"}`}><m.icon size={24} aria-hidden="true" className={mine === m.k ? "text-white" : "text-space"} /></span>
               <b>{m.k}</b>
-              <span className="text-xs text-muted">{m.text}</span>
+              <span className={`text-xs ${mine === m.k ? "text-white/85" : "text-muted"}`}>{m.text}</span>
             </button>
           ))}
         </div>
-      </section>
+      </Panel>
 
       {mine && (
-        <section className="grid gap-3 rounded-card border border-line bg-surface p-4">
-          <h2 className="font-bold">2. 같은 하늘, 세 가지 눈</h2>
-          <div className="grid gap-2 sm:grid-cols-2">
-            <p className="rounded-xl bg-mist px-3 py-2">
-              <span className="text-sm text-muted">내 눈(땅)</span>
-              <br />
-              <b className="text-lg">{mine}</b>
-            </p>
-            <p className="rounded-xl bg-mist px-3 py-2">
-              <span className="text-sm text-muted">기상청 하늘 상태(제주 해안)</span>
-              <br />
-              <b className="text-lg">{coast?.sky_label ?? "—"}</b>
-              {!coast?.sky_label && <span className="block text-xs text-muted">자료를 받지 못했어요.</span>}
-            </p>
+        <Panel>
+          <SectionHead title="② 같은 하늘, 세 가지 눈" sub="나란히 놓고 비교해요" right={<Chip tone="space">정답 없음</Chip>} />
+          <div className="grid grid-cols-2 gap-2">
+            <TabCard tab="내 눈 · 땅" tone="land">
+              <b className="text-xl text-land">{mine}</b>
+              <span className="text-xs">머리 위 하늘만 보여요</span>
+            </TabCard>
+            <TabCard tab="기상청 · 제주 해안" tone="sea">
+              <b className="text-xl text-sea">{coast?.sky_label ?? "—"}</b>
+              <span className="text-xs">{coast?.sky_label ? "관측소가 알려 준 하늘" : "자료를 받지 못했어요"}</span>
+            </TabCard>
           </div>
-          <figure className="grid gap-1">
-            <figcaption className="text-sm text-muted">천리안 2A호 위성 눈(우주)</figcaption>
+          <TabCard tab="천리안 2A호 · 우주 36,000km" tone="space">
             {sat.status === "loading" && <p className="text-sm text-muted">위성 사진을 받고 있어요…</p>}
             {sat.status === "none" && (
               <div className="flex items-center gap-3 rounded-xl border border-dashed border-line p-3">
@@ -107,17 +101,17 @@ export default function SatPlayPage() {
                 </p>
               </>
             )}
-          </figure>
-          <p className="rounded-xl bg-mist px-3 py-2 text-sm">
+          </TabCard>
+          <SpeechTip mood="think">
             셋이 같나요, 다른가요? 땅에서는 머리 위 하늘만, 위성은 넓은 땅 위를 한꺼번에 봐요. 정답은 없어요. 다르면 왜 다를지 친구와 이야기해 봐요. <b>미래 연결 ·</b> 제주에서도 작은 위성을 만들어 우주에서 지구를 지켜봐요.
-          </p>
-          <p className="text-xs text-muted">
+          </SpeechTip>
+          <Source>
             출처: 기상청 천리안위성 2A호(GK2A){sat.status === "ready" ? ` · 관측 ${time(sat.observedAt)}` : ""} · 기상청 초단기예보({coast?.observed_at ?? "—"}){data?.demo ? " · 데모(지난 실제 값)" : ""}
-          </p>
-          <Link href="/play" className="justify-self-start rounded-pill border border-line px-4 py-2 text-sm font-bold">
-            놀이 목록으로
+          </Source>
+          <Link href="/play" className="justify-self-start rounded-pill bg-basalt px-5 py-2 text-sm font-bold text-white">
+            놀이 목록으로 →
           </Link>
-        </section>
+        </Panel>
       )}
     </main>
   );

@@ -1,8 +1,8 @@
 // 오늘 밤 우주 집 보기 카드: 다음에 맨눈으로 볼 수 있는 통과의 시각 · 방향 · 높이(주먹 수) · 시간.
 // /play/iss 화면과 인쇄용 "가족과 함께 창밖 보기" 카드(/play/iss/card)가 같이 씁니다.
 // 그림: 가장 높이 뜨는 쪽을 바라본 밤하늘. 나타나는 쪽 → 사라지는 쪽 길과, 그 높이만큼 쌓은 주먹(주먹 1개 ≈ 10도)을 실제 비율로 그려요.
-import { Clock, Compass } from "lucide-react";
 import Mascot from "@/components/Mascot";
+import { Chip, SectionHead, SpeechTip, TabCard } from "@/components/ui/Kit";
 import { fists, kstDay, type Pass } from "@/lib/passes";
 import { compassName } from "@/lib/scene";
 
@@ -117,67 +117,61 @@ function SkyScene({ pass, n }: { pass: Pass; n: number }) {
 export default function IssTonightCard({ pass, clock, cloudy = false, family = false }: { pass: Pass | null; clock: Date; cloudy?: boolean; family?: boolean }) {
   if (!pass) {
     return (
-      <div className="flex items-center gap-3 rounded-card border border-line bg-surface p-4">
-        <Mascot size={56} mood="think" spin={false} />
-        <div>
-          <h2 className="font-bold">오늘 밤 우주 집 보기</h2>
-          <p className="pt-1 text-sm text-muted">앞으로 이틀 동안은 어두운 하늘에 높이 지나가는 때가 없어요. 낮에 지나가는 우주 집은 하늘이 밝아서 안 보여요.</p>
-        </div>
+      <div className="grid gap-3 rounded-[24px] bg-surface p-4 shadow-[0_2px_10px_rgba(25,32,36,0.06)]">
+        <SectionHead title="오늘 밤 우주 집 보기" sub="맨눈으로 찾아봐요" />
+        <SpeechTip mood="think">앞으로 이틀 동안은 어두운 하늘에 높이 지나가는 때가 없어요. 낮에 지나가는 우주 집은 하늘이 밝아서 안 보여요.</SpeechTip>
       </div>
     );
   }
   const n = fists(pass.maxElevation);
   const mins = Math.round((pass.start.getTime() - clock.getTime()) / 60000);
   const until = mins <= 0 ? "지금!" : mins < 60 ? `${mins}분 뒤` : `${Math.floor(mins / 60)}시간 ${mins % 60}분 뒤`;
-  const tile = "grid content-start gap-1 rounded-2xl border-2 p-3 text-center";
   return (
-    <article className="grid gap-3 overflow-hidden rounded-card border-2 border-space/40 bg-surface p-3 print:break-inside-avoid print:border-ink sm:p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-        <h2 className="text-lg font-bold">{family ? "가족과 함께 창밖 보기" : "오늘 밤 우주 집 보기"}</h2>
-        {!family && <span className="rounded-pill bg-space px-3 py-1 text-sm font-bold text-white">{until}</span>}
-      </div>
+    <article className="grid gap-3 rounded-[24px] bg-surface p-3 shadow-[0_2px_10px_rgba(25,32,36,0.06)] print:break-inside-avoid print:border-2 print:border-ink sm:p-4">
+      <SectionHead
+        title={family ? "가족과 함께 창밖 보기" : "오늘 밤 우주 집 보기"}
+        sub="맨눈으로 찾아봐요"
+        right={!family && <Chip tone="space" solid>{until}</Chip>}
+      />
 
-      <div className="relative">
+      <div className="relative overflow-hidden rounded-[20px]">
         <SkyScene pass={pass} n={n} />
         <div className="absolute left-2 top-2 print:hidden">
           <Mascot size={52} mood="wow" spin={false} />
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
-        <div className={`${tile} border-space/30 bg-space/5`}>
-          <Clock className="mx-auto text-space" size={22} aria-hidden="true" />
-          <span className="text-xs text-muted">언제?</span>
-          <b className="text-sm leading-tight">{kstDay(pass.start)}</b>
-          <b className="text-base leading-tight text-space sm:text-lg">{friendlyTime(pass.start)}</b>
-          <span className="text-xs">약 {pass.visibleMinutes}분 동안</span>
-        </div>
-        <div className={`${tile} border-[#5fa85a]/40 bg-[#5fa85a]/5`}>
-          <Compass className="mx-auto text-[#3f8a3a]" size={22} aria-hidden="true" />
-          <span className="text-xs text-muted">어디를 봐요?</span>
-          <b className="text-xl leading-tight text-[#3f8a3a]">{pass.startDir}</b>
-          <span className="text-xs">쪽에서 → {pass.endDir}쪽으로</span>
-        </div>
-        <div className={`${tile} border-energy/40 bg-energy/5`}>
-          <svg viewBox="-12 -18 24 20" className="mx-auto h-[22px] w-[26px]" aria-hidden="true">
-            <Fist x={0} y={0} />
-          </svg>
-          <span className="text-xs text-muted">얼마나 높이?</span>
-          <b className="text-xl leading-tight text-energy">주먹 {n}개</b>
-          <span className="text-xs">팔 뻗고 땅부터 쌓기</span>
-        </div>
+      <div className="flex flex-wrap gap-1.5">
+        <Chip tone="space">{kstDay(pass.start)}</Chip>
+        <Chip tone="sea">약 {pass.visibleMinutes}분 동안 보여요</Chip>
+        <Chip tone="land">제주시 기준</Chip>
       </div>
 
-      <div className="flex items-start gap-2 rounded-2xl bg-mist p-3">
-        <Mascot size={40} mood="hi" spin={false} className="shrink-0 print:hidden" />
-        <p className="text-sm leading-relaxed">
-          <b>이렇게 찾아요!</b> 깜빡이지 않는 밝은 별이 비행기보다 빠르게, 소리 없이 하늘을 가로지르면 우주 집이에요.
-          {cloudy && <span className="block pt-1 text-energy">지금 하늘이 흐려서 구름에 가릴 수도 있어요.</span>}
-        </p>
+      <div className="grid grid-cols-[1fr_1.25fr_1fr] gap-2">
+        <TabCard tab="① 나타나요" tone="land">
+          <span className="text-xs text-muted">{friendlyTime(pass.start)}</span>
+          <b className="text-xl leading-tight text-land">{pass.startDir}</b>
+          <span className="text-xs">쪽 하늘 낮은 곳</span>
+        </TabCard>
+        <TabCard tab="② 가장 높이" tone="space" featured className="pb-10">
+          <span className="text-xs opacity-90">{friendlyTime(pass.peak)}</span>
+          <b className="text-2xl leading-tight">주먹 {n}개</b>
+          <span className="text-xs opacity-90">{pass.peakDir}쪽, 팔 뻗고 땅부터 쌓기</span>
+        </TabCard>
+        <TabCard tab="③ 사라져요" tone="energy">
+          <span className="text-xs text-muted">{friendlyTime(pass.end)}</span>
+          <b className="text-xl leading-tight text-energy">{pass.endDir}</b>
+          <span className="text-xs">쪽으로 스르르</span>
+        </TabCard>
       </div>
+
+      <SpeechTip mood="hi">
+        <b>이렇게 찾아요!</b> 깜빡이지 않는 밝은 별이 비행기보다 빠르게, 소리 없이 하늘을 가로지르면 우주 집이에요.
+        {cloudy && <span className="block pt-1 text-energy">지금 하늘이 흐려서 구름에 가릴 수도 있어요.</span>}
+      </SpeechTip>
 
       {family && (
-        <ol className="grid gap-2 rounded-2xl border-2 border-dashed border-line p-3 text-base">
+        <ol className="grid gap-2 rounded-[20px] bg-[#fff8ee] p-3 text-base">
           {[
             "5분 전에 어른과 함께 창가나 마당으로 나가요.",
             `${pass.startDir}쪽 하늘을 보며 기다려요.`,
@@ -189,7 +183,7 @@ export default function IssTonightCard({ pass, clock, cloudy = false, family = f
               {t}
             </li>
           ))}
-          <li className="mt-1 h-24 rounded-xl border border-line" aria-label="그림 그리는 칸" />
+          <li className="mt-1 h-24 rounded-xl border-2 border-dashed border-[#ffd9a8] bg-white" aria-label="그림 그리는 칸" />
         </ol>
       )}
     </article>

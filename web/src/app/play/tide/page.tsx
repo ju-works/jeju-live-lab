@@ -9,6 +9,7 @@ import Mascot from "@/components/Mascot";
 import MoonTideWeek from "@/components/MoonTideWeek";
 import { useNow } from "@/hooks/useNow";
 import { judgeTide, lowTides, tideSeries } from "@/lib/tide";
+import { Chip, Panel, SectionHead, Source } from "@/components/ui/Kit";
 
 const W = 320;
 const H = 150;
@@ -55,10 +56,11 @@ export default function TidePlayPage() {
       {data && s.length < 6 && <p className="rounded-card border border-line bg-surface p-4">오늘 물 높이 예측표를 받지 못해서 그래프를 그리지 않았어요. 선생님께 물어보자!</p>}
 
       {s.length >= 6 && (
-        <section className="grid gap-3 rounded-card border border-line bg-surface p-4">
+        <Panel>
+          <SectionHead title="오늘 바닷물 예측" sub="가장 낮을 때는 언제?" right={<Chip tone="sea">{shown ? "정답 공개" : "예측 중"}</Chip>} />
           <div className="flex items-center gap-2">
             <Mascot size={52} mood={!shown ? "think" : result?.ok ? "wow" : "hi"} className={result?.ok ? "animate-bounce" : ""} />
-            <p role="status" className="flex-1 whitespace-pre-line rounded-2xl border-2 border-ink/80 bg-white px-3 py-2 font-bold leading-snug">
+            <p role="status" className="flex-1 whitespace-pre-line rounded-2xl border-2 border-[#ffd9a8] bg-[#fff8ee] px-3 py-2 font-bold leading-snug">
               {!shown
                 ? "바람귤을 끌어서 바닷물이\n가장 낮을 시각에 놓아요!"
                 : result?.ok
@@ -136,14 +138,14 @@ export default function TidePlayPage() {
           </div>
 
           {shown && (
-            <p className="rounded-xl bg-mist px-3 py-2 text-sm">
-              바닷물은 하루에 두 번쯤 들어왔다 나가요. 달이 바닷물을 끌어당기기 때문이에요. <b>미래 연결 ·</b> 바닷물이 오르내리는 힘으로도 전기를 만들 수 있어요.
+            <p className="rounded-[20px] bg-[#e8f3f7] px-3 py-2 text-sm">
+              <b className="text-sea">알아 두기 · </b>바닷물은 하루에 두 번쯤 들어왔다 나가요. 달이 바닷물을 끌어당기기 때문이에요. <b>미래 연결 ·</b> 바닷물이 오르내리는 힘으로도 전기를 만들 수 있어요.
             </p>
           )}
-          <p className="text-xs text-muted">
+          <Source>
             출처: {sea?.source} · {sea?.station} 물 높이 예측표(1시간 간격){data?.demo ? " · 데모(지난 실제 값)" : ""}
-          </p>
-        </section>
+          </Source>
+        </Panel>
       )}
       <MoonTideWeek />
     </main>

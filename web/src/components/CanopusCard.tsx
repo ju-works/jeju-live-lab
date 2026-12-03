@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { canopusNight, maxAltitude, SEOGWIPO } from "@/lib/canopus";
 import { kstClock } from "@/lib/passes";
 import { compassName } from "@/lib/scene";
+import { Chip, Panel, SectionHead, Source, SpeechTip, TabCard } from "@/components/ui/Kit";
 
 const W = 300;
 const H = 110;
@@ -16,13 +17,18 @@ export default function CanopusCard({ clock }: { clock: Date }) {
   const night = useMemo(() => canopusNight(new Date(hour * 3600000)), [hour]);
   const { track, best } = night;
   return (
-    <div className="grid gap-3 rounded-card border border-line bg-surface p-4">
-      <div className="flex items-center gap-3">
-        <img src="/jeju/canopus.svg" alt="" className="w-20 shrink-0 rounded-xl" />
-        <div>
-          <h2 className="font-bold">남쪽 바다 위 낮은 별, 노인성</h2>
-          <p className="text-sm text-muted">서귀포에서 가장 높이 떠도 약 {maxAltitude(SEOGWIPO.lat).toFixed(0)}도(주먹 반쯤). 서울에서는 수평선 위로 못 올라와요.</p>
-        </div>
+    <Panel>
+      <SectionHead title="노인성 보기" sub="남쪽 바다 위 낮은 별" right={<Chip tone="energy">제주에서만</Chip>} />
+      <div className="grid grid-cols-[auto_1fr_1fr] gap-2">
+        <img src="/jeju/canopus.svg" alt="" className="h-full w-20 rounded-[20px] object-cover" />
+        <TabCard tab="서귀포" tone="energy" featured={false}>
+          <b className="text-xl text-energy">약 {maxAltitude(SEOGWIPO.lat).toFixed(0)}도</b>
+          <span className="text-xs">가장 높이 떠도 주먹 반쯤</span>
+        </TabCard>
+        <TabCard tab="서울" tone="space">
+          <b className="text-xl text-space">못 봐요</b>
+          <span className="text-xs">수평선 위로 못 올라와요</span>
+        </TabCard>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl" role="img" aria-label={best ? `노인성은 ${kstClock(best.at)}쯤 ${compassName(best.azimuth)}쪽 수평선 위 ${best.elevation.toFixed(1)}도` : "앞으로 24시간 동안 어두운 하늘에서 노인성이 뜨지 않아요"}>
         <defs>
@@ -51,18 +57,18 @@ export default function CanopusCard({ clock }: { clock: Date }) {
           </g>
         )}
       </svg>
-      <p className="text-sm">
+      <SpeechTip mood={best ? "wow" : "think"}>
         {best
           ? `앞으로 24시간 중 ${kstClock(track[0].at)} ~ ${kstClock(track[track.length - 1].at)}에 서귀포 남쪽 수평선 바로 위에 있어요. 수평선 근처 공기 때문에 붉게 보이고 흐리면 안 보여요.`
           : "앞으로 24시간 동안은 노인성이 낮 하늘에 떠 있어서 볼 수 없어요. 겨울~이른 봄 밤에 잘 보여요."}{" "}
         제주시 하늘 지도에서는 한라산 뒤에 숨어 있어요.
-      </p>
-      <p className="text-xs text-muted">
+      </SpeechTip>
+      <Source>
         계산: 별 좌표(SIMBAD)와 지구 자전으로 계산, 대기 굴절은 뺐어요 · 해가 -12도 아래일 때만 ·{" "}
         <Link href="/jeju/canopus" className="font-bold underline">
           도감: 제주에서만 보이는 별, 노인성 →
         </Link>
-      </p>
-    </div>
+      </Source>
+    </Panel>
   );
 }

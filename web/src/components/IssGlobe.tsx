@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { groundTrack, project, quizChoices, whereIs, type Country, type LatLon } from "@/lib/globe";
 import type { SatRec } from "@/lib/passes";
 import { skyPoint } from "@/lib/passes";
+import { Chip, Panel, SectionHead, Source, SpeechTip, TabCard } from "@/components/ui/Kit";
 
 const R = 120;
 const JEJU: LatLon = { lat: 33.5, lon: 126.5 };
@@ -53,8 +54,8 @@ export default function IssGlobe({ satrec, clock }: { satrec: SatRec; clock: Dat
   const hit = pick && answer ? pick === answer.name : null;
 
   return (
-    <div className="grid gap-3 rounded-card border border-line bg-surface p-4">
-      <h2 className="font-bold">지금 우주 집은 어디? · 지구본</h2>
+    <Panel>
+      <SectionHead title="지금 우주 집은 어디?" sub="지구본으로 보기" right={<Chip tone="sea">90분 = 지구 한 바퀴</Chip>} />
       <svg viewBox={`${-R - 10} ${-R - 10} ${2 * R + 20} ${2 * R + 20}`} className="mx-auto w-full max-w-xs" role="img" aria-label="우주 집 바로 아래를 가운데에 둔 지구본과 앞으로 90분 동안 지나갈 길">
         <defs>
           <radialGradient id="globeSea" cx="38%" cy="32%" r="75%">
@@ -89,11 +90,11 @@ export default function IssGlobe({ satrec, clock }: { satrec: SatRec; clock: Dat
         <rect x="3" y="-3" width="6" height="6" fill="#8fb4ff" stroke="#192024" strokeWidth="0.8" />
         <circle r="2.6" fill="#ffe08a" stroke="#192024" strokeWidth="0.8" />
       </svg>
-      <p className="text-center text-sm text-muted">가운데가 지금 우주 집 바로 아래예요. 노란 점선은 앞으로 90분 동안 지나갈 길(지구 한 바퀴쯤)이에요.</p>
+      <SpeechTip>가운데가 지금 우주 집 <b>바로 아래</b>예요. 노란 점선은 앞으로 90분 동안 지나갈 길이에요.</SpeechTip>
 
       {answer && (
-        <div className="grid gap-2 rounded-2xl bg-mist p-3">
-          <p className="font-bold">퀴즈: 우주 집은 지금 어느 나라(바다) 위에 있을까?</p>
+        <TabCard tab="퀴즈 · 지금 어느 나라 위?" tone="sea">
+          <p className="font-bold">우주 집은 지금 어느 나라(바다) 위에 있을까?</p>
           <div className="grid grid-cols-3 gap-2">
             {choices.map((n) => (
               <button
@@ -116,9 +117,9 @@ export default function IssGlobe({ satrec, clock }: { satrec: SatRec; clock: Dat
               </button>
             </p>
           )}
-          <p className="text-[11px] text-muted">나라 경계: Natural Earth 1:110m(퍼블릭 도메인). 작은 섬은 빠질 수 있고, 바다 이름은 대략이에요.</p>
-        </div>
+        </TabCard>
       )}
-    </div>
+      <Source>나라 경계: Natural Earth 1:110m(퍼블릭 도메인). 작은 섬은 빠질 수 있고, 바다 이름은 대략이에요.</Source>
+    </Panel>
   );
 }

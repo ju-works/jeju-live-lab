@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { fetchTideWeek } from "@/lib/api";
 import { moonOf, moonPath, nearNewOrFull, nextNewOrFull, type TideDay } from "@/lib/moonweek";
+import { Chip, Panel, SectionHead, Source, SpeechTip } from "@/components/ui/Kit";
 
 function weekAround(today: Date): TideDay[] {
   return Array.from({ length: 7 }, (_, i) => {
@@ -30,15 +31,15 @@ export default function MoonTideWeek() {
   const next = hasBig ? null : nextNewOrFull(days[days.length - 1].date);
 
   return (
-    <section className="grid gap-3 rounded-card border border-line bg-surface p-4">
-      <h2 className="font-bold">일주일 달 모양과 물 높이 차</h2>
-      <p className="text-sm text-muted">막대는 하루 동안 가장 높은 물과 가장 낮은 물의 차이예요. 새달·보름 무렵에 막대가 길어지나요?</p>
+    <Panel>
+      <SectionHead title="일주일 달과 바다" sub="달 모양 × 물 높이 차" right={<Chip tone="sea">7일</Chip>} />
+      <SpeechTip mood="think">막대는 하루 동안 가장 높은 물과 가장 낮은 물의 <b>차이</b>예요. 새달·보름 무렵에 막대가 길어지나요?</SpeechTip>
       <div className="grid grid-cols-7 items-end gap-1 text-center text-[11px]">
         {days.map((d) => {
           const m = moonOf(d.date);
           const big = nearNewOrFull(m.phase);
           return (
-            <div key={d.date} className={`grid gap-1 rounded-xl py-1 ${d.date === today ? "bg-mist font-bold" : ""}`}>
+            <div key={d.date} className={`grid gap-1 rounded-2xl py-1.5 ${d.date === today ? "bg-[#eef0fd] font-bold ring-2 ring-[#c9d0f7]" : big ? "bg-[#fff8ee]" : ""}`}>
               <div className="flex h-24 items-end justify-center">
                 {d.range_cm != null ? (
                   <div className="w-5 rounded-t-md bg-sea" style={{ height: `${(d.range_cm / max) * 100}%` }} title={`${d.range_cm}cm`} />
@@ -63,10 +64,10 @@ export default function MoonTideWeek() {
         </p>
       )}
       {why && <p className="text-sm">물 높이 차를 받지 못해서 막대는 비웠어요({why}). 달 모양은 계산이라 그대로 보여요.</p>}
-      <p className="rounded-xl bg-mist px-3 py-2 text-sm">
-        달과 해가 한 줄로 서는 새달·보름 무렵에는 바닷물이 더 크게 오르내려요(사리). 실제로는 하루 이틀 늦게 가장 커지기도 해요. 내 눈으로 막대를 보고 찾아봐요!
+      <p className="rounded-[20px] bg-[#e8f3f7] px-3 py-2 text-sm">
+        <b className="text-sea">알아 두기 · </b>달과 해가 한 줄로 서는 새달·보름 무렵에는 바닷물이 더 크게 오르내려요(사리). 실제로는 하루 이틀 늦게 가장 커지기도 해요. 내 눈으로 막대를 보고 찾아봐요!
       </p>
-      <p className="text-xs text-muted">출처: 달 모양 · 월령은 계산(SunCalc, 정오 기준) · 물 높이 차는 국립해양조사원 제주 예측 조위</p>
-    </section>
+      <Source>출처: 달 모양 · 월령은 계산(SunCalc, 정오 기준) · 물 높이 차는 국립해양조사원 제주 예측 조위</Source>
+    </Panel>
   );
 }
