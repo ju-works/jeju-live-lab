@@ -17,7 +17,9 @@ const base = (): JejuNow => ({
 describe("오늘의 탐구 한 판", () => {
   it("실제 값으로 정답을 정해요", () => {
     const q = buildQuests(base());
-    expect(q.map((x) => x.id)).toEqual(["cold", "windmill", "tide", "iss"]);
+    expect(q.map((x) => x.id).slice(0, 4)).toEqual(["cold", "windmill", "tide", "iss"]);
+    expect(q.find((x) => x.id === "issSpeed")?.answer).toBe("bullet");
+    expect(q.find((x) => x.id === "hallaWind")?.answer).toBe("halla"); // 5m > 1m
     expect(q[0].answer).toBe("halla"); // 한라산이 11.7℃ 더 추움
     expect(q[0].wow).toContain("11.7");
     expect(q[1].answer).toBe("no"); // 초속 1m < 3m
@@ -30,7 +32,7 @@ describe("오늘의 탐구 한 판", () => {
     d.layers.hallasan = null;
     d.layers.sea = null;
     const ids = buildQuests(d).map((x) => x.id);
-    expect(ids).toEqual(["windmill"]);
+    expect(ids).toEqual(["windmill", "issSpeed"]);
     expect(buildQuests(null)).toEqual([]);
   });
 
@@ -41,10 +43,23 @@ describe("오늘의 탐구 한 판", () => {
   });
 
   it("한 판은 3문제, 마무리 말은 틀려도 칭찬", () => {
-    expect(pickRound(buildQuests(base()))).toHaveLength(3);
+    const mixed = pickRound(buildQuests(base()));
+    expect(mixed).toHaveLength(3);
+    expect(new Set(mixed.map((x) => x.topic)).size).toBe(3); // 주제가 골고루
+    expect(pickRound(buildQuests(base()), 3, "우주").every((x) => x.topic === "우주")).toBe(true);
     expect(finishLine(0, 3)).toContain("배웠어요");
     expect(finishLine(3, 3)).toContain("모두");
     expect(finishLine(0, 0)).toContain("선생님");
+  });
+
+  it("달 모양 · 낮 길이는 천문 값으로", () => {
+    const d = base();
+    d.layers.sky = { sunrise: "07:19", sunset: "17:26", moonrise: null, moonset: null, moon_age: 14.6, source: "한국천문연구원" };
+    const q = buildQuests(d);
+    expect(q.find((x) => x.id === "moon")?.answer).toBe("full");
+    expect(q.find((x) => x.id === "daylight")?.answer).toBe("short"); // 약 10.1시간
+    d.layers.sky.moon_age = 0.5; // 거의 안 보이는 달은 문제로 안 냄
+    expect(buildQuests(d).some((x) => x.id === "moon")).toBe(false);
   });
 
   it("질문은 2줄 이내", () => {

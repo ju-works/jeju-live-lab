@@ -7,6 +7,7 @@ import { Satellite } from "lucide-react";
 import CrewBubble from "@/components/CrewBubble";
 import { InlineIcon, WhereBar } from "@/components/kid/KidUI";
 import { useEffect, useMemo, useState } from "react";
+import Mascot from "@/components/Mascot";
 import { useNow } from "@/hooks/useNow";
 import { useTle } from "@/hooks/useTle";
 import { domeXY, findPasses, fists, kstClock, kstDay, passPath, satrecOf, skyPoint, type Pass, type SkyPoint } from "@/lib/passes";
@@ -23,22 +24,97 @@ function minutesUntil(at: Date, now: Date): string {
   return `${h}시간 ${m % 60}분 뒤`;
 }
 
+/** 늘 같은 자리에 찍히는 별(새로 고쳐도 그대로). 진짜 별자리가 아니라 꾸밈 그림이에요. */
+function makeStars(n: number) {
+  let seed = 20261203;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  return Array.from({ length: n }, (_, i) => {
+    const d = Math.sqrt(rnd()) * (R - 14);
+    const a = rnd() * Math.PI * 2;
+    return { x: d * Math.cos(a), y: d * Math.sin(a), r: rnd() < 0.12 ? 1.6 : 0.5 + rnd() * 0.8, tw: i % 7 === 0, delay: rnd() * 3 };
+  });
+}
+const STARS = makeStars(140);
+
+/** 하늘 가장자리(지평선) 풍경: 남쪽 한라산, 북쪽 바다, 옆쪽 마을 불빛. 높이는 잘 보이게 키운 그림이에요. */
+function ringShape(profile: (az: number) => number, from: number, to: number) {
+  const top: string[] = [];
+  const bottom: string[] = [];
+  for (let az = from; az <= to; az += 3) {
+    const p = domeXY(profile(az) * 2.4, az, R);
+    const b = domeXY(0, az, R);
+    top.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+    bottom.unshift(`${b.x.toFixed(1)},${b.y.toFixed(1)}`);
+  }
+  return [...top, ...bottom].join(" ");
+}
+const HALLA = ringShape((az) => 6.5 * Math.exp(-(((az - 182) / 34) ** 2)) + 1.6 + 0.7 * Math.sin(az / 7), 96, 268);
+const SEA = ringShape(() => 1.6, -70, 70);
+const TOWN = [70, 78, 84, 92, 100, 262, 270, 278, 286, 294].map((az, i) => ({ ...domeXY(1.2 + (i % 3) * 0.5, az, R), k: az }));
+
+function IssIcon({ lit }: { lit: boolean }) {
+  const c = lit ? "#ffffff" : "#8892b0";
+  return (
+    <g>
+      <rect x="-14" y="-4" width="9" height="8" rx="1" fill={lit ? "#8fb4ff" : "#4a5680"} stroke={c} strokeWidth="0.8" />
+      <rect x="5" y="-4" width="9" height="8" rx="1" fill={lit ? "#8fb4ff" : "#4a5680"} stroke={c} strokeWidth="0.8" />
+      <line x1="-5" y1="0" x2="5" y2="0" stroke={c} strokeWidth="1.4" />
+      <rect x="-3" y="-2.6" width="6" height="5.2" rx="2" fill={lit ? "#ffe08a" : "#8892b0"} />
+    </g>
+  );
+}
+
 function SkyDome({ path, dot, dotLabel, onCatch, caught }: { path: SkyPoint[]; dot: SkyPoint | null; dotLabel: string; onCatch?: () => void; caught: boolean }) {
   const pos = dot && dot.elevation > 0 ? domeXY(dot.elevation, dot.azimuth, R) : null;
+  const up = path.filter((p) => p.elevation > 0).map((p) => domeXY(p.elevation, p.azimuth, R));
   return (
     <svg viewBox={`${-R - 24} ${-R - 24} ${2 * R + 48} ${2 * R + 48}`} className="mx-auto w-full max-w-sm" role="img" aria-label={`제주시 하늘 지도. ${dotLabel}`}>
       <defs>
-        <radialGradient id="night" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#1d2b5c" />
+        <radialGradient id="night" cx="50%" cy="45%" r="55%">
+          <stop offset="0%" stopColor="#2b3d7a" />
+          <stop offset="70%" stopColor="#17204a" />
           <stop offset="100%" stopColor="#0b1026" />
         </radialGradient>
+        <radialGradient id="horizonGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="80%" stopColor="#ffb38a" stopOpacity="0" />
+          <stop offset="100%" stopColor="#ffb38a" stopOpacity="0.28" />
+        </radialGradient>
+        <linearGradient id="milky" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#b9a4ff" stopOpacity="0" />
+          <stop offset="50%" stopColor="#c9bbff" stopOpacity="0.32" />
+          <stop offset="100%" stopColor="#8fe0e8" stopOpacity="0" />
+        </linearGradient>
+        <radialGradient id="issGlow">
+          <stop offset="0%" stopColor="#fff7c2" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#fff7c2" stopOpacity="0" />
+        </radialGradient>
+        <filter id="soft6"><feGaussianBlur stdDeviation="6" /></filter>
+        <clipPath id="dome"><circle r={R} /></clipPath>
       </defs>
-      <circle r={R} fill="url(#night)" />
-      {[30, 60].map((e) => (
-        <circle key={e} r={((90 - e) / 90) * R} fill="none" stroke="#ffffff22" strokeDasharray="3 4" />
-      ))}
-      <line x1={-R} y1={0} x2={R} y2={0} stroke="#ffffff14" />
-      <line x1={0} y1={-R} x2={0} y2={R} stroke="#ffffff14" />
+      <circle r={R + 6} fill="#0b1026" opacity="0.35" />
+      <g clipPath="url(#dome)">
+        <circle r={R} fill="url(#night)" />
+        <ellipse rx={R * 1.1} ry={R * 0.22} fill="url(#milky)" filter="url(#soft6)" transform="rotate(-32)" />
+        {STARS.map((s, i) => (
+          <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#fff" opacity={s.r > 1.2 ? 0.95 : 0.6}>
+            {s.tw && <animate attributeName="opacity" values="0.9;0.25;0.9" dur="2.6s" begin={`${s.delay}s`} repeatCount="indefinite" />}
+          </circle>
+        ))}
+        {[30, 60].map((e) => (
+          <circle key={e} r={((90 - e) / 90) * R} fill="none" stroke="#ffffff22" strokeDasharray="3 4" />
+        ))}
+        <line x1={-R} y1={0} x2={R} y2={0} stroke="#ffffff10" />
+        <line x1={0} y1={-R} x2={0} y2={R} stroke="#ffffff10" />
+        <circle r={R} fill="url(#horizonGlow)" />
+        <polygon points={SEA} fill="#1f5f8a" opacity="0.85" />
+        <polygon points={HALLA} fill="#2f4a5e" stroke="#9fd0b0" strokeWidth="1.4" strokeOpacity="0.7" />
+        {TOWN.map((t) => (
+          <circle key={t.k} cx={t.x} cy={t.y} r="1.4" fill="#ffd27a">
+            <animate attributeName="opacity" values="1;0.5;1" dur={`${2 + (t.k % 5) * 0.4}s`} repeatCount="indefinite" />
+          </circle>
+        ))}
+      </g>
+      <circle r={R} fill="none" stroke="#ffffff30" strokeWidth="1.5" />
       {[
         ["북", 0, -R - 12],
         ["동", R + 12, 0],
@@ -50,22 +126,31 @@ function SkyDome({ path, dot, dotLabel, onCatch, caught }: { path: SkyPoint[]; d
         </text>
       ))}
       <text x={0} y={4} textAnchor="middle" fontSize="9" fill="#ffffff66">머리 위</text>
-      {path.length > 1 && (
-        <polyline
-          points={path.filter((p) => p.elevation > 0).map((p) => { const q = domeXY(p.elevation, p.azimuth, R); return `${q.x},${q.y}`; }).join(" ")}
-          fill="none"
-          stroke="#ffd166"
-          strokeWidth="2"
-          strokeDasharray="5 5"
-          opacity="0.8"
-        />
+      <text x={0} y={R - 20} textAnchor="middle" fontSize="8" fill="#ffffff88">한라산</text>
+      <text x={0} y={-R + 14} textAnchor="middle" fontSize="8" fill="#ffffff88">바다</text>
+      {up.length > 1 && (
+        <>
+          <polyline points={up.map((q) => `${q.x},${q.y}`).join(" ")} fill="none" stroke="#ffd166" strokeWidth="6" opacity="0.18" strokeLinecap="round" />
+          <polyline points={up.map((q) => `${q.x},${q.y}`).join(" ")} fill="none" stroke="#ffd166" strokeWidth="2" strokeDasharray="5 5" opacity="0.9" strokeLinecap="round" />
+        </>
       )}
       {pos && (
         <g transform={`translate(${pos.x} ${pos.y})`}>
-          <circle r="16" fill={caught ? "#7bd88f55" : "#ffffff22"} />
-          <circle r="6" fill={dot?.sunlit ? "#ffffff" : "#8892b0"} />
+          <circle r="22" fill="url(#issGlow)" opacity={dot?.sunlit ? 0.9 : 0.25}>
+            <animate attributeName="r" values="18;24;18" dur="1.6s" repeatCount="indefinite" />
+          </circle>
+          {caught && (
+            <g>
+              {Array.from({ length: 8 }, (_, k) => (
+                <line key={k} x1="0" y1="-14" x2="0" y2="-26" stroke="#7bd88f" strokeWidth="2.4" strokeLinecap="round" transform={`rotate(${k * 45})`}>
+                  <animate attributeName="opacity" values="1;0" dur="0.9s" fill="freeze" />
+                </line>
+              ))}
+            </g>
+          )}
+          <IssIcon lit={!!dot?.sunlit} />
           {onCatch && (
-            <circle r="22" fill="transparent" className="cursor-pointer" onClick={onCatch} role="button" aria-label="우주 집 잡기" tabIndex={0} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onCatch()} />
+            <circle r="24" fill="transparent" className="cursor-pointer" onClick={onCatch} role="button" aria-label="우주 집 잡기" tabIndex={0} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onCatch()} />
           )}
         </g>
       )}
@@ -130,9 +215,12 @@ export default function IssGamePage() {
   return (
     <main className="mx-auto grid max-w-5xl gap-4 px-4 py-5">
       <WhereBar trail={[{ label: "바람귤 놀이터", href: "/play" }, { label: "우주 집 잡기", icon: Satellite }]} />
-      <header>
+      <header className="flex items-center gap-4 overflow-hidden rounded-card bg-gradient-to-r from-[#1a2350] to-[#3b3f86] p-4 text-white shadow-sm">
+        <img src="/play/iss.svg" alt="" className="hidden w-48 shrink-0 rounded-2xl sm:block" />
+        <div>
         <h1 className="text-2xl font-extrabold"><InlineIcon icon={Satellite} size={26} />우주 집 잡기</h1>
-        <p className="text-sm text-muted">유아 ~ 고학년 · 5분 · 사람이 사는 우주 집(국제우주정거장)이 제주 하늘을 지나가는 시각을 알아봐요.</p>
+        <p className="text-sm opacity-90">유아 ~ 고학년 · 5분 · 사람이 사는 우주 집(국제우주정거장)이 제주 하늘을 지나가는 시각을 알아봐요.</p>
+        </div>
       </header>
         <CrewBubble id="banjjak" lines={["슝~ 우주 집이 지나가요!", "하늘에서 찾아서 콕 잡아 봐!"]} />
       {demo && (
@@ -146,7 +234,7 @@ export default function IssGamePage() {
 
       {tle && (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <section className="grid content-start gap-3 rounded-card bg-basalt p-4 text-white">
+          <section className="grid content-start gap-3 rounded-card bg-gradient-to-b from-[#1a2350] to-basalt p-4 text-white shadow-lg">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-bold">{practice ? "연습 · 빨리 감기" : "지금 제주시 하늘"}</h2>
               <p className="font-mono text-sm opacity-80">
@@ -160,6 +248,8 @@ export default function IssGamePage() {
               onCatch={catchIt}
               caught={flash}
             />
+            <div className="flex items-center justify-center gap-2">
+            <Mascot size={56} mood={flash ? "wow" : practice ? "hi" : "think"} className={flash ? "animate-bounce" : ""} />
             <p className="text-center text-lg font-bold" aria-live="polite">
               {flash
                 ? "잡았다! 🎉"
@@ -169,6 +259,7 @@ export default function IssGamePage() {
                     ? `지금 ${compassName(here.azimuth)}쪽 하늘에 있어요! ${here.sunlit ? "" : "(지구 그림자 속이라 안 보여요)"}`
                     : "지금은 지평선 아래에 있어요"}
             </p>
+            </div>
             {!practice && here && !liveAbove && (
               <p className="text-center text-sm opacity-80">
                 지구 반대편 쪽, 높이 약 {Math.round(here.altitudeKm)}km를 날고 있어요.

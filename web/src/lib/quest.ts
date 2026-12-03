@@ -1,8 +1,16 @@
 // 오늘의 탐구 한 판(/try): 지금 제주 데이터로 "예측 → 관찰 → 놀람 → 이름 붙이기" 문제를 만듭니다.
 // 순수 함수라 화면 없이 테스트합니다. 값이 없는 문제는 만들지 않습니다(지어내지 않음).
+import { daylightHours } from "@/lib/missions";
 import type { JejuNow } from "@/lib/now";
 
-export type QuestId = "cold" | "windmill" | "tide" | "iss";
+export type QuestId = "cold" | "windmill" | "tide" | "iss" | "solar" | "daylight" | "moon" | "issSpeed" | "seaWarm" | "hallaWind";
+export type Topic = Quest["topic"];
+export const TOPICS: { topic: Topic; color: string; card: string; hint: string }[] = [
+  { topic: "에너지", color: "var(--color-energy)", card: "/cards/lab-energy.svg", hint: "바람 · 햇빛" },
+  { topic: "우주", color: "var(--color-space)", card: "/cards/lab-space.svg", hint: "우주 집 · 달" },
+  { topic: "바다", color: "var(--color-sea)", card: "/jeju/haenyeo-tide.svg", hint: "밀물 · 바닷물" },
+  { topic: "한라산", color: "var(--color-land)", card: "/jeju/oreum.svg", hint: "추위 · 바람" },
+];
 
 export type Quest = {
   id: QuestId;
@@ -23,7 +31,7 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 
 export function buildQuests(data: JejuNow | null): Quest[] {
   if (!data) return [];
-  const { coast, hallasan, sea, space } = data.layers;
+  const { coast, hallasan, sea, sky, space } = data.layers;
   const out: Quest[] = [];
 
   if (coast?.temp != null && hallasan?.temp != null) {
@@ -109,12 +117,148 @@ export function buildQuests(data: JejuNow | null): Quest[] {
       source: `Where the ISS at · ${iss.observed_at}`,
     });
   }
+
+  if (coast?.sky_code != null) {
+    const sunny = coast.sky_code === 1;
+    out.push({
+      id: "solar",
+      topic: "에너지",
+      color: "var(--color-energy)",
+      card: "/missions/e08-cloud-solar.svg",
+      ask: `지금 제주 하늘이면\n햇빛 전기를 많이 만들 수 있을까?`,
+      choices: [
+        { key: "many", label: "많이 만들어요" },
+        { key: "less", label: "조금 덜 만들어요" },
+      ],
+      answer: sunny ? "many" : "less",
+      reveal: `제주시 하늘: ${coast.sky_code === 1 ? "맑음" : coast.sky_code === 3 ? "구름 많음" : "흐림"}`,
+      wow: sunny ? "구름이 없으면 햇빛이 판에 곧장 닿아요!" : "구름이 햇빛을 가리면 전기가 줄어요.",
+      name: "햇빛으로 전기를 만들어요 — 태양광 발전",
+      future: "제주 지붕과 들판 곳곳에서 햇빛 판이 전기를 만들고 있어요.",
+      source: `기상청 · ${coast.observed_at}`,
+    });
+  }
+
+  if (sky?.sunrise && sky?.sunset) {
+    const h = daylightHours(sky.sunrise, sky.sunset);
+    out.push({
+      id: "daylight",
+      topic: "에너지",
+      color: "var(--color-energy)",
+      card: "/missions/e07-daylight-hours.svg",
+      ask: `오늘 해가 떠 있는 시간은\n12시간보다 길까, 짧을까?`,
+      choices: [
+        { key: "long", label: "12시간보다 길어요" },
+        { key: "short", label: "12시간보다 짧아요" },
+      ],
+      answer: h >= 12 ? "long" : "short",
+      reveal: `해 뜸 ${sky.sunrise} · 해 짐 ${sky.sunset}`,
+      wow: `오늘 낮은 약 ${h}시간이에요!`,
+      name: "계절마다 낮 길이가 달라져요",
+      future: "낮이 긴 여름에는 햇빛 전기도 더 오래 만들 수 있어요.",
+      source: sky.source,
+    });
+  }
+
+  if (sky?.moon_age != null && sky.moon_age >= 1.5 && sky.moon_age <= 28) {
+    const a = sky.moon_age;
+    const key = a < 5 || a > 24.5 ? "thin" : a < 10 || a > 19.5 ? "half" : "full";
+    out.push({
+      id: "moon",
+      topic: "우주",
+      color: "var(--color-space)",
+      card: "/missions/s04-moon-shape.svg",
+      ask: `오늘 달은\n어떤 모양일까?`,
+      choices: [
+        { key: "thin", label: "가느다란 달" },
+        { key: "half", label: "반달쯤" },
+        { key: "full", label: "둥근 달" },
+      ],
+      answer: key,
+      reveal: `달 나이 ${Math.round(a * 10) / 10}일 (약 29.5일마다 한 바퀴)`,
+      wow: "달은 스스로 빛나지 않고 햇빛을 받은 쪽만 보여요!",
+      name: "달 모양은 날마다 조금씩 바뀌어요",
+      future: "달의 끌어당기는 힘이 바닷물을 움직여요.",
+      source: sky.source,
+    });
+  }
+
+  if (space?.iss) {
+    const kms = space.iss.velocity_kmh / 3600;
+    out.push({
+      id: "issSpeed",
+      topic: "우주",
+      color: "var(--color-space)",
+      card: "/missions/s01-find-iss.svg",
+      ask: `우주 집은 얼마나 빠를까?\n하나를 골라 봐요!`,
+      choices: [
+        { key: "car", label: "자동차만큼" },
+        { key: "plane", label: "비행기만큼" },
+        { key: "bullet", label: "총알보다 훨씬 빨리" },
+      ],
+      answer: "bullet",
+      reveal: `1초에 약 ${kms.toFixed(1)}km를 날아요`,
+      wow: `제주 한 바퀴(약 180km)를 약 ${Math.round(180 / kms)}초에 돌 수 있어요!`,
+      name: "우주 집은 빠르게 돌아서 떨어지지 않아요",
+      future: "우주에서 지구를 도는 위성들도 이렇게 빠르게 날아요.",
+      source: `Where the ISS at · ${space.iss.observed_at}`,
+    });
+  }
+
+  if (sea?.water_temp != null && coast?.temp != null && Math.abs(sea.water_temp - coast.temp) >= 0.5) {
+    out.push({
+      id: "seaWarm",
+      topic: "바다",
+      color: "var(--color-sea)",
+      card: "/jeju/haenyeo-tide.svg",
+      ask: `지금 바닷물과 바닷가 공기,\n어느 쪽이 더 따뜻할까?`,
+      choices: [
+        { key: "sea", label: "바닷물" },
+        { key: "air", label: "공기" },
+      ],
+      answer: sea.water_temp > coast.temp ? "sea" : "air",
+      reveal: `바닷물 ${sea.water_temp}℃ · 공기 ${coast.temp}℃`,
+      wow: `${r1(Math.abs(sea.water_temp - coast.temp))}℃ 차이가 나요!`,
+      name: "바닷물은 천천히 데워지고 천천히 식어요",
+      future: "바닷물의 따뜻함으로 건물을 데우는 기술도 있어요.",
+      source: `국립해양조사원 · ${sea.water_temp_observed_at ?? "—"}`,
+    });
+  }
+
+  if (coast?.wind != null && hallasan?.wind != null && Math.abs(coast.wind - hallasan.wind) >= 0.5) {
+    out.push({
+      id: "hallaWind",
+      topic: "한라산",
+      color: "var(--color-land)",
+      card: "/jeju/korean-fir.svg",
+      ask: `한라산 꼭대기와 바닷가,\n지금 바람은 어디가 더 셀까?`,
+      choices: [
+        { key: "halla", label: "한라산 꼭대기" },
+        { key: "coast", label: "바닷가" },
+      ],
+      answer: hallasan.wind > coast.wind ? "halla" : "coast",
+      reveal: `한라산 초속 ${hallasan.wind}m · 제주시 초속 ${coast.wind}m`,
+      wow: hallasan.wind > coast.wind ? "높은 곳은 막는 것이 없어 바람이 세요!" : "오늘은 바닷가 바람이 더 세요!",
+      name: "높은 곳은 바람을 막는 것이 적어요",
+      future: "그래서 바람 전기를 만드는 풍차는 바람이 잘 부는 곳에 세워요.",
+      source: `기상청 · ${coast.observed_at}`,
+    });
+  }
   return out;
 }
 
-/** 한 판에 낼 문제: 있는 것 중 앞에서부터 최대 n개. */
-export function pickRound(quests: Quest[], n = 3): Quest[] {
-  return quests.slice(0, n);
+/** 한 판에 낼 문제: 주제를 고르면 그 주제만, 아니면 주제가 골고루 섞이게 최대 n개. */
+export function pickRound(quests: Quest[], n = 3, topic?: Topic | null): Quest[] {
+  if (topic) return quests.filter((q) => q.topic === topic).slice(0, n);
+  const out: Quest[] = [];
+  const seen = new Set<string>();
+  for (const q of quests) {
+    if (seen.has(q.topic)) continue;
+    seen.add(q.topic);
+    out.push(q);
+  }
+  for (const q of quests) if (!out.includes(q)) out.push(q);
+  return out.slice(0, n);
 }
 
 /** 맞힌 수에 따른 마무리 한 줄. 틀려도 칭찬해요(예측은 맞히는 게 아니라 생각해 보는 것). */

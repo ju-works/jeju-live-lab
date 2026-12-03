@@ -9,7 +9,7 @@ import { useEffect, useMemo, useState } from "react";
 import Mascot from "@/components/Mascot";
 import Windmill from "@/components/Windmill";
 import { useNow } from "@/hooks/useNow";
-import { buildQuests, finishLine, pickRound, type Quest } from "@/lib/quest";
+import { buildQuests, finishLine, pickRound, TOPICS, type Quest, type Topic } from "@/lib/quest";
 import { windToSpin } from "@/lib/scene";
 
 type Phase = "predict" | "reveal" | "name";
@@ -96,7 +96,9 @@ function Visual({ q, data }: { q: Quest; data: ReturnType<typeof useNow> }) {
 export default function TryPage() {
   const now = useNow();
   const data = now.status === "ready" ? now.data : null;
-  const round = useMemo(() => pickRound(buildQuests(data)), [data]);
+  const all = useMemo(() => buildQuests(data), [data]);
+  const [topic, setTopic] = useState<Topic | "mix" | null>(null); // null = 아직 안 고름
+  const round = useMemo(() => pickRound(all, 3, topic === "mix" ? null : topic), [all, topic]);
 
   const [i, setI] = useState(0);
   const [phase, setPhase] = useState<Phase>("predict");
@@ -111,7 +113,7 @@ export default function TryPage() {
     setStamps(loadStamps());
   }, []);
 
-  const q = round[i];
+  const q = topic ? round[i] : undefined;
   const correct = q && pick === q.answer;
 
   // 화면이 바뀔 때 읽어 주기(켰을 때만)
@@ -122,12 +124,12 @@ export default function TryPage() {
 
   const choose = (key: string) => {
     setPick(key);
-    if (key === q.answer) setRight((n) => n + 1);
+    if (key === q?.answer) setRight((n) => n + 1);
     setPhase("reveal");
   };
   const next = () => {
     if (phase === "reveal") {
-      saveStamp(q.name);
+      if (q) saveStamp(q.name);
       setStamps(loadStamps());
       setPhase("name");
       return;
@@ -141,10 +143,11 @@ export default function TryPage() {
   const back = () => {
     if (phase === "name") setPhase("reveal");
     else if (phase === "reveal") {
-      if (pick === q.answer) setRight((n) => n - 1);
+      if (pick === q?.answer) setRight((n) => n - 1);
       setPick(null);
       setPhase("predict");
-    } else if (i > 0) {
+    } else if (i === 0) setTopic(null);
+    else if (i > 0) {
       setI(i - 1);
       setPick(null);
       setPhase("name");
@@ -158,8 +161,10 @@ export default function TryPage() {
     setDone(false);
   };
 
-  const where = done ? "다 했어요" : q ? `${q.topic} 탐구 ${i + 1}/${round.length}` : "준비 중";
-  const bubble = done
+  const where = !topic ? "탐구 주제 고르기" : done ? "다 했어요" : q ? `${q.topic} 탐구 ${i + 1}/${round.length}` : "준비 중";
+  const bubble = !topic
+    ? "오늘은 무엇을 탐구할까?\n하나를 골라요!"
+    : done
     ? finishLine(right, round.length)
     : !q
       ? now.status === "loading"
@@ -177,7 +182,7 @@ export default function TryPage() {
     <main className="fixed inset-0 z-50 grid grid-rows-[auto_1fr_auto] overflow-y-auto bg-[#f7f2ea] text-ink">
       {/* 위: 지금 위치 · 홈 · 뒤로 · 읽어 주기 */}
       <header className="flex items-center gap-2 border-b border-line bg-white/80 px-3 py-2 backdrop-blur">
-        <button type="button" onClick={back} disabled={done || (i === 0 && phase === "predict")} aria-label="뒤로" className="grid h-11 w-11 place-items-center rounded-full border border-line bg-white disabled:opacity-30">
+        <button type="button" onClick={back} disabled={done || !topic} aria-label="뒤로" className="grid h-11 w-11 place-items-center rounded-full border border-line bg-white disabled:opacity-30">
           <ChevronLeft size={24} />
         </button>
         <Link href="/" aria-label="처음 화면으로" className="grid h-11 w-11 place-items-center rounded-full border border-line bg-white">
@@ -217,6 +222,26 @@ export default function TryPage() {
             {bubble}
           </p>
         </div>
+
+        {!topic && (
+          <div className="grid gap-3">
+            <div className="grid grid-cols-2 gap-3">
+              {TOPICS.map((t) => {
+                const n = all.filter((x) => x.topic === t.topic).length;
+                return (
+                  <button key={t.topic} type="button" disabled={n === 0} onClick={() => (restart(), setTopic(t.topic))} className="overflow-hidden rounded-2xl border-2 bg-white text-left shadow-[0_4px_0_rgba(25,32,36,0.25)] transition active:translate-y-1 active:shadow-none disabled:opacity-40" style={{ borderColor: t.color }}>
+                    <img src={t.card} alt="" className="aspect-[16/10] w-full object-cover" />
+                    <span className="block px-3 pt-2 text-xl font-bold" style={{ color: t.color }}>{t.topic}</span>
+                    <span className="block px-3 pb-2 text-sm text-muted">{t.hint} · {n}문제</span>
+                  </button>
+                );
+              })}
+            </div>
+            <button type="button" disabled={all.length === 0} onClick={() => (restart(), setTopic("mix"))} className="min-h-14 rounded-2xl bg-ink text-xl font-bold text-white disabled:opacity-40">
+              골고루 섞어서 하기
+            </button>
+          </div>
+        )}
 
         {q && !done && phase === "predict" && (
           <div className="grid gap-3">
@@ -275,8 +300,8 @@ export default function TryPage() {
               </ul>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={restart} className="min-h-14 rounded-2xl border-2 border-ink/80 bg-white text-lg font-bold">
-                한 번 더
+              <button type="button" onClick={() => (restart(), setTopic(null))} className="min-h-14 rounded-2xl border-2 border-ink/80 bg-white text-lg font-bold">
+                다른 주제도 하기
               </button>
               <Link href="/diary" className="grid min-h-14 place-items-center rounded-2xl bg-ink text-lg font-bold text-white">
                 일기에 적기
