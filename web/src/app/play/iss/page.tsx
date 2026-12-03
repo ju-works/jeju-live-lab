@@ -8,12 +8,14 @@ import CrewBubble from "@/components/CrewBubble";
 import { InlineIcon, WhereBar } from "@/components/kid/KidUI";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import CanopusCard from "@/components/CanopusCard";
 import IssGlobe from "@/components/IssGlobe";
 import IssTonightCard from "@/components/IssTonightCard";
 import Mascot from "@/components/Mascot";
 import { useNow } from "@/hooks/useNow";
 import { useTle } from "@/hooks/useTle";
-import { domeXY, findPasses, kstClock, kstDay, passPath, satrecOf, skyPoint, type Pass, type SkyPoint } from "@/lib/passes";
+import { CANOPUS, starAltAz } from "@/lib/canopus";
+import { OBSERVER, domeXY, findPasses, kstClock, kstDay, passPath, satrecOf, skyPoint, type Pass, type SkyPoint } from "@/lib/passes";
 import { compassName } from "@/lib/scene";
 import { logPlay, markDone } from "@/lib/progress";
 
@@ -59,7 +61,8 @@ function IssIcon({ lit }: { lit: boolean }) {
   );
 }
 
-function SkyDome({ path, dot, dotLabel, onCatch, caught }: { path: SkyPoint[]; dot: SkyPoint | null; dotLabel: string; onCatch?: () => void; caught: boolean }) {
+function SkyDome({ path, dot, dotLabel, onCatch, caught, star }: { path: SkyPoint[]; dot: SkyPoint | null; dotLabel: string; onCatch?: () => void; caught: boolean; star?: { elevation: number; azimuth: number } }) {
+  const cn = star && star.elevation > 0 ? domeXY(star.elevation, star.azimuth, R) : null;
   const pos = dot && dot.elevation > 0 ? domeXY(dot.elevation, dot.azimuth, R) : null;
   const up = path.filter((p) => p.elevation > 0).map((p) => domeXY(p.elevation, p.azimuth, R));
   return (
@@ -110,6 +113,12 @@ function SkyDome({ path, dot, dotLabel, onCatch, caught }: { path: SkyPoint[]; d
         ))}
       </g>
       <circle r={R} fill="none" stroke="#ffffff30" strokeWidth="1.5" />
+      {cn && (
+        <Link href="/jeju/canopus" aria-label="노인성: 지금 남쪽 수평선 바로 위, 제주시에서는 한라산 뒤에 숨어 있어요">
+          <circle cx={cn.x} cy={cn.y} r="4" fill="#ffe7c2" fillOpacity="0.5" stroke="#ffb38a" strokeDasharray="2 2" />
+          <text x={cn.x} y={cn.y - 8} textAnchor="middle" fontSize="8" fill="#ffd9b8">노인성(산 뒤)</text>
+        </Link>
+      )}
       {[
         ["북", 0, -R - 12],
         ["동", R + 12, 0],
@@ -242,6 +251,7 @@ export default function IssGamePage() {
               dotLabel={dot && dot.elevation > 0 ? `우주 집이 ${compassName(dot.azimuth)}쪽 하늘 ${Math.round(dot.elevation)}도에 있어요` : "우주 집은 지평선 아래에 있어요"}
               onCatch={catchIt}
               caught={flash}
+              star={starAltAz(CANOPUS, OBSERVER.lat, OBSERVER.lng, clock)}
             />
             <div className="flex items-center justify-center gap-2">
             <Mascot size={56} mood={flash ? "wow" : practice ? "hi" : "think"} className={flash ? "animate-bounce" : ""} />
@@ -302,6 +312,7 @@ export default function IssGamePage() {
               </Link>
             )}
             {satrec && <IssGlobe satrec={satrec} clock={clock} />}
+            <CanopusCard clock={clock} />
             <div className="rounded-card border border-line bg-surface p-4">
               <h2 className="font-bold">앞으로 이틀 동안 지나가는 때 (10도보다 높이)</h2>
               <p className="text-xs text-muted">&ldquo;안 보여요&rdquo;는 하늘이 밝은 낮·초저녁이거나, 우주 집이 지구 그림자 속에 있을 때예요.</p>
