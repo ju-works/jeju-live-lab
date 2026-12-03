@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import JejuSceneView, { type Quality } from "@/components/JejuSceneView";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
-import { CREW, CREW_ORDER, type CrewId } from "@/data/crew";
+import { CREW, CREW_ORDER, FACE_IMG, faceStyle, loadMate, saveMate, type CrewId } from "@/data/crew";
 import EyeLevelPanel from "@/components/EyeLevelPanel";
 import SceneControls, { timeOf, type Pick } from "@/components/SceneControls";
 import type { LayerId } from "@/lib/timeline";
@@ -54,7 +54,16 @@ export default function Home() {
   // 해 높이(도)는 데이터가 아니라 지금 시각으로 계산합니다. 새 데이터를 받을 때마다 다시 계산해요.
   const sunAltitude = data ? sunAltitudeAt(data.updated_at) : null;
 
-  const [mate, setMate] = useState<CrewId>("gyul");
+  const [mate, setMateState] = useState<CrewId>("gyul");
+  const setMate = (id: CrewId) => {
+    setMateState(id);
+    saveMate(id);
+  };
+  useEffect(() => {
+    // 이 기기에 기억한 친구는 화면이 뜬 뒤에 읽어요.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMateState(loadMate());
+  }, []);
   return (
     <main className="mx-auto grid max-w-6xl gap-4 px-4 py-5">
       <header className="flex flex-wrap items-end justify-between gap-2">
@@ -87,8 +96,8 @@ export default function Home() {
                   style={{ ["--c" as string]: CREW[id].color }}
                 >
                   {/* 얼굴: 원 안에 수모 꼭대기부터 턱까지 들어오게(전신 그림을 작게 놓고 아래는 가림) */}
-                  <span className="relative block h-12 w-12 overflow-hidden rounded-full sm:h-14 sm:w-14" style={{ background: `${CREW[id].color}1f` }}>
-                    <img src={CREW[id].img} alt="" width={40} className="absolute left-1/2 top-[8%] w-[68%] max-w-none -translate-x-1/2" />
+                  <span className="block h-12 w-12 overflow-hidden rounded-full sm:h-14 sm:w-14" style={{ background: `${CREW[id].color}1f` }}>
+                    <img src={CREW[id].img} alt="" width={56} height={56} className={FACE_IMG} style={faceStyle(id)} />
                   </span>
                   <b className="whitespace-nowrap text-xs leading-none" style={{ color: on ? CREW[id].color : undefined }}>{CREW[id].name}</b>
                 </button>

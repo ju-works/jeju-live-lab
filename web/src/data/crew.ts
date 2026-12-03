@@ -21,3 +21,32 @@ export const CREW_OF_TOPIC: Record<string, CrewId> = {
   tide: "sumbi", seaTemp: "sumbi",
   moon: "banjjak", iss: "banjjak",
 };
+
+/** 고른 탐구 친구(이 기기에만). 홈의 '누구랑 탐구할까?'와 프로필 얼굴이 같이 바뀌어요. */
+const MATE_KEY = "jejulivelab.mate.v1";
+export function loadMate(): CrewId {
+  try {
+    const v = window.localStorage.getItem(MATE_KEY);
+    return v && v in CREW ? (v as CrewId) : "gyul";
+  } catch {
+    return "gyul";
+  }
+}
+export function saveMate(id: CrewId) {
+  try {
+    window.localStorage.setItem(MATE_KEY, id);
+  } catch {
+    /* 저장 못 해도 화면은 그대로 */
+  }
+}
+
+/** 원형 프로필: 전신 그림을 위(머리) 기준으로 키워 수모~턱만 꽉 차게. 친구마다 머리 크기 · 위치가 달라 값이 달라요(살랑은 바람개비만큼 내림). */
+const FACE: Record<CrewId, { s: number; top: number }> = {
+  sumbi: { s: 1.55, top: 0 },
+  sallang: { s: 1.7, top: 0.12 },
+  gyul: { s: 1.65, top: 0 },
+  banjjak: { s: 1.55, top: 0 },
+  doldol: { s: 1.6, top: 0 },
+};
+export const FACE_IMG = "h-full w-full object-contain object-top";
+export const faceStyle = (id: CrewId) => ({ transformOrigin: "top center", transform: `translateY(${-FACE[id].top * FACE[id].s * 100}%) scale(${FACE[id].s})` });
