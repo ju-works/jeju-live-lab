@@ -350,3 +350,6 @@
 ## 2026-12-03 — 실서버 연결 마무리
 - 웹 Vercel(jeju-live-lab): NEXT_PUBLIC_DEMO 지움, NEXT_PUBLIC_API_URL=https://jeju-live-lab-api.vercel.app → 운영 Redeploy. https://jeju-live-lab.vercel.app/map 데모 띠 없음 · 실시간 값 확인.
 - 앱 env.json(로컬): API_URL=배포 서버, WEB_URL 비움 → 3D 지도 · 놀이 웹뷰가 배포 웹(config.dart deployedWebUrl, 로컬 주소면 배포 웹으로 대신)으로 열림. flutter test 31 통과, 에뮬레이터 3D 지도 · 실제 관측 15:49 확인.
+
+## 2026-12-03 — 다음 계획 정리
+- docs/plan-next.md: 화면 통일 · 도전 카드 · 친구 닉네임 · 귤 보상 · 제주 밤하늘 별자리. 개인 PC(Antigravity)에서 1번부터.
