@@ -45,6 +45,20 @@ def parse_tide(data: dict) -> dict:
     }
 
 
+def parse_tide_range(data: dict) -> dict:
+    """하루 예측 조위(tdlvHgt) → 가장 높은 물 · 가장 낮은 물 · 차이(cm). 시간 값이 모자라면 오류(지어내지 않음)."""
+    values = [item["tdlvHgt"] for item in _items(data) if item.get("tdlvHgt") is not None]
+    if len(values) < 20:
+        raise ValueError("하루 예측 조위가 모자랍니다.")
+    return {"high_cm": max(values), "low_cm": min(values), "range_cm": round(max(values) - min(values), 1)}
+
+
+def fetch_tide_range(http, key: str, code: str, date: str) -> dict:
+    response = http.get(TIDE_URL, params=_params(key, code, date))
+    response.raise_for_status()
+    return parse_tide_range(response.json())
+
+
 def parse_water_temp(data: dict) -> dict:
     items = [item for item in _items(data) if item.get("wtem") is not None]
     if not items:

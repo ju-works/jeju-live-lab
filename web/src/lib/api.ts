@@ -125,3 +125,11 @@ export async function fetchSatellite(signal?: AbortSignal): Promise<{ url: strin
     channel: response.headers.get("X-Channel"),
   };
 }
+
+/** 오늘 앞뒤 3일의 하루 물 높이 차(국립해양조사원 예측 조위). */
+export async function fetchTideWeek(signal?: AbortSignal): Promise<{ station: string; source: string; days: import("@/lib/moonweek").TideDay[] }> {
+  if (DEMO_ONLY) throw new Error("데모에서는 일주일 물 높이를 받지 않아요.");
+  const response = await fetch(`${API_URL}/sea/tide-week`, { signal, cache: "no-store" });
+  if (!response.ok) throw new Error(`서버가 ${response.status} 로 답했어요.`);
+  return response.json();
+}

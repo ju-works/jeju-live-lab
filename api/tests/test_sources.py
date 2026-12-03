@@ -114,6 +114,11 @@ def test_parse_tle():
     assert result["epoch"].startswith("2026-11-29")
 
 
+def test_parse_tide_range():
+    out = khoa.parse_tide_range(load("khoa_tide.json"))
+    assert out["range_cm"] == round(out["high_cm"] - out["low_cm"], 1) and out["range_cm"] > 0
+
+
 def test_parse_tle_rejects_other_satellite():
     with pytest.raises(ValueError):
         iss.parse_tle({"line1": "1 99999U", "line2": "2 99999", "tle_timestamp": 0})

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import DemoBanner from "@/components/DemoBanner";
 import Mascot from "@/components/Mascot";
+import MoonTideWeek from "@/components/MoonTideWeek";
 import { useNow } from "@/hooks/useNow";
 import { judgeTide, lowTides, tideSeries } from "@/lib/tide";
 
@@ -144,6 +145,7 @@ export default function TidePlayPage() {
           </p>
         </section>
       )}
+      <MoonTideWeek />
     </main>
   );
 }
