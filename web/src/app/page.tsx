@@ -62,26 +62,27 @@ export default function Home() {
         {data && <p className="text-sm text-muted">서버가 데이터를 모은 시각 {data.updated_at.slice(11, 16)}</p>}
       </header>
       <DemoBanner data={data} />
-      {/* 제주 탐구 5인방: 전신 5명 + 대표(뀰) 말풍선 + 친구마다 맡은 탐구로 */}
-      <section className="grid items-center gap-3 overflow-hidden rounded-[28px] bg-[#fbf5ea] p-3 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        {/* 5명이 함께 서 있는 무대: 전신 그림(투명 배경) + 이름은 화면 글씨 */}
-        <div className="flex items-end justify-center gap-1 rounded-[22px] bg-gradient-to-b from-[#dff0ff] to-[#fff6e6] px-2 pb-3 pt-6 sm:gap-3">
+      {/* 제주 탐구 5인방: 전신 무대 + 뀰 말풍선이 중심, 옆에는 같은 규격의 얼굴 배지(전신 그림 위쪽만 보이게) */}
+      <section className="grid items-stretch gap-3 rounded-[28px] bg-[#fbf5ea] p-3 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-4 md:p-4">
+        <div className="flex min-h-[180px] items-end justify-around gap-1 rounded-[22px] bg-gradient-to-b from-[#dff0ff] to-[#fff6e6] px-2 pb-3 pt-5 sm:min-h-[240px] md:min-h-[280px]">
           {CREW_ORDER.map((id, n) => (
-            <figure key={id} className={`grid justify-items-center gap-1 ${n % 2 ? "floaty" : "floaty-late"}`}>
-              <img src={CREW[id].img} alt="" height={id === "gyul" ? 200 : 160} className={`w-auto object-contain drop-shadow-[0_6px_6px_rgba(0,0,0,0.12)] ${id === "gyul" ? "h-32 sm:h-48" : "h-24 sm:h-36"}`} />
-              <figcaption className="rounded-full bg-white px-2 py-0.5 text-xs font-bold sm:text-sm" style={{ color: CREW[id].color }}>{CREW[id].name}</figcaption>
+            <figure key={id} className={`grid min-w-0 justify-items-center gap-1.5 ${n % 2 ? "floaty" : "floaty-late"}`}>
+              <img src={CREW[id].img} alt="" height={200} className={`w-auto max-w-full object-contain drop-shadow-[0_6px_6px_rgba(0,0,0,0.12)] ${id === "gyul" ? "h-28 sm:h-44 md:h-52" : "h-24 sm:h-36 md:h-40"}`} />
+              <figcaption className="whitespace-nowrap rounded-full bg-white px-2.5 py-0.5 text-xs font-bold sm:text-sm" style={{ color: CREW[id].color }}>{CREW[id].name}</figcaption>
             </figure>
           ))}
         </div>
-        <div className="grid gap-3">
-          <CrewBubble id="gyul" size={64} />
-          <ul className="grid grid-cols-5 gap-1.5">
+        <div className="grid content-center gap-3 md:gap-4">
+          <CrewBubble id="gyul" size={72} />
+          <ul className="grid grid-cols-5 gap-1.5 sm:gap-2">
             {CREW_ORDER.map((id) => (
-              <li key={id}>
-                <Link href={CREW[id].href} className="squishy grid justify-items-center gap-1 rounded-2xl bg-white p-1.5 text-center hover:shadow-md">
-                  <img src={CREW[id].img} alt="" height={56} className="h-12 w-auto object-contain md:h-14" />
-                  <b className="text-xs" style={{ color: CREW[id].color }}>{CREW[id].name}</b>
-                  <span className="text-[10px] font-light leading-tight text-muted">{CREW[id].role.split(" · ")[0]}</span>
+              <li key={id} className="min-w-0">
+                <Link href={CREW[id].href} className="squishy grid h-full justify-items-center gap-1.5 rounded-2xl bg-white px-1 py-2 text-center hover:shadow-md">
+                  <span className="block h-11 w-11 overflow-hidden rounded-xl bg-[#fff3e6] sm:h-14 sm:w-14">
+                    <img src={CREW[id].img} alt="" width={56} height={56} className="h-full w-full object-cover object-top" />
+                  </span>
+                  <b className="whitespace-nowrap text-xs leading-none" style={{ color: CREW[id].color }}>{CREW[id].name}</b>
+                  <span className="hidden w-full truncate text-[10px] font-light leading-none text-muted sm:block">{CREW[id].role.split(" · ")[0]}</span>
                 </Link>
               </li>
             ))}

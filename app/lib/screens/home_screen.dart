@@ -723,20 +723,20 @@ class _CrewHero extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Image.asset('assets/images/crew_$id.png', height: id == 'gyul' ? 110 : 88, fit: BoxFit.contain),
-                        const SizedBox(height: 4),
-                        Text(name, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color)),
+                        Image.asset('assets/images/crew_$id.png', height: id == 'gyul' ? 120 : 96, fit: BoxFit.contain),
+                        const SizedBox(height: 6),
+                        Text(name, maxLines: 1, softWrap: false, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color)),
                       ],
                     ),
                   ),
               ],
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Row(
             children: [
-              Image.asset('assets/images/crew_gyul.png', height: 64, fit: BoxFit.contain),
-              const SizedBox(width: 10),
+              Image.asset('assets/images/crew_gyul.png', height: 72, fit: BoxFit.contain),
+              const SizedBox(width: 12),
               Expanded(
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -751,6 +751,35 @@ class _CrewHero extends StatelessWidget {
                   ),
                 ),
               ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              for (final (i, (id, name, color)) in _crew.indexed) ...[
+                if (i > 0) const SizedBox(width: 6),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                    child: Column(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Container(
+                            width: 44,
+                            height: 44,
+                            color: const Color(0xFFFFF3E6),
+                            child: Image.asset('assets/images/crew_$id.png', fit: BoxFit.cover, alignment: Alignment.topCenter),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(name, maxLines: 1, softWrap: false, overflow: TextOverflow.fade, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color)),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ],
