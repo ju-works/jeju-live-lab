@@ -110,3 +110,18 @@ export function helperFallback(kind: HelperKind, topic: string, facts: string[],
   const body = facts.slice(0, 2).join(" ");
   return { mode: "rule", reason, title: (topic || "오늘의 탐구").slice(0, 24), body: body.length > 120 ? `${body.slice(0, 119).trimEnd()}…` : body, tip: HELPER_TIP[kind] };
 }
+
+/** 천리안 2A 위성 사진(서버가 키를 들고 대신 받아 옴). 없거나 실패하면 이유를 담아 throw. */
+export async function fetchSatellite(signal?: AbortSignal): Promise<{ url: string; observedAt: string | null; channel: string | null }> {
+  if (DEMO_ONLY) throw new Error("데모에서는 위성 사진을 받지 않아요.");
+  const response = await fetch(`${API_URL}/space/satellite`, { signal, cache: "no-store" });
+  if (!response.ok) {
+    const detail = await response.json().then((d) => d.detail as string).catch(() => "");
+    throw new Error(detail || `서버가 ${response.status} 로 답했어요.`);
+  }
+  return {
+    url: URL.createObjectURL(await response.blob()),
+    observedAt: response.headers.get("X-Observed-At"),
+    channel: response.headers.get("X-Channel"),
+  };
+}

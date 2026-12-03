@@ -21,6 +21,9 @@ class Settings:
     # 공공데이터포털 인증키(Decoding). 기상청 · 천문연구원 · 해양조사원 API 를 모두 이 키로 부릅니다.
     data_go_kr_key = _env("DATA_GO_KR_KEY")
 
+    # 기상청 API허브 인증키(천리안 2A 위성 영상). 없으면 위성 사진 없이 관측 비교만 합니다.
+    kma_hub_key = _env("KMA_HUB_KEY")
+
     # Gemini. 없으면 AI 없이 문장 사전으로만 답합니다. (CLAUDE.md 11장)
     gemini_api_key = _env("GEMINI_API_KEY")
     gemini_model = _env("GEMINI_MODEL", "gemini-3.5-flash-lite")  # 빠르고 싼 Flash-Lite(2026-12-03 실측 1초)
