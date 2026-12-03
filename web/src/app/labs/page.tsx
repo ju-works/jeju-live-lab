@@ -5,6 +5,7 @@ import { ChevronRight, FlaskConical } from "lucide-react";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
 import { KidPage, PageHead } from "@/components/kid/KidUI";
+import CrewBubble from "@/components/CrewBubble";
 import { useNow } from "@/hooks/useNow";
 import { useProgress } from "@/hooks/useProgress";
 import { LAB_ORDER, LABS, labMissions } from "@/lib/labs";
@@ -20,6 +21,7 @@ export default function LabsPage() {
     <KidPage>
       <PageHead icon={FlaskConical} title="미래 연구소" sub="제주의 미래를 만드는 세 가지 성장엔진(에너지 · 우주 · 바이오)과 바다·한라산 과학. 어디부터 탐구할까요?" say="오늘은 어느 연구소의 연구원이 되어 볼까?" />
       <DemoBanner data={data} />
+      <CrewBubble id="droplet" size={80} />
       <ul className="grid gap-4 sm:grid-cols-2">
         {LAB_ORDER.map((id) => {
           const lab = LABS[id];

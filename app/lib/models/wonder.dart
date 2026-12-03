@@ -3,19 +3,14 @@
 // 아이가 쓴 글은 저장하지 않고, 서버 · AI 에 보내지 않아요.
 import 'chapter.dart';
 
+// 도감 장 → 안내하는 친구는 models/crew.dart 의 crewOfChapter(웹과 같음).
+export 'crew.dart' show crewOfChapter;
+
 const maxAsk = 40;
 
 /// 나이 구분(유아 · 저학년 · 고학년) → 도감 이야기 칸(= /ai/polish 의 age)
 const bands = [(key: 'kid', label: '유아', story: 'k'), (key: 'low', label: '저학년', story: 'g12'), (key: 'high', label: '고학년', story: 'g34')];
 
-/// 도감 장 → 안내하는 5인방(웹 data/crew.ts CREW_OF_CHAPTER 와 같음)
-const crewOfChapter = {
-  'haenyeo-tide': 'sumbi', 'spring-water': 'sumbi',
-  'offshore-wind': 'sallang', 'solar-island': 'sallang',
-  'iss-over-jeju': 'banjjak', 'small-satellite': 'banjjak', 'canopus': 'banjjak',
-  'oreum': 'doldol', 'korean-fir': 'doldol', 'basalt-holes': 'doldol', 'gotjawal': 'doldol', 'stone-wall': 'doldol',
-};
-const crewName = {'sumbi': '숨비', 'sallang': '살랑', 'gyul': '뀰', 'banjjak': '반짝', 'doldol': '돌돌'};
 
 class WonderCard {
   final String chapter;

@@ -6,7 +6,8 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import JejuSceneView, { type Quality } from "@/components/JejuSceneView";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
-import { CREW, CREW_ORDER, FACE_IMG, faceImg, loadMate, saveMate, type CrewId } from "@/data/crew";
+import { CREW, DEFAULT_MATE, loadMate, saveMate, type CrewId } from "@/data/crew";
+import CrewPicker from "@/components/CrewPicker";
 import EyeLevelPanel from "@/components/EyeLevelPanel";
 import SceneControls, { timeOf, type Pick } from "@/components/SceneControls";
 import type { LayerId } from "@/lib/timeline";
@@ -79,7 +80,7 @@ export default function Home() {
   // 해 높이(도)는 데이터가 아니라 지금 시각으로 계산합니다. 새 데이터를 받을 때마다 다시 계산해요.
   const sunAltitude = data ? sunAltitudeAt(data.updated_at) : null;
 
-  const [mate, setMateState] = useState<CrewId>("gyul");
+  const [mate, setMateState] = useState<CrewId>(DEFAULT_MATE);
   const setMate = (id: CrewId) => {
     setMateState(id);
     saveMate(id);
@@ -96,8 +97,8 @@ export default function Home() {
         {data && <p className="text-sm text-muted">서버가 데이터를 모은 시각 {data.updated_at.slice(11, 16)}</p>}
       </header>
       <DemoBanner data={data} />
-      {/* 제주 탐구 5인방: 왼쪽은 고른 친구 한 명 + 2줄 말풍선, 오른쪽은 친구 고르기(하나만 강조). 이름은 버튼에만 */}
-      <section className="grid items-stretch gap-3 rounded-[28px] bg-[#fbf5ea] p-3 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-4 md:p-4">
+      {/* 탐구 친구(새 5종 + 5인방): 왼쪽은 고른 친구 한 명 + 2줄 말풍선, 오른쪽은 좌우로 넘기며 고르기(하나만 강조) */}
+      <section className="grid grid-cols-1 items-stretch gap-3 rounded-[28px] bg-[#fbf5ea] p-3 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-4 md:p-4">
         <div className="relative grid min-h-[200px] grid-cols-[auto_minmax(0,1fr)] items-end gap-3 overflow-hidden rounded-[22px] px-4 pb-4 pt-6 sm:min-h-[240px] sm:gap-5 sm:px-6" style={{ background: `linear-gradient(180deg, ${CREW[mate].color}22, #fff6e6)` }}>
           <img key={mate} src={CREW[mate].img} alt={CREW[mate].name} height={220} className="squish-in h-32 w-auto object-contain drop-shadow-[0_8px_8px_rgba(0,0,0,0.12)] sm:h-52" />
           <div className="relative mb-10 grid gap-0.5 self-center rounded-2xl bg-white px-3 py-2.5 shadow-sm sm:px-4 sm:py-3 before:absolute before:-left-1.5 before:top-1/2 before:h-3 before:w-3 before:-translate-y-1/2 before:rotate-45 before:bg-white sm:mb-12">
@@ -105,30 +106,9 @@ export default function Home() {
             <span className="break-keep text-xs font-light leading-snug sm:text-base">{CREW[mate].lines[1]}</span>
           </div>
         </div>
-        <div className="grid content-center gap-3">
-          <p className="text-sm font-bold text-muted">누구랑 탐구할까?</p>
-          <div role="radiogroup" aria-label="탐구 친구 고르기" className="grid grid-cols-5 gap-1.5 sm:gap-2">
-            {CREW_ORDER.map((id) => {
-              const on = id === mate;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => setMate(id)}
-                  className={`squishy grid min-w-0 justify-items-center gap-1.5 rounded-2xl px-1 py-2 transition ${on ? "bg-white shadow-[0_0_0_3px_var(--c)]" : "bg-white/60 opacity-75 hover:opacity-100"}`}
-                  style={{ ["--c" as string]: CREW[id].color }}
-                >
-                  {/* 얼굴: 원 안에 수모 꼭대기부터 턱까지 들어오게(전신 그림을 작게 놓고 아래는 가림) */}
-                  <span className="block h-12 w-12 rounded-full p-0.5 sm:h-14 sm:w-14" style={{ background: `${CREW[id].color}1f` }}>
-                    <img src={faceImg(id)} alt="" width={56} height={56} className={FACE_IMG} />
-                  </span>
-                  <b className="whitespace-nowrap text-xs leading-none" style={{ color: on ? CREW[id].color : undefined }}>{CREW[id].name}</b>
-                </button>
-              );
-            })}
-          </div>
+        <div className="grid min-w-0 content-center gap-3">
+          <p className="text-sm font-bold text-muted">누구랑 탐구할까? <span className="font-light">· 좌우로 넘겨 보세요</span></p>
+          <CrewPicker value={mate} onChange={setMate} />
           <Link href={CREW[mate].href} className="squishy flex min-h-11 items-center justify-between gap-2 rounded-2xl bg-white px-4 py-2 text-sm hover:shadow-md">
             <span className="min-w-0 truncate font-light">{CREW[mate].role}</span>
             <b className="shrink-0" style={{ color: CREW[mate].color }}>같이 가기 →</b>

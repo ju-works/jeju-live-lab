@@ -19,16 +19,16 @@ export function zoneOf(meters: number): Zone {
 }
 
 export const ZONES: Record<Zone, { label: string; crew: CrewId; lines: [string, string]; engines: Engine[] }> = {
-  sea: { label: "바다 시점", crew: "sumbi", lines: ["바다에 풍덩! 바닷바람이 세지?", "바다 위 풍차, 어떤 엔진일까?"], engines: ["energy", "bio", "space"] },
-  land: { label: "땅 시점", crew: "gyul", lines: ["땅에 내려왔어! 햇빛이 반짝반짝.", "숲과 들판에서 무엇을 찾을까?"], engines: ["energy", "bio", "space"] },
-  hallasan: { label: "한라산 꼭대기 시점", crew: "doldol", lines: ["한라산 꼭대기다! 바람이 차가워.", "하늘이랑 제일 가까운 곳이야!"], engines: ["space", "bio", "energy"] },
+  sea: { label: "바다 시점", crew: "lighthouse", lines: ["바다에 풍덩! 바닷바람이 세지?", "바다 위 풍차, 어떤 엔진일까?"], engines: ["energy", "bio", "space"] },
+  land: { label: "땅 시점", crew: "sprout", lines: ["땅에 내려왔어! 햇빛이 반짝반짝.", "숲과 들판에서 무엇을 찾을까?"], engines: ["energy", "bio", "space"] },
+  hallasan: { label: "한라산 꼭대기 시점", crew: "sprout", lines: ["한라산 꼭대기다! 바람이 차가워.", "하늘이랑 제일 가까운 곳이야!"], engines: ["space", "bio", "energy"] },
 };
 
 /** 엔진 → 날아갈 시점 · 데이터 겹 · 연구소. 기존 주제(바람=오름+바람 겹, 우주=우주 시점, 한라산=높이별 기온)와 같은 짝을 써요. */
 export const ENGINES: Record<Engine, { label: string; view: ViewpointId; layer: LayerId; lab: Lab; crew: CrewId; hint: string }> = {
-  energy: { label: "에너지", view: "oreum", layer: "wind", lab: "energy", crew: "sallang", hint: "바람 화살표 · 풍력" },
-  space: { label: "우주", view: "space", layer: "base", lab: "space", crew: "banjjak", hint: "우주 집 · 위성" },
-  bio: { label: "바이오", view: "oreum", layer: "temp", lab: "bio", crew: "doldol", hint: "높이별 기온 · 숲" },
+  energy: { label: "에너지", view: "oreum", layer: "wind", lab: "energy", crew: "droplet", hint: "바람 화살표 · 풍력" },
+  space: { label: "우주", view: "space", layer: "base", lab: "space", crew: "cosmos", hint: "우주 집 · 위성" },
+  bio: { label: "바이오", view: "oreum", layer: "temp", lab: "bio", crew: "droplet", hint: "높이별 기온 · 숲" },
 };
 export const ENGINE_ORDER: Engine[] = ["energy", "space", "bio"];
 

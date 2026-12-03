@@ -1,0 +1,174 @@
+// 탐구 친구 그림 카드(원형 크롭 없이 둥근 네모 + 전신) · 2줄 말풍선 · 좌우로 넘기는 친구 고르기.
+// 웹 components/CrewAvatar · CrewBubble · CrewPicker 와 같은 모양.
+import 'dart:ui' show PointerDeviceKind;
+
+import 'package:flutter/material.dart';
+
+import '../models/crew.dart';
+import '../theme.dart';
+
+class CrewTile extends StatelessWidget {
+  const CrewTile({super.key, required this.id, this.size = 56});
+  final String id;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = crewById(id);
+    return Container(
+      width: size,
+      height: size,
+      padding: EdgeInsets.all(size * 0.06),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(size * 0.3),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [c.color.withValues(alpha: 0.08), c.color.withValues(alpha: 0.18)],
+        ),
+      ),
+      alignment: Alignment.bottomCenter,
+      child: Image.asset(c.asset, fit: BoxFit.contain, semanticLabel: c.name),
+    );
+  }
+}
+
+/// 친구 그림 + 2줄 말풍선(줄은 바꿔 줄 수 있어요)
+class CrewSay extends StatelessWidget {
+  const CrewSay({super.key, required this.id, this.lines, this.height = 72});
+  final String id;
+  final (String, String)? lines;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = crewById(id);
+    final (a, b) = lines ?? (c.line1, c.line2);
+    return Row(
+      children: [
+        Image.asset(c.asset, height: height, fit: BoxFit.contain),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(c.name, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: c.color)),
+                Text(a, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                Text(b, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w300)),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 좌우로 넘기며(손가락 스와이프 · 마우스 끌기) 고르는 친구 줄. 고른 친구는 테두리 · 살짝 커짐, 가운데로 옮겨요.
+class CrewPicker extends StatefulWidget {
+  const CrewPicker({super.key, required this.value, required this.onChanged});
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  static const itemWidth = 84.0, gap = 8.0, pad = 16.0;
+
+  @override
+  State<CrewPicker> createState() => _CrewPickerState();
+}
+
+class _CrewPickerState extends State<CrewPicker> {
+  final ctrl = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _center(animate: false));
+  }
+
+  @override
+  void didUpdateWidget(CrewPicker old) {
+    super.didUpdateWidget(old);
+    if (old.value != widget.value) _center();
+  }
+
+  @override
+  void dispose() {
+    ctrl.dispose();
+    super.dispose();
+  }
+
+  void _center({bool animate = true}) {
+    if (!mounted || !ctrl.hasClients) return;
+    final i = crewList.indexWhere((c) => c.id == widget.value);
+    final view = ctrl.position.viewportDimension;
+    final target = (CrewPicker.pad + i * (CrewPicker.itemWidth + CrewPicker.gap) + CrewPicker.itemWidth / 2 - view / 2).clamp(0.0, ctrl.position.maxScrollExtent);
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (animate && !reduce) {
+      ctrl.animateTo(target, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+    } else {
+      ctrl.jumpTo(target);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 118,
+      child: ScrollConfiguration(
+        // 마우스 · 트랙패드로도 끌어서 넘기고, 스크롤바는 숨겨요
+        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false, dragDevices: PointerDeviceKind.values.toSet()),
+        child: ListView.separated(
+          key: const ValueKey('crew-picker'),
+          controller: ctrl,
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: CrewPicker.pad, vertical: 6),
+          itemCount: crewList.length,
+          separatorBuilder: (_, _) => const SizedBox(width: CrewPicker.gap),
+          itemBuilder: (context, i) {
+            final c = crewList[i];
+            final on = c.id == widget.value;
+            return Semantics(
+              selected: on,
+              button: true,
+              label: '${c.name} 고르기',
+              child: GestureDetector(
+                key: ValueKey('crew-${c.id}'),
+                onTap: () => widget.onChanged(c.id),
+                child: AnimatedScale(
+                  scale: on ? 1.04 : 1,
+                  duration: const Duration(milliseconds: 180),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    width: CrewPicker.itemWidth,
+                    padding: const EdgeInsets.fromLTRB(6, 8, 6, 6),
+                    decoration: BoxDecoration(
+                      color: on ? Colors.white : Colors.white.withValues(alpha: 0.6),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: on ? c.color : Colors.transparent, width: 2.5),
+                    ),
+                    child: Column(
+                      children: [
+                        CrewTile(id: c.id, size: 60),
+                        const SizedBox(height: 6),
+                        Text(
+                          c.name,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: on ? c.color : AppColors.ink),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}

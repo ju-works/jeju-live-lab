@@ -28,7 +28,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import JejuSceneView from "@/components/JejuSceneView";
 import Mascot from "@/components/Mascot";
-import { CREW, FACE_IMG, faceImg, loadMate, type CrewId } from "@/data/crew";
+import { CREW, DEFAULT_MATE, loadMate, type CrewId } from "@/data/crew";
+import CrewAvatar from "@/components/CrewAvatar";
 import { CHAPTERS } from "@/data/jeju";
 import { useNow } from "@/hooks/useNow";
 import { loadStudent, type StudentClass } from "@/lib/classroom";
@@ -140,7 +141,7 @@ export default function PreviewHome() {
   const t = TOPICS.find((x) => x.id === topic)!;
   const b = bubble(topic, data);
   const [student, setStudent] = useState<StudentClass | null>(null);
-  const [mate, setMate] = useState<CrewId>("gyul");
+  const [mate, setMate] = useState<CrewId>(DEFAULT_MATE);
   useEffect(() => {
     // 홈에서 고른 친구 얼굴을 프로필에(이 기기에만 기억)
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -218,9 +219,7 @@ export default function PreviewHome() {
         {/* ── 왼쪽: 나의 자리 ── */}
         <aside className="grid content-start gap-4 rounded-[28px] p-4" style={{ background: "#fffdf9" }}>
           <div className="grid justify-items-center gap-1.5 text-center">
-            <div className="h-28 w-28 rounded-full p-1" style={{ background: C.peach }}>
-              <img src={faceImg(mate)} alt={CREW[mate].name} width={112} height={112} className={FACE_IMG} />
-            </div>
+            <CrewAvatar id={mate} size={112} alt={CREW[mate].name} />
             <span className="rounded-full border-2 px-2.5 py-0.5 text-xs font-bold" style={{ borderColor: C.orange, color: C.orangeDeep, background: "#fff" }}>
               칭호 · {titleOf(diary.length)}
             </span>

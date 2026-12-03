@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import DemoBanner from "@/components/DemoBanner";
 import { KidCard, KidPage, PageHead, Pill, Stamp } from "@/components/kid/KidUI";
+import CrewBubble from "@/components/CrewBubble";
 import { LAB_COLOR } from "@/components/MissionCard";
 import { MISSIONS, type Lab } from "@/data/missions";
 import { BAND_LABEL, BANDS, bandOf, bandText, type Band } from "@/lib/ageBand";
@@ -40,6 +41,7 @@ export default function MissionsPage() {
     <KidPage>
       <PageHead icon={Target} title="오늘의 도전" sub="먼저 예측하고, 실제 제주 데이터로 확인해요. 정답은 그날그날 바뀌어요." say="예측이 맞았는지는 오늘 제주가 알려 줘!" mood="think" />
       <DemoBanner data={data} />
+      <CrewBubble id="cosmos" size={80} />
 
       {/* 오늘의 미션 */}
       <Link href={`/missions/${today.id}`} className="grid overflow-hidden rounded-[28px] bg-[#ff8a3d] text-white shadow-[0_12px_40px_rgba(255,138,61,0.3)] transition hover:-translate-y-0.5 sm:grid-cols-[minmax(0,1fr)_260px]">

@@ -1,0 +1,39 @@
+// 탐구 친구 10명 — 웹 web/src/data/crew.ts 와 같은 id · 이름 · 색 · 2줄 말풍선 · 주제 매칭.
+// 새 마스코트 5종(등대 · 새싹 · 동백꽃 · 우주 · 물방울)이 주제별 기본 안내, 기존 5인방도 그대로 함께 써요.
+// 그림: assets/images/crew_<id>.png(전신, 배경 투명). 원으로 자르지 않고 둥근 네모 카드(CrewTile)에 넣어요.
+import 'package:flutter/painting.dart';
+
+class Crew {
+  final String id, name, role;
+  final Color color;
+  final String line1, line2;
+  const Crew(this.id, this.name, this.role, this.color, this.line1, this.line2);
+  String get asset => 'assets/images/crew_$id.png';
+}
+
+const newCrew = ['lighthouse', 'sprout', 'camellia', 'cosmos', 'droplet'];
+
+/// 고르기 순서: 새 5종 먼저, 그다음 5인방
+const crewList = [
+  Crew('lighthouse', '등대', '바다 · 해안 · 오늘의 제주 길잡이', Color(0xFFC8372D), '반짝반짝, 내가 길을 비춰 줄게!', '오늘 제주 바다는 어떤 모습일까?'),
+  Crew('sprout', '새싹', '한라산 · 오름 · 숲 · 자연 도감', Color(0xFF5A9A3C), '돋보기로 자세히 들여다보자!', '오름 숲에는 누가 살고 있을까?'),
+  Crew('camellia', '동백꽃', '계절 · 관찰 기록 · 나의 탐구 노트', Color(0xFFC43D4B), '본 것을 쓱쓱 적어 두자!', '어제랑 오늘, 무엇이 달라졌을까?'),
+  Crew('cosmos', '우주', '밤하늘 · 천문 · 오늘의 도전', Color(0xFF3B4296), '망원경으로 밤하늘을 보자!', '오늘 밤 우주 집이 지나갈까?'),
+  Crew('droplet', '물방울', '에너지 · 바이오 · 미래 연구소', Color(0xFF2F86C9), '물 한 방울에도 과학이 있어!', '바람과 물로 무엇을 만들까?'),
+  Crew('sumbi', '숨비', '바다 · 물때 · 용천수', Color(0xFF2B7BB9), '바닷물이 쑥 들어왔다 쏙 나가요!', '지금은 밀물일까, 썰물일까?'),
+  Crew('sallang', '살랑', '바람 · 에너지 · 풍차', Color(0xFF3A9BD5), '후~ 바람 친구가 놀러 왔어!', '오늘은 살랑살랑일까, 쌩쌩일까?'),
+  Crew('gyul', '뀰', '대표 안내 · 나의 탐구 노트', Color(0xFFE8621A), '안녕! 오늘 제주는 어때?', '같이 보고, 적고, 놀라 보자!'),
+  Crew('banjjak', '반짝', '우주 집 · 밤하늘 · 별 · 달', Color(0xFF5560C8), '저 위에 우주 집이 날아가!', '오늘 밤 달님은 어떤 모양일까?'),
+  Crew('doldol', '돌돌', '한라산 · 오름 · 높이', Color(0xFF5D5D66), '영차영차, 높이 올라가 보자!', '한라산 꼭대기는 더 추울까?'),
+];
+
+Crew crewById(String id) => crewList.firstWhere((c) => c.id == id, orElse: () => crewList.first);
+
+/// 도감 장 → 안내하는 친구(웹 CREW_OF_CHAPTER 와 같음)
+const crewOfChapter = {
+  'haenyeo-tide': 'lighthouse',
+  'basalt-holes': 'camellia', 'stone-wall': 'camellia',
+  'oreum': 'sprout', 'gotjawal': 'sprout', 'korean-fir': 'sprout',
+  'iss-over-jeju': 'cosmos', 'small-satellite': 'cosmos', 'canopus': 'cosmos',
+  'offshore-wind': 'droplet', 'solar-island': 'droplet', 'spring-water': 'droplet',
+};

@@ -7,6 +7,7 @@ import '../models/diary.dart';
 import '../models/now.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/crew_card.dart';
 import '../widgets/mascot.dart';
 
 /// 나만의 탐구 노트(데이터 일기) — 웹 /diary 를 앱으로 옮김. 오늘 값 자동 기입 → 하늘 · 느낌 · 한 줄 → 내일 바람 예측,
@@ -32,6 +33,8 @@ class DiaryScreen extends StatelessWidget {
             children: [
               const PageHeader(title: '탐구 노트', sub: '하루에 한 번, 오늘의 제주를 적어요 (3~5학년)', mood: MascotMood.think),
 
+              const SizedBox(height: 6),
+              const CrewSay(id: 'camellia', height: 76), // 탐구 노트 안내: 동백꽃
               const SizedBox(height: 10),
               DemoBanner(data: data),
               const SizedBox(height: 10),

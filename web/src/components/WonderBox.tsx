@@ -8,7 +8,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import ArtCard from "@/components/ArtCard";
 import { SectionTitle, useAge } from "@/components/kid/KidUI";
-import { CREW, CREW_OF_CHAPTER, faceImg, FACE_IMG } from "@/data/crew";
+import CrewAvatar from "@/components/CrewAvatar";
+import { CREW, CREW_OF_CHAPTER } from "@/data/crew";
 import { polishCards } from "@/lib/api";
 import { artSlot } from "@/lib/art";
 import { askWonder, chapterOf, MAX_ASK, STORY_KEY, WONDER_FALLBACK, WONDERS, wonderLines, type WonderCard } from "@/lib/wonder";
@@ -55,7 +56,7 @@ export default function WonderBox({ first }: { first?: string }) {
   const polished = useAi && ai?.key === key ? ai.lines : null;
   const lines = polished ?? base;
   const ch = card ? chapterOf(card) : undefined;
-  const crew = CREW[(card && CREW_OF_CHAPTER[card.chapter]) || "gyul"];
+  const crew = CREW[(card && CREW_OF_CHAPTER[card.chapter]) || "sprout"];
 
   return (
     <section className="grid gap-3 rounded-[28px] bg-white p-5 shadow-[0_6px_0_rgba(232,98,26,0.08)]" aria-labelledby="wonder-h">
@@ -102,9 +103,7 @@ export default function WonderBox({ first }: { first?: string }) {
       {answer && (
         <div key={answer.n} className="swap-in grid gap-2 rounded-[22px] bg-[#fff8ee] p-3" role="status" aria-live="polite">
           <div className="flex items-start gap-3">
-            <span className="boing h-14 w-14 shrink-0 overflow-hidden rounded-full p-0.5" style={{ background: `${crew.color}22` }}>
-              <img src={faceImg(crew.id)} alt={crew.name} className={FACE_IMG} />
-            </span>
+            <CrewAvatar id={crew.id} size={60} className="boing" />
             <p className="grid min-w-0 gap-0.5 leading-snug" data-testid="wonder-answer">
               <b className="text-xs" style={{ color: crew.color }}>
                 {crew.name}

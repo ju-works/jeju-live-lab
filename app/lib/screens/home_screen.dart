@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../models/crew.dart';
+import '../widgets/crew_card.dart';
+
 import '../app_scope.dart';
 import '../brand.dart';
 import '../config.dart';
@@ -272,10 +275,9 @@ class _MySpot extends StatelessWidget {
                 ),
                 alignment: Alignment.center,
                 // 고른 탐구 친구 얼굴(홈 '누구랑 탐구할까?'와 연동)
-                child: ValueListenableBuilder<int>(
+                child: ValueListenableBuilder<String>(
                   valueListenable: crewPick,
-                  builder: (_, i, _) =>
-                      CrewFace(id: _crew[i].$1, size: 92, bg: AppColors.peach),
+                  builder: (_, id, _) => CrewTile(id: id, size: 92),
                 ),
               ),
               const SizedBox(width: 14),
@@ -984,15 +986,6 @@ class _EventAndBubble extends StatelessWidget {
   }
 }
 
-/// 제주 탐구 5인방(숨비 · 살랑 · 뀰 · 반짝 · 돌돌) 전신 그림(투명 배경) + 대표 뀰의 2줄 말풍선.
-const _crew = [
-  ('sumbi', '숨비', Color(0xFF2B7BB9), '바닷물이 쑥 들어왔다 쏙 나가요!', '지금은 밀물일까, 썰물일까?'),
-  ('sallang', '살랑', Color(0xFF3A9BD5), '후~ 바람 친구가 놀러 왔어!', '오늘은 살랑살랑일까, 쌩쌩일까?'),
-  ('gyul', '뀰', Color(0xFFE8621A), '안녕! 오늘 제주는 어때?', '같이 보고, 적고, 놀라 보자!'),
-  ('banjjak', '반짝', Color(0xFF5560C8), '저 위에 우주 집이 날아가!', '오늘 밤 달님은 어떤 모양일까?'),
-  ('doldol', '돌돌', Color(0xFF5D5D66), '영차영차, 높이 올라가 보자!', '한라산 꼭대기는 더 추울까?'),
-];
-
 /// 위: 고른 친구 한 명(전신) + 2줄 말풍선. 아래: 친구 고르기 5개(하나만 강조, 이름은 여기만).
 class _CrewHero extends StatefulWidget {
   const _CrewHero();
@@ -1002,11 +995,11 @@ class _CrewHero extends StatefulWidget {
 }
 
 class _CrewHeroState extends State<_CrewHero> {
-  int get _pick => crewPick.value;
 
   @override
   Widget build(BuildContext context) {
-    final (id, _, color, line1, line2) = _crew[_pick];
+    final c = crewById(crewPick.value);
+    final (id, color, line1, line2) = (c.id, c.color, c.line1, c.line2);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -1054,20 +1047,31 @@ class _CrewHeroState extends State<_CrewHero> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            line1,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              height: 1.3,
+                          // 말풍선은 2줄: 한 줄씩 넘치면 글자를 살짝 줄여 맞춰요
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              line1,
+                              maxLines: 1,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                height: 1.3,
+                              ),
                             ),
                           ),
-                          Text(
-                            line2,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w300,
-                              height: 1.3,
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              line2,
+                              maxLines: 1,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w300,
+                                height: 1.3,
+                              ),
                             ),
                           ),
                         ],
@@ -1088,57 +1092,14 @@ class _CrewHeroState extends State<_CrewHero> {
             ),
           ),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              for (final (i, (cid, name, c, _, _)) in _crew.indexed) ...[
-                if (i > 0) const SizedBox(width: 6),
-                Expanded(
-                  child: Semantics(
-                    selected: i == _pick,
-                    button: true,
-                    label: '$name 고르기',
-                    child: GestureDetector(
-                      onTap: () => setState(() => crewPick.value = i),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 150),
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        decoration: BoxDecoration(
-                          color: i == _pick
-                              ? Colors.white
-                              : Colors.white.withValues(alpha: 0.6),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: i == _pick ? c : Colors.transparent,
-                            width: 2.5,
-                          ),
-                        ),
-                        child: Column(
-                          children: [
-                            // 얼굴: 원 안에 수모 꼭대기부터 턱까지(전신 그림을 작게 놓고 아래는 가림)
-                            CrewFace(
-                              id: cid,
-                              size: 46,
-                              bg: c.withValues(alpha: 0.12),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              name,
-                              maxLines: 1,
-                              softWrap: false,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: i == _pick ? c : AppColors.ink,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ],
+          CrewPicker(value: id, onChanged: (v) => setState(() => crewPick.value = v)),
+          const SizedBox(height: 4),
+          Text(
+            '${c.name} · ${c.role}',
+            key: const ValueKey('crew-role'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color),
           ),
         ],
       ),
@@ -1146,23 +1107,16 @@ class _CrewHeroState extends State<_CrewHero> {
   }
 }
 
-/// 고른 탐구 친구(0~4, 기본 뀰). 홈 친구 고르기와 프로필 얼굴이 같이 바뀌어요.
-final crewPick = ValueNotifier<int>(2);
+/// 고른 탐구 친구 id(기본: 오늘의 제주 길잡이 등대). 홈 친구 고르기와 프로필 얼굴이 같이 바뀌어요.
+final crewPick = ValueNotifier<String>('lighthouse');
 
-/// 얼굴 아이콘: 수모 · 머리만 있는 전용 그림(assets/images/crew_face_*.png, 투명 배경)을 원 바탕 위에.
-/// 원형 슬롯에는 이 그림만 써요(전신 그림을 잘라 쓰지 않음).
+/// 친구 얼굴 자리: 원형 크롭 대신 둥근 네모 그림 카드(CrewTile, 전신 그대로).
 class CrewFace extends StatelessWidget {
-  const CrewFace({super.key, required this.id, required this.size, required this.bg});
+  const CrewFace({super.key, required this.id, required this.size, this.bg});
   final String id;
   final double size;
-  final Color bg;
+  final Color? bg;
 
   @override
-  Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        padding: EdgeInsets.all(size * 0.03),
-        decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-        child: Image.asset('assets/images/crew_face_$id.png', fit: BoxFit.contain),
-      );
+  Widget build(BuildContext context) => CrewTile(id: id, size: size);
 }

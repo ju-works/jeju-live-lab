@@ -9,7 +9,9 @@ import 'package:flutter/services.dart' show rootBundle;
 import '../app_scope.dart';
 import '../art.dart';
 import '../models/chapter.dart';
+import '../models/crew.dart';
 import '../models/wonder.dart';
+import 'crew_card.dart';
 import '../theme.dart';
 import 'common.dart';
 
@@ -107,7 +109,7 @@ class _WonderBoxState extends State<WonderBox> {
     final base = card == null ? w.fallback : wonderLines(c, storyKey, w.fallback);
     final aiLines = useAi && card != null ? polished['${card!.chapter}|$band'] : null;
     final lines = (aiLines ?? base).take(2).toList();
-    final crew = (card != null ? crewOfChapter[card!.chapter] : null) ?? 'gyul';
+    final crew = (card != null ? crewOfChapter[card!.chapter] : null) ?? 'sprout';
 
     return SoftCard(
       child: Column(
@@ -206,13 +208,13 @@ class _WonderBoxState extends State<WonderBox> {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _Bounce(child: CircleAvatar(radius: 26, backgroundColor: Colors.white, child: Image.asset('assets/images/crew_face_$crew.png', fit: BoxFit.contain))),
+                            _Bounce(child: CrewTile(id: crew, size: 56)),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('${crewName[crew]}${c != null ? ' · 제${c.no}장 ${c.title}' : ''}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.orange)),
+                                  Text('${crewById(crew).name}${c != null ? ' · 제${c.no}장 ${c.title}' : ''}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.orange)),
                                   for (final l in lines) Text(l, style: TextStyle(fontSize: band == 'kid' ? 18 : 15, height: 1.45)),
                                 ],
                               ),
