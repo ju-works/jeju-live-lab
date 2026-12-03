@@ -13,7 +13,7 @@ import httpx
 
 from config import settings
 from services import iss, kasi, khoa, kma
-from services.places import COAST, COAST_GRID, HALLASAN, HALLASAN_GRID, KASI_LOCATION, SEA_STATION
+from services.places import COAST, COAST_GRID, HALLASAN, HALLASAN_GRID, KASI_LOCATION, SEA_STATION, SEA_TEMP_STATIONS
 
 KST = timezone(timedelta(hours=9))
 CACHE_SECONDS = 600
@@ -29,7 +29,7 @@ def hide_key(text: str) -> str:
 def build_jobs(http, key: str, now: datetime) -> dict:
     """이름 → 부를 함수. 테스트에서는 이 묶음을 가짜로 바꿔 끼웁니다."""
     date = now.strftime("%Y%m%d")
-    return {
+    jobs = {
         "coast": lambda: kma.fetch_ultra(http, key, COAST_GRID, now),
         "hallasan": lambda: kma.fetch_ultra(http, key, HALLASAN_GRID, now),
         "coast_sky": lambda: kma.fetch_ultra_fcst(http, key, COAST_GRID, now),
@@ -39,6 +39,20 @@ def build_jobs(http, key: str, now: datetime) -> dict:
         "moon": lambda: kasi.fetch_moon(http, key, now),
         "iss": lambda: iss.fetch_iss(http),
     }
+    # 제주(DT_0004)는 위의 water_temp 를 같이 씁니다. 나머지 세 곳만 더 부릅니다.
+    for st in SEA_TEMP_STATIONS:
+        if st["code"] != SEA_STATION["code"]:
+            jobs[f"water_temp_{st['code']}"] = lambda code=st["code"]: khoa.fetch_water_temp(http, key, code, date)
+    return jobs
+
+
+def sea_stations(results: dict) -> list[dict]:
+    """네 관측소 수온. 받지 못한 곳은 water_temp 가 None(지어내지 않음)."""
+    out = []
+    for st in SEA_TEMP_STATIONS:
+        w = results.get("water_temp" if st["code"] == SEA_STATION["code"] else f"water_temp_{st['code']}")
+        out.append({**st, "water_temp": w["water_temp"] if w else None, "observed_at": w["observed_at"] if w else None})
+    return out
 
 
 def run_jobs(jobs: dict) -> tuple[dict, dict]:
@@ -68,6 +82,7 @@ def assemble(results: dict, errors: dict, now: datetime) -> dict:
             "tide_predicted": tide["predicted"] if tide else [],
             "water_temp": water["water_temp"] if water else None,
             "water_temp_observed_at": water["observed_at"] if water else None,
+            "stations": sea_stations(results),
             "source": "국립해양조사원",
         }
     coast = results.get("coast")

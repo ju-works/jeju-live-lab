@@ -32,6 +32,14 @@ def fake_jobs(fail: set[str] = frozenset()):
     return {name: make(name) for name in values}
 
 
+def test_sea_stations_north_south():
+    results = {"water_temp": {"water_temp": 16.1, "observed_at": "a"}, "water_temp_DT_0010": {"water_temp": 18.0, "observed_at": "b"}}
+    st = {s["name"]: s for s in hub.sea_stations(results)}
+    assert st["제주"]["water_temp"] == 16.1 and st["제주"]["side"] == "north"
+    assert st["서귀포"]["water_temp"] == 18.0 and st["서귀포"]["side"] == "south"
+    assert st["모슬포"]["water_temp"] is None  # 못 받은 곳은 비움
+
+
 def test_one_failure_keeps_other_layers():
     results, errors = hub.run_jobs(fake_jobs(fail={"tide", "iss"}))
     value = hub.assemble(results, errors, NOW)

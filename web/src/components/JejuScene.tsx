@@ -23,7 +23,8 @@ import { VerticalTiltShiftShader } from "three/examples/jsm/shaders/VerticalTilt
 import { VignetteShader } from "three/examples/jsm/shaders/VignetteShader.js";
 import { cameraPullBack, lngLatToModel, SIZE_X, SIZE_Z } from "@/lib/jejuModel";
 import { placeById } from "@/lib/places";
-import type { JejuNow } from "@/lib/now";
+import type { JejuNow, SeaStation } from "@/lib/now";
+import { seaStations, seaTempColor } from "@/lib/seatemp";
 import {
   bearingDeg,
   cloudAmount,
@@ -144,6 +145,48 @@ function makeGlow(): THREE.CanvasTexture {
 }
 
 /** 풍력발전기: 가늘어지는 기둥 + 몸통 + 둥근 코 + 비행기 날개처럼 생긴 날개 셋. 실제 비율보다 크게 보이게 키웁니다. */
+/** 바다 수온 겹: 관측소마다 바다 위 빛나는 원판 + "서귀포 18.2℃" 이름표. 값이 없는 곳은 회색 "—". */
+function buildSeaTempMarks(stations: SeaStation[]): THREE.Group {
+  const group = new THREE.Group();
+  const temps = stations.map((s) => s.water_temp).filter((t): t is number => t != null);
+  const lo = Math.min(...temps);
+  const hi = Math.max(...temps);
+  for (const st of stations) {
+    const { x, z } = lngLatToModel(st.lon, st.lat);
+    const rgb = st.water_temp != null ? seaTempColor(st.water_temp, lo, hi) : [0.6, 0.6, 0.6];
+    const color = new THREE.Color().setRGB(rgb[0], rgb[1], rgb[2]);
+    const disc = new THREE.Mesh(
+      new THREE.CircleGeometry(0.32, 40).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false, fog: false }),
+    );
+    disc.position.set(x, 0.012, z);
+    group.add(disc);
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 96;
+    const g = canvas.getContext("2d")!;
+    g.fillStyle = "rgba(255,255,255,0.92)";
+    g.beginPath();
+    g.roundRect(4, 4, 248, 88, 40);
+    g.fill();
+    g.fillStyle = `#${color.getHexString()}`;
+    g.beginPath();
+    g.arc(46, 48, 24, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#192024";
+    g.font = "bold 30px sans-serif";
+    g.fillText(st.name, 82, 42);
+    g.font = "bold 28px sans-serif";
+    g.fillText(st.water_temp != null ? `${st.water_temp.toFixed(1)}℃` : "—", 82, 78);
+    const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas), depthTest: false, transparent: true, toneMapped: false, fog: false }));
+    label.scale.set(1.5, 0.56, 1);
+    label.position.set(x, 0.5, z);
+    label.renderOrder = 10;
+    group.add(label);
+  }
+  return group;
+}
+
 function makeTurbine(): { group: THREE.Group; rotor: THREE.Group } {
   const paint = new THREE.MeshStandardMaterial({ color: 0xf2f4f5, roughness: 0.45, metalness: 0.1 });
   const group = new THREE.Group();
@@ -573,6 +616,8 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
     let foam: THREE.Mesh | null = null;
     let satellite: THREE.Texture | null = null;
     const satMix = { value: 1 };
+    let seaMarks: THREE.Group | null = null;
+    let seaMarksKey = "";
     const ARROWS = 420; // 바람 줄기 수
     let arrows: THREE.InstancedMesh | null = null;
     const arrowSpots: { x: number; z: number }[] = [];
@@ -1004,6 +1049,28 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
           paintedSnow = snow;
           paintedKey = key;
         }
+      }
+
+      // 바다 수온 겹: 관측소 값이 바뀔 때만 다시 만들어요.
+      const seaOn = layerRef.current === "seatemp";
+      const seaKey = seaOn ? JSON.stringify(seaStations(now).map((s) => s.water_temp)) : "";
+      if (seaKey !== seaMarksKey) {
+        if (seaMarks) {
+          scene.remove(seaMarks);
+          seaMarks.traverse((o) => {
+            const m = o as THREE.Mesh;
+            m.geometry?.dispose();
+            const mat = m.material as THREE.MeshBasicMaterial | undefined;
+            mat?.map?.dispose();
+            mat?.dispose();
+          });
+          seaMarks = null;
+        }
+        if (seaOn) {
+          seaMarks = buildSeaTempMarks(seaStations(now));
+          scene.add(seaMarks);
+        }
+        seaMarksKey = seaKey;
       }
 
       sunLight.intensity = 3.4 * Math.pow(dayness, 1.5);

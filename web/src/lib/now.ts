@@ -26,8 +26,12 @@ export type Sea = {
   tide_predicted: { at: string; tide_cm: number | null }[];
   water_temp: number | null; // 수온 ℃
   water_temp_observed_at: string | null;
+  /** 네 관측소 수온(북: 제주·성산포, 남: 서귀포·모슬포). 받지 못한 곳은 null. */
+  stations?: SeaStation[];
   source: string;
 };
+
+export type SeaStation = { code: string; name: string; side: "north" | "south"; lat: number; lon: number; water_temp: number | null; observed_at: string | null };
 
 export type Sky = {
   sunrise: string | null; // "07:19"

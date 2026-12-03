@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import type { JejuNow } from "@/lib/now";
 import { num } from "@/lib/format";
 import { PLACES, placeById } from "@/lib/places";
+import { northSouth, seaStations, seaTempColor } from "@/lib/seatemp";
 import { dayStart, kstHHMM, LAYERS, sceneStateAt, sourceLabel, tempColor, type LayerId } from "@/lib/timeline";
 
 const STEP = 15; // 분
@@ -116,6 +117,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
           )}
         </div>
       )}
+      {layer === "seatemp" && <SeaTempPanel data={data} />}
       {layer === "wind" && st.wind == null && <p className="text-xs">이 시각에는 바람 자료가 없어서 화살표를 띄우지 않았어요.</p>}
 
       <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -166,6 +168,34 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
         </li>
       </ul>
       {at && <p className="text-xs text-muted">시간 이동 중에는 예보나 예측표가 있는 값만 움직여요. 자료가 없는 시각은 풍차를 멈추고 구름을 띄우지 않아요(지어내지 않음).</p>}
+    </div>
+  );
+}
+
+/** 바다 수온 겹 설명: 네 곳 색 막대 + 북·남 평균(관측만, 이유는 묻기만). */
+function SeaTempPanel({ data }: { data: JejuNow }) {
+  const list = seaStations(data);
+  const temps = list.map((s) => s.water_temp).filter((t): t is number => t != null);
+  if (!temps.length) return <p className="text-xs text-muted">바다 수온을 받지 못해서 칠하지 않았어요.</p>;
+  const [lo, hi] = [Math.min(...temps), Math.max(...temps)];
+  const ns = northSouth(list);
+  const rgb = (t: number) => `rgb(${seaTempColor(t, lo, hi).map((c) => Math.round(c * 255)).join(",")})`;
+  return (
+    <div className="grid gap-1 text-xs">
+      <ul className="grid grid-cols-2 gap-1">
+        {list.map((s) => (
+          <li key={s.code} className="flex items-center gap-1.5">
+            <span className="h-3 w-3 rounded-full" style={{ background: s.water_temp != null ? rgb(s.water_temp) : "#999" }} aria-hidden="true" />
+            {s.side === "north" ? "북" : "남"} · {s.name} <b>{s.water_temp != null ? `${s.water_temp.toFixed(1)}℃` : "—"}</b>
+          </li>
+        ))}
+      </ul>
+      <p role="status">
+        {ns
+          ? `북쪽 평균 ${ns.north.toFixed(1)}℃ · 남쪽 평균 ${ns.south.toFixed(1)}℃ → ${ns.diff === 0 ? "거의 같아요" : `남쪽이 ${Math.abs(ns.diff)}℃ ${ns.diff > 0 ? "더 따뜻해요" : "더 차가워요"}`}. 왜 그럴까? 친구와 생각해 봐요.`
+          : "북쪽과 남쪽 값이 다 모이지 않아서 비교하지 않았어요."}
+      </p>
+      <p className="text-muted">출처: 국립해양조사원 실시간 수온 · {list.find((s) => s.observed_at)?.observed_at ?? "—"}{data.demo ? " · 데모(지난 실제 값)" : ""}</p>
     </div>
   );
 }

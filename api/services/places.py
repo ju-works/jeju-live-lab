@@ -17,5 +17,13 @@ HALLASAN_GRID = to_grid(HALLASAN["lat"], HALLASAN["lon"])
 # 바다 층에 쓰는 해양 관측소
 SEA_STATION = {"code": "DT_0004", "name": "제주"}
 
+# 바다 수온 비교(북쪽 ↔ 남쪽). 위도·경도는 3D 지도에 점을 찍는 용도의 대략 위치(항구 근처)입니다.
+SEA_TEMP_STATIONS = [
+    {"code": "DT_0004", "name": "제주", "side": "north", "lat": 33.527, "lon": 126.543},
+    {"code": "DT_0022", "name": "성산포", "side": "north", "lat": 33.474, "lon": 126.928},
+    {"code": "DT_0010", "name": "서귀포", "side": "south", "lat": 33.240, "lon": 126.562},
+    {"code": "DT_0023", "name": "모슬포", "side": "south", "lat": 33.214, "lon": 126.251},
+]
+
 # 한국천문연구원 출몰시각 API 의 지역 이름
 KASI_LOCATION = "제주"
