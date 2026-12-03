@@ -346,3 +346,7 @@
 - 확인: /now · /space/tle 200(실시간), 학급 만들기 OK, /ai/helper mode=ai, CORS(https://jeju-live-lab.vercel.app) OK. pytest 52 통과.
 - 로컬 설정(커밋 안 됨): web/.env.local · app/env.json 의 서버 주소를 배포 주소로 바꿈. 로컬 웹 /map 이 배포 서버 값으로 뜸 확인. 앱은 다시 빌드 안 함.
 - 안 한 것: 웹 Vercel 프로젝트(main) 환경변수 바꾸기 · Redeploy.
+
+## 2026-12-03 — 실서버 연결 마무리
+- 웹 Vercel(jeju-live-lab): NEXT_PUBLIC_DEMO 지움, NEXT_PUBLIC_API_URL=https://jeju-live-lab-api.vercel.app → 운영 Redeploy. https://jeju-live-lab.vercel.app/map 데모 띠 없음 · 실시간 값 확인.
+- 앱 env.json(로컬): API_URL=배포 서버, WEB_URL 비움 → 3D 지도 · 놀이 웹뷰가 배포 웹(config.dart deployedWebUrl, 로컬 주소면 배포 웹으로 대신)으로 열림. flutter test 31 통과, 에뮬레이터 3D 지도 · 실제 관측 15:49 확인.
