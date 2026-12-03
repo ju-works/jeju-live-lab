@@ -1161,49 +1161,20 @@ class _CrewHeroState extends State<_CrewHero> {
 /// 고른 탐구 친구(0~4, 기본 뀰). 홈 친구 고르기와 프로필 얼굴이 같이 바뀌어요.
 final crewPick = ValueNotifier<int>(2);
 
-/// 원형 프로필: 전신 그림을 위(머리) 기준으로 키워 수모~턱만 꽉 차게(웹 data/crew.ts FACE 와 같은 값)
-const _face = {
-  'sumbi': (1.55, 0.0),
-  'sallang': (1.7, 0.12),
-  'gyul': (1.65, 0.0),
-  'banjjak': (1.55, 0.0),
-  'doldol': (1.6, 0.0),
-};
-
+/// 얼굴 아이콘: 수모 · 머리만 있는 전용 그림(assets/images/crew_face_*.png, 투명 배경)을 원 바탕 위에.
+/// 원형 슬롯에는 이 그림만 써요(전신 그림을 잘라 쓰지 않음).
 class CrewFace extends StatelessWidget {
-  const CrewFace({
-    super.key,
-    required this.id,
-    required this.size,
-    required this.bg,
-  });
+  const CrewFace({super.key, required this.id, required this.size, required this.bg});
   final String id;
   final double size;
   final Color bg;
 
   @override
-  Widget build(BuildContext context) {
-    final (s, top) = _face[id] ?? (1.6, 0.0);
-    return ClipOval(
-      child: Container(
+  Widget build(BuildContext context) => Container(
         width: size,
         height: size,
-        color: bg,
-        child: Transform.translate(
-          offset: Offset(0, -top * s * size),
-          child: Transform.scale(
-            scale: s,
-            alignment: Alignment.topCenter,
-            child: Image.asset(
-              'assets/images/crew_$id.png',
-              width: size,
-              height: size,
-              fit: BoxFit.contain,
-              alignment: Alignment.topCenter,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+        padding: EdgeInsets.all(size * 0.03),
+        decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+        child: Image.asset('assets/images/crew_face_$id.png', fit: BoxFit.contain),
+      );
 }

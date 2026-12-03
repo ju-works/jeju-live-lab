@@ -28,7 +28,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import JejuSceneView from "@/components/JejuSceneView";
 import Mascot from "@/components/Mascot";
-import { CREW, FACE_IMG, faceStyle, loadMate, type CrewId } from "@/data/crew";
+import { CREW, FACE_IMG, faceImg, loadMate, type CrewId } from "@/data/crew";
 import { CHAPTERS } from "@/data/jeju";
 import { useNow } from "@/hooks/useNow";
 import { loadStudent, type StudentClass } from "@/lib/classroom";
@@ -218,8 +218,8 @@ export default function PreviewHome() {
         {/* ── 왼쪽: 나의 자리 ── */}
         <aside className="grid content-start gap-4 rounded-[28px] p-4" style={{ background: "#fffdf9" }}>
           <div className="grid justify-items-center gap-1.5 text-center">
-            <div className="h-28 w-28 overflow-hidden rounded-full" style={{ background: C.peach }}>
-              <img src={CREW[mate].img} alt={CREW[mate].name} width={112} height={112} className={FACE_IMG} style={faceStyle(mate)} />
+            <div className="h-28 w-28 rounded-full p-1" style={{ background: C.peach }}>
+              <img src={faceImg(mate)} alt={CREW[mate].name} width={112} height={112} className={FACE_IMG} />
             </div>
             <span className="rounded-full border-2 px-2.5 py-0.5 text-xs font-bold" style={{ borderColor: C.orange, color: C.orangeDeep, background: "#fff" }}>
               칭호 · {titleOf(diary.length)}

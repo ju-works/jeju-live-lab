@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import JejuSceneView, { type Quality } from "@/components/JejuSceneView";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
-import { CREW, CREW_ORDER, FACE_IMG, faceStyle, loadMate, saveMate, type CrewId } from "@/data/crew";
+import { CREW, CREW_ORDER, FACE_IMG, faceImg, loadMate, saveMate, type CrewId } from "@/data/crew";
 import EyeLevelPanel from "@/components/EyeLevelPanel";
 import SceneControls, { timeOf, type Pick } from "@/components/SceneControls";
 import type { LayerId } from "@/lib/timeline";
@@ -96,8 +96,8 @@ export default function Home() {
                   style={{ ["--c" as string]: CREW[id].color }}
                 >
                   {/* 얼굴: 원 안에 수모 꼭대기부터 턱까지 들어오게(전신 그림을 작게 놓고 아래는 가림) */}
-                  <span className="block h-12 w-12 overflow-hidden rounded-full sm:h-14 sm:w-14" style={{ background: `${CREW[id].color}1f` }}>
-                    <img src={CREW[id].img} alt="" width={56} height={56} className={FACE_IMG} style={faceStyle(id)} />
+                  <span className="block h-12 w-12 rounded-full p-0.5 sm:h-14 sm:w-14" style={{ background: `${CREW[id].color}1f` }}>
+                    <img src={faceImg(id)} alt="" width={56} height={56} className={FACE_IMG} />
                   </span>
                   <b className="whitespace-nowrap text-xs leading-none" style={{ color: on ? CREW[id].color : undefined }}>{CREW[id].name}</b>
                 </button>

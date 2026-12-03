@@ -40,13 +40,6 @@ export function saveMate(id: CrewId) {
   }
 }
 
-/** 원형 프로필: 전신 그림을 위(머리) 기준으로 키워 수모~턱만 꽉 차게. 친구마다 머리 크기 · 위치가 달라 값이 달라요(살랑은 바람개비만큼 내림). */
-const FACE: Record<CrewId, { s: number; top: number }> = {
-  sumbi: { s: 1.55, top: 0 },
-  sallang: { s: 1.7, top: 0.12 },
-  gyul: { s: 1.65, top: 0 },
-  banjjak: { s: 1.55, top: 0 },
-  doldol: { s: 1.6, top: 0 },
-};
-export const FACE_IMG = "h-full w-full object-contain object-top";
-export const faceStyle = (id: CrewId) => ({ transformOrigin: "top center", transform: `translateY(${-FACE[id].top * FACE[id].s * 100}%) scale(${FACE[id].s})` });
+/** 얼굴 아이콘 전용 그림(수모 · 머리만, 투명 배경, public/crew/face-*.png). 원형 슬롯에는 이것만 써요(전신 그림 X). */
+export const faceImg = (id: CrewId) => `/crew/face-${id}.png`;
+export const FACE_IMG = "h-full w-full object-contain";
