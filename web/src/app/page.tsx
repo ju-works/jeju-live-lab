@@ -1,21 +1,15 @@
 "use client";
 
-// 오늘의 제주 (홈): 왼쪽은 살아 숨 쉬는 3D 제주, 오른쪽은 수직 사다리 카드.
+// 3D 지도 전용 화면(feat/3d-map): 살아 숨 쉬는 3D 제주 + 데이터 겹 · 시간 이동 · 장소로 날아가기만.
 // 데이터는 hooks/useNow → lib/api.ts → 서버 /now 로만 받습니다.
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import JejuSceneView, { type Quality } from "@/components/JejuSceneView";
-import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
-import { CREW, CREW_ORDER, FACE_IMG, faceImg, loadMate, saveMate, type CrewId } from "@/data/crew";
-import EyeLevelPanel from "@/components/EyeLevelPanel";
 import SceneControls, { timeOf, type Pick } from "@/components/SceneControls";
 import type { LayerId } from "@/lib/timeline";
-import LadderPanel from "@/components/LadderPanel";
 import { useNow } from "@/hooks/useNow";
 import { num, tideTrendLabel } from "@/lib/format";
-import { chapterOfDay } from "@/lib/jeju";
 import { VIEWPOINTS, type ViewpointId } from "@/lib/scene";
-import { sunAltitudeAt } from "@/lib/sun";
 
 const ORDER: ViewpointId[] = ["sea", "oreum", "hallasan", "space"];
 
@@ -51,19 +45,6 @@ export default function Home() {
   const setQuality = (next: (q: Quality) => Quality) => setChosen(next(quality));
   const onUnsupported = useCallback(() => setNo3d(true), []);
   const data = now.status === "ready" ? now.data : null;
-  // 해 높이(도)는 데이터가 아니라 지금 시각으로 계산합니다. 새 데이터를 받을 때마다 다시 계산해요.
-  const sunAltitude = data ? sunAltitudeAt(data.updated_at) : null;
-
-  const [mate, setMateState] = useState<CrewId>("gyul");
-  const setMate = (id: CrewId) => {
-    setMateState(id);
-    saveMate(id);
-  };
-  useEffect(() => {
-    // 이 기기에 기억한 친구는 화면이 뜬 뒤에 읽어요.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMateState(loadMate());
-  }, []);
   return (
     <main className="mx-auto grid max-w-6xl gap-4 px-4 py-5">
       <header className="flex flex-wrap items-end justify-between gap-2">
@@ -71,66 +52,12 @@ export default function Home() {
         {data && <p className="text-sm text-muted">서버가 데이터를 모은 시각 {data.updated_at.slice(11, 16)}</p>}
       </header>
       <DemoBanner data={data} />
-      {/* 제주 탐구 5인방: 왼쪽은 고른 친구 한 명 + 2줄 말풍선, 오른쪽은 친구 고르기(하나만 강조). 이름은 버튼에만 */}
-      <section className="grid items-stretch gap-3 rounded-[28px] bg-[#fbf5ea] p-3 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-4 md:p-4">
-        <div className="relative grid min-h-[200px] grid-cols-[auto_minmax(0,1fr)] items-end gap-3 overflow-hidden rounded-[22px] px-4 pb-4 pt-6 sm:min-h-[240px] sm:gap-5 sm:px-6" style={{ background: `linear-gradient(180deg, ${CREW[mate].color}22, #fff6e6)` }}>
-          <img key={mate} src={CREW[mate].img} alt={CREW[mate].name} height={220} className="squish-in h-32 w-auto object-contain drop-shadow-[0_8px_8px_rgba(0,0,0,0.12)] sm:h-52" />
-          <div className="relative mb-10 grid gap-0.5 self-center rounded-2xl bg-white px-3 py-2.5 shadow-sm sm:px-4 sm:py-3 before:absolute before:-left-1.5 before:top-1/2 before:h-3 before:w-3 before:-translate-y-1/2 before:rotate-45 before:bg-white sm:mb-12">
-            <span className="break-keep text-sm font-bold leading-snug sm:text-lg">{CREW[mate].lines[0]}</span>
-            <span className="break-keep text-xs font-light leading-snug sm:text-base">{CREW[mate].lines[1]}</span>
-          </div>
-        </div>
-        <div className="grid content-center gap-3">
-          <p className="text-sm font-bold text-muted">누구랑 탐구할까?</p>
-          <div role="radiogroup" aria-label="탐구 친구 고르기" className="grid grid-cols-5 gap-1.5 sm:gap-2">
-            {CREW_ORDER.map((id) => {
-              const on = id === mate;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => setMate(id)}
-                  className={`squishy grid min-w-0 justify-items-center gap-1.5 rounded-2xl px-1 py-2 transition ${on ? "bg-white shadow-[0_0_0_3px_var(--c)]" : "bg-white/60 opacity-75 hover:opacity-100"}`}
-                  style={{ ["--c" as string]: CREW[id].color }}
-                >
-                  {/* 얼굴: 원 안에 수모 꼭대기부터 턱까지 들어오게(전신 그림을 작게 놓고 아래는 가림) */}
-                  <span className="block h-12 w-12 rounded-full p-0.5 sm:h-14 sm:w-14" style={{ background: `${CREW[id].color}1f` }}>
-                    <img src={faceImg(id)} alt="" width={56} height={56} className={FACE_IMG} />
-                  </span>
-                  <b className="whitespace-nowrap text-xs leading-none" style={{ color: on ? CREW[id].color : undefined }}>{CREW[id].name}</b>
-                </button>
-              );
-            })}
-          </div>
-          <Link href={CREW[mate].href} className="squishy flex min-h-11 items-center justify-between gap-2 rounded-2xl bg-white px-4 py-2 text-sm hover:shadow-md">
-            <span className="min-w-0 truncate font-light">{CREW[mate].role}</span>
-            <b className="shrink-0" style={{ color: CREW[mate].color }}>같이 가기 →</b>
-          </Link>
-        </div>
-      </section>
-      {data && (() => {
-        const today = chapterOfDay(new Date(data.updated_at));
-        return (
-          <Link href={`/jeju/${today.id}`} className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface px-4 py-3 hover:shadow-md">
-            <span className="text-3xl" aria-hidden="true">{today.emoji}</span>
-            <span className="grid min-w-0 flex-1">
-              <span className="text-xs text-muted">제주 자연 도감 · 오늘의 한 장</span>
-              <b>제{today.no}장 {today.title}</b>
-              <span className="text-sm text-muted">🤔 {today.question}</span>
-            </span>
-            <span className="text-sm font-bold">읽기 →</span>
-          </Link>
-        );
-      })()}
-
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="grid gap-4">
         <section className="grid gap-2">
-          <div className="relative h-[420px] overflow-hidden rounded-card border border-line bg-surface md:h-[540px]">
+          <div className="relative h-[480px] overflow-hidden rounded-card border border-line bg-surface md:h-[680px]">
             {no3d ? (
               <p className="flex h-full items-center justify-center p-6 text-center text-sm text-muted">
-                이 컴퓨터에서는 3D 화면을 보여 줄 수 없어요. 오른쪽 카드로 지금의 제주를 볼 수 있어요.
+                이 컴퓨터에서는 3D 화면을 보여 줄 수 없어요.
               </p>
             ) : (
               <JejuSceneView
@@ -192,19 +119,7 @@ export default function Home() {
           )}
         </section>
 
-        <aside className="rounded-card border border-line bg-surface p-4">
-          <h2 className="mb-3 font-bold">바다에서 우주까지, 지금 값</h2>
-          {now.status === "loading" && <p role="status" className="text-sm text-muted">제주 데이터를 불러오는 중이에요...</p>}
-          {now.status === "error" && (
-            <p role="alert" className="text-sm text-muted">
-              서버에서 데이터를 받지 못했어요. 서버(api)가 켜져 있는지 확인해 주세요.
-            </p>
-          )}
-          {data && <LadderPanel data={data} />}
-        </aside>
       </div>
-
-      {data && <EyeLevelPanel data={data} sunAltitude={sunAltitude} />}
 
       <footer className="grid gap-1 border-t border-line pt-3 text-xs text-muted">
         <p>데이터: 기상청 · 국립해양조사원 · 한국천문연구원 (공공데이터포털), 우주정거장 위치: Where the ISS at</p>
