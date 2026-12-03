@@ -40,6 +40,7 @@ import {
   type ViewpointId,
 } from "@/lib/scene";
 import { sceneStateAt, tempAtHeight, tempColor, windArrow, type LayerId } from "@/lib/timeline";
+import { zoneOf, type Zone } from "@/lib/zones";
 import {
   hash2,
   heightAt,
@@ -368,13 +369,16 @@ type Props = {
   time?: Date | null;
   /** 데이터 겹 */
   layer?: LayerId;
-  /** 땅을 눌렀을 때: 그곳 높이(m)와 어림 기온. 바다를 누르면 null. */
-  onPick?: (info: { meters: number; temp: number | null } | null) => void;
+  /** 누른 곳: 높이(m) · 어림 기온 · 구역(바다 · 땅 · 한라산 꼭대기). 하늘처럼 아무것도 안 누르면 null.
+   *  누르면 장면이 그 구역 시점으로 부드럽게 날아가요(바다 · 한라산은 그 시점, 땅은 누른 자리). */
+  onPick?: (info: { meters: number; temp: number | null; zone: Zone } | null) => void;
+  /** 시점 단추를 누를 때마다 바꿔 주면, 같은 시점이어도 다시 날아가요(누르기로 다른 곳에 가 있을 때 돌아오기). */
+  viewKey?: number;
   /** 장소로 날아가기(lib/places.ts). 고르면 그 자리로 날아가 핀을 꽂고 천천히 돕니다. */
   place?: string | null;
 };
 
-export default function JejuScene({ data, viewpoint, quality, className = "", onUnsupported, time = null, layer = "base", onPick, place = null }: Props) {
+export default function JejuScene({ data, viewpoint, quality, className = "", onUnsupported, time = null, layer = "base", onPick, place = null, viewKey = 0 }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const dataRef = useRef<JejuNow | null>(data);
   const viewRef = useRef<ViewpointId>(viewpoint);
@@ -382,6 +386,7 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
   const timeRef = useRef<Date | null>(time);
   const layerRef = useRef<LayerId>(layer);
   const pickRef = useRef(onPick);
+  const viewKeyRef = useRef(viewKey);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
 
   useEffect(() => {
@@ -390,6 +395,9 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
   useEffect(() => {
     viewRef.current = viewpoint;
   }, [viewpoint]);
+  useEffect(() => {
+    viewKeyRef.current = viewKey;
+  }, [viewKey]);
   useEffect(() => {
     placeRef.current = place;
   }, [place]);
@@ -768,7 +776,9 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       renderer.setSize(holder.clientWidth, holder.clientHeight);
       sizeEffects();
     };
-    // 땅 누르기: 끌지 않고 눌렀다 뗐을 때만(돌려 보기와 헷갈리지 않게) 그곳 높이와 어림 기온을 알려 줍니다.
+    // 누르기: 끌지 않고 눌렀다 뗐을 때만(돌려 보기와 헷갈리지 않게) 그곳 높이 · 어림 기온 · 구역을 알려 주고,
+    // 아래 애니메이션에서 그 구역 시점으로 날아갑니다(바다 · 한라산 꼭대기는 그 시점, 땅은 누른 자리).
+    let tap: { zone: Zone; x: number; y: number; z: number } | null = null;
     const ray = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let downAt: { x: number; y: number } | null = null;
@@ -779,10 +789,12 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
       ray.setFromCamera(pointer, camera);
       const hit = ray.intersectObject(terrain)[0];
-      const meters = hit ? groundAt(hit.point.x, hit.point.z) : 0;
-      if (!hit || meters <= 0) return pickRef.current?.(null);
+      if (!hit) return pickRef.current?.(null);
+      const meters = groundAt(hit.point.x, hit.point.z);
+      const zone = zoneOf(meters);
+      tap = { zone, x: hit.point.x, y: hit.point.y, z: hit.point.z };
       const now = dataRef.current;
-      pickRef.current?.({ meters, temp: tempAtHeight(meters, now?.layers.coast?.temp ?? null, now?.layers.hallasan ?? null) });
+      pickRef.current?.({ meters, temp: tempAtHeight(meters, now?.layers.coast?.temp ?? null, now?.layers.hallasan ?? null), zone });
     };
     renderer.domElement.addEventListener("pointerdown", onDown);
     renderer.domElement.addEventListener("pointerup", onUp);
@@ -792,6 +804,7 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
 
     // 시점 바꾸기: 고른 시점으로 카메라를 부드럽게 옮깁니다.
     let shownView: ViewpointId | null = viewRef.current;
+    let shownKey = viewKeyRef.current;
     let shownPlace: string | null = null;
     // 장소 핀: 감귤색 동그라미 + 흰 테두리 + 아래로 뾰족(바람귤 색)
     // 장소 표시(게임 순간이동 지점 스타일): 하늘로 솟는 가는 빛기둥 + 천천히 도는 빛나는 다이아몬드 + 땅에 퍼지는 빛 고리.
@@ -887,8 +900,32 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
           if (p?.id === "space") viewRef.current = "space";
         }
       }
-      if (viewRef.current !== shownView && !pin.visible) {
+      // 누른 곳으로 날아가기(빛 · 커서 시점 비행과 같은 부드러운 이동)
+      if (tap) {
+        const t = tap;
+        tap = null;
+        pin.visible = false;
+        controls.autoRotate = false;
+        flying = 1;
+        flyFrom.pos.copy(camera.position);
+        flyFrom.target.copy(controls.target);
+        if (t.zone === "land") {
+          // 지금 보던 방향에서 누른 자리 가까이로
+          const dx = camera.position.x - t.x;
+          const dz = camera.position.z - t.z;
+          const len = Math.hypot(dx, dz) || 1;
+          flyTo.target.set(t.x, t.y + 0.02, t.z);
+          flyTo.pos.set(t.x + (dx / len) * 0.7, t.y + 0.28, t.z + (dz / len) * 0.7);
+        } else {
+          const goal = VIEWPOINTS[t.zone];
+          flyTo.pos.set(...goal.position).multiplyScalar(cameraPullBack(camera.aspect));
+          flyTo.target.set(...goal.target);
+          shownView = t.zone; // 화면이 시점 단추를 같은 곳으로 바꿔도 다시 날지 않게
+        }
+      }
+      if ((viewRef.current !== shownView || viewKeyRef.current !== shownKey) && !pin.visible) {
         shownView = viewRef.current;
+        shownKey = viewKeyRef.current;
         flying = 1;
         flyFrom.pos.copy(camera.position);
         flyFrom.target.copy(controls.target);

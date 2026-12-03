@@ -16,6 +16,8 @@ import { num, tideTrendLabel } from "@/lib/format";
 import { chapterOfDay } from "@/lib/jeju";
 import { VIEWPOINTS, type ViewpointId } from "@/lib/scene";
 import { sunAltitudeAt } from "@/lib/sun";
+import ZoneLink from "@/components/ZoneLink";
+import { ENGINES, zoneView, type Engine, type Zone } from "@/lib/zones";
 
 const ORDER: ViewpointId[] = ["sea", "oreum", "hallasan", "space"];
 
@@ -38,6 +40,29 @@ export default function Home() {
   const [playing, setPlaying] = useState(false);
   const [pick, setPick] = useState<Pick>(null);
   const [place, setPlace] = useState<string | null>(null);
+  // 3D 누르기 → 바다 · 땅 · 한라산 꼭대기 시점, 그리고 에너지 · 우주 · 바이오로 잇기(lib/zones.ts)
+  const [zone, setZone] = useState<Zone | null>(null);
+  const [engine, setEngine] = useState<Engine | null>(null);
+  const [viewKey, setViewKey] = useState(0);
+  const goView = (id: ViewpointId) => {
+    setViewpoint(id);
+    setViewKey((k) => k + 1); // 같은 시점 단추를 다시 눌러도 돌아오게
+  };
+  const onScenePick = (info: (Pick & { zone?: Zone }) | null) => {
+    setPick(info);
+    if (!info?.zone) return;
+    setZone(info.zone);
+    setEngine(null);
+    setPlace(null);
+    const v = zoneView(info.zone);
+    if (v) setViewpoint(v); // 장면이 이미 그 시점으로 날아가는 중이라 단추 표시만 맞춰요
+  };
+  const goEngine = (e: Engine) => {
+    setEngine(e);
+    setPlace(null);
+    setLayer(ENGINES[e].layer);
+    goView(ENGINES[e].view);
+  };
   useEffect(() => {
     // 도감 · 연구소 카드에서 "/map?place=hallasan" 처럼 오면 그 장소로 날아갑니다.
     const id = new URLSearchParams(window.location.search).get("place");
@@ -140,8 +165,9 @@ export default function Home() {
                 onUnsupported={onUnsupported}
                 time={data ? timeOf(data, minutes) : null}
                 layer={layer}
-                onPick={setPick}
+                onPick={onScenePick}
                 place={place}
+                viewKey={viewKey}
                 className="h-full"
               />
             )}
@@ -160,7 +186,7 @@ export default function Home() {
                 <button
                   key={id}
                   type="button"
-                  onClick={() => setViewpoint(id)}
+                  onClick={() => goView(id)}
                   aria-pressed={viewpoint === id}
                   className={`rounded-pill border px-3 py-1.5 text-sm backdrop-blur ${
                     viewpoint === id ? "border-ink bg-ink text-white" : "border-line bg-surface/85 text-ink"
@@ -171,6 +197,7 @@ export default function Home() {
               ))}
             </div>
           </div>
+          {!no3d && <ZoneLink zone={zone} engine={engine} onEngine={goEngine} />}
           {data && !no3d && (
             <SceneControls data={data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} place={place} onPlace={setPlace} />
           )}
