@@ -1,7 +1,7 @@
 "use client";
 
 // 탐구 미션 — "오늘의 미션 + 학년별 화면" 구성.
-// 맨 위 오늘의 미션 하나를 크게. 유치원~2학년을 고르면 큰 그림 카드만, 3~5학년(또는 모두)은 시간 · 단계가 보이는 목록.
+// 맨 위 오늘의 미션 하나를 크게. 유아 · 저학년을 고르면 큰 그림 카드만, 고학년(또는 모두)은 시간 · 단계가 보이는 목록.
 // 예측 · 정답 확인은 미션 상세(/missions/[id])에서 해요.
 import { Target } from "lucide-react";
 import Link from "next/link";
@@ -9,7 +9,8 @@ import { useMemo, useState } from "react";
 import DemoBanner from "@/components/DemoBanner";
 import { KidCard, KidPage, PageHead, Pill, Stamp } from "@/components/kid/KidUI";
 import { LAB_COLOR } from "@/components/MissionCard";
-import { MISSIONS, type Age, type Lab } from "@/data/missions";
+import { MISSIONS, type Lab } from "@/data/missions";
+import { BAND_LABEL, BANDS, bandOf, bandText, type Band } from "@/lib/ageBand";
 import { useNow } from "@/hooks/useNow";
 import { useProgress } from "@/hooks/useProgress";
 import { LABS } from "@/lib/labs";
@@ -22,18 +23,18 @@ const LAB_PILLS: { id: Lab | "all"; label: string }[] = [
   { id: "earth", label: "바다·한라산" },
   { id: "bio", label: "바이오" },
 ];
-const AGES: (Age | "all")[] = ["all", "유치원", "1~2학년", "3~4학년", "5학년"];
+const AGES: (Band | "all")[] = ["all", ...BANDS.map((b) => b.id)];
 
 export default function MissionsPage() {
   const now = useNow();
   const data = now.status === "ready" ? now.data : null;
   const p = useProgress();
   const [lab, setLab] = useState<Lab | "all">("all");
-  const [age, setAge] = useState<Age | "all">("all");
+  const [age, setAge] = useState<Band | "all">("all");
   const today = missionOfDay(data ? new Date(data.updated_at) : new Date());
-  const young = age === "유치원" || age === "1~2학년";
+  const young = age === "kid" || age === "low";
 
-  const shown = useMemo(() => MISSIONS.filter((m) => (lab === "all" || m.lab === lab) && (age === "all" || m.ages.includes(age))), [lab, age]);
+  const shown = useMemo(() => MISSIONS.filter((m) => (lab === "all" || m.lab === lab) && (age === "all" || m.ages.some((a) => bandOf(a) === age))), [lab, age]);
 
   return (
     <KidPage>
@@ -50,7 +51,7 @@ export default function MissionsPage() {
           <b className="text-2xl">{today.title}</b>
           <span>🤔 {today.question}</span>
           <span className="text-sm opacity-90">
-            {today.kind} · {today.ages.join(" · ")} · {today.minutes}분
+            {today.kind} · {bandText(today.ages)} · {today.minutes}분
           </span>
           <span className="mt-1 w-fit rounded-full bg-[#5a2a10] px-4 py-1.5 text-sm font-bold">도전 시작 →</span>
         </div>
@@ -64,10 +65,10 @@ export default function MissionsPage() {
             {MISSIONS.length}개 중 <b className="text-ink">{stampCount(p, "mission")}개</b> 해 봤어요
           </p>
         </div>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="학년 고르기">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="연령 고르기">
           {AGES.map((a) => (
             <Pill key={a} on={age === a} onClick={() => setAge(a)}>
-              {a === "all" ? "모든 학년" : a}
+              {a === "all" ? "모든 연령" : BAND_LABEL[a]}
             </Pill>
           ))}
         </div>
@@ -83,7 +84,7 @@ export default function MissionsPage() {
         </p>
 
         {young ? (
-          // 유치원 ~ 2학년: 그림이 큰 카드
+          // 유아 · 저학년: 그림이 큰 카드
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {shown.map((m) => (
               <li key={m.id}>
@@ -98,7 +99,7 @@ export default function MissionsPage() {
             ))}
           </ul>
         ) : (
-          // 3 ~ 5학년(또는 모두): 시간 · 단계가 보이는 목록
+          // 고학년(또는 모두): 시간 · 단계가 보이는 목록
           <ul className="grid gap-2">
             {shown.map((m) => (
               <li key={m.id}>
@@ -107,7 +108,7 @@ export default function MissionsPage() {
                   <span className="grid min-w-0 gap-0.5">
                     <b className="truncate">{m.title}</b>
                     <span className="truncate text-xs text-muted">
-                      {LABS[m.lab].emoji} {m.kind} · {m.ages.join(" · ")} · {m.minutes}분
+                      {LABS[m.lab].emoji} {m.kind} · {bandText(m.ages)} · {m.minutes}분
                     </span>
                   </span>
                   <span className="flex items-center gap-2">

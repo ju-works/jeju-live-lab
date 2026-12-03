@@ -132,7 +132,7 @@ export default function IssGamePage() {
       <WhereBar trail={[{ label: "바람귤 놀이터", href: "/play" }, { label: "우주 집 잡기", icon: Satellite }]} />
       <header>
         <h1 className="text-2xl font-extrabold"><InlineIcon icon={Satellite} size={26} />우주 집 잡기</h1>
-        <p className="text-sm text-muted">유치원 ~ 5학년 · 5분 · 사람이 사는 우주 집(국제우주정거장)이 제주 하늘을 지나가는 시각을 알아봐요.</p>
+        <p className="text-sm text-muted">유아 ~ 고학년 · 5분 · 사람이 사는 우주 집(국제우주정거장)이 제주 하늘을 지나가는 시각을 알아봐요.</p>
       </header>
         <CrewBubble id="banjjak" lines={["슝~ 우주 집이 지나가요!", "하늘에서 찾아서 콕 잡아 봐!"]} />
       {demo && (

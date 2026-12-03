@@ -19,7 +19,7 @@ const GAMES = [
     href: "/play/windmill",
     img: "/play/windmill.svg",
     title: "후~ 불어서 풍차 돌리기",
-    who: "유치원 ~ 2학년",
+    who: "유아 · 저학년",
     minutes: 5,
     text: "마이크에 입김을 불어 내 풍차를 돌리고, 오늘 제주 바람으로 도는 풍차와 비교해요.",
     bg: "#e3f4ea",
@@ -33,7 +33,7 @@ const GAMES = [
     href: "/play/iss",
     img: "/play/iss.svg",
     title: "우주 집 잡기",
-    who: "유치원 ~ 5학년",
+    who: "유아 ~ 고학년",
     minutes: 5,
     text: "사람이 사는 우주 집이 제주 하늘을 지나가는 시각을 알아보고, 하늘 지도에서 잡아요.",
     bg: "#e6e8fb",
@@ -47,7 +47,7 @@ const GAMES = [
     href: "/diary",
     img: "/play/diary.svg",
     title: "탐구 노트",
-    who: "1 ~ 5학년",
+    who: "저학년 · 고학년",
     minutes: 5,
     text: "오늘 하늘과 바람을 적고, 내일 바람을 예측해요. 다음 날 맞았는지 확인해요.",
     bg: "#fff3e6",
@@ -61,7 +61,7 @@ const GAMES = [
     href: "/missions",
     img: "/play/missions.svg",
     title: "오늘의 도전",
-    who: "유치원 ~ 5학년",
+    who: "유아 ~ 고학년",
     minutes: 10,
     text: "먼저 예측하고, 오늘의 실제 제주 데이터로 확인하는 짧은 도전 20개.",
     bg: "#fde8e8",
@@ -75,7 +75,7 @@ const GAMES = [
     href: "/labs",
     img: "/play/labs.svg",
     title: "미래 연구소",
-    who: "3 ~ 5학년",
+    who: "고학년",
     minutes: 10,
     text: "에너지 · 우주 · 바다와 한라산 · 바이오 연구소에서 오늘 값으로 탐구해요.",
     bg: "#e2f3f7",
@@ -100,13 +100,13 @@ export default function PlayPage() {
   // 바람이 3 m/s 넘으면 풍차, 아니면 우주 집(바람 값이 없으면 추천하지 않음)
   const pick = wind == null ? null : wind >= 3 ? GAMES[0] : GAMES[1];
   const n = pieces(p);
-  const [band, setBand] = useAgeBand();
+  const [band] = useAgeBand();
 
   return (
     <KidPage>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <WhereBar trail={[{ label: "바람귤 놀이터", icon: Sparkles }]} back="/" big={band === "low"} />
-        <AgeSwitch band={band} onChange={setBand} />
+        <AgeSwitch />
       </div>
       {band === "low" ? (
         <PageHead icon={Sparkles} title="바람귤 놀이터" say="몸으로 해 보면 더 잘 기억나!" mood="wow" />

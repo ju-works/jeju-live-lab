@@ -6,6 +6,7 @@ import { Check, ChevronLeft, ChevronRight, House, type LucideIcon } from "lucide
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import Mascot from "@/components/Mascot";
+import { BANDS, type Band } from "@/lib/ageBand";
 import MeSidebar from "./MeSidebar";
 
 export const KID = {
@@ -163,18 +164,20 @@ export function WhereBar({ trail, back, big = false }: { trail: { label: string;
 }
 
 /**
- * 연령 보기(모든 어린이 탭 공통 화면 구성안):
- * - 저학년(4~6세 · 1~2학년): 큰 위치 막대(뒤로 · 처음으로) → 오늘의 하나(큰 그림 + 말 한 줄 + 큰 시작 단추) → 큰 카드 1~2열.
- * - 고학년(3~5학년): 탐구 흐름 띠(단계 번호) → 주제별로 묶은 한 줄 목록(번호 · 제목 · 질문 · 오늘 값 · 도장).
- * 고른 보기는 이 기기에만 저장되고, 다른 탭에서도 같은 보기로 열려요.
+ * 연령 보기(모든 어린이 탭 공통 화면 구성안) — 연령 구분은 '유아 · 저학년 · 고학년'(lib/ageBand.ts):
+ * - 유아 · 저학년: 큰 위치 막대(뒤로 · 처음으로) → 오늘의 하나(큰 그림 + 말 한 줄 + 큰 시작 단추) → 큰 카드 1~2열.
+ *   유아는 같은 틀에서 고르기만(글쓰기 없이), 선생님 · 보호자와 함께.
+ * - 고학년(3~5학년, 5학년은 '한 걸음 더'): 탐구 흐름 띠(단계 번호) → 주제별로 묶은 한 줄 목록(번호 · 제목 · 질문 · 오늘 값 · 도장).
+ * 고른 연령은 이 기기에만 저장되고, 다른 탭에서도 같은 연령으로 열려요.
  */
 export type AgeBand = "low" | "high";
 const AGE_KEY = "jejulivelab.age.v1";
-function readAge(): AgeBand {
+function readAge(): Band {
   try {
-    return window.localStorage.getItem(AGE_KEY) === "high" ? "high" : "low";
+    const v = window.localStorage.getItem(AGE_KEY);
+    return v === "kid" || v === "high" ? v : "low";
   } catch {
-    return "low"; // 못 읽으면 저학년 보기
+    return "low"; // 못 읽으면 저학년
   }
 }
 function subscribeAge(cb: () => void) {
@@ -185,37 +188,39 @@ function subscribeAge(cb: () => void) {
     window.removeEventListener("storage", cb);
   };
 }
-export function useAgeBand(): [AgeBand, (b: AgeBand) => void] {
-  const band = useSyncExternalStore(subscribeAge, readAge, () => "low" as AgeBand);
-  const save = (b: AgeBand) => {
-    try {
-      window.localStorage.setItem(AGE_KEY, b);
-    } catch {
-      /* 저장 못 해도 아래 알림으로 화면은 다시 읽어요 */
-    }
-    window.dispatchEvent(new Event("jejulivelab-age"));
-  };
-  return [band, save];
+function saveAge(b: Band) {
+  try {
+    window.localStorage.setItem(AGE_KEY, b);
+  } catch {
+    /* 저장 못 해도 아래 알림으로 화면은 다시 읽어요 */
+  }
+  window.dispatchEvent(new Event("jejulivelab-age"));
+}
+/** 유아 · 저학년 · 고학년 중 고른 것 */
+export function useAge(): [Band, (b: Band) => void] {
+  return [useSyncExternalStore(subscribeAge, readAge, () => "low" as Band), saveAge];
+}
+/** 화면 틀: 유아 · 저학년은 큰 카드(low), 고학년은 목록(high) */
+export function useAgeBand(): [AgeBand, (b: Band) => void] {
+  const [age, set] = useAge();
+  return [age === "high" ? "high" : "low", set];
 }
 
-export function AgeSwitch({ band, onChange }: { band: AgeBand; onChange: (b: AgeBand) => void }) {
-  const opts: { id: AgeBand; label: string; sub: string }[] = [
-    { id: "low", label: "저학년 보기", sub: "4~6세 · 1~2학년" },
-    { id: "high", label: "고학년 보기", sub: "3~5학년" },
-  ];
+export function AgeSwitch() {
+  const [age, setAge] = useAge();
   return (
-    <div role="radiogroup" aria-label="보기 고르기" className="flex w-fit gap-1 rounded-full bg-white p-1 shadow-sm print:hidden">
-      {opts.map((o) => (
+    <div role="radiogroup" aria-label="연령 고르기" className="flex w-fit gap-1 rounded-full bg-white p-1 shadow-sm print:hidden">
+      {BANDS.map((o) => (
         <button
           key={o.id}
           type="button"
           role="radio"
-          aria-checked={band === o.id}
-          onClick={() => onChange(o.id)}
-          className={`grid min-h-11 rounded-full px-4 py-1 text-left leading-tight transition ${band === o.id ? "bg-[#5a2a10] text-white" : "hover:bg-[#fff3e6]"}`}
+          aria-checked={age === o.id}
+          onClick={() => setAge(o.id)}
+          className={`grid min-h-11 rounded-full px-4 py-1 text-left leading-tight transition ${age === o.id ? "bg-[#5a2a10] text-white" : "hover:bg-[#fff3e6]"}`}
         >
           <b className="text-sm">{o.label}</b>
-          <span className={`text-[11px] ${band === o.id ? "text-white/80" : "text-muted"}`}>{o.sub}</span>
+          <span className={`text-[11px] ${age === o.id ? "text-white/80" : "text-muted"}`}>{o.sub}</span>
         </button>
       ))}
     </div>

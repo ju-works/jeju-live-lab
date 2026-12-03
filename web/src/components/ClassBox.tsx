@@ -85,14 +85,14 @@ export default function ClassBox({ today }: { today?: DiaryEntry }) {
           {today?.demo && <p className="text-xs text-muted">지금 일기는 데모 데이터로 적은 거예요. 선생님 화면에 &ldquo;데모&rdquo;로 표시돼요.</p>}
         </>
       ) : (
-        <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
           <label className="grid gap-1 text-sm">
             학급 코드
-            <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="ABC-DEF" autoCapitalize="characters" className="rounded-2xl border border-[#f1e6d8] px-3 py-2 font-mono uppercase" />
+            <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="ABC-DEF" autoCapitalize="characters" className="w-full min-w-0 rounded-2xl border border-[#f1e6d8] px-3 py-2 font-mono uppercase" />
           </label>
           <label className="grid gap-1 text-sm">
             닉네임 (별명, {NICK_MAX}글자까지)
-            <input value={nick} maxLength={NICK_MAX} onChange={(e) => setNick(e.target.value)} placeholder="예: 바람돌이" className="rounded-2xl border border-[#f1e6d8] px-3 py-2" />
+            <input value={nick} maxLength={NICK_MAX} onChange={(e) => setNick(e.target.value)} placeholder="예: 바람돌이" className="w-full min-w-0 rounded-2xl border border-[#f1e6d8] px-3 py-2" />
           </label>
           <button type="button" disabled={busy} onClick={join} className="rounded-full bg-[#ff8a3d] px-4 py-2 font-bold text-white disabled:opacity-40">
             들어가기

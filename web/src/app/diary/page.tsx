@@ -1,13 +1,17 @@
 "use client";
 
-// 📓 나의 탐구 노트(데이터 일기, 핵심 혁신 4, 3~5학년). "기록 먼저" 구성:
-// 맨 위 나의 기록(이번 주 도장 달력 · 며칠째 · 바람 예측 맞힘) → 오늘 쓰기(한 카드씩 넘기기) → 옆에 일주일 그래프 · 규칙 찾기.
+// 📓 나의 탐구 노트(데이터 일기, 핵심 혁신 4). "기록 먼저" 구성, 연령(유아 · 저학년 · 고학년)에 맞춰:
+// - 유아: 그림 단추 두 번(하늘 · 느낌)만 고르면 끝. 글쓰기 없음. 고를 때마다 짧은 응원.
+// - 저학년: 하늘 · 느낌 · 내일 바람 예측(고르기), 한 줄 쓰기는 하고 싶을 때만.
+// - 고학년: 하늘 · 느낌 · 한 줄 · 예측 + 일주일 그래프 · 자연이 채점한 예측 · 규칙 찾기.
+// 맨 위 나의 기록(이번 주 도장 달력 · 며칠째 · 바람 예측 맞힘) → 오늘 쓰기(한 카드씩 넘기기).
 // 기록은 이 기기에만 저장합니다(이름 · 위치 없음).
 import { CalendarDays, ChartColumn, List, NotebookPen, Pencil, Printer, Satellite, Search, Target, Wind } from "lucide-react";
 import { useEffect, useState } from "react";
 import ClassBox from "@/components/ClassBox";
 import DemoBanner from "@/components/DemoBanner";
-import { InlineIcon, KidCard, KidPage, PageHead } from "@/components/kid/KidUI";
+import { AgeSwitch, Cheer, InlineIcon, KidCard, KidPage, PageHead, useAge, WhereBar } from "@/components/kid/KidUI";
+import type { Band } from "@/lib/ageBand";
 import WeekChart from "@/components/WeekChart";
 import { useNow } from "@/hooks/useNow";
 import {
@@ -40,7 +44,7 @@ import CrewBubble from "@/components/CrewBubble";
 const CHARTS = VALUE_META.filter((m) => ["temp", "wind", "hallasan_temp", "moon_age"].includes(m.key));
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 
-function Choice<K extends string>({ items, value, onChange, name }: { items: readonly { key: K; label: string; emoji?: string }[]; value: K | null; onChange: (k: K) => void; name: string }) {
+function Choice<K extends string>({ items, value, onChange, name, big = false }: { items: readonly { key: K; label: string; emoji?: string }[]; value: K | null; onChange: (k: K) => void; name: string; big?: boolean }) {
   return (
     <div role="radiogroup" aria-label={name} className="flex flex-wrap gap-2">
       {items.map((item) => {
@@ -52,9 +56,9 @@ function Choice<K extends string>({ items, value, onChange, name }: { items: rea
             role="radio"
             aria-checked={on}
             onClick={() => onChange(item.key)}
-            className={`rounded-full px-4 py-2 font-bold shadow-sm transition ${on ? "bg-[#ff8a3d] text-white" : "bg-white hover:-translate-y-0.5"}`}
+            className={`font-bold shadow-sm transition ${big ? "grid min-h-24 min-w-24 justify-items-center gap-1 rounded-[24px] px-4 py-3 text-lg" : "rounded-full px-4 py-2"} ${on ? "bg-[#ff8a3d] text-white" : "bg-white hover:-translate-y-0.5"}`}
           >
-            {item.emoji && <span aria-hidden="true">{item.emoji} </span>}
+            {item.emoji && <span aria-hidden="true" className={big ? "text-4xl" : ""}>{item.emoji} </span>}
             {item.label}
           </button>
         );
@@ -65,18 +69,29 @@ function Choice<K extends string>({ items, value, onChange, name }: { items: rea
 
 type Pick = { sky: SkyKey | null; feel: FeelKey | null; note: string; predict_wind: PredictKey | null };
 
-/** 오늘 쓰기: 질문을 한 카드씩 넘겨요. 오늘 이미 적었다면 그 내용으로 시작합니다(고쳐 쓰기). */
-function TodayForm({ initial, onSave, message }: { initial?: DiaryEntry; onSave: (pick: Pick) => void; message: string }) {
+// 고를 때마다 바로 나오는 짧은 응원(기다리지 않게, 2줄 이내)
+const CHEER = {
+  sky: "와, 하늘을 잘 봤구나!",
+  feel: "몸으로 느낀 것도 멋진 관찰이야!",
+  note: "한 줄 기록, 연구원 같아!",
+  predict: "좋은 예측! 내일 자연이 채점해 줄 거야.",
+} as const;
+
+/** 오늘 쓰기: 질문을 한 카드씩 넘겨요. 오늘 이미 적었다면 그 내용으로 시작합니다(고쳐 쓰기). 연령에 따라 질문 수가 달라요. */
+function TodayForm({ initial, onSave, message, age }: { initial?: DiaryEntry; onSave: (pick: Pick) => void; message: string; age: Band }) {
   const [sky, setSky] = useState<SkyKey | null>(initial?.sky ?? null);
   const [feel, setFeel] = useState<FeelKey | null>(initial?.feel ?? null);
   const [note, setNote] = useState(initial?.note ?? "");
   const [predict, setPredict] = useState<PredictKey | null>(initial?.predict_wind ?? null);
   const [step, setStep] = useState(0);
-  const steps = [
-    { title: "창밖 하늘은 어때요?", body: <Choice name="하늘" items={SKY_CHOICES} value={sky} onChange={setSky} /> },
-    { title: "바깥 공기는 어떤 느낌이에요?", body: <Choice name="느낌" items={FEEL_CHOICES} value={feel} onChange={setFeel} /> },
+  const big = age !== "high";
+  const all = [
+    { id: "sky", title: big ? "창밖 하늘, 어때?" : "창밖 하늘은 어때요?", done: sky !== null, body: <Choice name="하늘" items={SKY_CHOICES} value={sky} onChange={setSky} big={big} /> },
+    { id: "feel", title: big ? "바깥 공기는 어떤 느낌이야?" : "바깥 공기는 어떤 느낌이에요?", done: feel !== null, body: <Choice name="느낌" items={FEEL_CHOICES} value={feel} onChange={setFeel} big={big} /> },
     {
-      title: `오늘 알게 된 것 한 줄 (${note.length}/${NOTE_MAX})`,
+      id: "note",
+      done: note.trim().length > 0,
+      title: age === "low" ? `하고 싶으면 한 줄 적어 봐 (${note.length}/${NOTE_MAX})` : `오늘 알게 된 것 한 줄 (${note.length}/${NOTE_MAX})`,
       body: (
         <>
           <input value={note} maxLength={NOTE_MAX} onChange={(e) => setNote(e.target.value)} placeholder="예: 한라산 꼭대기는 영하였어요" aria-label="오늘 알게 된 것 한 줄" className="rounded-2xl border border-[#f1e6d8] bg-white px-4 py-3" />
@@ -84,8 +99,10 @@ function TodayForm({ initial, onSave, message }: { initial?: DiaryEntry; onSave:
         </>
       ),
     },
-    { title: "내일 이맘때 바람은? (내일 일기에서 실제 값으로 채점해요)", body: <Choice name="내일 바람 예측" items={PREDICT_CHOICES} value={predict} onChange={setPredict} /> },
-  ];
+    { id: "predict", title: big ? "내일 이맘때 바람은 어떨까?" : "내일 이맘때 바람은? (내일 일기에서 실제 값으로 채점해요)", done: predict !== null, body: <Choice name="내일 바람 예측" items={PREDICT_CHOICES} value={predict} onChange={setPredict} big={big} /> },
+  ] as const;
+  // 유아: 하늘 · 느낌만 / 저학년: 쓰기는 마지막에 골라서 / 고학년: 모두
+  const steps = age === "kid" ? all.slice(0, 2) : age === "low" ? [all[0], all[1], all[3], all[2]] : [...all];
   const last = step === steps.length - 1;
   return (
     <div className="grid gap-3">
@@ -96,29 +113,26 @@ function TodayForm({ initial, onSave, message }: { initial?: DiaryEntry; onSave:
       </div>
       <div className="grid gap-3 rounded-3xl bg-[#fff8ee] p-4">
         <p className="text-xs font-bold text-[#e0661a]">
-          {step + 2} / 5
+          {step + 1} / {steps.length}
         </p>
-        <p className="text-lg font-bold">{steps[step].title}</p>
+        <p className={big ? "text-2xl font-extrabold" : "text-lg font-bold"}>{steps[step].title}</p>
         {steps[step].body}
+        {steps[step].done && <Cheer>{CHEER[steps[step].id]}</Cheer>}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} className="rounded-full bg-white px-4 py-2 font-bold shadow-sm disabled:opacity-40">
+        <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} className={`rounded-full bg-white px-4 font-bold shadow-sm disabled:opacity-40 ${big ? "min-h-14 text-lg" : "py-2"}`}>
           ← 이전
         </button>
         {last ? (
-          <button type="button" onClick={() => onSave({ sky, feel, note, predict_wind: predict })} className="rounded-full bg-[#ff8a3d] px-5 py-2 font-bold text-white">
-            {initial ? "오늘 일기 고쳐 쓰기" : "오늘 일기 적기"}
+          <button type="button" onClick={() => onSave({ sky, feel, note: age === "kid" ? "" : note, predict_wind: age === "kid" ? null : predict })} className={`rounded-full bg-[#ff8a3d] px-5 font-bold text-white ${big ? "min-h-14 text-lg" : "py-2"}`}>
+            {initial ? "오늘 일기 고쳐 쓰기" : big ? "다 했어! 붙이기" : "오늘 일기 적기"}
           </button>
         ) : (
-          <button type="button" onClick={() => setStep((s) => s + 1)} className="rounded-full bg-[#5a2a10] px-5 py-2 font-bold text-white">
+          <button type="button" onClick={() => setStep((s) => s + 1)} className={`rounded-full bg-[#5a2a10] px-5 font-bold text-white ${big ? "min-h-14 text-lg" : "py-2"}`}>
             다음 →
           </button>
         )}
-        {message && (
-          <p role="status" className="text-sm">
-            {message}
-          </p>
-        )}
+        {message && <Cheer>{message}</Cheer>}
       </div>
     </div>
   );
@@ -136,6 +150,8 @@ export default function DiaryPage() {
   const [list, setList] = useState<DiaryEntry[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [message, setMessage] = useState("");
+  const [age] = useAge();
+  const big = age !== "high";
 
   useEffect(() => {
     // 저장소(localStorage)는 브라우저에만 있어서 화면이 뜬 뒤에 읽습니다.
@@ -158,7 +174,7 @@ export default function DiaryPage() {
     if (!data) return;
     const next = upsertEntry(list, makeEntry(data, new Date(), pick));
     setList(next);
-    setMessage(saveDiary(next) ? "오늘 일기를 적었어요! 내일 또 만나요." : "이 브라우저에서는 저장할 수 없어요(개인 정보 보호 모드인지 확인해 주세요). 화면을 닫으면 사라져요.");
+    setMessage(saveDiary(next) ? "오늘 일기 붙였어! 내일 또 만나요." : "이 브라우저에서는 저장할 수 없어요(개인 정보 보호 모드인지 확인해 주세요). 화면을 닫으면 사라져요.");
   };
 
   const remove = (date: string) => {
@@ -170,11 +186,15 @@ export default function DiaryPage() {
 
   return (
     <KidPage>
+      <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
+        <WhereBar trail={[{ label: "나의 탐구 노트", icon: NotebookPen }]} back="/" big={big} />
+        <AgeSwitch />
+      </div>
       <PageHead
         icon={NotebookPen}
         title="나의 탐구 노트"
-        sub="하루에 한 번, 비슷한 시각에 오늘의 제주를 적어요. 일주일이 모이면 나만의 규칙을 찾아봐요. (3~5학년)"
-        say={todays ? "오늘 일기 다 적었네! 내일 바람이 맞았는지 보러 와." : "오늘 제주는 어땠어? 같이 적어 보자!"}
+        sub={big ? undefined : "하루에 한 번, 비슷한 시각에 오늘의 제주를 적어요. 일주일이 모이면 나만의 규칙을 찾아봐요."}
+        say={todays ? "오늘 일기 다 적었네! 내일 또 보자." : age === "kid" ? "하늘 보고, 그림 두 개만 골라 봐!" : "오늘 제주는 어땠어? 같이 적어 보자!"}
         right={
           <button type="button" onClick={() => window.print()} className="rounded-full bg-white px-4 py-1.5 text-sm font-bold shadow-sm">
             <InlineIcon icon={Printer} color="currentColor" />인쇄
@@ -216,8 +236,8 @@ export default function DiaryPage() {
         </div>
       </KidCard>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        <div className="grid content-start gap-4">
+      <div className={`grid gap-4 ${big ? "" : "xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]"}`}>
+        <div className="grid min-w-0 grid-cols-1 content-start gap-4">
           {/* 오늘 쓰기 */}
           <KidCard className="grid gap-3 print:hidden" aria-labelledby="today-h">
             <h2 id="today-h" className="text-lg font-bold">
@@ -228,7 +248,7 @@ export default function DiaryPage() {
             {values && (
               <>
                 <div>
-                  <p className="mb-1 text-sm font-bold">1 / 5 · 오늘 제주의 값 (자동으로 적혀요)</p>
+                  <p className="mb-1 text-sm font-bold">오늘 제주의 값 (자동으로 적혀요)</p>
                   <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {VALUE_META.map((m) => (
                       <div key={m.key} className="rounded-2xl bg-[#f2f7f9] px-3 py-2">
@@ -239,7 +259,7 @@ export default function DiaryPage() {
                   </dl>
                   {data && <p className="mt-1 text-xs text-muted">출처: 기상청 · 국립해양조사원 · 한국천문연구원 (서버가 모은 시각 {data.updated_at.slice(0, 16).replace("T", " ")}). — 는 받지 못한 값이에요.</p>}
                 </div>
-                {loaded && <TodayForm key={todays?.date ?? "new"} initial={todays} onSave={save} message={message} />}
+                {loaded && <TodayForm key={`${age}-${todays?.date ?? "new"}`} initial={todays} onSave={save} message={message} age={age} />}
                 {data?.demo && <p className="text-xs text-muted">데모 데이터는 {data.demo.recorded} 날짜로 적혀요. 지금 제주의 값이 아니라서 오늘 날짜로 적지 않아요.</p>}
               </>
             )}
@@ -271,7 +291,7 @@ export default function DiaryPage() {
           </KidCard>
         </div>
 
-        <div className="grid content-start gap-4">
+        {!big && <div className="grid min-w-0 grid-cols-1 content-start gap-4">
           <KidCard className="grid gap-3" aria-labelledby="week-h">
             <h2 id="week-h" className="text-lg font-bold">
               <InlineIcon icon={ChartColumn} />일주일 그래프
@@ -325,7 +345,7 @@ export default function DiaryPage() {
             </p>
             <p className="text-sm text-muted">🔭 미래 연결: 날마다 같은 시각에 재고 기록하는 일은 기상 연구원과 에너지 연구원이 가장 먼저 하는 일이에요. 기록이 쌓여야 내일을 예측할 수 있거든요.</p>
           </KidCard>
-        </div>
+        </div>}
       </div>
 
       {list.length > 0 && (

@@ -83,7 +83,7 @@ export default function PlayPage() {
       <WhereBar trail={[{ label: "바람귤 놀이터", href: "/play" }, { label: "풍차 돌리기", icon: Wind }]} />
       <header>
         <h1 className="text-2xl font-extrabold"><InlineIcon icon={Wind} size={26} />후~ 불어서 풍차 돌리기</h1>
-        <p className="text-sm text-muted">유치원 ~ 2학년 · 5분 · 선생님이 큰 화면에 띄우고 함께 해요.</p>
+        <p className="text-sm text-muted">유아 · 저학년 · 5분 · 선생님이 큰 화면에 띄우고 함께 해요.</p>
       </header>
       <CrewBubble id="sallang" lines={["후~ 하고 불면 풍차가 빙글!", "제주 바람이랑 누가 더 셀까?"]} />
       <DemoBanner data={data} />

@@ -36,7 +36,7 @@ export default function JejuBookPage() {
   const today = chapterOfDay(data ? new Date(data.updated_at) : new Date());
   const done = stampCount(p, "chapter");
   const shown = CHAPTERS.filter((c) => layer === "all" || c.layer === layer);
-  const [band, setBand] = useAgeBand();
+  const [band] = useAgeBand();
 
   const bar = (
     <span className="flex items-center gap-2 text-sm font-bold">
@@ -72,7 +72,7 @@ export default function JejuBookPage() {
     <KidPage>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <WhereBar trail={[{ label: "제주 자연 도감", icon: BookOpen }]} back="/" big={band === "low"} />
-        <AgeSwitch band={band} onChange={setBand} />
+        <AgeSwitch />
       </div>
       {band === "low" ? (
         <PageHead icon={BookOpen} title="제주 자연 도감" say="오늘은 어떤 제주 이야기를 볼까?" />

@@ -6,6 +6,7 @@ import { CircleCheck, CircleHelp, Lightbulb, Puzzle, Scale, Tag, ThumbsDown, Thu
 import { InlineIcon } from "@/components/kid/KidUI";
 import { useState } from "react";
 import type { Lab, Mission } from "@/data/missions";
+import { bandText } from "@/lib/ageBand";
 import Mascot from "@/components/Mascot";
 import { useProgress } from "@/hooks/useProgress";
 import { markDone, pieces, PIECES } from "@/lib/progress";
@@ -28,7 +29,7 @@ export default function MissionCard({ mission, answer, loading }: { mission: Mis
   const [note, setNote] = useState("");
   const revealed = guess !== null;
   const p = useProgress();
-  // 4~6세 · 1~2학년만 하는 도전: 큰 그림 단추 하나로(원터치). 3학년 이상이 섞이면 원리 · 수치 비교까지.
+  // 유아 · 저학년만 하는 도전: 큰 그림 단추 하나로(원터치). 3학년 이상이 섞이면 원리 · 수치 비교까지.
   const young = mission.ages.every((a) => a === "유치원" || a === "1~2학년");
   const pick = (g: string) => {
     setGuess(g); // 기다림 없이 바로 결과
@@ -42,7 +43,7 @@ export default function MissionCard({ mission, answer, loading }: { mission: Mis
       <div className="grid gap-2 p-4">
         <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
           <span className="rounded-pill border border-line px-2 py-0.5">{mission.kind}</span>
-          <span>{mission.ages.join(" · ")}</span>
+          <span>{bandText(mission.ages)}</span>
           <span>· {mission.minutes}분</span>
         </div>
         <h3 className="text-lg font-bold">{mission.title}</h3>

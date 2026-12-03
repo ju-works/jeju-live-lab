@@ -1,7 +1,8 @@
 "use client";
 
 // 모든 화면 공통 메뉴. 넓은 화면은 위쪽 막대, 휴대폰은 아래쪽 탭(엄지로 누르기 쉽게). 인쇄할 때는 숨깁니다.
-import { BookOpen, FlaskConical, GraduationCap, Map as MapIcon, Sparkles, Target, type LucideIcon } from "lucide-react";
+// 아이 메뉴 6개와 어른 메뉴(자물쇠, 어른 확인 문 뒤)를 나눠서, 아이가 어른 화면을 실수로 누르지 않게 떨어뜨려 둬요.
+import { BookOpen, FlaskConical, Lock, Map as MapIcon, NotebookPen, Sparkles, Target, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -11,8 +12,10 @@ export const NAV: { href: string; label: string; short: string; icon: LucideIcon
   { href: "/labs", label: "미래 연구소", short: "연구소", icon: FlaskConical },
   { href: "/missions", label: "오늘의 도전", short: "도전", icon: Target },
   { href: "/play", label: "바람귤 놀이터", short: "놀이터", icon: Sparkles },
-  { href: "/teacher", label: "선생님", short: "선생님", icon: GraduationCap },
+  { href: "/diary", label: "나의 탐구 노트", short: "노트", icon: NotebookPen },
 ];
+/** 어른 메뉴: 아이 메뉴와 떨어진 오른쪽 끝, 작은 자물쇠 단추. 들어가면 어른 확인 문(AdultGate)이 먼저 나와요. */
+export const ADULT = { href: "/teacher", label: "어른 메뉴" };
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -48,6 +51,13 @@ export default function SiteNav() {
               })}
             </ul>
           </nav>
+          <Link
+            href={ADULT.href}
+            aria-current={isActive(pathname, ADULT.href) ? "page" : undefined}
+            className="ml-2 flex shrink-0 items-center gap-1 rounded-full border border-[#d8dcf0] bg-white px-2.5 py-1 text-xs font-bold text-[#2f3a8f] hover:bg-[#eef0f8]"
+          >
+            <Lock size={12} aria-hidden="true" /> {ADULT.label}
+          </Link>
         </div>
       </header>
 
