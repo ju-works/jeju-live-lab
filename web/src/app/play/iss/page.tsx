@@ -7,22 +7,16 @@ import { Satellite } from "lucide-react";
 import CrewBubble from "@/components/CrewBubble";
 import { InlineIcon, WhereBar } from "@/components/kid/KidUI";
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import IssTonightCard from "@/components/IssTonightCard";
 import Mascot from "@/components/Mascot";
 import { useNow } from "@/hooks/useNow";
 import { useTle } from "@/hooks/useTle";
-import { domeXY, findPasses, fists, kstClock, kstDay, passPath, satrecOf, skyPoint, type Pass, type SkyPoint } from "@/lib/passes";
+import { domeXY, findPasses, kstClock, kstDay, passPath, satrecOf, skyPoint, type Pass, type SkyPoint } from "@/lib/passes";
 import { compassName } from "@/lib/scene";
 import { logPlay, markDone } from "@/lib/progress";
 
 const R = 130;
-
-function minutesUntil(at: Date, now: Date): string {
-  const m = Math.round((at.getTime() - now.getTime()) / 60000);
-  if (m <= 0) return "지금!";
-  if (m < 60) return `${m}분 뒤`;
-  const h = Math.floor(m / 60);
-  return `${h}시간 ${m % 60}분 뒤`;
-}
 
 /** 늘 같은 자리에 찍히는 별(새로 고쳐도 그대로). 진짜 별자리가 아니라 꾸밈 그림이에요. */
 function makeStars(n: number) {
@@ -300,24 +294,12 @@ export default function IssGamePage() {
           </section>
 
           <section className="grid content-start gap-3">
-            <div className="rounded-card border border-line bg-surface p-4">
-              <h2 className="font-bold">다음에 맨눈으로 볼 수 있는 때</h2>
-              {nextVisible ? (
-                <div className="grid gap-1 pt-1">
-                  <p className="text-3xl font-bold text-space">
-                    {kstDay(nextVisible.start)} {kstClock(nextVisible.start)}
-                  </p>
-                  <p className="text-sm text-muted">{minutesUntil(nextVisible.start, clock)}</p>
-                  <p>
-                    <b>{nextVisible.startDir}</b>쪽에서 나타나 → <b>{nextVisible.endDir}</b>쪽으로 가요. 가장 높을 때는 팔을 쭉 뻗고 주먹 <b>{fists(nextVisible.maxElevation)}개</b> 높이(약 {Math.round(nextVisible.maxElevation)}도), 약 {nextVisible.visibleMinutes}분 동안 보여요.
-                  </p>
-                  {cloudy && <p className="text-sm text-muted">지금 하늘이 흐려서 구름에 가려 안 보일 수도 있어요.</p>}
-                </div>
-              ) : (
-                <p className="pt-1 text-sm text-muted">앞으로 이틀 동안은 제주 하늘이 어두울 때 높이 지나가는 때가 없어요. 낮에 지나가는 우주 집은 너무 밝은 하늘 때문에 안 보여요.</p>
-              )}
-            </div>
-
+            <IssTonightCard pass={nextVisible} clock={clock} cloudy={cloudy} />
+            {nextVisible && (
+              <Link href="/play/iss/card" className="justify-self-start rounded-pill border border-line bg-surface px-4 py-2 text-sm font-bold">
+                가족과 함께 창밖 보기 카드 인쇄 →
+              </Link>
+            )}
             <div className="rounded-card border border-line bg-surface p-4">
               <h2 className="font-bold">앞으로 이틀 동안 지나가는 때 (10도보다 높이)</h2>
               <p className="text-xs text-muted">&ldquo;안 보여요&rdquo;는 하늘이 밝은 낮·초저녁이거나, 우주 집이 지구 그림자 속에 있을 때예요.</p>
