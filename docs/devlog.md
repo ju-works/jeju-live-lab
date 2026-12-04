@@ -408,3 +408,6 @@
 - 키: `cls:{code}`(SET NX), `dia:{code}`(해시 `날짜|별명`), `vote:{code}:{날짜}`(해시, 3일 뒤 삭제).
 - 테스트: 가짜 Redis 테스트 추가, 서버 54개 통과.
 - 아직: Vercel 배포 · 실제 서버에서 학급 만들기→투표 여러 번 확인.
+- 배포: `api/` 에서 `vercel deploy --prod` 완료 (https://jeju-live-lab-api.vercel.app).
+- 실제 점검(Upstash 경로): 학급 만들기 → 투표·노트 각 5회 모두 200, 투표 집계 mid=5, 선생님 일기 조회 5회 모두 200. 404 없음.
+- 주의: 점검 때 한글을 Windows curl 로 보내면 "body 파싱 오류"가 났음(서버 문제 아님, 영문으로 확인).
