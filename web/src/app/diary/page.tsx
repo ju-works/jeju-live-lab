@@ -52,7 +52,7 @@ const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 
 function Choice<K extends string>({ items, value, onChange, name, big = false }: { items: readonly { key: K; label: string; emoji?: string }[]; value: K | null; onChange: (k: K) => void; name: string; big?: boolean }) {
   return (
-    <div role="radiogroup" aria-label={name} className="flex flex-wrap gap-2">
+    <div role="radiogroup" aria-label={name} className={`flex gap-2 ${big ? "flex-nowrap overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible" : "flex-wrap"}`}>
       {items.map((item) => {
         const on = value === item.key;
         return (
@@ -62,7 +62,7 @@ function Choice<K extends string>({ items, value, onChange, name, big = false }:
             role="radio"
             aria-checked={on}
             onClick={() => onChange(item.key)}
-            className={`font-bold shadow-sm transition ${big ? "grid min-h-16 min-w-[4.8rem] justify-items-center gap-0.5 rounded-[18px] px-2 py-1.5 text-sm sm:min-h-22 sm:min-w-24 sm:rounded-[20px] sm:px-4 sm:py-3 sm:text-lg" : "rounded-full px-4 py-2"} ${on ? "bg-[#ff8a3d] text-white" : "bg-white hover:-translate-y-0.5"}`}
+            className={`shrink-0 font-bold shadow-sm transition ${big ? "grid min-h-14 min-w-[4.4rem] justify-items-center gap-0.5 rounded-[18px] px-2 py-1 text-sm sm:min-h-22 sm:min-w-24 sm:rounded-[20px] sm:px-4 sm:py-3 sm:text-lg" : "rounded-full px-4 py-2"} ${on ? "bg-[#ff8a3d] text-white" : "bg-white hover:-translate-y-0.5"}`}
           >
             {item.emoji && <span aria-hidden="true" className={big ? "text-2xl sm:text-4xl" : ""}>{item.emoji} </span>}
             {item.label}
@@ -116,31 +116,31 @@ function TodayForm({ initial, onSave, message, age, mate }: { initial?: DiaryEnt
           <span key={i} className={`h-2 flex-1 rounded-full ${i <= step ? "bg-[#ff8a3d]" : "bg-[#f1e6d8]"}`} />
         ))}
       </div>
-      <div className="note-paper relative grid gap-2 rounded-3xl py-3.5 pl-11 pr-4 shadow-sm sm:gap-3 sm:py-5 sm:pl-12">
+      <div className="note-paper relative grid gap-2 rounded-3xl py-3 pl-9 pr-3 shadow-sm sm:gap-3 sm:py-5 sm:pl-12 sm:pr-4">
         <span className="absolute -top-2 left-1/2 -translate-x-1/2 -rotate-2 rounded-sm bg-[#ffd98a]/85 px-3 py-0.5 text-xs font-bold text-[#7a4a10] shadow-sm" aria-hidden="true">
           {shortDate(initial?.date ?? kstDate(new Date()))}
         </span>
         <p className="text-xs font-bold text-[#e0661a]">
           {step + 1} / {steps.length}
         </p>
-        <p className={big ? "text-lg font-extrabold sm:text-2xl" : "text-lg font-bold"}>{steps[step].title}</p>
+        <p className={big ? "text-base font-extrabold sm:text-2xl" : "text-base font-bold sm:text-lg"}>{steps[step].title}</p>
         {steps[step].body}
         {steps[step].done && <Cheer crew={mate}>{CHEER[steps[step].id]}</Cheer>}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} className={`rounded-full bg-white px-4 font-bold shadow-sm disabled:opacity-40 ${big ? "min-h-11 text-base sm:min-h-14 sm:text-lg" : "py-2"}`}>
+      <div className="grid grid-cols-2 items-center gap-2">
+        <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} className={`rounded-full bg-white px-3 font-bold shadow-sm disabled:opacity-40 ${big ? "min-h-11 text-sm sm:min-h-14 sm:text-lg" : "py-2"}`}>
           ← 이전
         </button>
         {last ? (
-          <button type="button" onClick={() => onSave({ sky, feel, note: age === "kid" ? "" : note, predict_wind: age === "kid" ? null : predict })} className={`rounded-full bg-[#ff8a3d] px-5 font-bold text-white ${big ? "min-h-11 text-base sm:min-h-14 sm:text-lg" : "py-2"}`}>
+          <button type="button" onClick={() => onSave({ sky, feel, note: age === "kid" ? "" : note, predict_wind: age === "kid" ? null : predict })} className={`rounded-full bg-[#ff8a3d] px-3 font-bold text-white ${big ? "min-h-11 text-sm sm:min-h-14 sm:text-lg" : "py-2"}`}>
             {initial ? "오늘 일기 고쳐 쓰기" : big ? "다 했어! 붙이기" : "오늘 일기 적기"}
           </button>
         ) : (
-          <button type="button" onClick={() => setStep((s) => s + 1)} className={`rounded-full bg-[#5a2a10] px-5 font-bold text-white ${big ? "min-h-11 text-base sm:min-h-14 sm:text-lg" : "py-2"}`}>
+          <button type="button" onClick={() => setStep((s) => s + 1)} className={`rounded-full bg-[#5a2a10] px-3 font-bold text-white ${big ? "min-h-11 text-sm sm:min-h-14 sm:text-lg" : "py-2"}`}>
             다음 →
           </button>
         )}
-        {message && <Cheer crew={mate}>{message}</Cheer>}
+        {message && <div className="col-span-2"><Cheer crew={mate}>{message}</Cheer></div>}
       </div>
     </div>
   );
@@ -216,11 +216,11 @@ export default function DiaryPage() {
       <KidTabs
         label="탐구 노트 칸"
         tabs={[
-          { id: "today", emoji: "✏️", label: "오늘 쓰기", panel: (
+          { id: "today", emoji: "✏️", label: "오늘", panel: (
             <>
-          <KidCard className="grid gap-3 print:hidden" aria-labelledby="today-h">
-            <h2 id="today-h" className="text-lg font-bold">
-              <InlineIcon icon={Pencil} />오늘 일기 {today && <span className="text-base font-normal text-muted">· {shortDate(today)}</span>}
+          <KidCard className="grid gap-2 !p-3 print:hidden sm:!p-4" aria-labelledby="today-h">
+            <h2 id="today-h" className="text-base font-bold sm:text-lg">
+              <InlineIcon icon={Pencil} />오늘 일기 {today && <span className="text-sm font-normal text-muted sm:text-base">· {shortDate(today)}</span>}
             </h2>
             {now.status === "loading" && <p className="text-muted">오늘의 제주를 불러오는 중이에요…</p>}
             {now.status === "error" && <p>오늘 값을 받지 못했어요. 잠시 뒤에 다시 열어 주세요.</p>}
@@ -228,7 +228,7 @@ export default function DiaryPage() {
               <div className="grid min-w-0 gap-3 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:items-start">
                 <div className="min-w-0">
                   <div className="mb-2 flex items-center gap-2">
-                    <ArtCard slot="diary-observe" className="h-12 w-16 shrink-0 rounded-lg" />
+                    <ArtCard slot="diary-observe" className="h-10 w-14 shrink-0 rounded-lg sm:h-12 sm:w-16" />
                     <p className="text-xs font-bold sm:text-sm">오늘 제주의 값 (자동으로 적혀요)</p>
                   </div>
                   <dl className="flex gap-1.5 overflow-x-auto pb-1 md:grid md:grid-cols-2 md:overflow-visible md:pb-0 lg:grid-cols-3">
@@ -243,7 +243,7 @@ export default function DiaryPage() {
                   {data?.demo && <p className="mt-0.5 text-[11px] text-muted sm:text-xs">데모 데이터는 {data.demo.recorded} 날짜로 적혀요.</p>}
                 </div>
                 <div className="grid min-w-0 gap-2">
-                  <ArtCard slot={todays ? "diary-complete" : "diary-write"} className="h-16 w-24 rounded-lg" />
+                  <ArtCard slot={todays ? "diary-complete" : "diary-write"} className="hidden h-16 w-24 rounded-lg sm:block" />
                   {loaded && <TodayForm mate={mate} key={`${age}-${todays?.date ?? "new"}`} initial={todays} onSave={save} message={message} age={age} />}
                 </div>
               </div>
@@ -360,7 +360,7 @@ export default function DiaryPage() {
             </>
           ) },
           { id: "class", emoji: "🏫", label: "학급", panel: <ClassBox today={todays} /> },
-          { id: "more", emoji: "📚", label: "모아 보기", panel: (
+          { id: "more", emoji: "📚", label: "모아보기", panel: (
             <>
           <KidCard className="grid gap-2">
             <h2 className="text-lg font-bold">
