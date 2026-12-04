@@ -127,6 +127,21 @@ List<DiaryEntry> upsertEntry(List<DiaryEntry> list, DiaryEntry e) {
   return next.length > keepDays ? next.sublist(next.length - keepDays) : next;
 }
 
+/// end 날짜까지 7일(오래된 날 → end). 웹 weekDates 와 같음
+List<String> weekDates(String end) => [for (var i = 0; i < 7; i++) addDays(end, i - 6)];
+
+/// end 부터 거꾸로 이어서 적은 날 수(end 에 기록이 없으면 그 전날부터 셈). 웹 streakDays 와 같음
+int streakDays(Iterable<String> dates, String end) {
+  final set = dates.toSet();
+  var d = set.contains(end) ? end : addDays(end, -1);
+  var n = 0;
+  while (set.contains(d)) {
+    n++;
+    d = addDays(d, -1);
+  }
+  return n;
+}
+
 List<({String date, double? v})> weekSeries(List<DiaryEntry> list, String key, String endDate) {
   final byDate = {for (final e in list) e.date: e};
   return [for (var i = 0; i < 7; i++) (date: addDays(endDate, i - 6), v: byDate[addDays(endDate, i - 6)]?.values[key])];

@@ -412,3 +412,9 @@
 - 실제 점검(Upstash 경로): 학급 만들기 → 투표·노트 각 5회 모두 200, 투표 집계 mid=5, 선생님 일기 조회 5회 모두 200. 404 없음.
 - 주의: 점검 때 한글을 Windows curl 로 보내면 "body 파싱 오류"가 났음(서버 문제 아님, 영문으로 확인).
 - 화면 확인(선생님 `/teacher/class`, 내 PC 웹 → 실제 서버 Upstash): 학급 함께 예측 막대(약 1·보통 2·세요 1) 맞게 표시, "실제 값 공개하기" → 실시간 바람 1.6 m/s, 정답 "약해요" 초록 표시. 확인 못 한 것: 아이 화면(ClassBox 투표 단추), 앱, 큰 화면 수업 모드.
+
+## 2026-12-04 탐구 노트 9번 마무리
+- 앱: `models/diary.dart` 에 `weekDates` · `streakDays`(웹과 같은 규칙), `diary_screen.dart` 맨 위에 "이번 주 노트" 달력 줄(적은 날 주황 ✓ 도장, 오늘 테두리, 이어서 적은 날 수). 테스트 `diary_test.dart` 추가, flutter test 33 · analyze 통과. 앱 화면은 에뮬레이터가 안 떠서 못 봄.
+- 웹: 오늘 일기 단계 칸을 노트 종이(크림 · 왼쪽 빨간 여백 줄 · 가로 줄 · 날짜 테이프)로. CSS `.note-paper`(globals.css). 나이별 단계 순서를 `lib/diary.ts` `diarySteps` 로 빼고 테스트. vitest 149 · tsc · eslint 통과, /diary 화면 캡처 확인.
+- 주의: globals.css 를 고친 뒤 개발 서버가 새 CSS 를 안 보내서 껐다 켬(전에 적은 Fast Refresh 문제와 같음).
+- 9번에서 남은 것: 없음(이번 주 달력 · 그래프는 웹에 이미 있었음).

@@ -27,6 +27,7 @@ import {
   entryDate,
   findClues,
   loadDiary,
+  diarySteps,
   makeEntry,
   removeEntry,
   saveDiary,
@@ -40,7 +41,7 @@ import {
   type SkyKey,
 } from "@/lib/diary";
 import { num } from "@/lib/format";
-import { loadPlayLog, streakDays, weekDates, type PlayLog } from "@/lib/progress";
+import { kstDate, loadPlayLog, streakDays, weekDates, type PlayLog } from "@/lib/progress";
 import Link from "next/link";
 import CrewBubble from "@/components/CrewBubble";
 
@@ -104,8 +105,7 @@ function TodayForm({ initial, onSave, message, age }: { initial?: DiaryEntry; on
     },
     { id: "predict", title: big ? "내일 이맘때 바람은 어떨까?" : "내일 이맘때 바람은? (내일 일기에서 실제 값으로 채점해요)", done: predict !== null, body: <Choice name="내일 바람 예측" items={PREDICT_CHOICES} value={predict} onChange={setPredict} big={big} /> },
   ] as const;
-  // 유아: 하늘 · 느낌만 / 저학년: 쓰기는 마지막에 골라서 / 고학년: 모두
-  const steps = age === "kid" ? all.slice(0, 2) : age === "low" ? [all[0], all[1], all[3], all[2]] : [...all];
+  const steps = diarySteps(age).map((id) => all.find((s) => s.id === id)!);
   const last = step === steps.length - 1;
   return (
     <div className="grid gap-3">
@@ -114,7 +114,10 @@ function TodayForm({ initial, onSave, message, age }: { initial?: DiaryEntry; on
           <span key={i} className={`h-2 flex-1 rounded-full ${i <= step ? "bg-[#ff8a3d]" : "bg-[#f1e6d8]"}`} />
         ))}
       </div>
-      <div className="grid gap-3 rounded-3xl bg-[#fff8ee] p-4">
+      <div className="note-paper relative grid gap-3 rounded-3xl py-5 pl-12 pr-4 shadow-sm">
+        <span className="absolute -top-2 left-1/2 -translate-x-1/2 -rotate-2 rounded-sm bg-[#ffd98a]/85 px-3 py-0.5 text-xs font-bold text-[#7a4a10] shadow-sm" aria-hidden="true">
+          {shortDate(initial?.date ?? kstDate(new Date()))}
+        </span>
         <p className="text-xs font-bold text-[#e0661a]">
           {step + 1} / {steps.length}
         </p>

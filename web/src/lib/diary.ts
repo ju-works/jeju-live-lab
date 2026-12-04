@@ -1,6 +1,7 @@
 // 나만의 데이터 일기 (핵심 혁신 4). 매일 한 번, 오늘의 제주 값을 자동으로 적고 아이가 하늘·느낌·내일 예측을 더합니다.
 // 일주일이 모이면 그래프로 보고 스스로 규칙을 찾습니다. 순수 함수만 두고, 저장은 아래 loadDiary/saveDiary 에서만 합니다.
 // 개인정보: 이름·위치를 적지 않습니다. 이 기기(브라우저)에만 저장하고, 학급 코드에 낼 때만 서버로 보냅니다.
+import type { Band } from "@/lib/ageBand";
 import type { JejuNow } from "@/lib/now";
 
 export const SKY_CHOICES = [
@@ -255,4 +256,12 @@ export function saveDiary(list: DiaryEntry[]): boolean {
   } catch {
     return false;
   }
+}
+
+export type DiaryStep = "sky" | "feel" | "note" | "predict";
+/** 나이별 노트 단계 순서. 유아: 하늘 · 느낌만 / 저학년: 쓰기는 마지막(골라서) / 고학년: 모두 */
+export function diarySteps(age: Band): DiaryStep[] {
+  if (age === "kid") return ["sky", "feel"];
+  if (age === "low") return ["sky", "feel", "predict", "note"];
+  return ["sky", "feel", "note", "predict"];
 }

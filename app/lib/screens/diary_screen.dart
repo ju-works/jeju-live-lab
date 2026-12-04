@@ -40,6 +40,10 @@ class DiaryScreen extends StatelessWidget {
               const SizedBox(height: 10),
               DemoBanner(data: data),
               const SizedBox(height: 10),
+              if (end != null) ...[
+                _WeekStamps(end: end, dates: diary.entries.map((e) => e.date).toSet()),
+                const SizedBox(height: 10),
+              ],
               if (data == null)
                 const SoftCard(child: Text('오늘의 제주를 불러오는 중이에요…'))
               else
@@ -383,6 +387,58 @@ class _ClassBoxState extends State<_ClassBox> {
 }
 
 /// 일주일 막대그래프. 기록이 없는 날은 막대 없이 "—".
+/// 이번 주 달력 줄: 적은 날은 주황 도장, 오늘은 테두리. 이어서 적은 날 수.
+class _WeekStamps extends StatelessWidget {
+  const _WeekStamps({required this.end, required this.dates});
+  final String end;
+  final Set<String> dates;
+  static const _wd = ['일', '월', '화', '수', '목', '금', '토'];
+
+  @override
+  Widget build(BuildContext context) {
+    final streak = streakDays(dates, end);
+    return SoftCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionTitle(title: '이번 주 노트', trailing: Tag(streak > 0 ? '$streak일 이어서 적었어요' : '오늘부터 시작!')),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              for (final d in weekDates(end))
+                Expanded(
+                  child: Semantics(
+                    label: '${shortDate(d)} ${dates.contains(d) ? '적었어요' : '안 적었어요'}',
+                    child: Column(
+                      children: [
+                        Text(_wd[DateTime.parse('${d}T00:00:00Z').weekday % 7], style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                        const SizedBox(height: 4),
+                        Container(
+                          width: 34,
+                          height: 34,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: dates.contains(d) ? const Color(0xFFFF8A3D) : Colors.white,
+                            border: Border.all(color: d == end ? const Color(0xFFFF8A3D) : const Color(0xFFF1E6D8), width: d == end ? 2.5 : 1.5),
+                          ),
+                          child: Text(
+                            dates.contains(d) ? '✓' : '${int.parse(d.substring(8))}',
+                            style: TextStyle(fontWeight: FontWeight.w800, color: dates.contains(d) ? Colors.white : AppColors.muted),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _WeekBars extends StatelessWidget {
   const _WeekBars({required this.title, required this.unit, required this.digits, required this.points});
   final String title, unit;

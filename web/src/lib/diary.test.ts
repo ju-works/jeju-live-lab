@@ -115,3 +115,12 @@ describe("데이터 일기", () => {
     expect(parseDiary(JSON.stringify([{ date: "어제" }, entry("2026-12-02", {}), entry("2026-12-01", {})])).map((e) => e.date)).toEqual(["2026-12-01", "2026-12-02"]);
   });
 });
+
+describe("노트 단계 순서", () => {
+  it("유아 2단계 · 저학년은 쓰기 마지막 · 고학년 4단계", async () => {
+    const { diarySteps } = await import("@/lib/diary");
+    expect(diarySteps("kid")).toEqual(["sky", "feel"]);
+    expect(diarySteps("low")).toEqual(["sky", "feel", "predict", "note"]);
+    expect(diarySteps("high")).toEqual(["sky", "feel", "note", "predict"]);
+  });
+});
