@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import DemoBanner from "@/components/DemoBanner";
-import Mascot from "@/components/Mascot";
+import CrewAvatar from "@/components/CrewAvatar";
 import MoonTideWeek from "@/components/MoonTideWeek";
 import { useNow } from "@/hooks/useNow";
 import { judgeTide, lowTides, tideSeries } from "@/lib/tide";
@@ -68,7 +68,7 @@ export default function TidePlayPage() {
         <Panel>
           <SectionHead title="오늘 바닷물 예측" sub="가장 낮을 때는 언제?" right={<Chip tone="sea">{shown ? "정답 공개" : "예측 중"}</Chip>} />
           <div className="flex items-center gap-2">
-            <Mascot size={52} mood={!shown ? "think" : result?.ok ? "wow" : "hi"} className={result?.ok ? "animate-bounce" : ""} />
+            <CrewAvatar id="lighthouse" size={52} className={result?.ok ? "animate-bounce" : ""} />
             <p role="status" className="flex-1 whitespace-pre-line rounded-2xl border-2 border-[#ffd9a8] bg-[#fff8ee] px-3 py-2 font-bold leading-snug">
               {!shown
                 ? "바람귤을 끌어서 바닷물이\n가장 낮을 시각에 놓아요!"
@@ -120,7 +120,7 @@ export default function TidePlayPage() {
               <line x1={x(guess)} y1={PAD} x2={x(guess)} y2={H - PAD} stroke="#c9500c" strokeWidth="2" strokeDasharray="4 3" />
             </svg>
             <div className="pointer-events-none absolute -top-3 -translate-x-1/2 transition-[left] duration-75" style={{ left: `${(x(guess) / W) * 100}%` }}>
-              <Mascot size={40} mood="hi" spin={false} />
+              <CrewAvatar id="lighthouse" size={40} />
             </div>
           </div>
 

@@ -6,7 +6,7 @@
 import { ChevronLeft, Home, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import Mascot from "@/components/Mascot";
+import CrewAvatar from "@/components/CrewAvatar";
 import Windmill from "@/components/Windmill";
 import { useNow } from "@/hooks/useNow";
 import { buildQuests, finishLine, pickRound, TOPICS, type Quest, type Topic } from "@/lib/quest";
@@ -217,7 +217,7 @@ export default function TryPage() {
 
         {/* 바람귤 + 2줄 말풍선 */}
         <div className="flex items-center gap-3">
-          <Mascot size={88} mood={done ? "wow" : phase === "reveal" ? (correct ? "wow" : "think") : phase === "predict" ? "think" : "hi"} className={phase === "reveal" && correct ? "animate-bounce" : ""} />
+          <CrewAvatar id="cosmos" size={88} fullBody className={phase === "reveal" && correct ? "animate-bounce" : ""} />
           <p role="status" className="relative flex-1 whitespace-pre-line rounded-2xl border-2 border-ink/80 bg-white px-4 py-3 text-lg font-bold leading-snug">
             {bubble}
           </p>

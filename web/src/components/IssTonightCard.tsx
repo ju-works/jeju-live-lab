@@ -1,7 +1,7 @@
 // 오늘 밤 우주 집 보기 카드: 다음에 맨눈으로 볼 수 있는 통과의 시각 · 방향 · 높이(주먹 수) · 시간.
 // /play/iss 화면과 인쇄용 "가족과 함께 창밖 보기" 카드(/play/iss/card)가 같이 씁니다.
 // 그림: 가장 높이 뜨는 쪽을 바라본 밤하늘. 나타나는 쪽 → 사라지는 쪽 길과, 그 높이만큼 쌓은 주먹(주먹 1개 ≈ 10도)을 실제 비율로 그려요.
-import Mascot from "@/components/Mascot";
+import CrewAvatar from "@/components/CrewAvatar";
 import { Chip, SectionHead, SpeechTip, TabCard } from "@/components/ui/Kit";
 import { fists, kstDay, type Pass } from "@/lib/passes";
 import { compassName } from "@/lib/scene";
@@ -137,7 +137,7 @@ export default function IssTonightCard({ pass, clock, cloudy = false, family = f
       <div className="relative overflow-hidden rounded-[20px]">
         <SkyScene pass={pass} n={n} />
         <div className="absolute left-2 top-2 print:hidden">
-          <Mascot size={52} mood="wow" spin={false} />
+          <CrewAvatar id="cosmos" size={52} />
         </div>
       </div>
 

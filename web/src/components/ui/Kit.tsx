@@ -1,7 +1,7 @@
 // 글이 많은 화면을 읽기 쉽게 나누는 작은 부품들(참고: 큰 둥근 판 · "제목 | 부제" 머리 · 탭이 달린 카드 3장 · 바람귤 말풍선).
 // 색은 우리 색(space · sea · energy · land)만 씁니다.
 import type { ReactNode } from "react";
-import Mascot from "@/components/Mascot";
+import CrewAvatar from "@/components/CrewAvatar";
 
 export type Tone = "space" | "sea" | "energy" | "land";
 
@@ -45,18 +45,18 @@ export function TabCard({ tab, tone = "space", featured = false, children, class
       {children}
       {featured && (
         <div className="pointer-events-none absolute -bottom-3 -right-2 opacity-95 print:hidden" aria-hidden="true">
-          <Mascot size={54} mood="wow" spin={false} />
+          <CrewAvatar id="cosmos" size={54} />
         </div>
       )}
     </div>
   );
 }
 
-/** 바람귤 말풍선 팁. */
-export function SpeechTip({ children, mood = "hi" }: { children: ReactNode; mood?: "hi" | "wow" | "think" }) {
+/** 대표 탐구 친구 말풍선 팁. */
+export function SpeechTip({ children }: { children: ReactNode; mood?: "hi" | "wow" | "think" }) {
   return (
     <div className="flex items-end gap-2">
-      <Mascot size={46} mood={mood} spin={false} className="shrink-0 print:hidden" />
+      <CrewAvatar id="cosmos" size={46} className="shrink-0 print:hidden" />
       <div className="relative flex-1 rounded-2xl border-2 border-[#ffd9a8] bg-[#fff8ee] px-3 py-2 text-sm leading-relaxed before:absolute before:-left-2 before:bottom-3 before:h-3 before:w-3 before:rotate-45 before:border-b-2 before:border-l-2 before:border-[#ffd9a8] before:bg-[#fff8ee]">
         {children}
       </div>

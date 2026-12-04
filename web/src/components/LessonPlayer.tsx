@@ -5,7 +5,7 @@
 import { ChevronLeft, ChevronRight, House, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import Mascot from "@/components/Mascot";
+import CrewAvatar from "@/components/CrewAvatar";
 import Spark from "@/components/Spark";
 import { speakable } from "@/lib/eyeLevel";
 import { bump, clock, STEP_TITLE, type Step } from "@/lib/lesson";
@@ -245,7 +245,7 @@ export default function LessonPlayer({ title, steps, backHref, demo, extra }: { 
         </div>
         {/* 바람귤: 단계가 바뀔 때마다 콩 하고 뛰어요(캐릭터 자리 그대로) */}
         <span key={`m${i}`} className="boing pointer-events-none absolute bottom-2 right-4 hidden md:block" aria-hidden="true">
-          <Mascot size={120} mood={i === steps.length - 1 ? "wow" : "hi"} spin={false} />
+          <CrewAvatar id="cosmos" size={120} fullBody />
         </span>
       </main>
 

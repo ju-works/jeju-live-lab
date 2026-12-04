@@ -128,7 +128,7 @@ class PageHeader extends StatelessWidget {
             height: 64,
             decoration: const BoxDecoration(color: AppColors.peach, shape: BoxShape.circle),
             alignment: Alignment.center,
-            child: Mascot(size: 60, mood: mood),
+            child: const CrewTile(id: 'cosmos', size: 60),
           ),
       ],
     ),

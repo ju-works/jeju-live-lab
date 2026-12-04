@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import IssTonightCard from "@/components/IssTonightCard";
-import Mascot from "@/components/Mascot";
+import CrewAvatar from "@/components/CrewAvatar";
 import { useTle } from "@/hooks/useTle";
 import { findPasses } from "@/lib/passes";
 
@@ -32,7 +32,7 @@ export default function IssFamilyCardPage() {
         </button>
       </div>
       <header className="flex items-center gap-3">
-        <Mascot size={72} mood="wow" spin={false} />
+        <CrewAvatar id="cosmos" size={72} fullBody />
         <div>
           <h1 className="text-2xl font-bold">오늘 밤, 우주 집을 찾아요!</h1>
           <p className="text-sm text-muted">사람이 사는 우주 집(국제우주정거장)이 우리 동네 하늘을 지나가요.</p>

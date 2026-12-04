@@ -13,7 +13,7 @@ import IssGlobe from "@/components/IssGlobe";
 import IssTonightCard from "@/components/IssTonightCard";
 import { demoReason } from "@/components/DemoBanner";
 import { Tabs } from "@/components/ui/Kit";
-import Mascot from "@/components/Mascot";
+import CrewAvatar from "@/components/CrewAvatar";
 import { useNow } from "@/hooks/useNow";
 import { useTle } from "@/hooks/useTle";
 import { CANOPUS, starAltAz } from "@/lib/canopus";
@@ -275,7 +275,7 @@ export default function IssGamePage() {
             </div>
             <div className="grid gap-2.5">
               <div className="flex items-center justify-center gap-2 md:justify-start">
-              <Mascot size={48} mood={flash ? "wow" : practice ? "hi" : "think"} className={flash ? "animate-bounce" : ""} />
+              <CrewAvatar id="cosmos" size={48} className={flash ? "animate-bounce" : ""} />
               <p className="text-center text-base font-bold sm:text-lg md:text-left" aria-live="polite">
                 {flash
                   ? "잡았다! 🎉"
