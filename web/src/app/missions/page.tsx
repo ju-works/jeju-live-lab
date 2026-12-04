@@ -30,12 +30,12 @@ export default function MissionsPage() {
   const now = useNow();
   const data = now.status === "ready" ? now.data : null;
   const p = useProgress();
-  const [lab, setLab] = useState<Lab | "all">("all");
+  const [lab, setLab] = useState<Lab | null>(null); // null = 주제 고르기 화면
   const [age, setAge] = useState<Band | "all">("all");
   const today = missionOfDay(data ? new Date(data.updated_at) : new Date());
   const young = age === "kid" || age === "low";
 
-  const shown = useMemo(() => MISSIONS.filter((m) => (lab === "all" || m.lab === lab) && (age === "all" || m.ages.some((a) => bandOf(a) === age))), [lab, age]);
+  const shown = useMemo(() => MISSIONS.filter((m) => (!lab || m.lab === lab) && (age === "all" || m.ages.some((a) => bandOf(a) === age))), [lab, age]);
 
   return (
     <KidPage>
@@ -62,65 +62,75 @@ export default function MissionsPage() {
 
       <KidCard className="grid gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-extrabold">골라서 하는 도전</h2>
+          {lab ? (
+            <button type="button" onClick={() => setLab(null)} className="squishy text-lg font-extrabold">
+              ← {LAB_PILLS.find((l) => l.id === lab)?.label} 도전
+            </button>
+          ) : (
+            <h2 className="text-lg font-extrabold">주제를 골라 봐!</h2>
+          )}
           <p className="text-sm text-muted">
             {MISSIONS.length}개 중 <b className="text-ink">{stampCount(p, "mission")}개</b> 해 봤어요
           </p>
         </div>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="연령 고르기">
-          {AGES.map((a) => (
-            <Pill key={a} on={age === a} onClick={() => setAge(a)}>
-              {a === "all" ? "모든 연령" : BAND_LABEL[a]}
-            </Pill>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="연구소 고르기">
-          {LAB_PILLS.map((l) => (
-            <Pill key={l.id} on={lab === l.id} onClick={() => setLab(l.id)} color={l.id === "all" ? "#5a2a10" : LAB_COLOR[l.id]}>
-              {l.label}
-            </Pill>
-          ))}
-        </div>
-        <p className="text-sm text-muted" aria-live="polite">
-          {shown.length}개의 도전
-        </p>
 
-        {young ? (
-          // 유아 · 저학년: 그림이 큰 카드
-          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {shown.map((m) => (
-              <li key={m.id}>
-                <Link href={`/missions/${m.id}`} className="relative grid overflow-hidden rounded-3xl bg-[#fff8e6] transition hover:-translate-y-0.5">
-                  <img src={m.image} alt="" width={320} height={200} className="aspect-[8/5] w-full object-cover" />
-                  <span className="absolute right-2 top-2">
-                    <Stamp done={!!p.mission[m.id]} />
-                  </span>
-                  <b className="p-3 text-lg">{m.title}</b>
-                </Link>
-              </li>
-            ))}
+        {!lab ? (
+          // 1단계: 주제 카드(그림 크게) — 누르면 그 주제 도전만
+          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {LAB_PILLS.filter((l) => l.id !== "all").map((l) => {
+              const list = MISSIONS.filter((m) => m.lab === l.id);
+              const done = list.filter((m) => p.mission[m.id]).length;
+              return (
+                <li key={l.id}>
+                  <button type="button" onClick={() => setLab(l.id as Lab)} className="rise-in grid w-full overflow-hidden rounded-3xl bg-white text-left shadow-[0_8px_24px_rgba(28,35,39,0.08)] transition hover:-translate-y-1" style={{ borderBottom: `6px solid ${LAB_COLOR[l.id as Lab]}` }}>
+                    <img src={list[0]?.image} alt="" width={320} height={200} className="aspect-[8/5] w-full object-cover" />
+                    <span className="grid gap-0.5 p-3">
+                      <b className="text-lg" style={{ color: LAB_COLOR[l.id as Lab] }}>
+                        {LABS[l.id as Lab].emoji} {l.label}
+                      </b>
+                      <span className="text-sm text-muted">
+                        도전 {list.length}개 · 해 본 것 {done}개
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         ) : (
-          // 고학년(또는 모두): 시간 · 단계가 보이는 목록
-          <ul className="grid gap-2">
-            {shown.map((m) => (
-              <li key={m.id}>
-                <Link href={`/missions/${m.id}`} className="grid grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-3 rounded-3xl bg-[#f7f9fa] p-2 pr-4 transition hover:bg-[#fff1e4]" style={{ borderLeft: `5px solid ${LAB_COLOR[m.lab]}` }}>
-                  <img src={m.image} alt="" width={72} height={45} className="aspect-[8/5] w-[72px] rounded-2xl object-cover" />
-                  <span className="grid min-w-0 gap-0.5">
-                    <b className="truncate">{m.title}</b>
-                    <span className="truncate text-xs text-muted">
-                      {LABS[m.lab].emoji} {m.kind} · {bandText(m.ages)} · {m.minutes}분
+          <>
+            <div className="no-scrollbar flex gap-2 overflow-x-auto" role="group" aria-label="연령 고르기">
+              {AGES.map((a) => (
+                <Pill key={a} on={age === a} onClick={() => setAge(a)}>
+                  {a === "all" ? "모든 연령" : BAND_LABEL[a]}
+                </Pill>
+              ))}
+            </div>
+            <p className="text-sm text-muted" aria-live="polite">
+              {shown.length}개의 도전
+            </p>
+            {/* 2단계: 그 주제 도전 — 모든 연령에서 그림 카드 */}
+            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {shown.map((m) => (
+                <li key={m.id}>
+                  <Link href={`/missions/${m.id}`} className="rise-in relative grid overflow-hidden rounded-3xl bg-[#fff8e6] transition hover:-translate-y-0.5">
+                    <img src={m.image} alt="" width={320} height={200} className="aspect-[8/5] w-full object-cover" />
+                    <span className="absolute right-2 top-2">
+                      <Stamp done={!!p.mission[m.id]} />
                     </span>
-                  </span>
-                  <span className="flex items-center gap-2">
-                    <Stamp done={!!p.mission[m.id]} small />
-                    <span className="text-sm font-bold text-[#e0661a]">시작 →</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+                    <span className="grid gap-0.5 p-3">
+                      <b className={young ? "text-lg" : ""}>{m.title}</b>
+                      {!young && (
+                        <span className="text-xs text-muted">
+                          {m.kind} · {bandText(m.ages)} · {m.minutes}분
+                        </span>
+                      )}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </KidCard>
 
