@@ -10,7 +10,7 @@ import { CalendarDays, ChartColumn, List, NotebookPen, Pencil, Printer, Satellit
 import { useEffect, useState } from "react";
 import ClassBox from "@/components/ClassBox";
 import DemoBanner from "@/components/DemoBanner";
-import { AgeSwitch, Cheer, InlineIcon, KidCard, KidPage, PageHead, useAge, WhereBar } from "@/components/kid/KidUI";
+import { AgeSwitch, Cheer, InlineIcon, KidCard, KidPage, KidTabs, PageHead, useAge, WhereBar } from "@/components/kid/KidUI";
 import ArtCard from "@/components/ArtCard";
 import HelperCard from "@/components/HelperCard";
 import { artSlot } from "@/lib/art";
@@ -60,9 +60,9 @@ function Choice<K extends string>({ items, value, onChange, name, big = false }:
             role="radio"
             aria-checked={on}
             onClick={() => onChange(item.key)}
-            className={`font-bold shadow-sm transition ${big ? "grid min-h-24 min-w-24 justify-items-center gap-1 rounded-[24px] px-4 py-3 text-lg" : "rounded-full px-4 py-2"} ${on ? "bg-[#ff8a3d] text-white" : "bg-white hover:-translate-y-0.5"}`}
+            className={`font-bold shadow-sm transition ${big ? "grid min-h-20 min-w-[5.5rem] justify-items-center gap-0.5 rounded-[20px] px-2 py-2 text-base sm:min-h-24 sm:min-w-24 sm:px-4 sm:py-3 sm:text-lg" : "rounded-full px-4 py-2"} ${on ? "bg-[#ff8a3d] text-white" : "bg-white hover:-translate-y-0.5"}`}
           >
-            {item.emoji && <span aria-hidden="true" className={big ? "text-4xl" : ""}>{item.emoji} </span>}
+            {item.emoji && <span aria-hidden="true" className={big ? "text-3xl sm:text-4xl" : ""}>{item.emoji} </span>}
             {item.label}
           </button>
         );
@@ -209,7 +209,56 @@ export default function DiaryPage() {
       />
       <DemoBanner data={data} />
 
-      {/* 나의 기록 */}
+      <KidTabs
+        label="탐구 노트 칸"
+        tabs={[
+          { id: "today", emoji: "✏️", label: "오늘 쓰기", panel: (
+            <>
+          <KidCard className="grid gap-3 print:hidden" aria-labelledby="today-h">
+            <h2 id="today-h" className="text-lg font-bold">
+              <InlineIcon icon={Pencil} />오늘 일기 {today && <span className="text-base font-normal text-muted">· {shortDate(today)}</span>}
+            </h2>
+            {now.status === "loading" && <p className="text-muted">오늘의 제주를 불러오는 중이에요…</p>}
+            {now.status === "error" && <p>오늘 값을 받지 못했어요. 잠시 뒤에 다시 열어 주세요.</p>}
+            {values && (
+              <>
+                <div>
+                  <p className="mb-1 text-sm font-bold">오늘 제주의 값 (자동으로 적혀요)</p>
+                  <dl className="grid grid-cols-3 gap-1.5">
+                    {VALUE_META.map((m) => (
+                      <div key={m.key} className="rounded-xl bg-[#f2f7f9] px-2 py-1">
+                        <dt className="truncate text-[11px] text-muted">{m.label}</dt>
+                        <dd className="font-mono text-sm sm:text-lg">{num(values[m.key], ` ${m.unit}`, m.digits)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {data && <p className="mt-1 text-xs text-muted">출처: 기상청 · 국립해양조사원 · 한국천문연구원 (서버가 모은 시각 {data.updated_at.slice(0, 16).replace("T", " ")}). — 는 받지 못한 값이에요.</p>}
+                </div>
+                {loaded && <TodayForm key={`${age}-${todays?.date ?? "new"}`} initial={todays} onSave={save} message={message} age={age} />}
+                {data?.demo && <p className="text-xs text-muted">데모 데이터는 {data.demo.recorded} 날짜로 적혀요. 지금 제주의 값이 아니라서 오늘 날짜로 적지 않아요.</p>}
+              </>
+            )}
+          </KidCard>
+          {todays && (
+            <KidCard className="grid gap-2 print:hidden">
+              <h2 className="text-lg font-bold">
+                <InlineIcon icon={Pencil} />오늘 관찰 한마디
+              </h2>
+              <HelperCard
+                kind="note"
+                mascot="camellia"
+                topic={`${shortDate(todays.date)} 관찰`}
+                facts={[
+                  `기온 ${num(todays.values.temp, "℃")}, 바람 ${num(todays.values.wind, " m/s")}, 한라산 ${num(todays.values.hallasan_temp, "℃")}`,
+                  `하늘: ${SKY_CHOICES.find((x) => x.key === todays.sky)?.label ?? "안 적음"}, 느낌: ${FEEL_CHOICES.find((x) => x.key === todays.feel)?.label ?? "안 적음"}`,
+                ]}
+              />
+            </KidCard>
+          )}
+            </>
+          ) },
+          { id: "week", emoji: "📊", label: "이번 주", panel: (
+            <>
       <KidCard className="grid gap-3 print:hidden" aria-labelledby="me-h">
         <h2 id="me-h" className="font-bold">
           <InlineIcon icon={CalendarDays} />나의 기록
@@ -241,80 +290,8 @@ export default function DiaryPage() {
           </div>
         </div>
       </KidCard>
-
-      <div className={`grid gap-4 ${big ? "" : "xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]"}`}>
-        <div className="grid min-w-0 grid-cols-1 content-start gap-4">
-          {/* 오늘 쓰기 */}
-          <KidCard className="grid gap-3 print:hidden" aria-labelledby="today-h">
-            <h2 id="today-h" className="text-lg font-bold">
-              <InlineIcon icon={Pencil} />오늘 일기 {today && <span className="text-base font-normal text-muted">· {shortDate(today)}</span>}
-            </h2>
-            {now.status === "loading" && <p className="text-muted">오늘의 제주를 불러오는 중이에요…</p>}
-            {now.status === "error" && <p>오늘 값을 받지 못했어요. 잠시 뒤에 다시 열어 주세요.</p>}
-            {values && (
-              <>
-                <div>
-                  <p className="mb-1 text-sm font-bold">오늘 제주의 값 (자동으로 적혀요)</p>
-                  <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                    {VALUE_META.map((m) => (
-                      <div key={m.key} className="rounded-2xl bg-[#f2f7f9] px-3 py-2">
-                        <dt className="text-xs text-muted">{m.label}</dt>
-                        <dd className="font-mono text-lg">{num(values[m.key], ` ${m.unit}`, m.digits)}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  {data && <p className="mt-1 text-xs text-muted">출처: 기상청 · 국립해양조사원 · 한국천문연구원 (서버가 모은 시각 {data.updated_at.slice(0, 16).replace("T", " ")}). — 는 받지 못한 값이에요.</p>}
-                </div>
-                {loaded && <TodayForm key={`${age}-${todays?.date ?? "new"}`} initial={todays} onSave={save} message={message} age={age} />}
-                {data?.demo && <p className="text-xs text-muted">데모 데이터는 {data.demo.recorded} 날짜로 적혀요. 지금 제주의 값이 아니라서 오늘 날짜로 적지 않아요.</p>}
-              </>
-            )}
-          </KidCard>
-
-          {todays && (
-            <KidCard className="grid gap-2 print:hidden">
-              <h2 className="text-lg font-bold">
-                <InlineIcon icon={Pencil} />오늘 관찰 한마디
-              </h2>
-              <HelperCard
-                kind="note"
-                mascot="camellia"
-                topic={`${shortDate(todays.date)} 관찰`}
-                facts={[
-                  `기온 ${num(todays.values.temp, "℃")}, 바람 ${num(todays.values.wind, " m/s")}, 한라산 ${num(todays.values.hallasan_temp, "℃")}`,
-                  `하늘: ${SKY_CHOICES.find((x) => x.key === todays.sky)?.label ?? "안 적음"}, 느낌: ${FEEL_CHOICES.find((x) => x.key === todays.feel)?.label ?? "안 적음"}`,
-                ]}
-              />
-            </KidCard>
-          )}
-          <ClassBox today={todays} />
-          <KidCard className="grid gap-2">
-            <h2 className="text-lg font-bold">
-              <InlineIcon icon={Wind} />
-              놀이터에서 알아낸 것
-            </h2>
-            <CrewBubble id="camellia" size={64} lines={["놀이에서 알아낸 걸 모아 뒀어!", "어제랑 오늘, 뭐가 달라졌을까?"]} />
-            {plays.length === 0 ? (
-              <p className="text-sm font-light text-muted">
-                <Link href="/play/windmill" className="font-medium text-[#e8621a] underline-offset-2 hover:underline">풍차 돌리기</Link>나{" "}
-                <Link href="/play/iss" className="font-medium text-[#e8621a] underline-offset-2 hover:underline">우주 집 잡기</Link>를 하고 &lsquo;탐구 노트에 적기&rsquo;를 누르면 여기에 모여요.
-              </p>
-            ) : (
-              <ul className="grid gap-1.5">
-                {plays.slice(0, 6).map((l, i) => (
-                  <li key={`${l.date}-${l.game}`} className="rise-in flex items-center gap-2 rounded-xl bg-[#fff8ee] px-3 py-2 text-sm" style={{ "--d": `${i * 50}ms` } as React.CSSProperties}>
-                    <ArtCard slot={artSlot("note", `play-${l.game}`)} emoji={l.game === "iss" ? "🛰️" : "🌬️"} className="h-9 w-9 shrink-0 rounded-lg" emojiClass="text-xl" bg="#fff" />
-                    <InlineIcon icon={l.game === "iss" ? Satellite : Wind} size={16} />
-                    <span className="text-xs text-muted">{l.date.slice(5).replace("-", "/")}</span>
-                    <b className="font-medium">{l.result}</b>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </KidCard>
-        </div>
-
-        {!big && <div className="grid min-w-0 grid-cols-1 content-start gap-4">
+              {!big && (
+                <>
           <KidCard className="grid gap-3" aria-labelledby="week-h">
             <h2 id="week-h" className="text-lg font-bold">
               <InlineIcon icon={ChartColumn} />일주일 그래프
@@ -368,9 +345,37 @@ export default function DiaryPage() {
             </p>
             <p className="text-sm text-muted">🔭 미래 연결: 날마다 같은 시각에 재고 기록하는 일은 기상 연구원과 에너지 연구원이 가장 먼저 하는 일이에요. 기록이 쌓여야 내일을 예측할 수 있거든요.</p>
           </KidCard>
-        </div>}
-      </div>
-
+                </>
+              )}
+            </>
+          ) },
+          { id: "class", emoji: "🏫", label: "학급", panel: <ClassBox today={todays} /> },
+          { id: "more", emoji: "📚", label: "모아 보기", panel: (
+            <>
+          <KidCard className="grid gap-2">
+            <h2 className="text-lg font-bold">
+              <InlineIcon icon={Wind} />
+              놀이터에서 알아낸 것
+            </h2>
+            <CrewBubble id="camellia" size={64} lines={["놀이에서 알아낸 걸 모아 뒀어!", "어제랑 오늘, 뭐가 달라졌을까?"]} />
+            {plays.length === 0 ? (
+              <p className="text-sm font-light text-muted">
+                <Link href="/play/windmill" className="font-medium text-[#e8621a] underline-offset-2 hover:underline">풍차 돌리기</Link>나{" "}
+                <Link href="/play/iss" className="font-medium text-[#e8621a] underline-offset-2 hover:underline">우주 집 잡기</Link>를 하고 &lsquo;탐구 노트에 적기&rsquo;를 누르면 여기에 모여요.
+              </p>
+            ) : (
+              <ul className="grid gap-1.5">
+                {plays.slice(0, 6).map((l, i) => (
+                  <li key={`${l.date}-${l.game}`} className="rise-in flex items-center gap-2 rounded-xl bg-[#fff8ee] px-3 py-2 text-sm" style={{ "--d": `${i * 50}ms` } as React.CSSProperties}>
+                    <ArtCard slot={artSlot("note", `play-${l.game}`)} emoji={l.game === "iss" ? "🛰️" : "🌬️"} className="h-9 w-9 shrink-0 rounded-lg" emojiClass="text-xl" bg="#fff" />
+                    <InlineIcon icon={l.game === "iss" ? Satellite : Wind} size={16} />
+                    <span className="text-xs text-muted">{l.date.slice(5).replace("-", "/")}</span>
+                    <b className="font-medium">{l.result}</b>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </KidCard>
       {list.length > 0 && (
         <KidCard className="grid gap-2" aria-labelledby="list-h">
           <h2 id="list-h" className="text-lg font-bold">
@@ -401,6 +406,10 @@ export default function DiaryPage() {
           <p className="text-xs text-muted print:hidden">일기는 이 기기(브라우저)에만 저장돼요. 다른 기기에서는 보이지 않아요.</p>
         </KidCard>
       )}
+            </>
+          ) },
+        ]}
+      />
     </KidPage>
   );
 }

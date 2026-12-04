@@ -4,7 +4,7 @@
 import { MonitorPlay, Target } from "lucide-react";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
-import { InlineIcon, KidCard, KidPage, PageHead, Stamp, WhereBar } from "@/components/kid/KidUI";
+import { InlineIcon, KidCard, KidPage, KidTabs, PageHead, Stamp, WhereBar } from "@/components/kid/KidUI";
 import { LAB_ICON } from "@/lib/icons";
 import MissionCard from "@/components/MissionCard";
 import { MISSIONS } from "@/data/missions";
@@ -29,44 +29,62 @@ export default function MissionView({ id }: { id: string }) {
     <KidPage>
       <WhereBar trail={[{ label: "오늘의 도전", href: "/missions" }, { label: lab.title, icon: LAB_ICON[m.lab] }, { label: m.title }]} />
       <PageHead icon={Target} title={m.title} say="먼저 내 생각을 골라 봐. 그다음에 오늘 제주가 정답을 알려 줄게!" mood="think" right={<Stamp done={!!p.mission[m.id]} />} />
-      <ol className="flex flex-wrap items-center gap-1.5 text-sm" aria-label="탐구 순서">
-        {STEPS.map((s, i) => (
-          <li key={s} className="flex items-center gap-1.5">
-            <span className="rounded-full bg-white px-3 py-1 font-bold shadow-sm">
-              {i + 1}. {s}
-            </span>
-            {i < STEPS.length - 1 && <span aria-hidden="true">→</span>}
-          </li>
-        ))}
-      </ol>
       <DemoBanner data={data} />
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
-        <ul className="grid">
-          <MissionCard key={m.id} mission={m} answer={liveAnswer(m.answerFrom, data, sun)} loading={now.status === "loading"} />
-        </ul>
-        <div className="grid content-start gap-4">
-          <Link href={`/lesson/mission/${m.id}`} className="rounded-[28px] bg-[#2f3a8f] p-4 font-bold text-white shadow-lg">
-            <InlineIcon icon={MonitorPlay} color="currentColor" />큰 화면으로 함께 하기 →
-          </Link>
-          {same.length > 0 && (
-            <KidCard className="grid gap-2">
-              <h2 className="text-sm font-bold">
-                {lab.title}의 다른 도전
-              </h2>
-              <ul className="grid gap-1.5">
-                {same.slice(0, 5).map((x) => (
-                  <li key={x.id}>
-                    <Link href={`/missions/${x.id}`} className="flex items-center justify-between gap-2 rounded-2xl bg-[#f7f9fa] px-3 py-2 text-sm hover:bg-[#fff1e4]">
-                      <span className="truncate">{x.title}</span>
-                      <Stamp done={!!p.mission[x.id]} small />
-                    </Link>
-                  </li>
-                ))}
+      <KidTabs
+        label="도전 칸"
+        tabs={[
+          {
+            id: "do",
+            emoji: "🎯",
+            label: "도전",
+            panel: (
+              <ul className="grid">
+                <MissionCard key={m.id} mission={m} answer={liveAnswer(m.answerFrom, data, sun)} loading={now.status === "loading"} />
               </ul>
-            </KidCard>
-          )}
-        </div>
-      </div>
+            ),
+          },
+          {
+            id: "more",
+            emoji: "🧭",
+            label: "더 보기",
+            panel: (
+              <>
+                <ol className="flex flex-wrap items-center gap-1.5 text-sm" aria-label="탐구 순서">
+                  {STEPS.map((s, i) => (
+                    <li key={s} className="flex items-center gap-1.5">
+                      <span className="rounded-full bg-white px-3 py-1 font-bold shadow-sm">
+                        {i + 1}. {s}
+                      </span>
+                      {i < STEPS.length - 1 && <span aria-hidden="true">→</span>}
+                    </li>
+                  ))}
+                </ol>
+                <Link href={`/lesson/mission/${m.id}`} className="rounded-[28px] bg-[#2f3a8f] p-4 font-bold text-white shadow-lg">
+                  <InlineIcon icon={MonitorPlay} color="currentColor" />큰 화면으로 함께 하기 →
+                </Link>
+              {same.length > 0 && (
+                <KidCard className="grid gap-2">
+                  <h2 className="text-sm font-bold">
+                    {lab.title}의 다른 도전
+                  </h2>
+                  <ul className="grid gap-1.5">
+                    {same.slice(0, 5).map((x) => (
+                      <li key={x.id}>
+                        <Link href={`/missions/${x.id}`} className="flex items-center justify-between gap-2 rounded-2xl bg-[#f7f9fa] px-3 py-2 text-sm hover:bg-[#fff1e4]">
+                          <span className="truncate">{x.title}</span>
+                          <Stamp done={!!p.mission[x.id]} small />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </KidCard>
+              )}
+
+              </>
+            ),
+          },
+        ]}
+      />
     </KidPage>
   );
 }

@@ -5,7 +5,7 @@ import { Eye, Lightbulb, Sparkles, Tag, Telescope } from "lucide-react";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
 import EyeLevelPanel from "@/components/EyeLevelPanel";
-import { InlineIcon, KidCard, KidPage, Stamp, WhereBar } from "@/components/kid/KidUI";
+import { InlineIcon, KidCard, KidPage, KidTabs, Stamp, WhereBar } from "@/components/kid/KidUI";
 import type { Lab } from "@/data/missions";
 import { useNow } from "@/hooks/useNow";
 import { useProgress } from "@/hooks/useProgress";
@@ -58,74 +58,102 @@ export default function LabView({ lab }: { lab: Lab }) {
         {missions[0] && <img src={missions[0].image} alt="" width={320} height={200} className="hidden h-full w-full object-cover sm:block" />}
       </header>
 
-      <ol className="grid gap-2 sm:grid-cols-4" aria-label="탐구 순서">
-        {STEPS.map(([Icon, t, d], i) => (
-          <li key={t} className="grid gap-0.5 rounded-3xl bg-white/95 p-3 shadow-sm">
-            <span className="text-xs font-bold text-[#e0661a]">{i + 1}단계</span>
-            <b>
-              <InlineIcon icon={Icon} /> {t}
-            </b>
-            <span className="text-xs text-muted">{d}</span>
-          </li>
-        ))}
-      </ol>
-
       <DemoBanner data={data} />
 
-      {(lab === "space" || lab === "energy") && (
-        <Link href={lab === "space" ? "/play/iss" : "/play/windmill"} className="flex items-center justify-between gap-3 rounded-[28px] bg-[#fff4e2] p-4 transition hover:-translate-y-0.5">
-          <span>
-            <b>{lab === "space" ? "🛰️ 우주 집 잡기" : "🌬️ 후~ 불어서 풍차 돌리기"}</b>
-            <span className="block text-sm text-muted">{lab === "space" ? "오늘 밤 우주 집이 제주 하늘을 지나가는 시각을 알아보고 잡아 봐요." : "내 입김 풍차와 오늘 제주 바람 풍차를 비교해요."}</span>
-          </span>
-          <span className="shrink-0 rounded-full px-4 py-1.5 text-sm font-bold text-white" style={{ background: info.color }}>
-            바람귤 놀이터 →
-          </span>
-        </Link>
-      )}
-
-      {data && <EyeLevelPanel data={data} sunAltitude={sun} engine={lab} title={`${info.title} · 오늘의 관찰 카드`} />}
-
-      <KidCard className="grid gap-2" aria-labelledby="lab-missions">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="lab-missions" className="font-bold">
-            오늘의 도전
-          </h2>
-          <p className="text-sm text-muted">
-            {missions.length}개 중 <b className="text-ink">{missions.filter((m) => p.mission[m.id]).length}개</b> 해 봤어요
-          </p>
-        </div>
-        <ul className="grid gap-2 sm:grid-cols-2">
-          {missions.map((m) => (
-            <li key={m.id}>
-              <Link href={`/missions/${m.id}`} className="grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 rounded-3xl bg-[#f7f9fa] p-2 pr-3 hover:bg-[#fff1e4]">
-                <img src={m.image} alt="" width={64} height={40} className="aspect-[8/5] w-16 rounded-2xl object-cover" />
-                <span className="grid min-w-0">
-                  <b className="truncate text-sm">{m.title}</b>
-                  <span className="truncate text-xs text-muted">
-                    {m.kind} · {m.ages.join(" · ")} · {m.minutes}분
-                  </span>
+      <KidTabs
+        label="연구소 칸"
+        tabs={[
+          {
+            id: "look",
+            emoji: "🔍",
+            label: "관찰",
+            panel: (
+              <>
+            {(lab === "space" || lab === "energy") && (
+              <Link href={lab === "space" ? "/play/iss" : "/play/windmill"} className="flex items-center justify-between gap-3 rounded-[28px] bg-[#fff4e2] p-4 transition hover:-translate-y-0.5">
+                <span>
+                  <b>{lab === "space" ? "🛰️ 우주 집 잡기" : "🌬️ 후~ 불어서 풍차 돌리기"}</b>
+                  <span className="block text-sm text-muted">{lab === "space" ? "오늘 밤 우주 집이 제주 하늘을 지나가는 시각을 알아보고 잡아 봐요." : "내 입김 풍차와 오늘 제주 바람 풍차를 비교해요."}</span>
                 </span>
-                <Stamp done={!!p.mission[m.id]} small />
+                <span className="shrink-0 rounded-full px-4 py-1.5 text-sm font-bold text-white" style={{ background: info.color }}>
+                  바람귤 놀이터 →
+                </span>
               </Link>
-            </li>
-          ))}
-        </ul>
-      </KidCard>
-
-      <KidCard className="grid gap-2" aria-labelledby="careers">
-        <h2 id="careers" className="font-bold">
-          <InlineIcon icon={Telescope} />이 연구소와 이어지는 일
-        </h2>
-        <ul className="flex flex-wrap gap-2">
-          {labCareers(lab).map((c) => (
-            <li key={c} className="rounded-full bg-[#fff4e2] px-3 py-1 text-sm">
-              {c}
-            </li>
-          ))}
-        </ul>
-        <p className="text-xs text-muted">미션 카드에 적힌 직업이에요. 미션 내용은 샘플(버전 0)이에요.</p>
-      </KidCard>
+            )}
+            {data && <EyeLevelPanel data={data} sunAltitude={sun} engine={lab} title={`${info.title} · 오늘의 관찰 카드`} />}
+              </>
+            ),
+          },
+          {
+            id: "missions",
+            emoji: "🎯",
+            label: "도전",
+            panel: (
+              <>
+            <KidCard className="grid gap-2" aria-labelledby="lab-missions">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 id="lab-missions" className="font-bold">
+                  오늘의 도전
+                </h2>
+                <p className="text-sm text-muted">
+                  {missions.length}개 중 <b className="text-ink">{missions.filter((m) => p.mission[m.id]).length}개</b> 해 봤어요
+                </p>
+              </div>
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {missions.map((m) => (
+                  <li key={m.id}>
+                    <Link href={`/missions/${m.id}`} className="grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 rounded-3xl bg-[#f7f9fa] p-2 pr-3 hover:bg-[#fff1e4]">
+                      <img src={m.image} alt="" width={64} height={40} className="aspect-[8/5] w-16 rounded-2xl object-cover" />
+                      <span className="grid min-w-0">
+                        <b className="truncate text-sm">{m.title}</b>
+                        <span className="truncate text-xs text-muted">
+                          {m.kind} · {m.ages.join(" · ")} · {m.minutes}분
+                        </span>
+                      </span>
+                      <Stamp done={!!p.mission[m.id]} small />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </KidCard>
+              </>
+            ),
+          },
+          {
+            id: "know",
+            emoji: "🧭",
+            label: "알아보기",
+            panel: (
+              <>
+            <ol className="grid gap-2 sm:grid-cols-4" aria-label="탐구 순서">
+              {STEPS.map(([Icon, t, d], i) => (
+                <li key={t} className="grid gap-0.5 rounded-3xl bg-white/95 p-3 shadow-sm">
+                  <span className="text-xs font-bold text-[#e0661a]">{i + 1}단계</span>
+                  <b>
+                    <InlineIcon icon={Icon} /> {t}
+                  </b>
+                  <span className="text-xs text-muted">{d}</span>
+                </li>
+              ))}
+            </ol>
+            <KidCard className="grid gap-2" aria-labelledby="careers">
+              <h2 id="careers" className="font-bold">
+                <InlineIcon icon={Telescope} />이 연구소와 이어지는 일
+              </h2>
+              <ul className="flex flex-wrap gap-2">
+                {labCareers(lab).map((c) => (
+                  <li key={c} className="rounded-full bg-[#fff4e2] px-3 py-1 text-sm">
+                    {c}
+                  </li>
+                ))}
+              </ul>
+              <p className="text-xs text-muted">미션 카드에 적힌 직업이에요. 미션 내용은 샘플(버전 0)이에요.</p>
+            </KidCard>
+              </>
+            ),
+          },
+        ]}
+      />
     </KidPage>
   );
 }

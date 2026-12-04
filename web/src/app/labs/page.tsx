@@ -4,7 +4,7 @@
 import { ChevronRight, FlaskConical } from "lucide-react";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
-import { KidPage, PageHead } from "@/components/kid/KidUI";
+import { KidPage, KidTabs, PageHead } from "@/components/kid/KidUI";
 import CrewBubble from "@/components/CrewBubble";
 import { useNow } from "@/hooks/useNow";
 import { useProgress } from "@/hooks/useProgress";
@@ -22,18 +22,21 @@ export default function LabsPage() {
       <PageHead icon={FlaskConical} title="미래 연구소" sub="제주의 미래를 만드는 세 가지 성장엔진(에너지 · 우주 · 바이오)과 바다·한라산 과학. 어디부터 탐구할까요?" say="오늘은 어느 연구소의 연구원이 되어 볼까?" />
       <DemoBanner data={data} />
       <CrewBubble id="droplet" size={80} />
-      <ul className="grid gap-4 sm:grid-cols-2">
-        {LAB_ORDER.map((id) => {
+      <KidTabs
+        label="연구소 고르기"
+        tabs={LAB_ORDER.map((id) => {
           const lab = LABS[id];
           const first = lab.gauges(data, sun)[0];
           const ms = labMissions(id);
           const done = ms.filter((m) => p.mission[m.id]).length;
-          return (
-            <li key={id}>
-              {/* 질문 → 이야기 → 탐구 흐름 카드. 누르면 연구소 안(상세)으로 */}
+          return {
+            id,
+            emoji: lab.emoji,
+            label: lab.title.replace(" 연구소", ""),
+            panel: (
               <Link href={`/labs/${id}`} className="group grid h-full overflow-hidden rounded-[28px] bg-white shadow-[0_6px_0_rgba(232,98,26,0.08)] transition hover:-translate-y-1">
                 <span className="relative block bg-[#fff8ee]">
-                  <img src={ms[0]?.image} alt="" width={320} height={200} className="aspect-[2/1] w-full object-cover" />
+                  <img src={ms[0]?.image} alt="" width={320} height={200} className="aspect-[5/2] w-full object-cover" />
                   <span className="absolute left-3 top-3 rounded-full px-3 py-1 text-sm font-bold text-white" style={{ background: lab.color }}>
                     {lab.title}
                   </span>
@@ -62,10 +65,10 @@ export default function LabsPage() {
                   </span>
                 </span>
               </Link>
-            </li>
-          );
+            ),
+          };
         })}
-      </ul>
+      />
     </KidPage>
   );
 }
