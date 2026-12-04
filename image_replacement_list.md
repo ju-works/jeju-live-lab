@@ -89,6 +89,33 @@
 - 신규 제작 예정 슬롯: **별도 빈 슬롯 0개 확인**. 현재 `ArtCard` fallback·`loading`·`no-data`는 이미 구현되어 있어 그림은 추후 파일 교체 방식이다.
 - 우선 제작 권장: `banner-playground.webp`(좌우 여백), `banner-space.webp`(정사각형 비율), 일반 320×200 SVG 카드군.
 
+## 대표 배너·기존 바람귤 이미지 교체 대상 슬롯
+
+아래는 포트폴리오용 대표 화면과 정적 그림 안에 기존 바람귤이 포함됐을 가능성이 있어 우선 확인할 슬롯이다. 이미지 자체는 수정하지 않았으며, 원본을 확인한 뒤 교체 파일을 별도로 제작한다.
+
+| 우선 | 원본 경로 | 사용 화면·위치 | 현재 표시 비율 | 권장 교체 방향 | 상태 |
+|---|---|---|---|---|---|
+| 1 | `web/public/art/banner-playground.webp` · `app/assets/art/banner-playground.webp` | 놀이터 상단 대표 배너 | 배너 박스, 약 16:9 | 바람 주제 살랑 중심, 핵심 그림을 중앙 안전 영역에 배치 | 교체 후보 |
+| 2 | `web/public/art/banner-energy.webp` · `app/assets/art/banner-energy.webp` | 홈·에너지 연구소·연구소 링크 카드 | 배너 16:9 / 카드 8:5 | 에너지 안내는 살랑, 대표 안내 요소는 우주 보조 | 교체 후보 |
+| 3 | `web/public/art/banner-space.webp` · `app/assets/art/banner-space.webp` | 홈·우주 연구소 | 원본 1:1, 표시 박스는 반응형 | 우주 중심, 정사각형 원본을 유지하거나 16:9 새 원본 제작 | 교체 후보 |
+| 4 | `web/public/art/banner-bio.webp` · `app/assets/art/banner-bio.webp` | 홈·바이오 연구소 | 배너 16:9 / 카드 8:5 | 바이오 주제는 바이오, 대표 안내가 필요하면 우주 보조 | 교체 후보 |
+| 5 | `web/public/art/challenge-start.webp`, `challenge-complete.webp` 및 동일 Flutter 경로 | 오늘의 도전 시작·완료 카드 | 원본 약 4:3, 표시 반응형 | 우주 또는 해당 도전 주제 캐릭터로 교체 검토 | 교체 후보 |
+| 6 | `web/public/play/*.svg` 및 `app/assets/play/*.svg` | 놀이터 풍차·ISS·탐구·도전·연구소 카드 | 16:10 | 풍차=살랑, ISS=우주, 바다=숨비, 바이오=바이오 우선 | 정적 원본 확인 필요 |
+| 7 | `web/public/missions/*.svg` 및 `app/assets/jeju/*.svg` | 오늘의 도전·자연 도감 주제 카드 | 16:10 | 화면 주제에 맞는 공식 캐릭터로 교체 검토 | 정적 원본 확인 필요 |
+
+### 캐릭터 권장 매핑
+
+| 주제 | 1순위 | 대체 |
+|---|---|---|
+| 대표 안내·범용 | 우주 | 뀰 |
+| 바람·에너지·풍차 | 살랑 | 우주 |
+| 우주·ISS·달 | 우주 | 별이 |
+| 바다·밀물·해녀 | 숨비 | 물방울 |
+| 한라산·자연 도감 | 한라 | 새싹 |
+| 바이오·식물·자외선 | 물방울 | 새싹 |
+
+`web/public/crew/`, `crew_face_*`, Flutter 공식 마스코트 원본은 이미 12종 공통 매핑이 적용된 프로필 자산이므로 이 교체 목록에서 제외한다. 정적 그림 속 바람귤은 원본 확인 후에만 교체하며, 임의 재생성하지 않는다.
+
 ## 원본 추출 범위
 
 `image_replacement_reference.zip`에는 위 목록의 웹 `public/art`, `public/cards`, `public/play`, `public/missions`, `public/jeju`와 Flutter `app/assets/art`, `app/assets/images/cards`, `app/assets/play`, `app/assets/jeju`를 웹·앱 폴더로 분리해 담았다. `crew` 및 `crew_face_*`는 제외했다.
