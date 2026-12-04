@@ -7,11 +7,12 @@ const NOW: JejuNow = {
   updated_at: "2026-12-01T10:18:00+09:00",
   layers: {
     sea: { station: "제주", tide_cm: 90, tide_trend: "falling", tide_observed_at: "2026-12-01 09:00", tide_predicted: [], water_temp: 18.6, water_temp_observed_at: null, source: "국립해양조사원" },
-    coast: { place: "제주시", temp: 17.8, wind: 2.9, wind_dir: 248, humidity: 70, rain_1h: 0, pty: 0, pty_label: "없음", observed_at: "2026-12-01 10:00", source: "기상청", sky_code: 3, sky_label: "구름많음" },
+    coast: { place: "제주시", temp: 17.8, wind: 2.9, wind_dir: 248, humidity: 70, rain_1h: 0, pty: 0, pty_label: "없음", observed_at: "2026-12-01 10:00", source: "기상청", sky_code: 3, sky_label: "구름많음", sky_next: [{ time: "11:00", sky_code: 3, sky_label: "구름많음", wind: 4.2, wind_dir: 250 }, { time: "12:00", sky_code: 4, sky_label: "흐림", wind: 6.1, wind_dir: 260 }] },
     hallasan: { place: "한라산 정상 부근", temp: 9.3, wind: 3.4, wind_dir: 200, humidity: 90, rain_1h: 0, pty: 0, pty_label: "없음", observed_at: "2026-12-01 10:00", source: "기상청", height_m: 1947, note: "" },
     sky: { sunrise: "07:19", sunset: "17:26", moonrise: null, moonset: "12:49", moon_age: 22.2, source: "한국천문연구원" },
     space: { iss: { lat: 34.3, lon: -99.1, altitude_km: 416.8, velocity_kmh: 27600, sunlit: true, observed_at: "2026-12-01T01:18:00+00:00" }, source: "Where the ISS at" },
   },
+  observations: { mountain_aws: null, jeju_solar: { place: "제주", mj_m2: 1.28, observed_at: "2026-12-01 10:00", source: "기상청 ASOS" }, gosan_uv: null },
   errors: {},
 };
 
@@ -20,6 +21,8 @@ const EMPTY: JejuNow = { updated_at: "", layers: { sea: null, coast: null, halla
 // 주제마다 조건에 쓰는 값들을 넓게 훑어서, 어떤 값이 와도 카드가 정확히 한 장 고르는지 봅니다.
 const SAMPLES: Record<string, Record<string, (number | string)[]>> = {
   wind: { wind: [0, 1.5, 3.99, 4, 7.9, 8, 13.9, 14, 30] },
+  windDirection: { windDir: [0, 90, 180, 270, 359] },
+  windForecast: { windForecast: [0, 3, 10, 30] },
   sky: { skyCode: [1, 3, 4] },
   rain: { pty: [1, 2, 3, 5, 6, 7] },
   temp: { temp: [-8, 0, 4.9, 5, 14.9, 15, 24.9, 25, 35] },
@@ -27,6 +30,7 @@ const SAMPLES: Record<string, Record<string, (number | string)[]>> = {
   tide: { tideTrend: ["rising", "falling", "steady"] },
   seaTemp: { waterTemp: [8, 14.9, 15, 21.9, 22, 29] },
   daylight: { dayHours: [9.8, 10.9, 11, 12.9, 13, 14.4] },
+  solarPower: { solarPower: [0, 0.1, 1.2, 5] },
   sun: { sunAlt: [-40, -0.1, 0, 15, 29.9, 30, 80] },
   moon: { moonPhase: ["new", "waxing", "full", "waning"] },
   iss: { issAbove: ["yes", "no"] },
@@ -95,6 +99,9 @@ describe("오늘 값으로 이야기 만들기", () => {
     const byTopic = Object.fromEntries(g34.map((s) => [s.topic, s]));
     expect(byTopic.wind.id).toBe("wind.calm");
     expect(byTopic.wind.text).toContain("초속 2.9m");
+    expect(byTopic.windDirection.text).toContain("248°");
+    expect(byTopic.windForecast.text).toContain("12:00");
+    expect(byTopic.solarPower.text).toContain("1.28MJ/㎡");
     expect(byTopic.sky.id).toBe("sky.cloudy");
     expect(byTopic.mountain.id).toBe("mountain.normal");
     expect(byTopic.mountain.text).toContain("8.5℃");

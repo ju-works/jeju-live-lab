@@ -6,7 +6,7 @@ import { ChevronRight, Sparkles, Tag, Volume2, X } from "lucide-react";
 import { InlineIcon } from "@/components/kid/KidUI";
 import { useEffect, useState } from "react";
 import { DEMO_ONLY, polishCards } from "@/lib/api";
-import { AGES, factsFrom, speakable, stories, type AgeKey, type Facts, type Story } from "@/lib/eyeLevel";
+import { AGES, factsFrom, speakable, stories, TOPICS, type AgeKey, type Facts, type Story } from "@/lib/eyeLevel";
 import type { JejuNow } from "@/lib/now";
 
 const ENGINE: Record<Story["engine"], { label: string; color: string }> = {
@@ -37,6 +37,10 @@ function keyValue(topic: string, f: Facts, data: JejuNow): string {
   switch (topic) {
     case "wind":
       return v.wind ? `${v.wind} m/s` : "—";
+    case "windDirection":
+      return v.windDirName ?? "—";
+    case "windForecast":
+      return v.windForecast ? `${v.windForecast} m/s` : "—";
     case "sky":
       return data.layers.coast?.sky_label ?? "—";
     case "rain":
@@ -47,6 +51,8 @@ function keyValue(topic: string, f: Facts, data: JejuNow): string {
       return v.sunAlt ? `${v.sunAlt}°` : "—";
     case "daylight":
       return v.dayHours ? `${v.dayHours}시간` : "—";
+    case "solarPower":
+      return v.solarPower ? `${v.solarPower} MJ/㎡` : "—";
     case "mountain":
       return v.hallasanTemp ? `${v.hallasanTemp}℃` : "—";
     case "tide":
@@ -60,6 +66,16 @@ function keyValue(topic: string, f: Facts, data: JejuNow): string {
     default:
       return "—";
   }
+}
+
+function StoryImage({ topic, wide = false }: { topic: string; wide?: boolean }) {
+  const src = IMG[topic];
+  if (src) return <img src={src} alt="" width={320} height={200} className={`${wide ? "aspect-[2/1]" : "aspect-[8/5]"} w-full object-cover`} />;
+  return (
+    <div className={`grid ${wide ? "aspect-[2/1]" : "aspect-[8/5]"} w-full place-items-center border-b border-dashed border-[#d7cbbd] bg-[#f4efe7] text-xs font-bold text-muted`} aria-label="그림 추가 예정">
+      그림 추가 예정
+    </div>
+  );
 }
 
 function canSpeak() {
@@ -122,6 +138,9 @@ export default function EyeLevelPanel({
   }, [useAi, polishKey]);
   const aiTexts = useAi && polished?.key === polishKey ? polished.texts : {};
   const list = base.map((s) => (aiTexts[s.id] ? { ...s, text: aiTexts[s.id], ai: true } : { ...s, ai: false }));
+  const plannedMissing = engine === "energy"
+    ? ["windDirection", "windForecast", "solarPower"].filter((topic) => !list.some((story) => story.topic === topic))
+    : [];
   const kinder = age === "k";
   const facts = factsFrom(data, sunAltitude);
   const [open, setOpen] = useState<string | null>(null);
@@ -151,7 +170,7 @@ export default function EyeLevelPanel({
         </div>
       </div>
 
-      {list.length === 0 ? (
+      {list.length === 0 && plannedMissing.length === 0 ? (
         <p className="text-sm text-muted">지금은 이야기를 만들 데이터를 받지 못했어요.</p>
       ) : (
         // 카탈로그: 그림 + 주제명 + 핵심 값 + 읽어 주기. 누르면 상세(이야기 · 이름 붙이기 · 미래 연결 · 출처)로
@@ -159,7 +178,7 @@ export default function EyeLevelPanel({
           {list.map((s) => (
             <li key={s.id} className="relative">
               <button type="button" onClick={() => setOpen(s.id)} className="grid w-full overflow-hidden rounded-[22px] bg-[#fff8ee] text-left transition hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(232,98,26,0.15)]">
-                <img src={IMG[s.topic] ?? "/play/labs.svg"} alt="" width={320} height={200} className="aspect-[8/5] w-full object-cover" />
+                <StoryImage topic={s.topic} />
                 <span className="grid gap-1 p-3 pr-12">
                   <span className="text-sm font-medium text-muted">{s.title}</span>
                   <b className="text-xl leading-tight" style={{ color: ENGINE[s.engine].color }}>
@@ -174,13 +193,23 @@ export default function EyeLevelPanel({
               )}
             </li>
           ))}
+          {plannedMissing.map((topic) => (
+            <li key={topic} className="overflow-hidden rounded-[22px] bg-[#fff8ee]">
+              <StoryImage topic={topic} />
+              <span className="grid gap-1 p-3">
+                <span className="text-sm font-medium text-muted">{TOPICS[topic].title}</span>
+                <b className="text-xl text-muted">—</b>
+                <span className="text-xs text-muted">API 데이터를 기다리고 있어요.</span>
+              </span>
+            </li>
+          ))}
         </ul>
       )}
 
       {shown && (
         <div role="dialog" aria-modal="true" aria-label={`${shown.title} 자세히`} className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={() => setOpen(null)}>
           <div className="grid max-h-[90vh] w-full max-w-lg overflow-auto rounded-[28px] bg-white" onClick={(e) => e.stopPropagation()}>
-            <img src={IMG[shown.topic] ?? "/play/labs.svg"} alt="" width={320} height={200} className="aspect-[2/1] w-full object-cover" />
+            <StoryImage topic={shown.topic} wide />
             <div className="grid gap-3 p-5">
               <div className="flex items-start justify-between gap-2">
                 <div className="grid gap-1">

@@ -3,7 +3,7 @@
 import dictionary from "@/data/eyelevel.json";
 import type { JejuNow } from "@/lib/now";
 import { moonShapeName } from "@/lib/missions";
-import { distanceKm, issAboveJeju, JEJU } from "@/lib/scene";
+import { compassName, distanceKm, issAboveJeju, JEJU } from "@/lib/scene";
 
 export type AgeKey = "k" | "g12" | "g34" | "g5";
 export const AGES: { key: AgeKey; label: string; emoji: string }[] = [
@@ -31,7 +31,7 @@ export const CARDS = dictionary.cards as unknown as Card[];
 export const TOPICS = dictionary.topics as unknown as Record<string, Topic>;
 
 /** 화면에 보여 줄 순서. */
-export const TOPIC_ORDER = ["wind", "sky", "rain", "temp", "sun", "daylight", "mountain", "tide", "seaTemp", "moon", "iss"];
+export const TOPIC_ORDER = ["wind", "windDirection", "windForecast", "sky", "rain", "temp", "sun", "daylight", "solarPower", "mountain", "tide", "seaTemp", "moon", "iss"];
 
 /** 카드 조건에 쓰는 값(숫자·글자)과, 문장에 채울 글자. 값이 없으면 넣지 않습니다. */
 export type Facts = { values: Record<string, number | string>; fill: Record<string, string> };
@@ -62,6 +62,17 @@ export function factsFrom(now: JejuNow | null, sunAltitudeDeg?: number | null): 
   const { coast, hallasan, sea, sky, space } = now.layers;
 
   if (coast?.wind != null) put("wind", coast.wind);
+  if (coast?.wind_dir != null) {
+    put("windDir", coast.wind_dir);
+    fill.windDirName = compassName(coast.wind_dir);
+  }
+  const forecastWind = coast?.sky_next
+    ?.filter((item) => item.wind != null)
+    .reduce<(NonNullable<typeof coast.sky_next>)[number] | null>((best, item) => !best || (item.wind ?? -1) > (best.wind ?? -1) ? item : best, null);
+  if (forecastWind?.wind != null) {
+    put("windForecast", forecastWind.wind);
+    fill.windForecastTime = forecastWind.time;
+  }
   if (coast?.temp != null) put("temp", coast.temp);
   if (coast?.sky_code != null) put("skyCode", coast.sky_code);
   if (coast?.pty != null) put("pty", coast.pty, coast.pty_label ?? "");
@@ -81,6 +92,8 @@ export function factsFrom(now: JejuNow | null, sunAltitudeDeg?: number | null): 
     fill.moonAge = String(sky.moon_age);
     fill.moonShape = moonShapeName(sky.moon_age);
   }
+  const solar = now.observations?.jeju_solar;
+  if (solar?.mj_m2 != null) put("solarPower", solar.mj_m2);
   const iss = space?.iss;
   if (iss) {
     put("issAbove", issAboveJeju(iss) ? "yes" : "no");
