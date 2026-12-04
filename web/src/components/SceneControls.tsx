@@ -6,6 +6,7 @@ import type { JejuNow } from "@/lib/now";
 import { num } from "@/lib/format";
 import { PLACES, placeById } from "@/lib/places";
 import { northSouth, seaStations, seaTempColor } from "@/lib/seatemp";
+import { ENERGY_SOURCE, solarState, turbineState, windPowerRatio } from "@/lib/energy";
 import { dayStart, kstHHMM, LAYERS, sceneStateAt, sourceLabel, tempColor, type LayerId } from "@/lib/timeline";
 
 const STEP = 15; // 분
@@ -118,6 +119,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
         </div>
       )}
       {layer === "seatemp" && <SeaTempPanel data={data} />}
+      {layer === "energy" && <EnergyPanel wind={st.wind} windSrc={sourceLabel(st.wind_src)} at={st.at} />}
       {layer === "wind" && st.wind == null && <p className="text-xs">이 시각에는 바람 자료가 없어서 화살표를 띄우지 않았어요.</p>}
 
       <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -199,3 +201,24 @@ function SeaTempPanel({ data }: { data: JejuNow }) {
     </div>
   );
 }
+
+/** 에너지 겹 설명: 지금(또는 시간 이동한 시각) 바람 · 해 높이로만. 발전량은 실시간 공식 자료가 없어 보여 주지 않아요. */
+function EnergyPanel({ wind, windSrc, at }: { wind: number | null; windSrc: string; at: Date }) {
+  const t = turbineState(wind);
+  const sun = solarState(at);
+  return (
+    <div className="grid gap-1 text-xs">
+      <p role="status" className="text-sm">
+        {t ? `${t.emoji} 바람 ${num(wind, " m/s")} → ${t.text}` : "🌬️ 이 시각 바람 자료가 없어서 풍차 상태를 말하지 않아요 —"}
+        <span className="text-muted"> ({windSrc})</span>
+      </p>
+      <p className="text-sm">
+        ☀️ 해 높이 {sun.elevation.toFixed(0)}° → {sun.text} <span className="text-muted">(계산값, 구름은 빼고)</span>
+      </p>
+      <p>🤔 예측해 봐요: 바람이 2배 세지면 풍차가 받는 바람의 힘은? → 정답은 약 {windPowerRatio(2)}배! (바람 속도의 세제곱)</p>
+      <p>🔋 바람 · 햇빛이 너무 많아 전기가 남는 날엔 풍차를 잠깐 멈추기도 해요(출력 제한). 남는 전기를 어디에 담을까? 배터리 · 수소!</p>
+      <p className="text-muted">{ENERGY_SOURCE} 발전량은 실시간 공식 자료가 없어 보여 주지 않아요.</p>
+    </div>
+  );
+}
+

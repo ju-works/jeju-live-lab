@@ -25,6 +25,7 @@ import { cameraPullBack, lngLatToModel, SIZE_X, SIZE_Z } from "@/lib/jejuModel";
 import { placeById } from "@/lib/places";
 import type { JejuNow, SeaStation } from "@/lib/now";
 import { seaStations, seaTempColor } from "@/lib/seatemp";
+import { ENERGY_SITES } from "@/lib/energy";
 import {
   bearingDeg,
   cloudAmount,
@@ -65,6 +66,9 @@ const TURBINE_SITES = [
   { name: "행원", lng: 126.795, lat: 33.556, count: 4, along: 0.8 },
   { name: "가시리", lng: 126.735, lat: 33.37, count: 4, along: 0.2 },
   { name: "신창", lng: 126.17, lat: 33.345, count: 4, along: 1.4 },
+  { name: "김녕", lng: 126.75, lat: 33.555, count: 3, along: 0.5 },
+  { name: "동복", lng: 126.705, lat: 33.55, count: 3, along: 0.5 },
+  { name: "탐라 해상", lng: 126.19, lat: 33.36, count: 4, along: 0.9 }, // 바다 위(두모 · 금등 앞바다, 대략)
 ];
 
 /** 하늘 방향(방위·높이, 도) → 모델 안의 단위 방향. 방위는 북 0 · 동 90, 동쪽이 +x · 북쪽이 -z. */
@@ -146,6 +150,38 @@ function makeGlow(): THREE.CanvasTexture {
 
 /** 풍력발전기: 가늘어지는 기둥 + 몸통 + 둥근 코 + 비행기 날개처럼 생긴 날개 셋. 실제 비율보다 크게 보이게 키웁니다. */
 /** 바다 수온 겹: 관측소마다 바다 위 빛나는 원판 + "서귀포 18.2℃" 이름표. 값이 없는 곳은 회색 "—". */
+/** 에너지 겹: 풍력 발전 시설 자리(대략)에 ⚡ 이름표. */
+function buildEnergyMarks(): THREE.Group {
+  const group = new THREE.Group();
+  for (const site of ENERGY_SITES) {
+    const { x, z } = lngLatToModel(site.lng, site.lat);
+    const disc = new THREE.Mesh(
+      new THREE.CircleGeometry(0.22, 32).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: site.sea ? 0x3b9ad9 : 0xf5b400, transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false, fog: false }),
+    );
+    disc.position.set(x, 0.02, z);
+    group.add(disc);
+    if (site.noLabel) continue;
+    const canvas = document.createElement("canvas");
+    canvas.width = 440;
+    canvas.height = 72;
+    const g = canvas.getContext("2d")!;
+    g.fillStyle = "rgba(255,255,255,0.92)";
+    g.beginPath();
+    g.roundRect(4, 4, 432, 64, 32);
+    g.fill();
+    g.fillStyle = "#192024";
+    g.font = "bold 30px sans-serif";
+    g.fillText(`⚡ ${site.name}`, 22, 48);
+    const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas), depthTest: false, transparent: true, toneMapped: false, fog: false, sizeAttenuation: false }));
+    label.scale.set(0.2, 0.033, 1); // 화면 크기 기준(가까워도 커지지 않게)
+    label.position.set(x, 0.75, z);
+    label.renderOrder = 10;
+    group.add(label);
+  }
+  return group;
+}
+
 function buildSeaTempMarks(stations: SeaStation[]): THREE.Group {
   const group = new THREE.Group();
   const temps = stations.map((s) => s.water_temp).filter((t): t is number => t != null);
@@ -618,6 +654,7 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
     const satMix = { value: 1 };
     let seaMarks: THREE.Group | null = null;
     let seaMarksKey = "";
+    let energyMarks: THREE.Group | null = null;
     const ARROWS = 420; // 바람 줄기 수
     let arrows: THREE.InstancedMesh | null = null;
     const arrowSpots: { x: number; z: number }[] = [];
@@ -1071,6 +1108,23 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
           scene.add(seaMarks);
         }
         seaMarksKey = seaKey;
+      }
+
+      // 에너지 겹: 켜고 끌 때만 만들고 지워요.
+      const energyOn = layerRef.current === "energy";
+      if (energyOn && !energyMarks) {
+        energyMarks = buildEnergyMarks();
+        scene.add(energyMarks);
+      } else if (!energyOn && energyMarks) {
+        scene.remove(energyMarks);
+        energyMarks.traverse((o) => {
+          const m = o as THREE.Mesh;
+          m.geometry?.dispose();
+          const mat = m.material as THREE.MeshBasicMaterial | undefined;
+          mat?.map?.dispose();
+          mat?.dispose();
+        });
+        energyMarks = null;
       }
 
       sunLight.intensity = 3.4 * Math.pow(dayness, 1.5);
