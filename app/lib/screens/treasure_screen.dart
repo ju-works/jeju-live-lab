@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
 import '../config.dart';
+import '../models/crew.dart';
 import '../models/diary.dart';
 import '../models/oranges.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/mascot.dart';
 import '../widgets/web_frame.dart';
 
 /// 앱 귤 수: 도전은 웹 화면 안에서 하므로 앱 기록에는 없어요(0). 노트 · 예측 맞힘으로 셈.
@@ -34,7 +34,10 @@ class TreasureScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             children: [
-              const PageHeader(title: '내 보물 상자', sub: '도전 · 탐구 노트 · 예측 맞히기로 귤을 모아요. 이 기기에만 저장돼요.', mood: MascotMood.wow),
+              ValueListenableBuilder<String>(
+                valueListenable: crewPick,
+                builder: (_, id, _) => PageHeader(title: '내 보물 상자', sub: '이 앱에서 적은 탐구 노트로 귤을 모아요.', crewId: id),
+              ),
               SoftCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,8 +63,8 @@ class TreasureScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(next != null ? '다음 선물 ${next.emoji} ${next.title}까지 귤 ${next.at - n}개!' : '모든 선물을 열었어요! 🎉', style: const TextStyle(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
-                    const Text('귤 얻기: 도전 1개 = 1 · 탐구 노트 하루 = 1 · 예측 맞힘 = +1 · 7일 연속 노트 = +3', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                    const Text('앱에서는 탐구 노트 · 예측 맞힘으로 세요(도전은 웹 기록).', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                    const Text('탐구 노트 하루 = 1개 · 예측 맞힘 = +1개 · 7일 연속 노트 = +3개', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                    const Text('도전에서 모은 귤은 웹 보물 상자에서 볼 수 있어요.', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   ],
                 ),
               ),

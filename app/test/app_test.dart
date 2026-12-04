@@ -7,10 +7,13 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:jeju_live_lab/api/api_client.dart';
 import 'package:jeju_live_lab/app.dart';
+import 'package:jeju_live_lab/art.dart';
 import 'package:jeju_live_lab/models/chapter.dart';
+import 'package:jeju_live_lab/models/crew.dart';
 import 'package:jeju_live_lab/screens/home_screen.dart';
 import 'package:jeju_live_lab/screens/home_shell.dart';
 import 'package:jeju_live_lab/screens/play_screen.dart';
+import 'package:jeju_live_lab/widgets/common.dart';
 import 'package:jeju_live_lab/widgets/web_frame.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -21,6 +24,69 @@ List<Chapter> chapters() {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('고른 친구가 탐구 노트를 안내하고 기록 후 귤을 받아요', (tester) async {
+    tester.view.physicalSize = const Size(375, 667);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final previous = crewPick.value;
+    final previousArt = ArtManifest.ready;
+    addTearDown(() {
+      crewPick.value = previous;
+      ArtManifest.ready = previousArt;
+    });
+    crewPick.value = 'lighthouse';
+    ArtManifest.apply(jsonDecode(File('assets/data/art.json').readAsStringSync()) as Map<String, dynamic>);
+    final demoJson = File('assets/data/demo_now.json').readAsStringSync();
+    final api = ApiClient(client: MockClient((_) async => throw Exception('꺼짐')), baseUrl: 'http://x', loadAsset: (_) async => demoJson);
+    await tester.pumpWidget(LiveLabApp(api: api, chapters: chapters()));
+    await tester.pumpAndSettle();
+    final flower = find.byKey(const ValueKey('crew-camellia'));
+    await tester.tap(flower);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('crew-role')), findsOneWidget);
+    expect(find.textContaining('동백꽃 · 계절'), findsOneWidget);
+    await tester.tap(find.text('탐구 노트').last);
+    await tester.pumpAndSettle();
+    final header = find.byWidgetPredicate((widget) => widget is PageHeader && widget.title == '탐구 노트');
+    expect(tester.widget<PageHeader>(header).crewId, 'camellia');
+    final art = find.byWidgetPredicate(
+      (widget) => widget is Image && widget.image is AssetImage && (widget.image as AssetImage).assetName == 'assets/art/diary-observe.webp',
+    );
+    expect(tester.widget<Image>(art).fit, BoxFit.contain);
+    expect(tester.takeException(), isNull);
+
+    Future<void> tapVisible(Finder finder) async {
+      await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'After $finder');
+    }
+
+    final next = find.byKey(const ValueKey('diary-next'));
+    for (var i = 0; i < 4; i++) {
+      await tapVisible(next);
+    }
+    await tapVisible(find.byKey(const ValueKey('diary-save')));
+    expect(find.textContaining('오늘 일기를 적었어요'), findsWidgets);
+    await tester.tap(find.text('오늘 제주').last);
+    await tester.pumpAndSettle();
+    final treasure = find.byKey(const ValueKey('open-treasure'));
+    await tester.scrollUntilVisible(
+      treasure, 280,
+      scrollable: find.descendant(of: find.byType(HomeScreen), matching: find.byType(Scrollable)).first,
+    );
+    await tapVisible(treasure);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('orange-count'))).data, '1개');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('탐구하기'), 300,
+      scrollable: find.descendant(of: find.byType(HomeScreen), matching: find.byType(Scrollable)).first,
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   for (final path in ['/play/tide', '/play/sat']) {
     testWidgets('놀이터에서 $path 열고 돌아와요', (tester) async {

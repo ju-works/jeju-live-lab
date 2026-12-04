@@ -5,6 +5,8 @@
 import { Check, ChevronLeft, ChevronRight, House, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
+import CrewAvatar from "@/components/CrewAvatar";
+import type { CrewId } from "@/data/crew";
 import Mascot from "@/components/Mascot";
 import { BANDS, type Band } from "@/lib/ageBand";
 import MeSidebar from "./MeSidebar";
@@ -59,7 +61,7 @@ export function KidTabs({ tabs, label, value, onChange, initial = 0 }: { tabs: K
         ))}
       </div>
       {tabs.map((t, i) => (
-        <div key={t.id} role="tabpanel" aria-label={t.label} hidden={tab !== i} className={`grid min-w-0 content-start gap-4 print:!grid ${tab === i ? "swap-in" : ""}`}>
+        <div key={t.id} role="tabpanel" aria-label={t.label} className={`min-w-0 content-start gap-4 print:grid ${tab === i ? "grid swap-in" : "hidden"}`}>
           {t.panel}
         </div>
       ))}
@@ -89,11 +91,11 @@ export function SectionTitle({ title, sub, right, icon }: { title: string; sub?:
 }
 
 /** 화면 머리: 바람귤 한마디 + 제목(선 아이콘 또는 강조 이모지 하나) */
-export function PageHead({ emoji, icon, title, sub, say, mood = "hi", right }: { emoji?: string; icon?: LucideIcon; title: string; sub?: string; say: string; mood?: "hi" | "wow" | "think"; right?: React.ReactNode }) {
+export function PageHead({ emoji, icon, title, sub, say, mood = "hi", right, crew }: { emoji?: string; icon?: LucideIcon; title: string; sub?: string; say: string; mood?: "hi" | "wow" | "think"; right?: React.ReactNode; crew?: CrewId }) {
   return (
     // 폰에서는 낮게(세로로 길어지지 않게): 바람귤 작게, 설명은 한 줄로 줄임
     <header className="flex flex-wrap items-center gap-2 sm:gap-3 print:hidden">
-      <Mascot size={48} mood={mood} spin={false} className="shrink-0" />
+      {crew ? <CrewAvatar id={crew} size={48} /> : <Mascot size={48} mood={mood} spin={false} className="shrink-0" />}
       <div className="grid min-w-[200px] flex-1 gap-0.5 sm:gap-1">
         <p className="w-fit rounded-2xl rounded-bl-sm bg-[#fff4e2] px-3 py-0.5 text-xs sm:py-1 sm:text-sm">{say}</p>
         <h1 className="flex items-center gap-2 text-xl font-extrabold sm:text-2xl">
@@ -276,10 +278,10 @@ export function FlowSteps({ steps, title = "탐구 흐름" }: { steps: { label: 
 }
 
 /** 바람귤 한마디(중간 응원). 기다리게 하지 않도록 움직임 없이 한 줄만. */
-export function Cheer({ children }: { children: React.ReactNode }) {
+export function Cheer({ children, crew }: { children: React.ReactNode; crew?: CrewId }) {
   return (
     <p className="flex items-center gap-2 text-sm font-bold text-[#5a2e14]" role="status">
-      <Mascot size={36} mood="wow" spin={false} className="shrink-0" />
+      {crew ? <CrewAvatar id={crew} size={36} /> : <Mascot size={36} mood="wow" spin={false} />}
       <span className="rounded-2xl rounded-bl-sm bg-[#fff3e6] px-3 py-1.5">{children}</span>
     </p>
   );

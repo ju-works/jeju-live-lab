@@ -7,7 +7,9 @@ import { BookOpen, ChevronRight, NotebookPen, Puzzle, Sparkles, Target, type Luc
 import Link from "next/link";
 import MateName from "@/components/kid/MateName";
 import { useEffect, useState } from "react";
-import Mascot from "@/components/Mascot";
+import CrewAvatar from "@/components/CrewAvatar";
+import { CREW, CREW_ORDER, saveMate, type CrewId } from "@/data/crew";
+import { useMate } from "@/hooks/useMate";
 import { loadStudent, type StudentClass } from "@/lib/classroom";
 import { checkPredictions, loadDiary, type DiaryEntry } from "@/lib/diary";
 import { kstDate, pieces, PIECES, stampCount, TOTALS } from "@/lib/progress";
@@ -17,6 +19,7 @@ const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 
 export default function MeSidebar() {
   const p = useProgress();
+  const mate = useMate();
   const [student, setStudent] = useState<StudentClass | null>(null);
   const [diary, setDiary] = useState<DiaryEntry[]>([]);
   const [today, setToday] = useState("");
@@ -43,13 +46,14 @@ export default function MeSidebar() {
     <>
       {/* 휴대폰: 얇은 띠 */}
       <div className="flex items-center gap-3 rounded-[24px] bg-white/95 px-3 py-2 shadow-[0_8px_30px_rgba(28,35,39,0.08)] lg:hidden print:hidden">
-        <Mascot size={44} mood="hi" spin={false} />
-        <p className="min-w-0 flex-1 text-sm">
+        <CrewAvatar id={mate} size={44} />
+        <div className="min-w-0 flex-1 text-sm">
           {student ? <b>{student.nickname}</b> : <MateName />}
           <span className="block truncate text-xs text-muted">
             일기 {diary.length}일 · 조각 {n}/{PIECES}
           </span>
-        </p>
+          <ProfileMatePicker mate={mate} />
+        </div>
         <Link href="/treasure" aria-label="내 보물 상자" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#fff3e6] text-base">
           🍊
         </Link>
@@ -61,7 +65,8 @@ export default function MeSidebar() {
       {/* 넓은 화면: 왼쪽 칸 */}
       <aside className="hidden content-start gap-4 lg:grid print:hidden" aria-label="나의 탐구">
         <section className="grid justify-items-center gap-2 rounded-[28px] bg-white/95 p-4 text-center shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
-          <Mascot size={96} mood="hi" />
+          <CrewAvatar id={mate} size={96} />
+          <ProfileMatePicker mate={mate} />
           {student ? (
             <p className="text-sm">
               <b className="text-base">{student.nickname}</b>
@@ -133,5 +138,16 @@ export default function MeSidebar() {
         <p className="px-2 text-[11px] text-muted">기록은 이 기기에만 저장돼요. 이름 · 사는 곳은 받지 않아요.</p>
       </aside>
     </>
+  );
+}
+
+function ProfileMatePicker({ mate }: { mate: CrewId }) {
+  return (
+    <label className="block text-xs text-muted">
+      <span className="sr-only">프로필 탐구 친구</span>
+      <select value={mate} onChange={(event) => saveMate(event.target.value as CrewId)} className="min-h-8 max-w-full rounded-lg bg-[#fff3e6] px-1.5 text-xs font-bold">
+        {CREW_ORDER.map((id) => <option key={id} value={id}>{CREW[id].name}</option>)}
+      </select>
+    </label>
   );
 }

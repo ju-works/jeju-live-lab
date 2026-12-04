@@ -4,7 +4,10 @@
 // "내가 모은 제주 미래 조각": 포인트 · 상점 없이, 교과서 · 미션 · 놀이를 하나 해 볼 때마다 조각 한 칸(이 기기에만 저장).
 import { ChevronRight, Clock, Eye, Lightbulb, PartyPopper, Puzzle, Sparkles } from "lucide-react";
 import Link from "next/link";
-import Mascot from "@/components/Mascot";
+import CrewAvatar from "@/components/CrewAvatar";
+import ArtCard from "@/components/ArtCard";
+import { artSrc } from "@/lib/art";
+import { CREW, type CrewId } from "@/data/crew";
 import { AgeSwitch, FlowSteps, KidCard, KidPage, KidTabs, PageHead, SectionTitle, Stamp, useAgeBand, WhereBar } from "@/components/kid/KidUI";
 import { useNow } from "@/hooks/useNow";
 import { useProgress } from "@/hooks/useProgress";
@@ -78,7 +81,7 @@ const GAMES = [
     say: "오늘 날씨로 실험해 볼까?",
     low: true,
     href: "/play/bio",
-    img: "/cards/diary-sky.svg",
+    img: artSrc("banner-bio") ?? "/cards/diary-sky.svg",
     title: "자연 건강 실험실",
     who: "저학년 · 고학년",
     minutes: 5,
@@ -93,7 +96,7 @@ const GAMES = [
     say: "나랑 같이 땅속으로 가 볼래?",
     low: true,
     href: "/play/water",
-    img: "/cards/diary-sky.svg",
+    img: artSrc("chapter-spring-water") ?? "/cards/diary-sky.svg",
     title: "물방울 여행",
     who: "저학년 · 고학년",
     minutes: 5,
@@ -153,7 +156,7 @@ const GAMES = [
     say: "오늘 하늘을 그려 볼까?",
     low: true,
     href: "/diary",
-    img: "/play/diary.svg",
+    img: artSrc("diary-write") ?? "/play/diary.svg",
     title: "탐구 노트",
     who: "저학년 · 고학년",
     minutes: 5,
@@ -168,7 +171,7 @@ const GAMES = [
     say: "맞힐까? 먼저 골라 봐!",
     low: true,
     href: "/missions",
-    img: "/play/missions.svg",
+    img: artSrc("challenge-start") ?? "/play/missions.svg",
     title: "오늘의 도전",
     who: "유아 ~ 고학년",
     minutes: 10,
@@ -183,7 +186,7 @@ const GAMES = [
     say: "연구원이 되어 볼까?",
     low: false,
     href: "/labs",
-    img: "/play/labs.svg",
+    img: artSrc("banner-energy") ?? "/play/labs.svg",
     title: "미래 연구소",
     who: "고학년",
     minutes: 10,
@@ -221,15 +224,15 @@ export default function PlayPage() {
       {band === "low" ? (
         null /* 저학년: 제목은 위 "지금 여기" 띠에 있고, 바람귤은 추천 칸에 있어서 한 화면에 들어가게 뺐어요 */
       ) : (
-        <PageHead icon={Sparkles} title="바람귤 놀이터" sub="오늘의 실제 제주 데이터로 하는 짧은 놀이예요. 선생님이 큰 화면에 띄우고 함께 해요." say="예측하고, 놀고, 오늘 값과 비교해 보자!" mood="think" />
+        <PageHead icon={Sparkles} crew="gyul" title="바람귤 놀이터" sub="오늘의 실제 제주 데이터로 하는 짧은 놀이예요. 선생님이 큰 화면에 띄우고 함께 해요." say="예측하고, 놀고, 오늘 값과 비교해 보자!" mood="think" />
       )}
 
       {pick && (
         <Link href={pick.href} className="flex items-center gap-3 rounded-[24px] px-3 py-2 shadow-[0_8px_30px_rgba(28,35,39,0.08)] transition hover:-translate-y-0.5" style={{ background: pick.bg }}>
-          <Mascot size={44} mood="wow" spin={pick.id === "windmill"} />
+          <CrewAvatar id={PLAY_CREW[pick.id]} size={44} />
           <span className="grid min-w-0 flex-1 gap-0.5">
             <span className="text-xs font-bold" style={{ color: pick.color }}>
-              바람귤의 오늘 추천 · {pick.title}
+              {CREW[PLAY_CREW[pick.id]].name}의 오늘 추천 · {pick.title}
             </span>
             <b className="text-sm leading-snug">
               {pick.id === "windmill" ? `지금 제주 바람 ${num(wind, " m/s")}! 풍차 놀이 딱 좋은 날이야.` : `지금 바람은 ${num(wind, " m/s")}로 잔잔해. 오늘은 우주 집을 잡아 볼까?`}
@@ -241,6 +244,7 @@ export default function PlayPage() {
         </Link>
       )}
 
+      <ArtCard slot="banner-playground" className="order-last h-[clamp(90px,17dvh,150px)] w-full rounded-2xl sm:order-none" />
       <KidTabs
         label="놀이 고르기"
         tabs={[
@@ -262,6 +266,12 @@ const PLAY_TABS = [
 
 type Game = (typeof GAMES)[number];
 
+const PLAY_CREW: Record<Game["id"], CrewId> = {
+  windmill: "sallang", iss: "banjjak", tide: "sumbi", sat: "cosmos",
+  bio: "droplet", water: "lighthouse", pair: "doldol", move: "gyul",
+  sky: "banjjak", diary: "camellia", missions: "cosmos", labs: "sprout",
+};
+
 function GameList({ band, games, done }: { band: "low" | "high"; games: readonly Game[]; done: Record<string, unknown> }) {
   return band === "low" ? (
         /* 저학년: 그림 카드 · 말 한 줄 · 시작 단추(2~3열, 한 화면에) */
@@ -270,7 +280,7 @@ function GameList({ band, games, done }: { band: "low" | "high"; games: readonly
             <li key={g.id}>
               <Link href={g.href} className="flex h-full overflow-hidden rounded-[28px] bg-white sm:grid shadow-[0_8px_30px_rgba(28,35,39,0.08)] transition hover:-translate-y-1">
                 <span className="relative block w-24 shrink-0 sm:w-auto" style={{ background: g.bg }}>
-                  <img src={g.img} alt="" width={480} height={300} className="h-full w-full object-cover sm:aspect-[8/5] sm:h-auto" />
+                  <img src={g.img} alt="" width={480} height={300} className="h-full w-full object-contain sm:aspect-[8/5] sm:h-auto" />
                   {g.stamp && (
                     <span className="absolute right-2 top-2">
                       <Stamp done={!!done[g.id]} small />
@@ -279,7 +289,7 @@ function GameList({ band, games, done }: { band: "low" | "high"; games: readonly
                 </span>
                 <span className="grid content-start gap-1 p-2.5">
                   <b className="text-base leading-tight">{g.title}</b>
-                  <span className="text-sm leading-snug">{g.say}</span>
+                  <span className="flex items-center gap-1.5 text-sm leading-snug"><CrewAvatar id={PLAY_CREW[g.id]} size={28} alt="" />{g.say}</span>
                   <span className="flex min-h-10 w-fit items-center gap-1 rounded-full px-4 text-base font-extrabold text-white" style={{ background: g.color }}>
                     시작! <ChevronRight size={22} aria-hidden="true" />
                   </span>
@@ -296,9 +306,10 @@ function GameList({ band, games, done }: { band: "low" | "high"; games: readonly
             {games.map((g) => (
               <li key={g.id}>
                 <Link href={g.href} className="group flex items-center gap-3 rounded-[18px] bg-[#fffaf3] p-2 pr-3 transition hover:bg-[#fff3e6]">
-                  <img src={g.img} alt="" width={128} height={80} className="aspect-[8/5] w-32 shrink-0 rounded-xl object-cover" style={{ background: g.bg }} />
+                  <img src={g.img} alt="" width={128} height={80} className="aspect-[8/5] w-20 shrink-0 rounded-xl sm:w-32 object-contain" style={{ background: g.bg }} />
                   <span className="grid min-w-0 flex-1 gap-1">
                     <span className="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+                      <CrewAvatar id={PLAY_CREW[g.id]} size={28} alt="" />
                       <b className="mr-1 text-base text-ink">{g.title}</b>
                       <span className="rounded-full px-2 py-0.5" style={{ background: g.bg, color: g.color }}>
                         {g.who}

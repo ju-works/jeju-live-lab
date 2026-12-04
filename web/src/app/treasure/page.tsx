@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { KidCard, KidPage, KidTabs, PageHead } from "@/components/kid/KidUI";
 import { loadMateName } from "@/components/kid/MateName";
+import { useMate } from "@/hooks/useMate";
 import { useProgress } from "@/hooks/useProgress";
 import { checkPredictions, loadDiary, type DiaryEntry } from "@/lib/diary";
 import { nextReward, orangeCount, REWARDS } from "@/lib/oranges";
@@ -13,6 +14,7 @@ import { stampCount } from "@/lib/progress";
 
 export default function TreasurePage() {
   const p = useProgress();
+  const mate = useMate();
   const [diary, setDiary] = useState<DiaryEntry[]>([]);
   const [name, setName] = useState("");
   useEffect(() => {
@@ -27,7 +29,7 @@ export default function TreasurePage() {
 
   return (
     <KidPage>
-      <PageHead icon={Gift} title="내 보물 상자" sub="도전 · 탐구 노트 · 예측 맞히기로 귤을 모아요. 이 기기에만 저장돼요." say="귤이 모이면 선물 상자가 열려!" mood="wow" />
+      <PageHead icon={Gift} crew={mate} title="내 보물 상자" sub="도전 · 탐구 노트 · 예측 맞히기로 귤을 모아요. 이 기기에만 저장돼요." say="귤이 모이면 선물 상자가 열려!" mood="wow" />
 
       <KidTabs
         label="보물 상자 화면"

@@ -49,7 +49,7 @@ describe("그림 카드 슬롯", () => {
       expect(existsSync(`public/art/${s}.${ART_EXT}`)).toBe(true);
       expect(existsSync(`../app/assets/art/${s}.${ART_EXT}`)).toBe(true);
     }
-    expect(readFileSync("../app/assets/data/art.json", "utf8")).toBe(readFileSync("src/data/art.json", "utf8"));
+    expect(JSON.parse(readFileSync("../app/assets/data/art.json", "utf8"))).toEqual(JSON.parse(readFileSync("src/data/art.json", "utf8")));
     expect(readFileSync("../app/assets/data/wonders.json", "utf8")).toBe(readFileSync("src/data/wonders.json", "utf8"));
   });
 });

@@ -41,12 +41,12 @@ class ArtSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget emojiTile() => Center(child: Text(emoji, style: TextStyle(fontSize: emojiSize)));
-    Widget fallback() => fallbackSvg != null ? SvgPicture.asset(fallbackSvg!, fit: BoxFit.cover) : emojiTile();
+    Widget fallback() => fallbackSvg != null ? SvgPicture.asset(fallbackSvg!, fit: BoxFit.contain) : emojiTile();
     final p = ArtManifest.path(slot);
     return ColoredBox(
       color: bg,
       child: SizedBox.expand(
-        child: p != null ? Image.asset(p, fit: BoxFit.cover, errorBuilder: (_, _, _) => fallback()) : fallback(),
+        child: p != null ? Image.asset(p, fit: BoxFit.contain, errorBuilder: (_, _, _) => fallback()) : fallback(),
       ),
     );
   }

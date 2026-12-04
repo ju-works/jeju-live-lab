@@ -38,20 +38,24 @@ export const CREW_OF_TOPIC: Record<string, CrewId> = {
 const MATE_KEY = "jejulivelab.mate.v1";
 /** 처음 쓰는 기기의 기본 친구: 오늘의 제주 길잡이 등대 */
 export const DEFAULT_MATE: CrewId = "lighthouse";
+export const MATE_CHANGE = "jejulivelab:mate-change";
+let unsavedMate: CrewId | null = null;
 export function loadMate(): CrewId {
   try {
     const v = window.localStorage.getItem(MATE_KEY);
-    return v && v in CREW ? (v as CrewId) : DEFAULT_MATE;
+    return unsavedMate ?? (v && Object.prototype.hasOwnProperty.call(CREW, v) ? (v as CrewId) : DEFAULT_MATE);
   } catch {
-    return DEFAULT_MATE;
+    return unsavedMate ?? DEFAULT_MATE;
   }
 }
 export function saveMate(id: CrewId) {
   try {
     window.localStorage.setItem(MATE_KEY, id);
+    unsavedMate = null;
   } catch {
-    /* 저장 못 해도 화면은 그대로 */
+    unsavedMate = id;
   }
+  window.dispatchEvent(new Event(MATE_CHANGE));
 }
 
 /** 얼굴 아이콘 전용 그림(5인방만 있음: public/crew/face-*.png). 새 5종은 얼굴 그림이 없어 전신 그림을 써요.
@@ -77,5 +81,7 @@ export function crewOfMission(name: string): CrewId {
   if (name.startsWith("e") || name.startsWith("b")) return "sallang";
   return "cosmos";
 }
+
+export const CREW_OF_LAB = { energy: "sallang", space: "cosmos", earth: "doldol", bio: "droplet" } as const;
 
 export const crewImg = (id: CrewId) => `/crew/${id}.png`;

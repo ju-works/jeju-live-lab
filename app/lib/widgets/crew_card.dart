@@ -33,6 +33,17 @@ class CrewTile extends StatelessWidget {
   }
 }
 
+class ActiveCrewTile extends StatelessWidget {
+  const ActiveCrewTile({super.key, this.size = 56});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<String>(
+    valueListenable: crewPick,
+    builder: (_, id, _) => CrewTile(id: id, size: size),
+  );
+}
+
 /// 친구 그림 + 2줄 말풍선(줄은 바꿔 줄 수 있어요)
 class CrewSay extends StatelessWidget {
   const CrewSay({super.key, required this.id, this.lines, this.height = 72});

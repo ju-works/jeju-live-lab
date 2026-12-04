@@ -1,11 +1,14 @@
 "use client";
 
 // 연구소 고르기 — 연구소마다 색깔 있는 큰 카드: 지금 값 · 내가 해 본 미션 수 · 미래 연결 한 줄.
+import ArtCard from "@/components/ArtCard";
+import CrewAvatar from "@/components/CrewAvatar";
+import { CREW_OF_LAB } from "@/data/crew";
 import { ChevronRight, FlaskConical } from "lucide-react";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
 import { KidPage, KidTabs, PageHead } from "@/components/kid/KidUI";
-import CrewBubble from "@/components/CrewBubble";
+
 import { useNow } from "@/hooks/useNow";
 import { useProgress } from "@/hooks/useProgress";
 import { LAB_ORDER, LABS, labMissions } from "@/lib/labs";
@@ -19,9 +22,8 @@ export default function LabsPage() {
 
   return (
     <KidPage>
-      <PageHead icon={FlaskConical} title="미래 연구소" sub="제주의 미래를 만드는 세 가지 성장엔진(에너지 · 우주 · 바이오)과 바다·한라산 과학. 어디부터 탐구할까요?" say="오늘은 어느 연구소의 연구원이 되어 볼까?" />
+      <PageHead icon={FlaskConical} crew="droplet" title="미래 연구소" sub="제주의 미래를 만드는 세 가지 성장엔진(에너지 · 우주 · 바이오)과 바다·한라산 과학. 어디부터 탐구할까요?" say="오늘은 어느 연구소의 연구원이 되어 볼까?" />
       <DemoBanner data={data} />
-      <CrewBubble id="droplet" size={80} />
       <KidTabs
         label="연구소 고르기"
         tabs={LAB_ORDER.map((id) => {
@@ -36,13 +38,13 @@ export default function LabsPage() {
             panel: (
               <Link href={`/labs/${id}`} className="group grid h-full overflow-hidden rounded-[28px] bg-white shadow-[0_6px_0_rgba(232,98,26,0.08)] transition hover:-translate-y-1">
                 <span className="relative block bg-[#fff8ee]">
-                  <img src={ms[0]?.image} alt="" width={320} height={200} className="aspect-[5/2] w-full object-cover" />
+                  <ArtCard slot={`banner-${id}`} fallback={ms[0]?.image} className="h-[clamp(115px,23dvh,200px)] w-full" />
                   <span className="absolute left-3 top-3 rounded-full px-3 py-1 text-sm font-bold text-white" style={{ background: lab.color }}>
                     {lab.title}
                   </span>
                 </span>
                 <span className="grid content-start gap-3 p-5">
-                  <b className="text-xl leading-snug">{lab.bigQuestion}</b>
+                  <span className="flex items-center gap-2"><CrewAvatar id={CREW_OF_LAB[id]} size={42} /><b className="text-xl leading-snug">{lab.bigQuestion}</b></span>
                   <span className="text-sm font-light leading-relaxed text-muted">{lab.tagline}</span>
                   <span className="flex flex-wrap items-center gap-1 text-xs font-medium text-muted" aria-label="탐구 순서">
                     {["예측", "관찰", "놀람", "이름 붙이기"].map((s, i) => (

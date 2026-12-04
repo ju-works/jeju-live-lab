@@ -3,6 +3,8 @@
 // 탐구 미션 — "오늘의 미션 + 학년별 화면" 구성.
 // 맨 위 오늘의 미션 하나를 크게. 유아 · 저학년을 고르면 큰 그림 카드만, 고학년(또는 모두)은 시간 · 단계가 보이는 목록.
 // 예측 · 정답 확인은 미션 상세(/missions/[id])에서 해요.
+import ArtCard from "@/components/ArtCard";
+import { crewOfMission } from "@/data/crew";
 import { Target } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -37,7 +39,7 @@ export default function MissionsPage() {
 
   return (
     <KidPage>
-      <PageHead icon={Target} title="오늘의 도전" sub="먼저 예측하고, 실제 제주 데이터로 확인해요. 정답은 그날그날 바뀌어요." say="예측이 맞았는지는 오늘 제주가 알려 줘!" mood="think" />
+      <PageHead icon={Target} crew={crewOfMission(today.id)} title="오늘의 도전" sub="먼저 예측하고, 실제 제주 데이터로 확인해요. 정답은 그날그날 바뀌어요." say="예측이 맞았는지는 오늘 제주가 알려 줘!" mood="think" />
       <DemoBanner data={data} />
 
       <KidTabs
@@ -49,7 +51,7 @@ export default function MissionsPage() {
             label: "오늘",
             panel: (
               <>
-                <CrewBubble id="cosmos" size={80} />
+                <CrewBubble id={crewOfMission(today.id)} size={80} />
                 <Link href={`/missions/${today.id}`} className="grid overflow-hidden rounded-[28px] bg-[#ff8a3d] text-white shadow-[0_12px_40px_rgba(255,138,61,0.3)] transition hover:-translate-y-0.5 sm:grid-cols-[minmax(0,1fr)_260px]">
                   <div className="grid content-center gap-2 p-5">
                     <span className="flex items-center gap-2">
@@ -63,7 +65,7 @@ export default function MissionsPage() {
                     </span>
                     <span className="mt-1 w-fit rounded-full bg-[#5a2a10] px-4 py-1.5 text-sm font-bold">도전 시작 →</span>
                   </div>
-                  <img src={today.image} alt="" width={320} height={200} className="hidden h-full w-full object-cover sm:block" />
+                  <ArtCard slot="challenge-start" fallback={today.image} className="h-28 w-full sm:h-full sm:min-h-28" />
                 </Link>
 
 
@@ -105,7 +107,7 @@ export default function MissionsPage() {
                     {shown.map((m) => (
                       <li key={m.id}>
                         <Link href={`/missions/${m.id}`} className="rise-in relative grid h-full content-start overflow-hidden rounded-3xl bg-[#fff8e6] transition hover:-translate-y-0.5">
-                          <img src={m.image} alt="" width={320} height={200} className="aspect-[8/5] w-full object-cover" />
+                          <img src={m.image} alt="" width={320} height={200} className="aspect-[8/5] w-full object-contain" />
                           <span className="absolute right-2 top-2">
                             <Stamp done={!!p.mission[m.id]} />
                           </span>

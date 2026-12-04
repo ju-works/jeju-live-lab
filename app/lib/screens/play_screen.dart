@@ -1,16 +1,38 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../app_scope.dart';
+import '../art.dart';
 import '../config.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/mascot.dart';
+import '../widgets/crew_card.dart';
 import '../widgets/web_frame.dart';
 
 /// 바람귤 놀이터 — 웹 /play 와 같은 그림 카드(assets/play/*.svg). 놀이 · 도전 · 연구소는 웹에서 검증한 화면을 앱 안에 띄웁니다.
 class PlayScreen extends StatelessWidget {
   const PlayScreen({super.key});
+
+  static const _artOfGame = {
+    'windmill': 'banner-energy',
+    'sat': 'banner-space',
+    'diary': 'diary-write',
+    'missions': 'challenge-start',
+    'bio': 'banner-bio',
+  };
+
+  static const _crewOfGame = {
+    'windmill': 'sallang',
+    'iss': 'banjjak',
+    'sky': 'cosmos',
+    'tide': 'sumbi',
+    'sat': 'cosmos',
+    'missions': 'cosmos',
+    'labs': 'droplet',
+    'pair': 'gyul',
+    'move': 'doldol',
+    'water': 'droplet',
+    'bio': 'sprout',
+  };
 
   static const games = [
     (id: 'windmill', path: '/play/windmill', title: '후~ 불어서 풍차 돌리기', who: '4~6세 ~ 2학년 · 5분', color: AppColors.wind),
@@ -37,14 +59,33 @@ class PlayScreen extends StatelessWidget {
           const SliverPadding(
             padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
             sliver: SliverToBoxAdapter(
-              child: PageHeader(title: '바람귤 놀이터', sub: '오늘의 실제 제주 데이터로 하는 짧은 놀이', mood: MascotMood.wow),
+              child: PageHeader(
+                title: '바람귤 놀이터',
+                sub: '오늘의 실제 제주 데이터로 하는 짧은 놀이',
+                crewId: 'sallang',
+              ),
             ),
           ),
+          if (ArtManifest.path('banner-playground') != null)
+            const SliverPadding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
+              sliver: SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 136,
+                  child: ArtSlot(slot: 'banner-playground'),
+                ),
+              ),
+            ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             sliver: SliverGrid.builder(
               itemCount: games.length,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: wide ? 2 : 1, mainAxisSpacing: 14, crossAxisSpacing: 14, childAspectRatio: wide ? 1.15 : 1.3),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: wide ? 2 : 1,
+                mainAxisSpacing: 14,
+                crossAxisSpacing: 14,
+                childAspectRatio: wide ? 1.15 : 1.3,
+              ),
               itemBuilder: (context, i) {
                 final g = games[i];
                 return Material(
@@ -52,38 +93,71 @@ class PlayScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.card),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
-                    onTap: () => g.path.isEmpty ? tab.value = 2 : WebPageScreen.open(context, title: g.title, url: '${Config.webUrl}${g.path}'),
+                    onTap: () => g.path.isEmpty
+                        ? tab.value = 2
+                        : WebPageScreen.open(
+                            context,
+                            title: g.title,
+                            url: '${Config.webUrl}${g.path}',
+                          ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: SvgPicture.asset('assets/play/${g.id}.svg', fit: BoxFit.cover),
+                          child: ArtSlot(
+                            slot: _artOfGame[g.id] ?? 'play-${g.id}',
+                            fallbackSvg: 'assets/play/${g.id}.svg',
                           ),
                         ),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 12, 12, 14),
                           child: Row(
                             children: [
+                              if (_crewOfGame[g.id] case final id?)
+                                CrewTile(id: id, size: 34)
+                              else
+                                const ActiveCrewTile(size: 34),
+                              const SizedBox(width: 8),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(g.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+                                    Text(
+                                      g.title,
+                                      style: const TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
                                     const SizedBox(height: 2),
-                                    Text(g.who, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+                                    Text(
+                                      g.who,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        color: AppColors.muted,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
                               Container(
                                 height: 44,
-                                padding: const EdgeInsets.symmetric(horizontal: 16),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
                                 alignment: Alignment.center,
-                                decoration: BoxDecoration(color: g.color, borderRadius: BorderRadius.circular(99)),
+                                decoration: BoxDecoration(
+                                  color: g.color,
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
                                 child: const Text(
                                   '시작',
-                                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                  ),
                                 ),
                               ),
                             ],

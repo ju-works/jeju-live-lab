@@ -6,6 +6,8 @@
 // - 고학년: 하늘 · 느낌 · 한 줄 · 예측 + 일주일 그래프 · 자연이 채점한 예측 · 규칙 찾기.
 // 맨 위 나의 기록(이번 주 도장 달력 · 며칠째 · 바람 예측 맞힘) → 오늘 쓰기(한 카드씩 넘기기).
 // 기록은 이 기기에만 저장합니다(이름 · 위치 없음).
+import { useMate } from "@/hooks/useMate";
+import type { CrewId } from "@/data/crew";
 import { CalendarDays, ChartColumn, List, NotebookPen, Pencil, Printer, Satellite, Search, Target, Wind } from "lucide-react";
 import { useEffect, useState } from "react";
 import ClassBox from "@/components/ClassBox";
@@ -82,7 +84,7 @@ const CHEER = {
 } as const;
 
 /** 오늘 쓰기: 질문을 한 카드씩 넘겨요. 오늘 이미 적었다면 그 내용으로 시작합니다(고쳐 쓰기). 연령에 따라 질문 수가 달라요. */
-function TodayForm({ initial, onSave, message, age }: { initial?: DiaryEntry; onSave: (pick: Pick) => void; message: string; age: Band }) {
+function TodayForm({ initial, onSave, message, age, mate }: { initial?: DiaryEntry; onSave: (pick: Pick) => void; message: string; age: Band; mate: CrewId }) {
   const [sky, setSky] = useState<SkyKey | null>(initial?.sky ?? null);
   const [feel, setFeel] = useState<FeelKey | null>(initial?.feel ?? null);
   const [note, setNote] = useState(initial?.note ?? "");
@@ -123,7 +125,7 @@ function TodayForm({ initial, onSave, message, age }: { initial?: DiaryEntry; on
         </p>
         <p className={big ? "text-lg font-extrabold sm:text-2xl" : "text-lg font-bold"}>{steps[step].title}</p>
         {steps[step].body}
-        {steps[step].done && <Cheer>{CHEER[steps[step].id]}</Cheer>}
+        {steps[step].done && <Cheer crew={mate}>{CHEER[steps[step].id]}</Cheer>}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} className={`rounded-full bg-white px-4 font-bold shadow-sm disabled:opacity-40 ${big ? "min-h-11 text-base sm:min-h-14 sm:text-lg" : "py-2"}`}>
@@ -138,13 +140,14 @@ function TodayForm({ initial, onSave, message, age }: { initial?: DiaryEntry; on
             다음 →
           </button>
         )}
-        {message && <Cheer>{message}</Cheer>}
+        {message && <Cheer crew={mate}>{message}</Cheer>}
       </div>
     </div>
   );
 }
 
 export default function DiaryPage() {
+  const mate = useMate();
   const [plays, setPlays] = useState<PlayLog[]>([]);
   useEffect(() => {
     // 이 기기에만 있는 놀이 기록이라 화면이 뜬 뒤에 읽어요.
@@ -198,6 +201,7 @@ export default function DiaryPage() {
       </div>
       <PageHead
         icon={NotebookPen}
+        crew={mate}
         title="나의 탐구 노트"
         sub={big ? undefined : "하루에 한 번, 비슷한 시각에 오늘의 제주를 적어요. 일주일이 모이면 나만의 규칙을 찾아봐요."}
         say={todays ? "오늘 일기 다 적었네! 내일 또 보자." : age === "kid" ? "하늘 보고, 그림 두 개만 골라 봐!" : "오늘 제주는 어땠어? 같이 적어 보자!"}
@@ -223,7 +227,10 @@ export default function DiaryPage() {
             {values && (
               <div className="grid min-w-0 gap-3 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:items-start">
                 <div className="min-w-0">
-                  <p className="mb-1 text-xs font-bold sm:text-sm">오늘 제주의 값 (자동으로 적혀요)</p>
+                  <div className="mb-2 flex items-center gap-2">
+                    <ArtCard slot="diary-observe" className="h-12 w-16 shrink-0 rounded-lg" />
+                    <p className="text-xs font-bold sm:text-sm">오늘 제주의 값 (자동으로 적혀요)</p>
+                  </div>
                   <dl className="flex gap-1.5 overflow-x-auto pb-1 md:grid md:grid-cols-2 md:overflow-visible md:pb-0 lg:grid-cols-3">
                     {VALUE_META.map((m) => (
                       <div key={m.key} className="shrink-0 rounded-xl bg-[#f2f7f9] px-2.5 py-1 md:shrink">
@@ -235,7 +242,10 @@ export default function DiaryPage() {
                   {data && <p className="mt-1 hidden text-xs text-muted sm:block">출처: 기상청 · 국립해양조사원 · 한국천문연구원 ({data.updated_at.slice(11, 16)}). — 는 받지 못한 값이에요.</p>}
                   {data?.demo && <p className="mt-0.5 text-[11px] text-muted sm:text-xs">데모 데이터는 {data.demo.recorded} 날짜로 적혀요.</p>}
                 </div>
-                {loaded && <TodayForm key={`${age}-${todays?.date ?? "new"}`} initial={todays} onSave={save} message={message} age={age} />}
+                <div className="grid min-w-0 gap-2">
+                  <ArtCard slot={todays ? "diary-complete" : "diary-write"} className="h-16 w-24 rounded-lg" />
+                  {loaded && <TodayForm mate={mate} key={`${age}-${todays?.date ?? "new"}`} initial={todays} onSave={save} message={message} age={age} />}
+                </div>
               </div>
             )}
           </KidCard>
@@ -246,7 +256,7 @@ export default function DiaryPage() {
               </h2>
               <HelperCard
                 kind="note"
-                mascot="camellia"
+                mascot={mate}
                 topic={`${shortDate(todays.date)} 관찰`}
                 facts={[
                   `기온 ${num(todays.values.temp, "℃")}, 바람 ${num(todays.values.wind, " m/s")}, 한라산 ${num(todays.values.hallasan_temp, "℃")}`,
@@ -357,7 +367,8 @@ export default function DiaryPage() {
               <InlineIcon icon={Wind} />
               놀이터에서 알아낸 것
             </h2>
-            <CrewBubble id="camellia" size={64} lines={["놀이에서 알아낸 걸 모아 뒀어!", "어제랑 오늘, 뭐가 달라졌을까?"]} />
+            <ArtCard slot="diary-collection" className="h-20 w-28 rounded-xl print:hidden" />
+            <CrewBubble id={mate} size={64} lines={["놀이에서 알아낸 걸 모아 뒀어!", "어제랑 오늘, 뭐가 달라졌을까?"]} />
             {plays.length === 0 ? (
               <p className="text-sm font-light text-muted">
                 <Link href="/play/windmill" className="font-medium text-[#e8621a] underline-offset-2 hover:underline">풍차 돌리기</Link>나{" "}

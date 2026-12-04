@@ -97,11 +97,9 @@ body {
 .swap-in { animation: rise-in 0.3s ease-out both; }
 .art-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
 .art-card:hover, .art-card:focus-visible { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(232, 98, 26, 0.16); }
-.art-card .art-img { transition: transform 0.35s ease; }
-.art-card:hover .art-img { transform: scale(1.04); }
 @media (prefers-reduced-motion: reduce) {
   .rise-in, .swap-in { animation: none; }
-  .art-card:hover, .art-card:focus-visible, .art-card:hover .art-img { transform: none; }
+  .art-card:hover, .art-card:focus-visible { transform: none; }
 }
 
 /* 가로로 넘기는 줄(친구 고르기 등): 스크롤바 찌꺼기 없이 */

@@ -1,6 +1,9 @@
 "use client";
 
 // 연구소 화면: 큰 질문 → 탐구 순서(예측 → 관찰 → 놀람 → 이름 붙이기) → 지금 값 → 오늘 이야기(나이별) → 탐구 미션 → 이어지는 일.
+import ArtCard from "@/components/ArtCard";
+import CrewAvatar from "@/components/CrewAvatar";
+import { CREW_OF_LAB } from "@/data/crew";
 import { Eye, Lightbulb, Sparkles, Tag, Telescope } from "lucide-react";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
@@ -52,10 +55,10 @@ export default function LabView({ lab }: { lab: Lab }) {
           <span className="w-fit rounded-full px-3 py-1 text-sm font-bold text-white" style={{ background: info.color }}>
             {info.title}
           </span>
-          <h1 className="text-2xl font-bold leading-snug sm:text-3xl">{info.bigQuestion}</h1>
+          <div className="flex items-center gap-2"><CrewAvatar id={CREW_OF_LAB[lab]} size={48} /><h1 className="text-2xl font-bold leading-snug sm:text-3xl">{info.bigQuestion}</h1></div>
           <p className="font-light leading-relaxed text-muted">{info.tagline}</p>
         </div>
-        {missions[0] && <img src={missions[0].image} alt="" width={320} height={200} className="hidden h-full w-full object-cover sm:block" />}
+        <ArtCard slot={`banner-${lab}`} fallback={missions[0]?.image} className="h-28 w-full sm:h-full sm:min-h-32" />
       </header>
 
       <DemoBanner data={data} />
@@ -103,7 +106,7 @@ export default function LabView({ lab }: { lab: Lab }) {
                 {missions.map((m) => (
                   <li key={m.id}>
                     <Link href={`/missions/${m.id}`} className="grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 rounded-3xl bg-[#f7f9fa] p-2 pr-3 hover:bg-[#fff1e4]">
-                      <img src={m.image} alt="" width={64} height={40} className="aspect-[8/5] w-16 rounded-2xl object-cover" />
+                      <img src={m.image} alt="" width={64} height={40} className="aspect-[8/5] w-16 rounded-2xl object-contain" />
                       <span className="grid min-w-0">
                         <b className="truncate text-sm">{m.title}</b>
                         <span className="truncate text-xs text-muted">

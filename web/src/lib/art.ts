@@ -21,6 +21,9 @@ export const ART_SLOTS: string[] = [
   ...CHAPTERS.map((c) => artSlot("chapter", c.id)),
   ...CHAPTERS.map((c) => artSlot("wonder", c.id)),
   ...NOTE_SLOTS.map((n) => artSlot("note", n)),
+  ...["bio", "energy", "playground", "space"].map((id) => `banner-${id}`),
+  ...["complete", "start"].map((id) => `challenge-${id}`),
+  ...["collection", "complete", "observe", "write"].map((id) => `diary-${id}`),
 ];
 export const ART_EXT = manifest.ext;
 export const ART_READY: readonly string[] = manifest.ready;

@@ -22,7 +22,10 @@ import {
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import JejuSceneView from "@/components/JejuSceneView";
-import Mascot from "@/components/Mascot";
+import CrewAvatar from "@/components/CrewAvatar";
+import { useMate } from "@/hooks/useMate";
+import { CREW_OF_CHAPTER } from "@/data/crew";
+import { artSrc } from "@/lib/art";
 import { CHAPTERS } from "@/data/jeju";
 import { useNow } from "@/hooks/useNow";
 import { kmLabel, num, tideTrendLabel } from "@/lib/format";
@@ -110,6 +113,7 @@ function SectionTitle({ title, sub, right }: { title: string; sub?: string; righ
 }
 
 export default function PreviewHome() {
+  const mate = useMate();
   const now = useNow();
   const data = now.status === "ready" ? now.data : null;
   const [topic, setTopic] = useState<TopicId>("wind");
@@ -256,8 +260,8 @@ export default function PreviewHome() {
                         <span className="mt-auto w-fit rounded-full px-5 py-2 text-sm font-extrabold" style={{ background: C.brown }}>
                           탐구하기
                         </span>
-                        <span className="absolute -bottom-2 right-1">
-                          <Mascot size={118} mood="wow" spin={false} />
+                        <span className="absolute bottom-2 right-2">
+                          <CrewAvatar id={CREW_OF_CHAPTER[ch.id] ?? "sprout"} size={80} />
                         </span>
                       </>
                     ) : (
@@ -282,15 +286,15 @@ export default function PreviewHome() {
               <SectionTitle title="골라서 탐구" sub="더 해 보고 싶다면!" />
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { href: "/diary", img: "/play/diary.svg", label: "탐구 노트" },
+                  { href: "/diary", img: artSrc("diary-write") ?? "/play/diary.svg", label: "탐구 노트" },
                   { href: "/play/iss", img: "/play/iss.svg", label: "우주 집 잡기" },
                   { href: "/play/windmill", img: "/play/windmill.svg", label: "풍차 돌리기" },
-                  { href: "/missions", img: "/play/missions.svg", label: "오늘의 도전" },
-                  { href: "/labs", img: "/play/labs.svg", label: "미래 연구소" },
-                  { href: "/jeju", img: `/jeju/${today.id}.svg`, label: "자연 도감" },
+                  { href: "/missions", img: artSrc("challenge-start") ?? "/play/missions.svg", label: "오늘의 도전" },
+                  { href: "/labs", img: artSrc("banner-energy") ?? "/play/labs.svg", label: "미래 연구소" },
+                  { href: "/jeju", img: artSrc(`chapter-${today.id}`) ?? `/jeju/${today.id}.svg`, label: "자연 도감" },
                 ].map((a) => (
                   <Link key={a.href} href={a.href} className="grid justify-items-center gap-1.5 rounded-[20px] p-1.5 pb-2.5 text-center text-sm font-extrabold hover:brightness-95" style={{ background: "#fff4d6" }}>
-                    <img src={a.img} alt="" width={160} height={100} className="aspect-[8/5] w-full rounded-[14px] object-cover" />
+                    <img src={a.img} alt="" width={160} height={100} className="aspect-[8/5] w-full rounded-[14px] object-contain" />
                     {a.label}
                   </Link>
                 ))}
@@ -311,7 +315,7 @@ export default function PreviewHome() {
                 하늘 지도에서 잡아 봐요!
               </span>
               <span className="mx-auto mt-2">
-                <Mascot size={80} mood="wow" spin={false} />
+                <CrewAvatar id="banjjak" size={80} />
               </span>
             </Link>
             <div className="relative grid content-start">
@@ -325,7 +329,7 @@ export default function PreviewHome() {
                 <span className="absolute -bottom-2 right-10 h-4 w-4 rotate-45 border-b-2 border-r-2 bg-white" style={{ borderColor: "#f0c9ad" }} />
               </div>
               <span className="mt-1 justify-self-end">
-                <Mascot size={130} mood="think" spin={false} />
+                <CrewAvatar id={mate} size={110} />
               </span>
             </div>
           </div>

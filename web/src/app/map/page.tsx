@@ -6,7 +6,8 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import JejuSceneView, { type Quality } from "@/components/JejuSceneView";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
-import { CREW, DEFAULT_MATE, loadMate, saveMate, type CrewId } from "@/data/crew";
+import { CREW, saveMate } from "@/data/crew";
+import { useMate } from "@/hooks/useMate";
 import CrewPicker from "@/components/CrewPicker";
 import EyeLevelPanel from "@/components/EyeLevelPanel";
 import SceneControls, { timeOf, type Pick } from "@/components/SceneControls";
@@ -81,16 +82,7 @@ export default function Home() {
   // 해 높이(도)는 데이터가 아니라 지금 시각으로 계산합니다. 새 데이터를 받을 때마다 다시 계산해요.
   const sunAltitude = data ? sunAltitudeAt(data.updated_at) : null;
 
-  const [mate, setMateState] = useState<CrewId>(DEFAULT_MATE);
-  const setMate = (id: CrewId) => {
-    setMateState(id);
-    saveMate(id);
-  };
-  useEffect(() => {
-    // 이 기기에 기억한 친구는 화면이 뜬 뒤에 읽어요.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMateState(loadMate());
-  }, []);
+  const mate = useMate();
   return (
     <main className="mx-auto grid max-w-6xl gap-4 px-4 py-5">
       <header className="flex flex-wrap items-end justify-between gap-2">
@@ -215,7 +207,7 @@ export default function Home() {
         </div>
         <div className="grid min-w-0 content-center gap-3">
           <p className="text-sm font-bold text-muted">누구랑 탐구할까? <span className="font-light">· 좌우로 넘겨 보세요</span></p>
-          <CrewPicker value={mate} onChange={setMate} />
+          <CrewPicker value={mate} onChange={saveMate} />
           <Link href={CREW[mate].href} className="squishy flex min-h-11 items-center justify-between gap-2 rounded-2xl bg-white px-4 py-2 text-sm hover:shadow-md">
             <span className="min-w-0 truncate font-light">{CREW[mate].role}</span>
             <b className="shrink-0" style={{ color: CREW[mate].color }}>같이 가기 →</b>

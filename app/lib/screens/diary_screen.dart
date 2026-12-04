@@ -8,9 +8,7 @@ import '../models/diary.dart';
 import '../models/now.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/crew_card.dart';
 import '../widgets/helper_card.dart';
-import '../widgets/mascot.dart';
 
 /// 나만의 탐구 노트(데이터 일기) — 웹 /diary 를 앱으로 옮김. 오늘 값 자동 기입 → 하늘 · 느낌 · 한 줄 → 내일 바람 예측,
 /// 일주일 그래프 · 자연이 채점한 예측 · 규칙 찾기 · 우리 반에 내기(학급 코드).
@@ -21,7 +19,7 @@ class DiaryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
     return ListenableBuilder(
-      listenable: Listenable.merge([scope.now, scope.diary]),
+      listenable: Listenable.merge([scope.now, scope.diary, crewPick]),
       builder: (context, _) {
         final data = scope.now.data;
         final diary = scope.diary;
@@ -33,11 +31,7 @@ class DiaryScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             children: [
-              const PageHeader(title: '탐구 노트', sub: '하루에 한 번, 오늘의 제주를 적어요 (3~5학년)', mood: MascotMood.think),
-
-              const SizedBox(height: 6),
-              ValueListenableBuilder<String>(valueListenable: crewPick, builder: (_, id, _) => CrewSay(id: id, height: 76)), // 내가 고른 친구가 안내
-              const SizedBox(height: 10),
+              PageHeader(title: '탐구 노트', sub: '하루에 한 번, 오늘의 제주를 적어요 (3~5학년)', crewId: crewPick.value),
               DemoBanner(data: data),
               const SizedBox(height: 10),
               if (end != null) ...[
@@ -192,7 +186,7 @@ class _TodayFormState extends State<_TodayForm> {
           crossAxisCount: 2,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          childAspectRatio: 2.6,
+          mainAxisExtent: MediaQuery.textScalerOf(context).scale(68),
           mainAxisSpacing: 8,
           crossAxisSpacing: 8,
           children: [
@@ -240,6 +234,7 @@ class _TodayFormState extends State<_TodayForm> {
     ];
     final last = step == steps.length - 1;
     final saved = diary.message.isNotEmpty;
+    final art = widget.initial != null && saved ? 'diary-complete' : step < 3 ? 'diary-observe' : 'diary-write';
     return Container(
       // 노트 한 장: 크림색 종이 + 왼쪽 빨간 여백 줄 + 가로 줄
       decoration: BoxDecoration(
@@ -256,21 +251,27 @@ class _TodayFormState extends State<_TodayForm> {
             children: [
               Row(
                 children: [
-                  Transform.rotate(
-                    angle: -0.06,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                      color: const Color(0xCCFFD9A8),
-                      child: Text('오늘 노트 · ${shortDate(entryDate(widget.data, DateTime.now()))}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                  Expanded(
+                    child: Transform.rotate(
+                      angle: -0.06,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                        color: const Color(0xCCFFD9A8),
+                        child: Text('오늘 노트 · ${shortDate(entryDate(widget.data, DateTime.now()))}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                      ),
                     ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 12),
                   Text('${step + 1} / ${steps.length}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.orangeDeep)),
                 ],
               ),
               const SizedBox(height: 10),
               Row(children: [for (var i = 0; i < steps.length; i++) Expanded(child: Container(height: 6, margin: const EdgeInsets.symmetric(horizontal: 2), decoration: BoxDecoration(color: i <= step ? const Color(0xFFFF8A3D) : const Color(0xFFF1E6D8), borderRadius: BorderRadius.circular(3))))]),
               const SizedBox(height: 14),
+              if (ArtManifest.path(art) != null) ...[
+                SizedBox(height: 104, child: ArtSlot(slot: art)),
+                const SizedBox(height: 10),
+              ],
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 220),
                 child: Column(
@@ -284,10 +285,12 @@ class _TodayFormState extends State<_TodayForm> {
                 ),
               ),
               const SizedBox(height: 14),
-              Row(
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   OutlinedButton(onPressed: step == 0 ? null : () => setState(() => step--), child: const Text('← 이전')),
-                  const SizedBox(width: 8),
                   if (!last) FilledButton(key: const ValueKey('diary-next'), onPressed: () => setState(() => step++), child: const Text('다음 →')),
                   if (last)
                     FilledButton(
@@ -295,7 +298,6 @@ class _TodayFormState extends State<_TodayForm> {
                       onPressed: () => diary.save(widget.data, sky: sky, feel: feel, note: note.text, predictWind: predict),
                       child: Text(widget.initial != null ? '오늘 노트 고쳐 쓰기' : '다 했어! 노트 붙이기'),
                     ),
-                  const Spacer(),
                   if (saved) Transform.rotate(angle: -0.2, child: const Text('🏅', style: TextStyle(fontSize: 34))),
                 ],
               ),
@@ -500,6 +502,11 @@ class _NoteCards extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionTitle(title: '내 일기 그림 카드', sub: '${entries.length}일'),
+          if (ArtManifest.path('diary-collection') != null) ...[
+            const SizedBox(height: 8),
+            const SizedBox(height: 104, child: ArtSlot(slot: 'diary-collection')),
+            const SizedBox(height: 8),
+          ],
           SizedBox(
             height: 132,
             child: ListView.separated(

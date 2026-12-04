@@ -6,12 +6,12 @@ import '../art.dart';
 import '../models/chapter.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/mascot.dart';
 import '../models/crew.dart';
+import '../widgets/crew_card.dart';
 import '../widgets/helper_card.dart';
 import '../widgets/wonder_box.dart';
 
-/// 제주 자연 도감 12장 — 웹 /jeju 와 같은 그림 카드 격자. 카드마다 그 장 그림(assets/jeju/<장 id>.svg) · 장 번호 · 제목 · 큰 질문.
+/// 제주 자연 도감 12장 — 장별 그림과 장 번호 · 제목 · 큰 질문.
 class ChaptersScreen extends StatelessWidget {
   const ChaptersScreen({super.key});
 
@@ -26,7 +26,7 @@ class ChaptersScreen extends StatelessWidget {
           const SliverPadding(
             padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
             sliver: SliverToBoxAdapter(
-              child: PageHeader(title: '제주 자연 도감', sub: '바다(0m)에서 우주까지, 제주 자연 이야기 12장', mood: MascotMood.think),
+              child: PageHeader(title: '제주 자연 도감', sub: '바다(0m)에서 우주까지, 제주 자연 이야기 12장', crewId: 'sprout'),
             ),
           ),
           // 궁금증 카드: 고르거나 짧게 물어보면 도감 이야기로 2줄 답(웹 /jeju 와 같음)
@@ -362,10 +362,10 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          // 바람귤 중간 응원
+          // 장의 주제를 안내하는 친구
           Row(
             children: [
-              const Mascot(size: 40, mood: MascotMood.wow),
+              CrewTile(id: crewOfChapter[c.id] ?? 'sprout', size: 40),
               const SizedBox(width: 8),
               Flexible(
                 child: Container(

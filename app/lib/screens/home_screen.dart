@@ -12,7 +12,6 @@ import '../models/diary.dart';
 import '../models/now.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/mascot.dart';
 import '../widgets/web_frame.dart';
 import 'chapters_screen.dart';
 import 'treasure_screen.dart';
@@ -193,7 +192,7 @@ class _TopBar extends StatelessWidget {
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Mascot(size: 32),
+                  ActiveCrewTile(size: 32),
                   SizedBox(width: 2),
                   Text(
                     Brand.name,
@@ -207,8 +206,6 @@ class _TopBar extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            _RoundIcon(icon: Icons.notifications_none_rounded, onTap: () {}),
-            const SizedBox(width: 6),
             _RoundIcon(icon: Icons.menu_rounded, onTap: () => tab.value = 4),
           ],
         ),
@@ -276,10 +273,7 @@ class _MySpot extends StatelessWidget {
                 ),
                 alignment: Alignment.center,
                 // 고른 탐구 친구 얼굴(홈 '누구랑 탐구할까?'와 연동)
-                child: ValueListenableBuilder<String>(
-                  valueListenable: crewPick,
-                  builder: (_, id, _) => CrewTile(id: id, size: 92),
-                ),
+                child: const ActiveCrewTile(size: 92),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -621,10 +615,12 @@ class _TodayLessons extends StatelessWidget {
   Widget build(BuildContext context) {
     final chapters = AppScope.of(context).chapters;
     // 고른 친구 주제의 장 중에서 날마다 바뀜(없으면 전체)
-    final mine = chapters.where((c) => crewOfChapter[c.id] == crewPick.value).toList();
-    Chapter day(int n) => chapterOfDay(mine.isEmpty ? chapters : mine, at.add(Duration(days: n)));
+    final mine = chapters
+        .where((c) => crewOfChapter[c.id] == crewPick.value)
+        .toList();
+    Chapter day(int n) =>
+        chapterOfDay(mine.isEmpty ? chapters : mine, at.add(Duration(days: n)));
     final today = day(0);
-    final pct = today.no / chapters.length;
     Widget small(String tag, Chapter c) => Expanded(
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.inner),
@@ -674,109 +670,85 @@ class _TodayLessons extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionTitle(
-            title: '오늘의 탐구',
-            sub: '다시 봐도 괜찮아요',
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: 60,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(9),
-                    child: LinearProgressIndicator(
-                      value: pct,
-                      minHeight: 8,
-                      color: AppColors.orange,
-                      backgroundColor: AppColors.peach,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  '${(pct * 100).round()}%',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.orangeDeep,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          const SectionTitle(title: '오늘의 탐구', sub: '다시 봐도 괜찮아요'),
           InkWell(
             borderRadius: BorderRadius.circular(AppRadius.inner),
             onTap: () => ChapterDetailScreen.open(context, today),
             child: Container(
-              height: 190,
+              constraints: const BoxConstraints(minHeight: 190),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 gradient: orangeGradient,
                 borderRadius: BorderRadius.circular(AppRadius.inner),
               ),
-              child: Stack(
+              child: Row(
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Tag(
-                            '오늘 탐구',
-                            bg: Color(0x40FFFFFF),
-                            fg: Colors.white,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: [
+                            const Tag(
+                              '오늘 탐구',
+                              bg: Color(0x40FFFFFF),
+                              fg: Colors.white,
+                            ),
+                            Tag(
+                              '제${today.no}장',
+                              bg: Colors.transparent,
+                              fg: Colors.white,
+                              border: const Color(0x99FFFFFF),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: 220,
+                          child: Text(
+                            today.question,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                            ),
                           ),
-                          const SizedBox(width: 6),
-                          Tag(
-                            '제${today.no}장',
-                            bg: Colors.transparent,
-                            fg: Colors.white,
-                            border: const Color(0x99FFFFFF),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      SizedBox(
-                        width: 220,
-                        child: Text(
-                          today.question,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          today.title,
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 13,
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        today.title,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 9,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.brown,
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                        child: const Text(
-                          '탐구하기',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 9,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.brown,
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                          child: const Text(
+                            '탐구하기',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                  const Positioned(right: -6, bottom: -10, child: Mascot(size: 110, mood: MascotMood.wow)),
+                  const SizedBox(width: 8),
+                  CrewTile(id: crewOfChapter[today.id] ?? 'sprout', size: 90),
                 ],
               ),
             ),
@@ -945,7 +917,7 @@ class _EventAndBubble extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 12, color: Color(0xFF4B5B8F)),
                   ),
-                  Mascot(size: 70, mood: MascotMood.wow),
+                  CrewTile(id: 'banjjak', size: 70),
                 ],
               ),
             ),
@@ -992,7 +964,7 @@ class _EventAndBubble extends StatelessWidget {
                   ),
                 ),
               ),
-              const Mascot(size: 110, mood: MascotMood.think),
+              const ActiveCrewTile(size: 90),
             ],
           ),
         ),
@@ -1002,18 +974,16 @@ class _EventAndBubble extends StatelessWidget {
 }
 
 /// 위: 고른 친구 한 명(전신) + 2줄 말풍선. 아래: 친구 고르기 5개(하나만 강조, 이름은 여기만).
-class _CrewHero extends StatefulWidget {
+class _CrewHero extends StatelessWidget {
   const _CrewHero();
 
   @override
-  State<_CrewHero> createState() => _CrewHeroState();
-}
+  Widget build(BuildContext context) => ValueListenableBuilder<String>(
+    valueListenable: crewPick,
+    builder: (context, id, _) => _buildHero(crewById(id)),
+  );
 
-class _CrewHeroState extends State<_CrewHero> {
-
-  @override
-  Widget build(BuildContext context) {
-    final c = crewById(crewPick.value);
+  Widget _buildHero(Crew c) {
     final (id, color, line1, line2) = (c.id, c.color, c.line1, c.line2);
     return Container(
       padding: const EdgeInsets.all(12),
@@ -1044,6 +1014,7 @@ class _CrewHeroState extends State<_CrewHero> {
                   'assets/images/crew_$id.png',
                   key: ValueKey(id),
                   height: 140,
+                  width: 104,
                   fit: BoxFit.contain,
                 ),
                 const SizedBox(width: 14),
@@ -1107,21 +1078,24 @@ class _CrewHeroState extends State<_CrewHero> {
             ),
           ),
           const SizedBox(height: 8),
-          CrewPicker(value: id, onChanged: (v) => setState(() => pickCrew(v))),
+          CrewPicker(value: id, onChanged: pickCrew),
           const SizedBox(height: 4),
           Text(
             '${c.name} · ${c.role}',
             key: const ValueKey('crew-role'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
           ),
         ],
       ),
     );
   }
 }
-
 
 /// 친구 얼굴 자리: 원형 크롭 대신 둥근 네모 그림 카드(CrewTile, 전신 그대로).
 class CrewFace extends StatelessWidget {

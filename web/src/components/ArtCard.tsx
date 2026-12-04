@@ -10,7 +10,7 @@ export default function ArtCard({ slot, fallback, emoji = "🖼️", alt = "", c
   return (
     <span className={`relative block overflow-hidden ${className}`} style={{ background: bg }} data-art-slot={slot}>
       {src ? (
-        <img src={src} alt={alt} className="art-img h-full w-full object-cover" onError={() => setBroken(true)} />
+        <img src={src} alt={alt} className="art-img h-full w-full object-contain" onError={() => setBroken(true)} />
       ) : (
         <span className={`art-img grid h-full w-full place-items-center ${emojiClass}`} role={alt ? "img" : undefined} aria-label={alt || undefined}>
           {emoji}

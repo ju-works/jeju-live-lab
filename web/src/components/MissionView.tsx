@@ -1,6 +1,7 @@
 "use client";
 
 // 미션 상세: 학습 단계(예측 → 확인 → 이름 붙이기 → 미래 연결)를 한 장의 큰 카드로. 옆에는 같은 연구소의 다음 미션.
+import { crewOfMission } from "@/data/crew";
 import { MonitorPlay, Target } from "lucide-react";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
@@ -28,7 +29,7 @@ export default function MissionView({ id }: { id: string }) {
   return (
     <KidPage>
       <WhereBar trail={[{ label: "오늘의 도전", href: "/missions" }, { label: lab.title, icon: LAB_ICON[m.lab] }, { label: m.title }]} />
-      <PageHead icon={Target} title={m.title} say="먼저 내 생각을 골라 봐. 그다음에 오늘 제주가 정답을 알려 줄게!" mood="think" right={<Stamp done={!!p.mission[m.id]} />} />
+      <PageHead icon={Target} crew={crewOfMission(m.id)} title={m.title} say="먼저 내 생각을 골라 봐. 그다음에 오늘 제주가 정답을 알려 줄게!" mood="think" right={<Stamp done={!!p.mission[m.id]} />} />
       <DemoBanner data={data} />
       <KidTabs
         label="도전 칸"

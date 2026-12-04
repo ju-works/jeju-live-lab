@@ -3,6 +3,7 @@
 // 도감 한 장. 맨 위에 그 장 그림, 아래는 단계 탭으로 나눠 한 번에 한 단계만 보여 줍니다(스크롤 줄이기).
 // 단계: 질문(내 생각 → 오늘 제주 값) → 이야기(나이별 · 이름 붙이기) → 제주 이야기(출처) → 해 보기 → 미래 연결.
 // 학습 원칙(예측 → 관찰 → 놀람 → 이름 붙이기)대로, 질문 단계에서 먼저 생각을 적고 나서 이야기로 넘어가요.
+import CrewAvatar from "@/components/CrewAvatar";
 import ArtCard from "@/components/ArtCard";
 import HelperCard from "@/components/HelperCard";
 import { CREW_OF_CHAPTER } from "@/data/crew";
@@ -92,8 +93,9 @@ export default function ChapterView({ id }: { id: string }) {
 
         {/* 맨 위: 그 장 그림 + 제목 + 큰 질문 */}
         <header className="relative overflow-hidden rounded-[28px] bg-white shadow-[0_6px_0_rgba(232,98,26,0.08)]">
-          <ArtCard slot={artSlot("chapter", c.id)} fallback={`/jeju/${c.id}.svg`} emoji={c.emoji} className="aspect-[2/1] w-full sm:aspect-[5/2]" />
+          <ArtCard slot={artSlot("chapter", c.id)} fallback={`/jeju/${c.id}.svg`} emoji={c.emoji} className="h-[clamp(130px,28dvh,250px)] w-full" />
           <div className="grid gap-1 p-4">
+            <CrewAvatar id={CREW_OF_CHAPTER[c.id] ?? "sprout"} size={48} />
             <p className="flex items-center gap-1.5 text-xs font-bold" style={{ color }}>
               <LabIcon size={14} aria-hidden="true" /> 제{c.no}장 · {LABS[c.lab].title}
             </p>
