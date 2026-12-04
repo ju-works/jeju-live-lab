@@ -452,3 +452,9 @@
 - 화면 확인: 실제 서버에 노트 34편 → "어린 나무 · 꽃 핀 나무까지 26개". 못 본 것: 꽃 · 귤 단계 그림, 아이 화면 작은 카드, 앱.
 - 학급 보상 내용(다 자라면 무엇을 할지)은 선생님이 정하는 것으로 두고 "학급 축하!"만 표시.
 - 11번 남은 것: 모둠 역할 카드 · 칭찬 스티커 · 짝 퀴즈 · 몸 놀이 큰 화면 · 체험 날 연계.
+
+## 2026-12-04 모둠 역할 카드 · 칭찬 스티커 (계획 11번)
+- 모둠 역할 카드 `web/src/components/GroupRoles.tsx`(선생님 `/teacher/class`): 2 · 3 · 4명, 1번 · 2번… 친구에게 관찰자 · 기록자 · 질문자 · 발표자, "역할 돌리기". 기록자 할 일에 실시간 기온 · 바람. 이름 안 받음. 테스트 `lib/groupRoles.test.ts`.
+- 칭찬 스티커: 서버 `add_praise`(선생님 열쇠 필수, 정해진 4가지 look · question · idea · brave, 한 칸 최대 99) · `my_praise`(아이: 종류별 수만), `POST /class/{code}/praise` · `GET /class/{code}/praise/{nickname}`. SQLite 표 `praise` + Upstash `praise:{code}:{별명}` 해시(HINCRBY). 웹 `components/Praise.tsx`: 선생님 "우리 반이 본 제주" 노트 옆 🔍❓💡💪 단추, 아이 "우리 반에 내기"에 "내가 받은 칭찬 스티커".
+- pytest 56 · vitest 160 · tsc · eslint 통과. `api/` 배포. 실제 서버로 확인: 선생님이 붙인 🔍 · ❓ → 서버 look 1 · question 1 → 아이 화면 "자세히 봤어! ×1 · 좋은 질문이야! ×1". 못 본 것: 앱.
+- 11번 남은 것: 짝 퀴즈 · 몸 놀이 큰 화면 · 체험 날 연계.

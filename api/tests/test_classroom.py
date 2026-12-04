@@ -106,3 +106,18 @@ def test_class_tree_counts_notes(client):
     assert "kid1" not in str(r)
     assert client.get("/class/ZZZZZZ/tree").status_code == 404
 
+
+def test_praise_teacher_only_fixed_stickers(client):
+    made = client.post("/class", json={"name": "praise"}).json()
+    code, key = made["code"], made["teacher_key"]
+    body = {"nickname": "kid1", "date": "2026-12-04", "sticker": "look"}
+    assert client.post(f"/class/{code}/praise", json=body).status_code == 403  # 열쇠 없으면 못 붙여요
+    h = {"X-Teacher-Key": key}
+    assert client.post(f"/class/{code}/praise", json=body, headers=h).status_code == 200
+    client.post(f"/class/{code}/praise", json=body, headers=h)
+    client.post(f"/class/{code}/praise", json={**body, "sticker": "question"}, headers=h)
+    assert client.post(f"/class/{code}/praise", json={**body, "sticker": "멋져"}, headers=h).status_code == 400
+    r = client.get(f"/class/{code}/praise/kid1").json()
+    assert r == {"stickers": {"look": 2, "question": 1, "idea": 0, "brave": 0}}
+    assert client.get(f"/class/{code}/praise/kid2").json()["stickers"]["look"] == 0
+

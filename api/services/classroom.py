@@ -58,6 +58,10 @@ def _connect(path: Path | None = None) -> sqlite3.Connection:
         "CREATE TABLE IF NOT EXISTS votes (code TEXT NOT NULL, date TEXT NOT NULL, nickname TEXT NOT NULL, pick TEXT NOT NULL,"
         " PRIMARY KEY (code, date, nickname))"
     )
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS praise (code TEXT NOT NULL, nickname TEXT NOT NULL, date TEXT NOT NULL, sticker TEXT NOT NULL,"
+        " n INTEGER NOT NULL, PRIMARY KEY (code, nickname, date, sticker))"
+    )
     return con
 
 
@@ -158,6 +162,24 @@ class _Sqlite:
             return [p for (p,) in con.execute("SELECT pick FROM votes WHERE code = ? AND date = ?", (code, date)).fetchall()]
 
 
+def _sqlite_add_praise(self, code, nick, date, sticker):
+    with _connect(self.path) as con:
+        con.execute(
+            "INSERT INTO praise VALUES (?, ?, ?, ?, 1) ON CONFLICT(code, nickname, date, sticker) DO UPDATE SET n = MIN(n + 1, ?)",
+            (code, nick, date, sticker, PRAISE_MAX),
+        )
+
+
+def _sqlite_praise(self, code, nick) -> dict:
+    with _connect(self.path) as con:
+        rows = con.execute("SELECT sticker, SUM(n) FROM praise WHERE code = ? AND nickname = ? GROUP BY sticker", (code, nick)).fetchall()
+    return {k: int(v) for k, v in rows}
+
+
+_Sqlite.add_praise = _sqlite_add_praise
+_Sqlite.praise = _sqlite_praise
+
+
 class _Redis:
     """Upstash REST(명령을 JSON 배열로 POST). 열쇠 값은 로그에 찍지 않아요."""
 
@@ -212,6 +234,19 @@ class _Redis:
 
     def votes(self, code, date) -> list[str]:
         return list(self._cmd("HVALS", f"vote:{code}:{date}") or [])
+
+    def add_praise(self, code, nick, date, sticker):
+        key, field = f"praise:{code}:{nick}", f"{date}|{sticker}"
+        if int(self._cmd("HINCRBY", key, field, 1) or 0) > PRAISE_MAX:
+            self._cmd("HSET", key, field, PRAISE_MAX)
+
+    def praise(self, code, nick) -> dict:
+        flat = self._cmd("HGETALL", f"praise:{code}:{nick}") or []
+        out: dict = {}
+        for i in range(0, len(flat) - 1, 2):
+            sticker = flat[i].split("|", 1)[1]
+            out[sticker] = out.get(sticker, 0) + int(flat[i + 1])
+        return out
 
 
 def _store(path: Path | None = None):
@@ -353,4 +388,31 @@ def class_tree(code: str, path: Path | None = None) -> dict:
     store = _store(path)
     _class_or_404(store, code)
     return {"oranges": store.diary_count(code)}
+
+
+# ── 칭찬 스티커: 선생님(열쇠)만 붙이고, 정해진 칭찬만. 아이는 자기 별명으로 받은 수만 봐요 ──
+PRAISE_KEYS = ("look", "question", "idea", "brave")  # 자세히 봤어 · 좋은 질문 · 생각이 반짝 · 끝까지 해냈어
+PRAISE_MAX = 99
+
+
+def add_praise(code: str, teacher_key: str, nickname: str, date: str, sticker: str, path: Path | None = None) -> dict:
+    code = normalize_code(code)
+    nick = clean_nickname(nickname)
+    if sticker not in PRAISE_KEYS:
+        raise ClassError("정해진 칭찬 스티커만 붙일 수 있어요.")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date or ""):
+        raise ClassError("날짜가 이상해요.")
+    store = _store(path)
+    _teacher_ok(store, code, teacher_key)
+    store.add_praise(code, nick, date, sticker)
+    return {"ok": True}
+
+
+def my_praise(code: str, nickname: str, path: Path | None = None) -> dict:
+    code = normalize_code(code)
+    nick = clean_nickname(nickname)
+    store = _store(path)
+    _class_or_404(store, code)
+    got = store.praise(code, nick)
+    return {"stickers": {k: got.get(k, 0) for k in PRAISE_KEYS}}
 

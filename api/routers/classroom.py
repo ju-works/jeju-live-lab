@@ -22,6 +22,12 @@ class Vote(BaseModel):
     pick: str
 
 
+class Praise(BaseModel):
+    nickname: str
+    date: str
+    sticker: str
+
+
 class Submit(BaseModel):
     nickname: str
     entry: dict
@@ -95,4 +101,16 @@ def votes(code: str):
 def tree(code: str):
     """학급 귤 나무: 반에 모인 귤 수(이름 없이 숫자만)."""
     return _call(classroom.class_tree, code)
+
+
+@router.post("/{code}/praise")
+def praise(code: str, body: Praise, x_teacher_key: str = Header(default="")):
+    """선생님: 친구 관찰에 정해진 칭찬 스티커 붙이기(열쇠는 머리글)."""
+    return _call(classroom.add_praise, code, x_teacher_key, body.nickname, body.date, body.sticker)
+
+
+@router.get("/{code}/praise/{nickname}")
+def my_praise(code: str, nickname: str):
+    """아이: 내가 받은 칭찬 스티커 수(스티커 종류별 숫자만)."""
+    return _call(classroom.my_praise, code, nickname)
 

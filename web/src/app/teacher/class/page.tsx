@@ -6,6 +6,8 @@ import { MonitorPlay, School } from "lucide-react";
 import { InlineIcon, WhereBar } from "@/components/kid/KidUI";
 import { useCallback, useEffect, useState } from "react";
 import { ClassTree } from "@/components/ClassTree";
+import { GroupRoles } from "@/components/GroupRoles";
+import { PraiseButtons } from "@/components/Praise";
 import { VoteBoard } from "@/components/ClassVote";
 import { createClass, deleteClassEntry, DEMO_ONLY, familyInvite, fetchClassDiary, type ClassDiary } from "@/lib/api";
 import { classTable, loadTeacherClasses, prettyCode, saveTeacherClasses, skyTally, type TeacherClass } from "@/lib/classroom";
@@ -165,6 +167,7 @@ export default function TeacherClassPage() {
 
       {current && <VoteBoard code={current.code} />}
       {current && <ClassTree code={current.code} big />}
+      <GroupRoles />
 
       {table && (
         <section className="grid gap-3" aria-labelledby="table-h">
@@ -237,6 +240,7 @@ export default function TeacherClassPage() {
                     <span>{FEEL_CHOICES.find((f) => f.key === e.feel)?.emoji ?? ""}</span>
                     <span className="min-w-0 flex-1">{e.note ? `“${e.note}”` : <span className="text-muted">(한 줄 생각 없음)</span>}</span>
                     {e.predict_wind && <span className="text-xs text-muted">내일 바람: {PREDICT_CHOICES.find((p) => p.key === e.predict_wind)?.label}</span>}
+                    {current && <PraiseButtons code={current.code} teacherKey={current.key} nickname={e.nickname} date={e.date} />}
                     <button type="button" onClick={() => remove(e.nickname, e.date)} className="text-xs text-muted underline">
                       지우기
                     </button>

@@ -86,6 +86,13 @@ export const submitVote = (code: string, nickname: string, pick: VoteKey) =>
   call<{ ok: true }>(`/class/${encodeURIComponent(code)}/vote`, json("POST", { nickname, pick }));
 export const getVotes = (code: string) => call<VoteCounts>(`/class/${encodeURIComponent(code)}/vote`);
 export const getTree = (code: string) => call<{ oranges: number }>(`/class/${encodeURIComponent(code)}/tree`);
+export type PraiseKey = "look" | "question" | "idea" | "brave";
+/** 선생님: 칭찬 스티커 붙이기(정해진 4가지만) */
+export const addPraise = (code: string, key: string, nickname: string, date: string, sticker: PraiseKey) =>
+  call<{ ok: true }>(`/class/${encodeURIComponent(code)}/praise`, json("POST", { nickname, date, sticker }, { "X-Teacher-Key": key }));
+/** 아이: 내가 받은 칭찬 스티커 수 */
+export const getPraise = (code: string, nickname: string) =>
+  call<{ stickers: Record<PraiseKey, number> }>(`/class/${encodeURIComponent(code)}/praise/${encodeURIComponent(nickname)}`);
 export const fetchClassDiary = (code: string, key: string) =>
   call<ClassDiary>(`/class/${encodeURIComponent(code)}/diary`, { headers: { "X-Teacher-Key": key } });
 /** 선생님: 아이 별명 하나의 보호자 초대 코드 */
