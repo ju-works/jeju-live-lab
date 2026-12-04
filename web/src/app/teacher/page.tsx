@@ -43,6 +43,7 @@ export default function TeacherPage() {
   const age: Age = band === "kid" ? "유치원" : band === "low" ? "1~2학년" : highAge(kind === "chapter" || !mission ? ["3~4학년", "5학년"] : mission.ages, deeper);
   const ws = kind === "chapter" ? buildChapterWorksheet(chapter, age, data, sun) : mission ? buildWorksheet(mission, age, data, sun) : null;
   const note = outdoorNote(data);
+  const warnings = data?.jeju_warnings?.filter((item) => item.place && item.kind).sort((a, b) => Number(a.place.includes("바다")) - Number(b.place.includes("바다")));
   const kinder = band === "kid";
 
   return (
@@ -52,6 +53,12 @@ export default function TeacherPage() {
       {note && (
         <p className="rounded-[20px] bg-white/95 px-4 py-2 text-sm shadow-sm print:hidden">
           <b>오늘 바깥 관찰 참고</b> · {note} <span className="text-muted">(판단은 선생님이 해 주세요)</span>
+        </p>
+      )}
+      {warnings && warnings.length > 0 && (
+        <p className="rounded-[20px] bg-white/95 px-4 py-2 text-sm shadow-sm print:hidden">
+          <b>제주 기상특보 발표</b> · {warnings.slice(0, 2).map((item) => `${item.place} ${item.kind} ${item.level}`).join(" · ")}
+          {warnings.length > 2 ? ` 외 ${warnings.length - 2}건` : ""} <span className="text-muted">(예비특보 포함 · 기상청 API허브, 판단은 선생님이 해 주세요)</span>
         </p>
       )}
 

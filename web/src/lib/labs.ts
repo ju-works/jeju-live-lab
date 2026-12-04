@@ -35,10 +35,12 @@ export const LABS: Record<Lab, LabInfo> = {
     gauges: (d) => {
       const c = d?.layers.coast;
       const s = d?.layers.sky;
+      const solar = d?.observations?.jeju_solar;
       return [
         { label: "제주시 바람", value: num(c?.wind, " m/s"), hint: c?.wind != null ? windFriend(c.wind) : undefined },
         { label: "하늘", value: c?.sky_label ?? "—", hint: "구름이 적을수록 햇빛 전기가 많아요" },
         { label: "낮 길이", value: s?.sunrise && s?.sunset ? `약 ${daylightHours(s.sunrise, s.sunset)}시간` : "—", hint: s?.sunrise && s?.sunset ? `${s.sunrise} ~ ${s.sunset}` : undefined },
+        { label: "제주 일사량", value: num(solar?.mj_m2, " MJ/㎡", 2), hint: solar?.observed_at ? `제주 관측소 · ${solar.observed_at} · 기상청 API허브` : "제주 관측소의 최근 1시간 값" },
       ];
     },
   },
@@ -76,9 +78,11 @@ export const LABS: Record<Lab, LabInfo> = {
       const sea = d?.layers.sea;
       const c = d?.layers.coast;
       const h = d?.layers.hallasan;
+      const aws = d?.observations?.mountain_aws;
       return [
         { label: "제주항 물 높이", value: num(sea?.tide_cm, " cm", 0), hint: sea?.tide_trend ? tideTrendLabel(sea.tide_trend) : undefined },
         { label: "바닷물 온도", value: num(sea?.water_temp, "℃") },
+        { label: "윗세오름 실측 기온", value: num(aws?.temp, "℃"), hint: aws?.observed_at ? `${aws.observed_at} · 기상청 AWS` : "관측값을 받지 못했어요" },
         {
           label: "한라산 쪽 기온",
           value: num(h?.temp, "℃"),
@@ -97,10 +101,11 @@ export const LABS: Record<Lab, LabInfo> = {
     bigQuestion: "지금 해는 얼마나 높이 떠 있을까?",
     gauges: (d, sunAltitude) => {
       const c = d?.layers.coast;
+      const uv = d?.observations?.gosan_uv;
       return [
         { label: "해 높이", value: sunAltitude != null ? (sunAltitude > 0 ? `약 ${Math.round(sunAltitude)}도` : "해가 졌어요") : "—", hint: "지금 시각으로 계산" },
         { label: "제주시 기온", value: num(c?.temp, "℃") },
-        { label: "자외선", value: "준비 중", hint: "기상청 생활기상지수(자외선)는 신청 예정이에요" },
+        { label: "고산 자외선지수", value: num(uv?.index, "", 1), hint: uv?.observed_at ? `고산 관측소 · ${uv.observed_at} · 기상청 API허브` : "고산 관측값을 받지 못했어요" },
       ];
     },
   },

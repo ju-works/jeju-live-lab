@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 import httpx
 
 from config import settings
-from services import iss, kasi, khoa, kma
+from services import iss, kasi, khoa, kma, kma_hub
 from services.places import COAST, COAST_GRID, HALLASAN, HALLASAN_GRID, KASI_LOCATION, SEA_STATION, SEA_TEMP_STATIONS
 
 KST = timezone(timedelta(hours=9))
@@ -22,8 +22,10 @@ _cache: dict = {"at": 0.0, "value": None}
 
 def hide_key(text: str) -> str:
     """오류 글에 키가 섞여 나오면 가립니다. (키를 화면·로그에 남기지 않기 위해)"""
-    key = settings.data_go_kr_key
-    return text.replace(key, "(키 가림)") if key else text
+    for key in (settings.data_go_kr_key, settings.kma_hub_key):
+        if key:
+            text = text.replace(key, "(키 가림)")
+    return text
 
 
 def build_jobs(http, key: str, now: datetime) -> dict:
@@ -43,6 +45,14 @@ def build_jobs(http, key: str, now: datetime) -> dict:
     for st in SEA_TEMP_STATIONS:
         if st["code"] != SEA_STATION["code"]:
             jobs[f"water_temp_{st['code']}"] = lambda code=st["code"]: khoa.fetch_water_temp(http, key, code, date)
+    if settings.kma_hub_key:
+        hub_key = settings.kma_hub_key
+        jobs.update({
+            "mountain_aws": lambda: kma_hub.fetch_mountain_aws(http, hub_key),
+            "jeju_solar": lambda: kma_hub.fetch_jeju_solar(http, hub_key, now),
+            "gosan_uv": lambda: kma_hub.fetch_gosan_uv(http, hub_key, now),
+            "jeju_warnings": lambda: kma_hub.fetch_jeju_warnings(http, hub_key),
+        })
     return jobs
 
 
@@ -101,6 +111,12 @@ def assemble(results: dict, errors: dict, now: datetime) -> dict:
             "sky": sky,
             "space": {"iss": results["iss"], "source": "Where the ISS at"} if results.get("iss") else None,
         },
+        "observations": {
+            "mountain_aws": results.get("mountain_aws"),
+            "jeju_solar": results.get("jeju_solar"),
+            "gosan_uv": results.get("gosan_uv"),
+        },
+        "jeju_warnings": results.get("jeju_warnings"),
         "errors": errors,
     }
 
@@ -111,10 +127,10 @@ def get_now(force: bool = False) -> dict:
         return _cache["value"]
     now = datetime.now(KST)
     # 한 곳이 5초 넘게 답하지 않으면 그 칸은 포기합니다(화면이 오래 기다리지 않게).
-    with httpx.Client(timeout=5) as http:
+    with httpx.Client(timeout=8, limits=httpx.Limits(max_keepalive_connections=0)) as http:
         results, errors = run_jobs(build_jobs(http, settings.data_go_kr_key, now))
     value = assemble(results, errors, now)
     # 모두 실패했으면 저장하지 않습니다(다음 요청에서 바로 다시 시도).
-    if any(layer is not None for layer in value["layers"].values()):
+    if any(layer is not None for layer in value["layers"].values()) or any(value["observations"].values()) or value["jeju_warnings"] is not None:
         _cache.update(at=time.monotonic(), value=value)
     return value

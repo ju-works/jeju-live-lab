@@ -60,6 +60,14 @@ export type JejuNow = {
     sky: Sky | null;
     space: { iss: Iss; source: string } | null;
   };
+  /** 기상청 API허브: 각 지점에서 따로 관측한 값. 데모 데이터에는 없을 수 있습니다. */
+  observations?: {
+    mountain_aws: { place: string; temp: number | null; wind: number | null; observed_at: string; source: string } | null;
+    jeju_solar: { place: string; mj_m2: number | null; observed_at: string; source: string } | null;
+    gosan_uv: { place: string; index: number | null; observed_at: string; source: string } | null;
+  };
+  /** null은 조회 실패·미설정, []는 조회 성공 후 제주 발표 내역 없음. */
+  jeju_warnings?: { place: string; kind: string; level: string; issued_at: string }[] | null;
   errors: Record<string, string>;
   /** 데모 데이터일 때만 있습니다(public/demo/now.json, api/tools/make_demo.py 로 만든 실제 과거 응답). */
   demo?: { note: string; recorded: string };

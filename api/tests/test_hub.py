@@ -53,19 +53,23 @@ def test_one_failure_keeps_other_layers():
 
 def test_error_message_hides_key(monkeypatch):
     monkeypatch.setattr(hub.settings, "data_go_kr_key", "SECRET123")
+    monkeypatch.setattr(hub.settings, "kma_hub_key", "HUBSECRET456")
 
     def leaky():
-        raise RuntimeError("url?serviceKey=SECRET123 failed")
+        raise RuntimeError("url?serviceKey=SECRET123&authKey=HUBSECRET456 failed")
 
     _, errors = hub.run_jobs({"coast": leaky})
     assert "SECRET123" not in errors["coast"]
+    assert "HUBSECRET456" not in errors["coast"]
 
 
 def test_now_route(monkeypatch):
     monkeypatch.setattr(hub, "build_jobs", lambda http, key, now: fake_jobs())
     monkeypatch.setitem(hub._cache, "value", None)
     client = TestClient(main.app)
-    body = client.get("/now").json()
+    response = client.get("/now")
+    body = response.json()
+    assert "s-maxage=600" in response.headers["cache-control"]
     assert body["layers"]["coast"]["place"] == "제주시"
     assert body["layers"]["hallasan"]["height_m"] == 1947
     assert body["layers"]["sky"]["moon_age"] == 22.2

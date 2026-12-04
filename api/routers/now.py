@@ -4,7 +4,7 @@ import time
 from datetime import datetime, timedelta
 
 import httpx
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 
 from config import settings
 from services import hub, khoa
@@ -14,8 +14,9 @@ router = APIRouter(tags=["지금의 제주"])
 
 
 @router.get("/now")
-def get_now():
+def get_now(response: Response):
     """바다 → 해안 → 한라산 → 하늘 → 우주, 층마다 지금 값. 실패한 층은 null 이고 errors 에 이유가 있습니다."""
+    response.headers["Cache-Control"] = "public, s-maxage=600, stale-while-revalidate=300"
     return hub.get_now()
 
 
