@@ -100,18 +100,26 @@ export default function JejuBookPage() {
             label: "궁금증",
             panel: <WonderBox first={today.id} />,
           },
-          ...GROUPS.map((g) => ({
-            id: g.id,
-            emoji: g.emoji,
-            label: g.label,
-            panel:
+          {
+            id: "stories",
+            emoji: "🗂️",
+            label: "이야기",
+            panel: (
+              <KidTabs
+                label="높이별 이야기"
+                tabs={GROUPS.map((g) => ({
+                  id: g.id,
+                  emoji: g.emoji,
+                  label: g.label,
+                  panel:
               band === "low" ? (
-                <KidCard className="grid gap-4">
+                <KidCard className="grid gap-3 !p-3 sm:!p-4">
                   <SectionTitle title="그림을 눌러 봐!" right={bar} />
+                  <ul className="flex snap-x gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible">
                     {inGroup(g).map((c, i) => {
                       const live = jejuLive(c.live, data, sun);
                       return (
-                        <li key={c.id} className="rise-in" style={{ "--d": `${Math.min(i, 8) * 60}ms` } as React.CSSProperties}>
+                        <li key={c.id} className="rise-in w-[82%] shrink-0 snap-start sm:w-auto" style={{ "--d": `${Math.min(i, 8) * 60}ms` } as React.CSSProperties}>
                           <Link href={`/jeju/${c.id}`} className={`art-card grid h-full content-start overflow-hidden rounded-[28px] bg-[#fff8ee] ${c.id === today.id ? "ring-[3px] ring-[#ff8a3d]" : ""}`}>
                             <span className="relative block">
                               <ArtCard slot={artSlot("chapter", c.id)} fallback={`/jeju/${c.id}.svg`} emoji={c.emoji} className="aspect-[8/5] w-full" />
@@ -136,6 +144,7 @@ export default function JejuBookPage() {
                         </li>
                       );
                     })}
+                  </ul>
                 </KidCard>
               ) : (
                 <KidCard className="grid gap-4">
@@ -179,8 +188,11 @@ export default function JejuBookPage() {
                     );
                   })}
                 </KidCard>
-              ),
-          })),
+                  ),
+                }))}
+              />
+            ),
+          },
           {
             id: "badge",
             emoji: "🏅",
