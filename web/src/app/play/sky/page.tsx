@@ -48,13 +48,13 @@ export default function SkyPage() {
             panel: (
               <>
 
-      <KidCard className="grid gap-3">
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="시각 고르기">
-          <button type="button" onClick={() => setHour(null)} aria-pressed={hour == null} className={`rounded-full px-3 py-1.5 text-sm font-bold ${hour == null ? "bg-[#3b4bc8] text-white" : "bg-[#eef0fb]"}`}>
+      <KidCard className="grid gap-2">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="시각 고르기">
+          <button type="button" onClick={() => setHour(null)} aria-pressed={hour == null} className={`rounded-full px-2.5 py-1 text-xs font-bold sm:px-3 sm:py-1.5 sm:text-sm ${hour == null ? "bg-[#3b4bc8] text-white" : "bg-[#eef0fb]"}`}>
             지금
           </button>
           {HOURS.map((h) => (
-            <button key={h} type="button" onClick={() => setHour(h)} aria-pressed={hour === h} className={`rounded-full px-3 py-1.5 text-sm font-bold ${hour === h ? "bg-[#3b4bc8] text-white" : "bg-[#eef0fb]"}`}>
+            <button key={h} type="button" onClick={() => setHour(h)} aria-pressed={hour === h} className={`rounded-full px-2.5 py-1 text-xs font-bold sm:px-3 sm:py-1.5 sm:text-sm ${hour === h ? "bg-[#3b4bc8] text-white" : "bg-[#eef0fb]"}`}>
               밤 {h - 12}시
             </button>
           ))}
@@ -63,7 +63,7 @@ export default function SkyPage() {
           <b>{at ? fmt(at) : "—"}</b> 제주시 하늘 {!dark && <span className="text-[#c0392b]">· 아직 해가 있거나 밝아서 별은 잘 안 보여요(지도는 그 시각 계산이에요)</span>}
         </p>
 
-        <svg viewBox={`${-R - 26} ${-R - 26} ${2 * R + 52} ${2 * R + 52}`} className="mx-auto w-full max-w-xs" role="img" aria-label={`제주시 하늘 지도. 떠 있는 별자리: ${vis.map((c) => c.name).join(", ") || "없음"}`}>
+        <svg viewBox={`${-R - 26} ${-R - 26} ${2 * R + 52} ${2 * R + 52}`} className="mx-auto w-full max-w-[210px] sm:max-w-[260px]" role="img" aria-label={`제주시 하늘 지도. 떠 있는 별자리: ${vis.map((c) => c.name).join(", ") || "없음"}`}>
           <defs>
             <radialGradient id="nsky" cx="50%" cy="45%" r="55%">
               <stop offset="0%" stopColor="#2b3d7a" />

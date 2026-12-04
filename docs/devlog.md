@@ -596,3 +596,9 @@
 - 재확인: 임시 서버(3105) 캡처에서 큰 화면 `3D 지도`(+`ZoneLink`)와 `지금 값` 탭 모두 첫 화면 안에 들어옴 확인. 폰 `3D 지도`(`SceneControls` 아래쪽)와 `이야기` 탭(10장)은 스크롤 남음.
 - 테스트: `npx tsc --noEmit -p .`, `npx eslint src/app/map/page.tsx src/components/LadderPanel.tsx`, `npx vitest run` 36파일 177개 통과.
 - 다음: `/try` 체험 화면 탭 전환, 또는 남은 높이 넘침(`/diary`, `/jeju`, `/missions/[id]`, `/play/sky`, `/play/iss`, `/adult`).
+
+## 2026-12-04 오후 — `/play/sky` 하늘 지도 탭 한 화면 맞춤
+- 수정: `web/src/app/play/sky/page.tsx` 하늘 지도 SVG `max-w-xs` → `max-w-[210px] sm:max-w-[260px]`, 시각 버튼·간격 축소(`gap-2`, `text-xs sm:text-sm`).
+- 확인(임시 서버 3105, headless Chrome): 폰(`430×820`)과 큰 화면(`1280×800`) 모두 `하늘 지도` 탭이 스크롤 없이 한 화면에 들어옴, 콘솔 오류 0건 · 가로 넘침 0px (`별자리` 탭은 목록형이라 폰 `1321px`).
+- 테스트: `npx tsc --noEmit -p .`, `npx eslint src/app/play/sky/page.tsx`, `npx vitest run` 36파일 177개 통과.
+- 다음: `/play/iss` 첫 탭, `/diary` 오늘 쓰기, `/jeju` 오늘 탭, `/missions/[id]`, `/adult` 폰 화면. (`/try` 는 이미 1단계씩 풀스크린 흐름임을 코드로 확인함)
