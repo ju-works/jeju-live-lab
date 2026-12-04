@@ -63,7 +63,7 @@ export default function SkyPage() {
           <b>{at ? fmt(at) : "—"}</b> 제주시 하늘 {!dark && <span className="text-[#c0392b]">· 아직 해가 있거나 밝아서 별은 잘 안 보여요(지도는 그 시각 계산이에요)</span>}
         </p>
 
-        <svg viewBox={`${-R - 26} ${-R - 26} ${2 * R + 52} ${2 * R + 52}`} className="mx-auto w-full max-w-[210px] sm:max-w-[260px]" role="img" aria-label={`제주시 하늘 지도. 떠 있는 별자리: ${vis.map((c) => c.name).join(", ") || "없음"}`}>
+        <svg viewBox={`${-R - 26} ${-R - 26} ${2 * R + 52} ${2 * R + 52}`} className="mx-auto w-[clamp(170px,28dvh,300px)] max-w-full" role="img" aria-label={`제주시 하늘 지도. 떠 있는 별자리: ${vis.map((c) => c.name).join(", ") || "없음"}`}>
           <defs>
             <radialGradient id="nsky" cx="50%" cy="45%" r="55%">
               <stop offset="0%" stopColor="#2b3d7a" />

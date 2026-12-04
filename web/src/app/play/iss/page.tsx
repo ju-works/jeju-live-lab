@@ -68,7 +68,7 @@ function SkyDome({ path, dot, dotLabel, onCatch, caught, star }: { path: SkyPoin
   const pos = dot && dot.elevation > 0 ? domeXY(dot.elevation, dot.azimuth, R) : null;
   const up = path.filter((p) => p.elevation > 0).map((p) => domeXY(p.elevation, p.azimuth, R));
   return (
-    <svg viewBox={`${-R - 24} ${-R - 24} ${2 * R + 48} ${2 * R + 48}`} className="mx-auto w-full max-w-[16rem]" role="img" aria-label={`제주시 하늘 지도. ${dotLabel}`}>
+    <svg viewBox={`${-R - 24} ${-R - 24} ${2 * R + 48} ${2 * R + 48}`} className="mx-auto w-[clamp(155px,24dvh,260px)] max-w-full" role="img" aria-label={`제주시 하늘 지도. ${dotLabel}`}>
       <defs>
         <radialGradient id="night" cx="50%" cy="45%" r="55%">
           <stop offset="0%" stopColor="#2b3d7a" />
@@ -220,13 +220,13 @@ export default function IssGamePage() {
   const cloudy = weather?.layers.coast?.sky_code === 4;
 
   return (
-    <main className="mx-auto grid max-w-5xl gap-4 px-4 py-5">
+    <main className="mx-auto grid max-w-5xl gap-2.5 px-4 py-3 sm:gap-3 sm:py-4">
       <WhereBar trail={[{ label: "바람귤 놀이터", href: "/play" }, { label: "우주 집 잡기", icon: Satellite }]} />
-      <header className="flex items-center gap-4 overflow-hidden rounded-card bg-gradient-to-r from-[#1a2350] to-[#3b3f86] p-4 text-white shadow-sm">
-        <img src="/play/iss.svg" alt="" className="hidden w-48 shrink-0 rounded-2xl sm:block" />
-        <div>
-        <h1 className="text-2xl font-extrabold"><InlineIcon icon={Satellite} size={26} />우주 집 잡기</h1>
-        <p className="text-sm opacity-90">유아 ~ 고학년 · 5분 · 사람이 사는 우주 집(국제우주정거장)이 제주 하늘을 지나가는 시각을 알아봐요.</p>
+      <header className="flex items-center gap-3 overflow-hidden rounded-card bg-gradient-to-r from-[#1a2350] to-[#3b3f86] p-3 text-white shadow-sm sm:gap-4 sm:p-4">
+        <img src="/play/iss.svg" alt="" className="hidden w-24 shrink-0 rounded-2xl sm:block md:w-36" />
+        <div className="min-w-0">
+        <h1 className="text-xl font-extrabold sm:text-2xl"><InlineIcon icon={Satellite} size={24} />우주 집 잡기</h1>
+        <p className="line-clamp-1 text-xs opacity-90 sm:line-clamp-none sm:text-sm">유아 ~ 고학년 · 5분 · 사람이 사는 우주 집(국제우주정거장)이 제주 하늘을 지나가는 시각을 알아봐요.</p>
         </div>
       </header>
         <CrewBubble id="banjjak" lines={["슝~ 우주 집이 지나가요!", "하늘에서 찾아서 콕 잡아 봐!"]} />
@@ -243,7 +243,7 @@ export default function IssGamePage() {
       {tleState.status === "error" && <p className="text-sm text-muted">궤도 자료를 받지 못했어요.</p>}
 
       {tle && (
-        <div className="mx-auto grid w-full max-w-xl gap-4">
+        <div className="mx-auto grid w-full max-w-3xl gap-3">
           <Tabs
             value={tab}
             onChange={setTab}
@@ -256,70 +256,74 @@ export default function IssGamePage() {
             ]}
           />
           {tab === "catch" && (
-          <section className="grid content-start gap-3 rounded-card bg-gradient-to-b from-[#1a2350] to-basalt p-4 text-white shadow-lg">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-bold">{practice ? "연습 · 빨리 감기" : "지금 제주시 하늘"}</h2>
-              <p className="font-mono text-sm opacity-80">
-                {practice && practiceDot ? `${kstClock(practiceDot.at)} (연습)` : `${kstClock(clock)}`}
-              </p>
-            </div>
-            <SkyDome
-              path={practice ? practicePath : []}
-              dot={dot}
-              dotLabel={dot && dot.elevation > 0 ? `우주 집이 ${compassName(dot.azimuth)}쪽 하늘 ${Math.round(dot.elevation)}도에 있어요` : "우주 집은 지평선 아래에 있어요"}
-              onCatch={catchIt}
-              caught={flash}
-              star={starAltAz(CANOPUS, OBSERVER.lat, OBSERVER.lng, clock)}
-            />
-            <div className="flex items-center justify-center gap-2">
-            <Mascot size={56} mood={flash ? "wow" : practice ? "hi" : "think"} className={flash ? "animate-bounce" : ""} />
-            <p className="text-center text-lg font-bold" aria-live="polite">
-              {flash
-                ? "잡았다! 🎉"
-                : practice
-                  ? "움직이는 점을 눌러서 우주 집을 잡아요!"
-                  : liveAbove
-                    ? `지금 ${compassName(here.azimuth)}쪽 하늘에 있어요! ${here.sunlit ? "" : "(지구 그림자 속이라 안 보여요)"}`
-                    : "지금은 지평선 아래에 있어요"}
-            </p>
-            </div>
-            {!practice && here && !liveAbove && (
-              <p className="text-center text-sm opacity-80">
-                지구 반대편 쪽, 높이 약 {Math.round(here.altitudeKm)}km를 날고 있어요.
-              </p>
-            )}
-            <div className="flex flex-wrap justify-center gap-2">
-              {practice ? (
-                <button type="button" onClick={() => setPractice(null)} className="rounded-pill border border-white/40 px-4 py-2 text-sm">
-                  연습 그만하기
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => tle && practicePass && setPractice({ startedAt: tick, path: passPath(tle, practicePass) })}
-                  disabled={!practicePass}
-                  className="rounded-pill bg-white px-4 py-2 text-sm font-bold text-ink disabled:opacity-50"
-                >
-                  ▶ 다음 통과 빨리 감기로 연습하기
-                </button>
-              )}
-            </div>
-            {caught > 0 && (
-              <div className="grid justify-items-center gap-2">
-                <p className="pop-yes text-center text-lg font-bold">오늘 잡은 우주 집: {caught}번</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    logPlay("iss", `우주 집 ${caught}번 잡기${practice ? " (연습)" : ""}`);
-                    setSaved(true);
-                  }}
-                  className="squishy min-h-11 rounded-full bg-[#ff8a3d] px-5 text-sm font-bold text-white"
-                >
-                  {saved ? "탐구 노트에 적었어요!" : "탐구 노트에 적기"}
-                </button>
+          <section className="grid content-start gap-2.5 rounded-card bg-gradient-to-b from-[#1a2350] to-basalt p-3.5 text-white shadow-lg sm:p-4 md:grid-cols-[auto_minmax(0,1fr)] md:items-center md:gap-5">
+            <div className="grid gap-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-bold sm:text-base">{practice ? "연습 · 빨리 감기" : "지금 제주시 하늘"}</h2>
+                <p className="font-mono text-xs opacity-80 sm:text-sm">
+                  {practice && practiceDot ? `${kstClock(practiceDot.at)} (연습)` : `${kstClock(clock)}`}
+                </p>
               </div>
-            )}
-            <p className="text-center text-xs opacity-70">하늘 지도: 가운데가 머리 위, 가장자리가 지평선, 위쪽이 북쪽이에요. 노란 점선은 지나가는 길이에요.</p>
+              <SkyDome
+                path={practice ? practicePath : []}
+                dot={dot}
+                dotLabel={dot && dot.elevation > 0 ? `우주 집이 ${compassName(dot.azimuth)}쪽 하늘 ${Math.round(dot.elevation)}도에 있어요` : "우주 집은 지평선 아래에 있어요"}
+                onCatch={catchIt}
+                caught={flash}
+                star={starAltAz(CANOPUS, OBSERVER.lat, OBSERVER.lng, clock)}
+              />
+            </div>
+            <div className="grid gap-2.5">
+              <div className="flex items-center justify-center gap-2 md:justify-start">
+              <Mascot size={48} mood={flash ? "wow" : practice ? "hi" : "think"} className={flash ? "animate-bounce" : ""} />
+              <p className="text-center text-base font-bold sm:text-lg md:text-left" aria-live="polite">
+                {flash
+                  ? "잡았다! 🎉"
+                  : practice
+                    ? "움직이는 점을 눌러서 우주 집을 잡아요!"
+                    : liveAbove
+                      ? `지금 ${compassName(here.azimuth)}쪽 하늘에 있어요! ${here.sunlit ? "" : "(지구 그림자 속이라 안 보여요)"}`
+                      : "지금은 지평선 아래에 있어요"}
+              </p>
+              </div>
+              {!practice && here && !liveAbove && (
+                <p className="text-center text-xs opacity-80 sm:text-sm md:text-left">
+                  지구 반대편 쪽, 높이 약 {Math.round(here.altitudeKm)}km를 날고 있어요.
+                </p>
+              )}
+              <div className="flex flex-wrap justify-center gap-2 md:justify-start">
+                {practice ? (
+                  <button type="button" onClick={() => setPractice(null)} className="rounded-pill border border-white/40 px-4 py-1.5 text-sm">
+                    연습 그만하기
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => tle && practicePass && setPractice({ startedAt: tick, path: passPath(tle, practicePass) })}
+                    disabled={!practicePass}
+                    className="rounded-pill bg-white px-4 py-1.5 text-sm font-bold text-ink disabled:opacity-50"
+                  >
+                    ▶ 다음 통과 빨리 감기로 연습하기
+                  </button>
+                )}
+              </div>
+              {caught > 0 && (
+                <div className="grid justify-items-center gap-2 md:justify-items-start">
+                  <p className="pop-yes text-center text-lg font-bold">오늘 잡은 우주 집: {caught}번</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      logPlay("iss", `우주 집 ${caught}번 잡기${practice ? " (연습)" : ""}`);
+                      setSaved(true);
+                    }}
+                    className="squishy min-h-11 rounded-full bg-[#ff8a3d] px-5 text-sm font-bold text-white"
+                  >
+                    {saved ? "탐구 노트에 적었어요!" : "탐구 노트에 적기"}
+                  </button>
+                </div>
+              )}
+              <p className="text-center text-xs opacity-70 md:text-left">하늘 지도: 가운데가 머리 위, 가장자리가 지평선, 위쪽이 북쪽이에요. 노란 점선은 지나가는 길이에요.</p>
+            </div>
           </section>
           )}
 

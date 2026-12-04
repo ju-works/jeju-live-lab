@@ -602,3 +602,13 @@
 - 확인(임시 서버 3105, headless Chrome): 폰(`430×820`)과 큰 화면(`1280×800`) 모두 `하늘 지도` 탭이 스크롤 없이 한 화면에 들어옴, 콘솔 오류 0건 · 가로 넘침 0px (`별자리` 탭은 목록형이라 폰 `1321px`).
 - 테스트: `npx tsc --noEmit -p .`, `npx eslint src/app/play/sky/page.tsx`, `npx vitest run` 36파일 177개 통과.
 - 다음: `/play/iss` 첫 탭, `/diary` 오늘 쓰기, `/jeju` 오늘 탭, `/missions/[id]`, `/adult` 폰 화면. (`/try` 는 이미 1단계씩 풀스크린 흐름임을 코드로 확인함)
+
+## 2026-12-04 오후 — `/play/iss` · `/play/sky` 기기 배율(`dvh`)·구성 맞춤
+- 방향: 고정 픽셀 대신 뷰포트 높이 비례(`clamp(..., dvh, ...)`)와 화면 너비별 1열/2열 구성 전환 적용.
+- `web/src/app/play/sky/page.tsx`: 하늘 지도 SVG `w-[clamp(170px,28dvh,300px)] max-w-full` 로 기종별 화면 높이에 비례 확대·축소.
+- `web/src/app/play/iss/page.tsx`: `SkyDome` `w-[clamp(155px,24dvh,260px)]`, `태블릿/PC(md 이상)`에서는 하늘 지도 왼쪽 + 안내·연습 버튼 오른쪽 2열 배치(`max-w-3xl`), 폰에서는 머리글·간격 축소.
+- 확인(임시 서버 3105, headless Chrome, 4종 화면 `375×667` · `430×820` · `768×1024` · `1280×800`, 콘솔 오류 0건 · 가로 넘침 0px):
+  - `/play/iss` 첫 탭: `768×1024` (`scrollHeight 1024`) · `1280×800` (`scrollHeight 800`) 한 화면에 딱 맞음. `430×820` 은 연습 버튼까지 화면 내(`904px`, 데모 배너 포함), `375×667` 은 `907px` 로 아래 문구 스크롤(탭 줄 5개는 좁은 폰에서 가로 스크롤).
+  - `/play/sky` 첫 탭: `430×820` · `1280×800` 한 화면에 맞고, `375×667` 은 `794px`(아래 달 안내 2줄 스크롤).
+- 테스트: `npx tsc --noEmit -p .`, `npx eslint src/app/play/sky/page.tsx src/app/play/iss/page.tsx`, `npx vitest run` 36파일 177개 통과.
+- 다음: `/diary` 오늘 쓰기, `/jeju` 오늘 탭, `/missions/[id]` 도전 탭, `/adult` 폰 화면 (같은 `dvh`·반응형 구성 원칙으로 한 화면씩).
