@@ -3,6 +3,7 @@
 // 선생님: 학급 코드 만들기 · 큰 화면에 코드 띄우기 · 우리 반 데이터 일기 모아 보기.
 // 열쇠(teacher_key)는 코드를 만든 이 브라우저에만 저장됩니다. 아이 기록은 닉네임과 일기 칸뿐이에요.
 import { MonitorPlay, School } from "lucide-react";
+import Link from "next/link";
 import { InlineIcon, WhereBar } from "@/components/kid/KidUI";
 import { useCallback, useEffect, useState } from "react";
 import { ClassTree } from "@/components/ClassTree";
@@ -168,6 +169,9 @@ export default function TeacherClassPage() {
       {current && <VoteBoard code={current.code} />}
       {current && <ClassTree code={current.code} big />}
       <GroupRoles />
+      <Link href="/teacher/trip" className="w-fit rounded-full bg-[#2f3a8f] px-4 py-2 text-sm font-bold text-white">
+        🚌 체험 날 카드(예측 → 놀람 → 모둠 발표) →
+      </Link>
 
       {table && (
         <section className="grid gap-3" aria-labelledby="table-h">
