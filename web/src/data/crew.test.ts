@@ -7,7 +7,7 @@ import { ENGINES, ZONES } from "@/lib/zones";
 describe("탐구 친구 12명(기존 10종 + 별이·한라)", () => {
   it("새 5종이 먼저, 모두 그림 파일 · 2줄 말풍선이 있어요(웹 · 앱)", () => {
     expect(NEW_CREW).toEqual(["lighthouse", "sprout", "camellia", "cosmos", "droplet"]);
-    expect(CREW_ORDER.slice(0, 5)).toEqual(NEW_CREW);
+    expect(CREW_ORDER).toEqual(["gyul", "lighthouse", "camellia", "sprout", "sallang", "droplet", "sumbi", "doldol", "hallasan", "cosmos", "banjjak", "byeori"]);
     expect(new Set(CREW_ORDER).size).toBe(12);
     for (const id of CREW_ORDER) {
       expect(CREW[id].lines).toHaveLength(2);
@@ -16,8 +16,8 @@ describe("탐구 친구 12명(기존 10종 + 별이·한라)", () => {
       expect(existsSync(`../app/assets/images/crew_${id}.png`)).toBe(true);
     }
   });
-  it("대표 탐구 친구는 우주", () => {
-    expect(DEFAULT_MATE).toBe("cosmos");
+    it("신규 기본 탐구 친구는 뀰", () => {
+      expect(DEFAULT_MATE).toBe("gyul");
   });
   it("주제별 기본 안내는 새 5종", () => {
     expect(ZONES.sea.crew).toBe("lighthouse");

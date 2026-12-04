@@ -311,7 +311,7 @@ class _MySpot extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Flexible(child: Text(name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900))),
-                            IconButton(key: const ValueKey('mate-name-edit'), tooltip: '닉네임 바꾸기', iconSize: 18, visualDensity: VisualDensity.compact, onPressed: () => editMateName(context), icon: const Icon(Icons.edit, color: AppColors.orangeDeep)),
+                            IconButton(key: const ValueKey('mate-profile-edit'), tooltip: '프로필 편집', iconSize: 18, visualDensity: VisualDensity.compact, onPressed: () => editMateProfile(context), icon: const Icon(Icons.edit, color: AppColors.orangeDeep)),
                           ],
                         ),
                       ),
@@ -1094,7 +1094,7 @@ class _CrewHero extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          CrewPicker(value: id, onChanged: pickCrew),
+          OutlinedButton.icon(onPressed: () => editMateProfile(context), icon: const Icon(Icons.edit, size: 16), label: const Text('프로필 편집')),
           const SizedBox(height: 4),
           Text(
             '${c.name} · ${c.role}',
@@ -1125,6 +1125,31 @@ class CrewFace extends StatelessWidget {
 }
 
 /// 닉네임 바꾸기 창(학급 닉네임과 같은 검사)
+Future<void> editMateProfile(BuildContext context) async {
+  final ctrl = TextEditingController(text: mateName.value == mateNameDefault ? '' : mateName.value);
+  var draft = crewPick.value;
+  String? err;
+  await showDialog<void>(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setLocal) => AlertDialog(
+        title: const Text('프로필 편집'),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          TextField(controller: ctrl, maxLength: 10, decoration: InputDecoration(labelText: '프로필명', errorText: err)),
+          const SizedBox(height: 8),
+          const Text('탐구 친구', style: TextStyle(fontWeight: FontWeight.w700)),
+          CrewPicker(value: draft, onChanged: (id) => setLocal(() => draft = id)),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('취소')),
+          FilledButton(onPressed: () { final v = ctrl.text.trim(); final problem = v.isEmpty ? null : nicknameProblem(v); if (problem != null) return setLocal(() => err = problem); pickCrew(draft); saveMateName(v); Navigator.pop(context); }, child: const Text('저장')),
+        ],
+      ),
+    ),
+  );
+  ctrl.dispose();
+}
+
 Future<void> editMateName(BuildContext context) async {
   final ctrl = TextEditingController(text: mateName.value == mateNameDefault ? '' : mateName.value);
   String? err;

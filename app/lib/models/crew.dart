@@ -14,7 +14,7 @@ class Crew {
   String get faceAsset => 'assets/images/crew_face_$id.webp';
 }
 
-const newCrew = ['lighthouse', 'sprout', 'camellia', 'cosmos', 'droplet'];
+const newCrew = ['gyul', 'lighthouse', 'camellia', 'sprout', 'sallang', 'droplet', 'sumbi', 'doldol', 'hallasan', 'cosmos', 'banjjak', 'byeori'];
 
 /// 고르기 순서: 새 5종 먼저, 그다음 5인방
 const crewList = [
@@ -32,9 +32,11 @@ const crewList = [
   Crew('hallasan', '한라', '한라산 · 오름 · 제주 자연', Color(0xFF5A9A3C), '한라산 꼭대기를 살펴보자!', '높이가 달라지면 무엇이 달라질까?'),
 ];
 
+final orderedCrewList = newCrew.map(crewById).toList(growable: false);
+
 /// 고른 탐구 친구 id. 기기에 저장해서 앱을 다시 열어도 그대로(웹과 같은 키).
 const mateKey = 'jejulivelab.mate.v1';
-final crewPick = ValueNotifier<String>('cosmos');
+final crewPick = ValueNotifier<String>('gyul');
 
 Future<void> loadCrewPick() async {
   try {
@@ -50,7 +52,7 @@ void pickCrew(String id) {
 
 /// 탐구 친구(나) 닉네임 — 기기에만 저장(웹과 같은 키), AI 로 보내지 않아요.
 const mateNameKey = 'jejulivelab.mateName.v1';
-const mateNameDefault = '우주';
+const mateNameDefault = '뀰';
 final mateName = ValueNotifier<String>(mateNameDefault);
 
 Future<void> loadMateName() async {

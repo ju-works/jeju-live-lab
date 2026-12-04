@@ -10,10 +10,11 @@ import { CREW, CREW_ORDER, NEW_CREW, type CrewId } from "@/data/crew";
 export default function CrewPicker({ value, onChange, ids = CREW_ORDER }: { value: CrewId; onChange: (id: CrewId) => void; ids?: CrewId[] }) {
   const box = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
+  const looped = [...ids, ...ids, ...ids];
 
   // 고른 친구를 가운데로
   useEffect(() => {
-    const el = box.current?.querySelector<HTMLElement>(`[data-crew="${value}"]`);
+    const el = box.current?.querySelectorAll<HTMLElement>(`[data-crew="${value}"]`)[1];
     const b = box.current;
     if (!el || !b) return;
     b.scrollTo({ left: el.offsetLeft - (b.clientWidth - el.clientWidth) / 2, behavior: "smooth" });
@@ -48,17 +49,24 @@ export default function CrewPicker({ value, onChange, ids = CREW_ORDER }: { valu
           if (box.current) box.current.style.scrollSnapType = "";
           drag.current = null;
         }}
+        onScroll={() => {
+          const b = box.current;
+          if (!b) return;
+          const third = b.scrollWidth / 3;
+          if (b.scrollLeft < third * 0.5) b.scrollLeft += third;
+          else if (b.scrollLeft > third * 1.5) b.scrollLeft -= third;
+        }}
         onWheel={(e) => {
           if (!box.current || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
           box.current.scrollLeft += e.deltaY; // 세로 휠도 좌우로
         }}
       >
-        {ids.map((id) => {
+        {looped.map((id, i) => {
           const on = id === value;
           const c = CREW[id];
           return (
             <button
-              key={id}
+              key={`${id}-${i}`}
               type="button"
               role="radio"
               aria-checked={on}

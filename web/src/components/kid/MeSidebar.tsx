@@ -3,12 +3,13 @@
 // "나" 칸 — 어느 메뉴에서나 왼쪽에 붙어 있는 내 자리(초등 학습 서비스의 공통 구성).
 // 바람귤 · 내 별명(학급 코드로 들어왔을 때만) · 오늘 날짜 · 이번 달 나의 탐구 · 나의 탐구 노트.
 // 모든 값은 이 기기(브라우저)에만 있는 기록이에요. 서버로 보내지 않아요.
-import { BookOpen, ChevronRight, NotebookPen, Puzzle, Sparkles, Target, type LucideIcon } from "lucide-react";
+import { BookOpen, ChevronRight, NotebookPen, Pencil, Puzzle, Sparkles, Target, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import MateName from "@/components/kid/MateName";
+import MateName, { loadMateName } from "@/components/kid/MateName";
 import { useEffect, useState } from "react";
 import CrewAvatar from "@/components/CrewAvatar";
 import { CREW, CREW_ORDER, saveMate, type CrewId } from "@/data/crew";
+import CrewPicker from "@/components/CrewPicker";
 import { useMate } from "@/hooks/useMate";
 import { loadStudent, type StudentClass } from "@/lib/classroom";
 import { checkPredictions, loadDiary, type DiaryEntry } from "@/lib/diary";
@@ -52,7 +53,7 @@ export default function MeSidebar() {
           <span className="block truncate text-xs text-muted">
             일기 {diary.length}일 · 조각 {n}/{PIECES}
           </span>
-          <ProfileMatePicker mate={mate} />
+          <ProfileEditButton mate={mate} />
         </div>
         <Link href="/treasure" aria-label="내 보물 상자" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#fff3e6] text-base">
           🍊
@@ -66,7 +67,7 @@ export default function MeSidebar() {
       <aside className="hidden content-start gap-4 lg:grid print:hidden" aria-label="나의 탐구">
         <section className="grid justify-items-center gap-2 rounded-[28px] bg-white/95 p-4 text-center shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
           <CrewAvatar id={mate} size={96} />
-          <ProfileMatePicker mate={mate} />
+          <ProfileEditButton mate={mate} />
           {student ? (
             <p className="text-sm">
               <b className="text-base">{student.nickname}</b>
@@ -150,4 +151,21 @@ function ProfileMatePicker({ mate }: { mate: CrewId }) {
       </select>
     </label>
   );
+}
+
+function ProfileEditButton({ mate }: { mate: CrewId }) {
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState(mate);
+  const [name, setName] = useState(loadMateName());
+  return <>
+    <button type="button" onClick={() => { setDraft(mate); setName(loadMateName()); setOpen(true); }} className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-2.5 py-1 text-xs font-bold text-[#c0531a]">편집 <Pencil size={12} aria-hidden="true" /></button>
+    {open && <div className="fixed inset-0 z-50 grid place-items-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="프로필 편집">
+      <div className="w-full max-w-lg rounded-[28px] bg-[#fffdf8] p-5 shadow-xl">
+        <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-extrabold">프로필 편집</h2><button type="button" onClick={() => setOpen(false)} aria-label="닫기">×</button></div>
+        <label className="grid gap-1 text-sm font-bold">프로필명<input value={name} maxLength={10} onChange={(e) => setName(e.target.value)} className="rounded-xl border border-[#f1e6d8] px-3 py-2" /></label>
+        <p className="mb-1 mt-4 text-sm font-bold">탐구 친구</p><CrewPicker value={draft} onChange={setDraft} />
+        <div className="mt-4 flex justify-end gap-2"><button type="button" onClick={() => setOpen(false)} className="rounded-full bg-[#f1e6d8] px-4 py-2 text-sm font-bold">취소</button><button type="button" onClick={() => { saveMate(draft); try { localStorage.setItem("jejulivelab.mateName.v1", name.trim() || "뀰"); } catch {} setOpen(false); }} className="rounded-full bg-[#ff8a3d] px-4 py-2 text-sm font-bold text-white">저장</button></div>
+      </div>
+    </div>}
+  </>;
 }

@@ -115,7 +115,7 @@ class _CrewPickerState extends State<CrewPicker> {
 
   void _center({bool animate = true}) {
     if (!mounted || !ctrl.hasClients) return;
-    final i = crewList.indexWhere((c) => c.id == widget.value);
+    final i = orderedCrewList.indexWhere((c) => c.id == widget.value);
     final view = ctrl.position.viewportDimension;
     final target = (CrewPicker.pad + i * (CrewPicker.itemWidth + CrewPicker.gap) + CrewPicker.itemWidth / 2 - view / 2).clamp(0.0, ctrl.position.maxScrollExtent);
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
@@ -139,10 +139,10 @@ class _CrewPickerState extends State<CrewPicker> {
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: CrewPicker.pad, vertical: 6),
-          itemCount: crewList.length,
+          itemCount: orderedCrewList.length,
           separatorBuilder: (_, _) => const SizedBox(width: CrewPicker.gap),
           itemBuilder: (context, i) {
-            final c = crewList[i];
+            final c = orderedCrewList[i];
             final on = c.id == widget.value;
             return Semantics(
               selected: on,
