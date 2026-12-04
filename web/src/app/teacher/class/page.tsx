@@ -4,7 +4,7 @@
 // 열쇠(teacher_key)는 코드를 만든 이 브라우저에만 저장됩니다. 아이 기록은 닉네임과 일기 칸뿐이에요.
 import { MonitorPlay, School } from "lucide-react";
 import Link from "next/link";
-import { InlineIcon, WhereBar } from "@/components/kid/KidUI";
+import { InlineIcon, KidTabs, WhereBar } from "@/components/kid/KidUI";
 import { useCallback, useEffect, useState } from "react";
 import { ClassTree } from "@/components/ClassTree";
 import { GroupRoles } from "@/components/GroupRoles";
@@ -123,16 +123,7 @@ export default function TeacherClassPage() {
 
       {DEMO_ONLY && <p className="rounded-card border border-energy/40 bg-energy/10 px-3 py-2 text-sm">데모 화면에서는 서버가 없어서 학급 코드를 쓸 수 없어요.</p>}
 
-      <section className="grid gap-3 rounded-card border border-line bg-surface p-4" aria-label="학급 고르기와 만들기">
-        <div className="flex flex-wrap items-end gap-2">
-          <label className="grid gap-1 text-sm">
-            새 학급 이름
-            <input value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="예: 4학년 2반" className="rounded-xl border border-line px-3 py-2" />
-          </label>
-          <button type="button" onClick={make} disabled={DEMO_ONLY} className="rounded-pill bg-ink px-4 py-2 font-bold text-white disabled:opacity-40">
-            학급 코드 만들기
-          </button>
-        </div>
+      {(classes.length > 0 || current || msg) && <section className="grid gap-3 rounded-card border border-line bg-surface p-4" aria-label="학급 고르기와 만들기">
         {classes.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="내 학급">
             {classes.map((c) => (
@@ -164,15 +155,31 @@ export default function TeacherClassPage() {
             {msg}
           </p>
         )}
-      </section>
+      </section>}
 
-      {current && <VoteBoard code={current.code} />}
-      {current && <ClassTree code={current.code} big />}
-      <GroupRoles />
-      <Link href="/teacher/trip" className="w-fit rounded-full bg-[#2f3a8f] px-4 py-2 text-sm font-bold text-white">
-        🚌 체험 날 카드(예측 → 놀람 → 모둠 발표) →
-      </Link>
-
+      <KidTabs
+        label="학급 코드 화면 나누기"
+        tabs={[
+          { id: "make", emoji: "🏫", label: "만들기", panel: (
+            <>
+              <section className="grid gap-3 rounded-card border border-line bg-surface p-4" aria-label="학급 만들기">
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="grid gap-1 text-sm">
+            새 학급 이름
+            <input value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="예: 4학년 2반" className="rounded-xl border border-line px-3 py-2" />
+          </label>
+          <button type="button" onClick={make} disabled={DEMO_ONLY} className="rounded-pill bg-ink px-4 py-2 font-bold text-white disabled:opacity-40">
+            학급 코드 만들기
+          </button>
+        </div>
+        </section>
+        <Link href="/teacher/trip" className="w-fit rounded-full bg-[#2f3a8f] px-4 py-2 text-sm font-bold text-white">
+          🚌 체험 날 카드(예측 → 놀람 → 모둠 발표) →
+        </Link>
+            </>
+          ) },
+          { id: "notes", emoji: "📓", label: "노트", panel: (
+            <>
       {table && (
         <section className="grid gap-3" aria-labelledby="table-h">
           <h2 id="table-h" className="text-lg font-bold">
@@ -255,6 +262,14 @@ export default function TeacherClassPage() {
           )}
         </section>
       )}
+              {!table && <p className="rounded-card border border-dashed border-line bg-surface p-4 text-muted">위에서 학급을 먼저 골라 주세요.</p>}
+            </>
+          ) },
+          { id: "vote", emoji: "🗳️", label: "투표", panel: current ? <VoteBoard code={current.code} /> : <p className="rounded-card border border-dashed border-line bg-surface p-4 text-muted">위에서 학급을 먼저 골라 주세요.</p> },
+          { id: "tree", emoji: "🌳", label: "나무", panel: current ? <ClassTree code={current.code} big /> : <p className="rounded-card border border-dashed border-line bg-surface p-4 text-muted">위에서 학급을 먼저 골라 주세요.</p> },
+          { id: "roles", emoji: "👥", label: "모둠 역할", panel: <GroupRoles /> },
+        ]}
+      />
     </main>
   );
 }

@@ -6,7 +6,7 @@ import { Compass, GraduationCap, MonitorPlay, Printer } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import DemoBanner from "@/components/DemoBanner";
-import { InlineIcon, KidCard, KidPage, PageHead, Pill } from "@/components/kid/KidUI";
+import { InlineIcon, KidCard, KidPage, KidTabs, PageHead, Pill } from "@/components/kid/KidUI";
 import TeacherToday from "@/components/TeacherToday";
 import { CHAPTERS } from "@/data/jeju";
 import { MISSIONS, type Age } from "@/data/missions";
@@ -55,6 +55,10 @@ export default function TeacherPage() {
         </p>
       )}
 
+      <KidTabs
+        label="선생님 화면 나누기"
+        tabs={[
+          { id: "prep", emoji: "🧭", label: "수업 준비", panel: (
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] print:block">
       <KidCard className="grid gap-4 print:hidden" aria-label="수업 준비 3단계">
         <h2 className="text-lg font-extrabold"><InlineIcon icon={Compass} />수업 준비 3단계</h2>
@@ -149,7 +153,9 @@ export default function TeacherPage() {
       </div>
       </div>
 
-      {ws && (
+          ) },
+          { id: "sheet", emoji: "📄", label: "학습지", panel: (
+      ws && (
         <article className="grid gap-4 rounded-card border border-line bg-surface p-6 print:rounded-none print:border-0 print:p-0" aria-label="학습지 미리 보기">
           <header className="grid gap-1 border-b-2 border-ink pb-3">
             <p className="font-mono text-xs tracking-widest text-muted">JEJU LIVE LAB · 오늘의 제주 학습지 · {BAND_LABEL[band]}{band === "high" && age === "5학년" ? " · 한 걸음 더" : ""}</p>
@@ -216,9 +222,10 @@ export default function TeacherPage() {
 
           <footer className="text-xs text-muted">데이터: 기상청 · 국립해양조사원 · 한국천문연구원 · Where the ISS at (공공데이터포털) · 미션 내용은 샘플(버전 0)</footer>
         </article>
-      )}
-
-      {ws && withKey && (
+      )
+          ) },
+          ...(ws && withKey ? [{ id: "key", emoji: "🔑", label: "정답", panel: (
+      ws && (
         <article className="grid gap-2 rounded-card border border-dashed border-line bg-surface p-6 print:break-before-page print:border-0 print:p-0" aria-label="선생님용 정답">
           <h2 className="text-lg font-bold">선생님용 · {ws.title}</h2>
           <p>
@@ -229,7 +236,10 @@ export default function TeacherPage() {
           </p>
           <p className="text-sm text-muted">진행 순서: 이론을 먼저 알려 주지 않고, 예측 → 관찰 → 놀람 → 이름 붙이기 순서로 해요.</p>
         </article>
-      )}
+      )
+          ) }] : []),
+        ]}
+      />
     </KidPage>
   );
 }
