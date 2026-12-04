@@ -76,6 +76,8 @@ body {
     linear-gradient(to right, transparent 2.1rem, #f3a3a3 2.1rem, #f3a3a3 calc(2.1rem + 2px), transparent calc(2.1rem + 2px)),
     repeating-linear-gradient(to bottom, transparent 0, transparent 1.95rem, #e8dcc8 1.95rem, #e8dcc8 calc(1.95rem + 1px));
 }
+/* 몸 놀이: 나무 흔들기(바람이 셀수록 빨리) */
+@keyframes sway { from { transform: rotate(-10deg); } to { transform: rotate(10deg); } }
 .squishy { transition: transform 0.15s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
 .squishy:active { transform: scale(0.92, 0.88); }
 .tilt-3d { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.2s ease-out; transform-style: preserve-3d; }
