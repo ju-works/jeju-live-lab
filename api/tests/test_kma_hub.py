@@ -20,8 +20,8 @@ class FakeHttp:
     def __init__(self):
         self.calls = []
 
-    def get(self, url, params, headers):
-        self.calls.append((url, params))
+    def get(self, url, params, headers, timeout=None):
+        self.calls.append((url, params, timeout))
         if url == kma_hub.AWS_URL:
             return FakeResponse({"data": [{"STN": 871, "YYMMDDHHMI": 202612041557, "TA": 9.3, "WS10": 4.7}]})
         if url.endswith("kma_sfctm2.php"):
@@ -47,6 +47,8 @@ def test_jeju_observations_and_warning_filter():
     assert len(warnings) == 1 and warnings[0]["level"] == "예비"
     assert http.calls[1][1]["tm"] == "202612041500"
     assert http.calls[2][1]["stn"] == 13
+    assert http.calls[0][2] == 20
+    assert http.calls[3][2] == 20
 
 
 def test_missing_and_sentinel_values_stay_empty():

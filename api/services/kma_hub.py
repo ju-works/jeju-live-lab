@@ -6,8 +6,11 @@ BASE = "https://apihub.kma.go.kr/api/typ01/url/"
 AWS_URL = "https://apihub.kma.go.kr/api/typ01/cgi-bin/url/nph-aws2_min"
 
 
-def _json(http, url: str, params: dict):
-    response = http.get(url, params=params, headers={"Connection": "close"})
+def _json(http, url: str, params: dict, timeout: int | None = None):
+    request = {"params": params, "headers": {"Connection": "close"}}
+    if timeout is not None:
+        request["timeout"] = timeout
+    response = http.get(url, **request)
     response.raise_for_status()
     return response.json()
 
@@ -27,7 +30,7 @@ def _time(value) -> str:
 
 def fetch_mountain_aws(http, key: str) -> dict | None:
     """윗세오름 AWS 871 지점의 실제 관측. 한라산 정상값으로 표시하지 않습니다."""
-    data = _json(http, AWS_URL, {"stn": 871, "disp": 3, "help": 0, "authKey": key})
+    data = _json(http, AWS_URL, {"stn": 871, "disp": 3, "help": 0, "authKey": key}, timeout=20)
     rows = data.get("data", []) if isinstance(data, dict) else []
     row = next((item for item in rows if str(item.get("STN")) == "871"), None)
     if not row:
@@ -67,7 +70,7 @@ def fetch_gosan_uv(http, key: str, now: datetime) -> dict | None:
 
 def fetch_jeju_warnings(http, key: str) -> list[dict]:
     """기상청 발표 현황 중 제주 이름이 들어간 항목만 전달합니다(예비특보 포함)."""
-    rows = _json(http, BASE + "wrn_now_data.php", {"fe": "f", "disp": 1, "authKey": key})
+    rows = _json(http, BASE + "wrn_now_data.php", {"fe": "f", "disp": 1, "authKey": key}, timeout=20)
     if not isinstance(rows, list):
         raise ValueError("기상특보 응답 형식이 다릅니다")
     return [

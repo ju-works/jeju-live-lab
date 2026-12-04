@@ -688,3 +688,8 @@
 - `my-jeju`를 `origin/main` 최신 커밋까지 fast-forward하고, `main`은 변경하지 않음.
 - 웹·Flutter의 새 기기 기본 친구를 `cosmos`(우주), 기본 닉네임을 `우주`로 변경. 기존 기기 저장값은 유지.
 - `git diff --check` 통과. 이 PC 셸에서 `npx`·`flutter` 실행 경로를 찾지 못해 테스트·화면 확인은 확인 안 함.
+
+## 2026-12-04 — API허브 AWS·특보 시간 초과 보완
+- 운영 확인: 위성 목록·이미지, ASOS, 자외선은 정상. AWS·특보는 8초 읽기 시간 초과.
+- 느린 AWS·특보 호출만 최대 20초로 늘리고 나머지 API 대기 시간은 유지.
+- `git diff --check` 통과. 이 PC에 Python 가상환경이 없어 pytest는 확인 안 함.
