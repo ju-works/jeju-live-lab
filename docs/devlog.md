@@ -396,3 +396,9 @@
 - 웹: `components/ClassVote.tsx` — 아이(VoteButtons, 탐구 노트 '우리 반에 내기' 안, 학급 들어간 뒤) · 선생님(VoteBoard, /teacher/class 학급 고르면 보임: 5초마다 막대그래프, '실제 값 공개' → 지금 실시간 바람으로 정답 · 맞힌 수). 기준 약 <3 · 보통 3~7 · 셈 ≥8 m/s. 테스트 `lib/classVote.test.ts`, vitest 148 · tsc · eslint 통과.
 - **배포 안 됨:** Vercel API 프로젝트 설정 Root Directory 가 "api" 로 바뀌어 `api/` 에서 배포가 실패. 저장소 맨 위에서 배포하면 .env 가 올라갈 위험이 있어 멈춤. → Vercel 화면 jeju-live-lab-api → Settings → Root Directory 를 비우고 `cd api && npx vercel deploy --prod`. 그 전까지 배포 서버엔 투표 주소 없음(로컬 웹도 배포 서버를 부르므로 화면 투표는 아직 안 됨).
 - 화면 캡처 확인 안 함. 앱은 아직.
+
+## 2026-12-04 — API 배포 (Root Directory 비움) · 학급 저장 문제 발견
+- Vercel jeju-live-lab-api 의 Root Directory 를 비우고 배포 성공. /now 200.
+- 투표 주소 배포됨. 그런데 학급 코드 만들기 → 바로 조회/투표 시 "학급 코드가 없어요" 가 간헐적으로 남 (3회 중 1회 실패). 원인: Vercel 서버리스는 요청마다 다른 인스턴스이고 각자 /tmp 를 따로 씀 → 학급 DB 가 공유되지 않음. 학급 코드 전체에 해당(투표만 문제 아님).
+- 해결 방향(결정 필요): 외부 DB(예: Vercel KV · Upstash Redis 무료 등) 연결, 또는 학교 PC/한 서버에서만 운영. 새 패키지·계정이라 확인 후 진행.
+- 임시: 시연은 같은 서버가 살아 있는 동안만 안정적. 중요한 시연 전 로컬 서버(api) 사용 권장.
