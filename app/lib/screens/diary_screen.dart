@@ -144,76 +144,180 @@ class _TodayFormState extends State<_TodayForm> {
     super.dispose();
   }
 
+  int step = 0;
+  static const _valueEmoji = {'temp': '🌡️', 'wind': '🌬️', 'humidity': '💧', 'hallasan_temp': '⛰️', 'water_temp': '🌊', 'moon_age': '🌙'};
+  static const _predictEmoji = {'more': '💨', 'same': '🍃', 'less': '🪶'};
+
+  Widget _tiles(List<({String key, String emoji, String label})> items, String? value, ValueChanged<String> on) => Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: [
+      for (final c in items)
+        GestureDetector(
+          key: ValueKey('pick-${c.key}'),
+          onTap: () => setState(() => on(c.key)),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            width: 96,
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: BoxDecoration(
+              color: value == c.key ? const Color(0xFFFFE9D6) : Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: value == c.key ? AppColors.orangeDeep : const Color(0xFFF1E6D8), width: 2),
+            ),
+            child: Column(
+              children: [
+                Text(c.emoji.isEmpty ? (_predictEmoji[c.key] ?? '•') : c.emoji, style: const TextStyle(fontSize: 30)),
+                const SizedBox(height: 4),
+                Text(c.label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+              ],
+            ),
+          ),
+        ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final diary = AppScope.of(context).diary;
     final values = valuesFromNow(widget.data);
-    Widget label(String t) => Padding(
-      padding: const EdgeInsets.only(top: 12, bottom: 6),
-      child: Text(t, style: const TextStyle(fontWeight: FontWeight.w700)),
-    );
-    return SoftCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionTitle(title: '오늘 노트', sub: shortDate(entryDate(widget.data, DateTime.now()))),
-          label('1. 오늘 제주의 값 (자동으로 적혀요)'),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            childAspectRatio: 2.8,
-            mainAxisSpacing: 6,
-            crossAxisSpacing: 6,
-            children: [
-              for (final m in valueMeta)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(color: AppColors.mist, borderRadius: BorderRadius.circular(14)),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(m.label, style: const TextStyle(fontSize: 11, color: AppColors.muted)),
-                      Text(num1(values[m.key], ' ${m.unit}', m.digits), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                    ],
-                  ),
+    final steps = <(String, Widget)>[
+      (
+        '오늘 제주의 값이 자동으로 적혔어!',
+        GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          childAspectRatio: 2.6,
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          children: [
+            for (final m in valueMeta)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFF1E6D8))),
+                child: Row(
+                  children: [
+                    Text(_valueEmoji[m.key] ?? '', style: const TextStyle(fontSize: 22)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(m.label, style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+                          Text(num1(values[m.key], ' ${m.unit}', m.digits), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-            ],
-          ),
-          label('2. 창밖 하늘은 어때요?'),
-          ChoiceChips(items: [for (final c in skyChoices) (key: c.key, emoji: '', label: c.label)], value: sky, onChanged: (v) => setState(() => sky = v)),
-          label('3. 바깥 공기는 어떤 느낌이에요?'),
-          ChoiceChips(items: [for (final c in feelChoices) (key: c.key, emoji: '', label: c.label)], value: feel, onChanged: (v) => setState(() => feel = v)),
-          label('4. 오늘 알게 된 것 한 줄'),
-          TextField(
-            controller: note,
-            maxLength: noteMax,
-            decoration: InputDecoration(
-              hintText: '예: 한라산 꼭대기는 영하였어요',
-              helperText: '이름이나 사는 곳은 적지 않아요.',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-            ),
-          ),
-          label('5. 내일 이맘때 바람은? (내일 실제 값으로 채점해요)'),
-          ChoiceChips(items: predictChoices, value: predict, onChanged: (v) => setState(() => predict = v)),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              FilledButton(
-                onPressed: () => diary.save(widget.data, sky: sky, feel: feel, note: note.text, predictWind: predict),
-                child: Text(widget.initial != null ? '오늘 일기 고쳐 쓰기' : '오늘 일기 적기'),
               ),
-              const SizedBox(width: 8),
-              if (diary.message.isNotEmpty) const Mascot(size: 40, mood: MascotMood.wow),
+          ],
+        ),
+      ),
+      ('창밖 하늘은 어때?', _tiles(skyChoices, sky, (v) => sky = v)),
+      ('바깥 공기는 어떤 느낌이야?', _tiles(feelChoices, feel, (v) => feel = v)),
+      (
+        '오늘 알게 된 것 한 줄',
+        TextField(
+          controller: note,
+          maxLength: noteMax,
+          decoration: InputDecoration(
+            hintText: '예: 한라산 꼭대기는 영하였어요',
+            helperText: '이름이나 사는 곳은 적지 않아요.',
+            filled: true,
+            fillColor: Colors.white,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+          ),
+        ),
+      ),
+      ('내일 이맘때 바람은? (내일 실제 값으로 채점해요)', _tiles(predictChoices, predict, (v) => predict = v)),
+    ];
+    final last = step == steps.length - 1;
+    final saved = diary.message.isNotEmpty;
+    return Container(
+      // 노트 한 장: 크림색 종이 + 왼쪽 빨간 여백 줄 + 가로 줄
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFBF2),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 18, offset: Offset(0, 6))],
+      ),
+      child: CustomPaint(
+        painter: _NotePaper(),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(34, 14, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Transform.rotate(
+                    angle: -0.06,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      color: const Color(0xCCFFD9A8),
+                      child: Text('오늘 노트 · ${shortDate(entryDate(widget.data, DateTime.now()))}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                    ),
+                  ),
+                  const Spacer(),
+                  Text('${step + 1} / ${steps.length}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.orangeDeep)),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(children: [for (var i = 0; i < steps.length; i++) Expanded(child: Container(height: 6, margin: const EdgeInsets.symmetric(horizontal: 2), decoration: BoxDecoration(color: i <= step ? const Color(0xFFFF8A3D) : const Color(0xFFF1E6D8), borderRadius: BorderRadius.circular(3))))]),
+              const SizedBox(height: 14),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                child: Column(
+                  key: ValueKey(step),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(steps[step].$1, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 10),
+                    steps[step].$2,
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  OutlinedButton(onPressed: step == 0 ? null : () => setState(() => step--), child: const Text('← 이전')),
+                  const SizedBox(width: 8),
+                  if (!last) FilledButton(key: const ValueKey('diary-next'), onPressed: () => setState(() => step++), child: const Text('다음 →')),
+                  if (last)
+                    FilledButton(
+                      key: const ValueKey('diary-save'),
+                      onPressed: () => diary.save(widget.data, sky: sky, feel: feel, note: note.text, predictWind: predict),
+                      child: Text(widget.initial != null ? '오늘 노트 고쳐 쓰기' : '다 했어! 노트 붙이기'),
+                    ),
+                  const Spacer(),
+                  if (saved) Transform.rotate(angle: -0.2, child: const Text('🏅', style: TextStyle(fontSize: 34))),
+                ],
+              ),
+              if (saved) Padding(padding: const EdgeInsets.only(top: 6), child: Text(diary.message)),
+              if (widget.data.isDemo) Text('데모 데이터는 ${widget.data.demoRecorded} 날짜로 적혀요.', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
             ],
           ),
-          if (diary.message.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(diary.message)),
-          if (widget.data.isDemo) Text('데모 데이터는 ${widget.data.demoRecorded} 날짜로 적혀요.', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-        ],
+        ),
       ),
     );
   }
+}
+
+/// 노트 종이 무늬: 왼쪽 여백 빨간 줄 + 옅은 가로 줄
+class _NotePaper extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final line = Paint()..color = const Color(0xFFF3E7D6)..strokeWidth = 1;
+    for (double y = 64; y < size.height - 8; y += 30) {
+      canvas.drawLine(Offset(24, y), Offset(size.width - 12, y), line);
+    }
+    canvas.drawLine(const Offset(24, 10), Offset(24, size.height - 10), Paint()..color = const Color(0x66E05555)..strokeWidth = 1.5);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _ClassBox extends StatefulWidget {
