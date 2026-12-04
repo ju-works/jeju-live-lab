@@ -52,7 +52,7 @@ void pickCrew(String id) {
 
 /// 탐구 친구(나) 닉네임 — 기기에만 저장(웹과 같은 키), AI 로 보내지 않아요.
 const mateNameKey = 'jejulivelab.mateName.v1';
-const mateNameDefault = '뀰';
+const mateNameDefault = '우주';
 final mateName = ValueNotifier<String>(mateNameDefault);
 
 Future<void> loadMateName() async {

@@ -164,7 +164,7 @@ function ProfileEditButton({ mate }: { mate: CrewId }) {
         <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-extrabold">프로필 편집</h2><button type="button" onClick={() => setOpen(false)} aria-label="닫기">×</button></div>
         <label className="grid gap-1 text-sm font-bold">프로필명<input value={name} maxLength={10} onChange={(e) => setName(e.target.value)} className="rounded-xl border border-[#f1e6d8] px-3 py-2" /></label>
         <p className="mb-1 mt-4 text-sm font-bold">탐구 친구</p><CrewPicker value={draft} onChange={setDraft} />
-        <div className="mt-4 flex justify-end gap-2"><button type="button" onClick={() => setOpen(false)} className="rounded-full bg-[#f1e6d8] px-4 py-2 text-sm font-bold">취소</button><button type="button" onClick={() => { saveMate(draft); try { localStorage.setItem("jejulivelab.mateName.v1", name.trim() || "뀰"); } catch {} setOpen(false); }} className="rounded-full bg-[#ff8a3d] px-4 py-2 text-sm font-bold text-white">저장</button></div>
+        <div className="mt-4 flex justify-end gap-2"><button type="button" onClick={() => setOpen(false)} className="rounded-full bg-[#f1e6d8] px-4 py-2 text-sm font-bold">취소</button><button type="button" onClick={() => { saveMate(draft); try { localStorage.setItem("jejulivelab.mateName.v1", name.trim() || "우주"); } catch {} setOpen(false); }} className="rounded-full bg-[#ff8a3d] px-4 py-2 text-sm font-bold text-white">저장</button></div>
       </div>
     </div>}
   </>;
