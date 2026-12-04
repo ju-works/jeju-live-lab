@@ -1,0 +1,48 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import CrewAvatar from "@/components/CrewAvatar";
+import { CREW, CREW_ORDER, loadMate, saveMate, type CrewId } from "@/data/crew";
+import { loadMateName, saveMateName } from "@/components/kid/MateName";
+import { nicknameProblem, NICK_MAX } from "@/lib/classroom";
+
+export default function ProfileEditModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [draft, setDraft] = useState<CrewId>("gyul");
+  const [name, setName] = useState("");
+  const [error, setError] = useState("");
+  useEffect(() => {
+    if (open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setDraft(loadMate());
+      setName(loadMateName());
+      setError("");
+    }
+  }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [open, onClose]);
+  if (!open) return null;
+  const save = () => {
+    const next = name.trim();
+    const problem = nicknameProblem(next);
+    if (problem) return setError(problem);
+    saveMate(draft);
+    saveMateName(next);
+    onClose();
+  };
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/35 p-4" role="dialog" aria-modal="true" aria-label="캐릭터 설정" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="grid max-h-[90vh] w-full max-w-xl gap-4 overflow-auto rounded-[28px] bg-[#fffdf8] p-5 shadow-xl">
+        <div className="flex items-center justify-between"><h2 className="text-xl font-extrabold">캐릭터 설정</h2><button type="button" onClick={onClose} aria-label="닫기" className="grid h-10 w-10 place-items-center rounded-full bg-[#f7f2ea] text-xl">×</button></div>
+        <div className="flex items-center gap-3 rounded-2xl bg-[#fff3e6] p-3"><CrewAvatar id={draft} size={72} /><div><b className="block text-lg">{CREW[draft].name}</b><span className="text-sm text-muted">{CREW[draft].role}</span></div></div>
+        <div><p className="mb-2 text-sm font-bold">캐릭터 고르기</p><div className="grid grid-cols-4 gap-2 sm:grid-cols-6">{CREW_ORDER.map((id) => <button key={id} type="button" onClick={() => setDraft(id)} aria-pressed={draft === id} className={`grid justify-items-center gap-1 rounded-2xl p-2 text-xs font-bold ${draft === id ? "bg-white shadow-[0_0_0_3px_#ff8a3d]" : "bg-[#f7f2ea]"}`}><CrewAvatar id={id} size={56} /><span>{CREW[id].name}</span></button>)}</div></div>
+        <label className="grid gap-1 text-sm font-bold">닉네임<input autoFocus value={name} maxLength={NICK_MAX} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} className="min-h-11 rounded-xl border border-[#eadccc] bg-white px-3" /></label>
+        {error && <p role="alert" className="text-xs text-[#c0392b]">{error}</p>}
+        <div className="flex justify-end gap-2"><button type="button" onClick={onClose} className="rounded-full bg-[#f1e6d8] px-4 py-2 text-sm font-bold">닫기</button><button type="button" onClick={save} className="rounded-full bg-[#ff8a3d] px-5 py-2 text-sm font-bold text-white">저장하기</button></div>
+      </div>
+    </div>
+  );
+}

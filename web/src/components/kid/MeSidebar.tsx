@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import CrewAvatar from "@/components/CrewAvatar";
 import { CREW, CREW_ORDER, saveMate, type CrewId } from "@/data/crew";
 import CrewPicker from "@/components/CrewPicker";
+import ProfileEditModal from "@/components/kid/ProfileEditModal";
 import { useMate } from "@/hooks/useMate";
 import { loadStudent, type StudentClass } from "@/lib/classroom";
 import { checkPredictions, loadDiary, type DiaryEntry } from "@/lib/diary";
@@ -21,6 +22,7 @@ const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 export default function MeSidebar() {
   const p = useProgress();
   const mate = useMate();
+  const [profileOpen, setProfileOpen] = useState(false);
   const [student, setStudent] = useState<StudentClass | null>(null);
   const [diary, setDiary] = useState<DiaryEntry[]>([]);
   const [today, setToday] = useState("");
@@ -47,13 +49,13 @@ export default function MeSidebar() {
     <>
       {/* 휴대폰: 얇은 띠 */}
       <div className="flex items-center gap-3 rounded-[24px] bg-white/95 px-3 py-2 shadow-[0_8px_30px_rgba(28,35,39,0.08)] lg:hidden print:hidden">
-        <CrewAvatar id={mate} size={44} />
+        <button type="button" onClick={() => setProfileOpen(true)} aria-label="캐릭터 설정"><CrewAvatar id={mate} size={44} /></button>
         <div className="min-w-0 flex-1 text-sm">
           {student ? <b>{student.nickname}</b> : <MateName />}
           <span className="block truncate text-xs text-muted">
             일기 {diary.length}일 · 조각 {n}/{PIECES}
           </span>
-          <ProfileEditButton mate={mate} />
+          <button type="button" onClick={() => setProfileOpen(true)} className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-2.5 py-1 text-xs font-bold text-[#c0531a]">편집</button>
         </div>
         <Link href="/treasure" aria-label="내 보물 상자" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#fff3e6] text-base">
           🍊
@@ -66,8 +68,8 @@ export default function MeSidebar() {
       {/* 넓은 화면: 왼쪽 칸 */}
       <aside className="hidden content-start gap-4 lg:grid print:hidden" aria-label="나의 탐구">
         <section className="grid justify-items-center gap-2 rounded-[28px] bg-white/95 p-4 text-center shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
-          <CrewAvatar id={mate} size={96} />
-          <ProfileEditButton mate={mate} />
+          <button type="button" onClick={() => setProfileOpen(true)} aria-label="캐릭터 설정"><CrewAvatar id={mate} size={96} /></button>
+          <button type="button" onClick={() => setProfileOpen(true)} className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-2.5 py-1 text-xs font-bold text-[#c0531a]">편집</button>
           {student ? (
             <p className="text-sm">
               <b className="text-base">{student.nickname}</b>
@@ -138,10 +140,12 @@ export default function MeSidebar() {
         </Link>
         <p className="px-2 text-[11px] text-muted">기록은 이 기기에만 저장돼요. 이름 · 사는 곳은 받지 않아요.</p>
       </aside>
+      <ProfileEditModal open={profileOpen} onClose={() => setProfileOpen(false)} />
     </>
   );
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function ProfileMatePicker({ mate }: { mate: CrewId }) {
   return (
     <label className="block text-xs text-muted">
@@ -153,6 +157,7 @@ function ProfileMatePicker({ mate }: { mate: CrewId }) {
   );
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function ProfileEditButton({ mate }: { mate: CrewId }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(mate);

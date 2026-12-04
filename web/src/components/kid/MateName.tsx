@@ -4,16 +4,28 @@
 import { Pencil } from "lucide-react";
 import { useEffect, useState } from "react";
 import { nicknameProblem, NICK_MAX } from "@/lib/classroom";
+import { PROFILE_KEY } from "@/data/crew";
 
 export const MATE_NAME_KEY = "jejulivelab.mateName.v1";
 export const MATE_NAME_DEFAULT = "우주";
 
 export function loadMateName(): string {
   try {
-    return localStorage.getItem(MATE_NAME_KEY) || MATE_NAME_DEFAULT;
+    const profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null") as { nickname?: string } | null;
+    return profile?.nickname || localStorage.getItem(MATE_NAME_KEY) || MATE_NAME_DEFAULT;
   } catch {
     return MATE_NAME_DEFAULT;
   }
+}
+
+export function saveMateName(value: string) {
+  const next = value.trim() || MATE_NAME_DEFAULT;
+  try {
+    localStorage.setItem(MATE_NAME_KEY, next);
+    const profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}") as Record<string, unknown>;
+    localStorage.setItem(PROFILE_KEY, JSON.stringify({ ...profile, nickname: next }));
+    window.dispatchEvent(new Event("jejulivelab:profile-change"));
+  } catch {}
 }
 
 export default function MateName({ className = "" }: { className?: string }) {
@@ -23,6 +35,9 @@ export default function MateName({ className = "" }: { className?: string }) {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setName(loadMateName());
+    const refresh = () => setName(loadMateName());
+    window.addEventListener("jejulivelab:profile-change", refresh);
+    return () => window.removeEventListener("jejulivelab:profile-change", refresh);
   }, []);
 
   const save = () => {
@@ -30,9 +45,7 @@ export default function MateName({ className = "" }: { className?: string }) {
     const problem = v ? nicknameProblem(v) : null;
     if (problem) return setErr(problem);
     const next = v || MATE_NAME_DEFAULT;
-    try {
-      localStorage.setItem(MATE_NAME_KEY, next);
-    } catch {}
+    saveMateName(next);
     setName(next);
     setDraft(null);
     setErr("");

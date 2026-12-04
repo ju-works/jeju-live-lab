@@ -37,12 +37,15 @@ export const CREW_OF_TOPIC: Record<string, CrewId> = {
 
 /** 고른 탐구 친구(이 기기에만). 홈의 '누구랑 탐구할까?'와 프로필 얼굴이 같이 바뀌어요. */
 const MATE_KEY = "jejulivelab.mate.v1";
+export const PROFILE_KEY = "jeju_live_lab_profile";
 /** 처음 쓰는 기기의 기본 친구: 대표 안내 친구 우주 */
 export const DEFAULT_MATE: CrewId = "gyul";
 export const MATE_CHANGE = "jejulivelab:mate-change";
 let unsavedMate: CrewId | null = null;
 export function loadMate(): CrewId {
   try {
+    const profile = JSON.parse(window.localStorage.getItem(PROFILE_KEY) || "null") as { crewId?: string } | null;
+    if (profile?.crewId && Object.prototype.hasOwnProperty.call(CREW, profile.crewId)) return profile.crewId as CrewId;
     const v = window.localStorage.getItem(MATE_KEY);
     return unsavedMate ?? (v && Object.prototype.hasOwnProperty.call(CREW, v) ? (v as CrewId) : DEFAULT_MATE);
   } catch {
@@ -52,6 +55,8 @@ export function loadMate(): CrewId {
 export function saveMate(id: CrewId) {
   try {
     window.localStorage.setItem(MATE_KEY, id);
+    const profile = JSON.parse(window.localStorage.getItem(PROFILE_KEY) || "{}") as Record<string, unknown>;
+    window.localStorage.setItem(PROFILE_KEY, JSON.stringify({ ...profile, crewId: id }));
     unsavedMate = null;
   } catch {
     unsavedMate = id;
