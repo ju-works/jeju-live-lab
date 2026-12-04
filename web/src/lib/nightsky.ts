@@ -1,0 +1,113 @@
+// 오늘 밤 제주 하늘: 밝은 별 · 별자리 선을 "지금 시각"으로 계산(키 · 패키지 추가 없음).
+// 별 좌표: J2000 적경 · 적위(도), SIMBAD 값을 소수 둘째 자리로 반올림. 세차 · 대기 굴절은 뺐어요(아이 하늘 지도에는 충분).
+import SunCalc from "suncalc";
+import { starAltAz } from "@/lib/canopus";
+
+export const JEJU_CITY = { lat: 33.5, lon: 126.53 };
+
+export type Star = { id: string; name: string; ra: number; dec: number; mag: number };
+export type Constellation = { id: string; name: string; season: "겨울" | "봄" | "여름" | "가을" | "1년 내내"; hint: string; stars: string[]; lines: [string, string][] };
+
+// 밝은 별(이름은 아이 말 + 흔히 쓰는 이름)
+export const STARS: Star[] = [
+  // 오리온
+  { id: "betelgeuse", name: "베텔게우스", ra: 88.79, dec: 7.41, mag: 0.5 },
+  { id: "rigel", name: "리겔", ra: 78.63, dec: -8.2, mag: 0.1 },
+  { id: "bellatrix", name: "벨라트릭스", ra: 81.28, dec: 6.35, mag: 1.6 },
+  { id: "saiph", name: "사이프", ra: 86.94, dec: -9.67, mag: 2.1 },
+  { id: "mintaka", name: "민타카", ra: 83.0, dec: -0.3, mag: 2.2 },
+  { id: "alnilam", name: "알닐람", ra: 84.05, dec: -1.2, mag: 1.7 },
+  { id: "alnitak", name: "알니탁", ra: 85.19, dec: -1.94, mag: 1.8 },
+  // 겨울 별들
+  { id: "sirius", name: "시리우스", ra: 101.29, dec: -16.72, mag: -1.5 },
+  { id: "procyon", name: "프로키온", ra: 114.83, dec: 5.22, mag: 0.4 },
+  { id: "aldebaran", name: "알데바란", ra: 68.98, dec: 16.51, mag: 0.9 },
+  { id: "pleiades", name: "좀생이별(플레이아데스)", ra: 56.87, dec: 24.11, mag: 1.6 },
+  { id: "castor", name: "카스토르", ra: 113.65, dec: 31.89, mag: 1.6 },
+  { id: "pollux", name: "폴룩스", ra: 116.33, dec: 28.03, mag: 1.1 },
+  { id: "capella", name: "카펠라", ra: 79.17, dec: 46.0, mag: 0.1 },
+  { id: "canopus", name: "노인성(카노푸스)", ra: 95.99, dec: -52.7, mag: -0.7 },
+  // 봄
+  { id: "regulus", name: "레굴루스", ra: 152.09, dec: 11.97, mag: 1.4 },
+  { id: "arcturus", name: "아크투루스", ra: 213.92, dec: 19.18, mag: -0.1 },
+  { id: "spica", name: "스피카", ra: 201.3, dec: -11.16, mag: 1.0 },
+  // 여름
+  { id: "vega", name: "직녀성(베가)", ra: 279.23, dec: 38.78, mag: 0.0 },
+  { id: "deneb", name: "데네브", ra: 310.36, dec: 45.28, mag: 1.3 },
+  { id: "altair", name: "견우성(알타이르)", ra: 297.7, dec: 8.87, mag: 0.8 },
+  { id: "antares", name: "안타레스", ra: 247.35, dec: -26.43, mag: 1.0 },
+  { id: "shaula", name: "샤울라(전갈 꼬리)", ra: 263.4, dec: -37.1, mag: 1.6 },
+  // 북쪽 하늘
+  { id: "polaris", name: "북극성", ra: 37.95, dec: 89.26, mag: 2.0 },
+  { id: "dubhe", name: "두베", ra: 165.93, dec: 61.75, mag: 1.8 },
+  { id: "merak", name: "메라크", ra: 165.46, dec: 56.38, mag: 2.4 },
+  { id: "phecda", name: "페크다", ra: 178.46, dec: 53.69, mag: 2.4 },
+  { id: "megrez", name: "메그레즈", ra: 183.86, dec: 57.03, mag: 3.3 },
+  { id: "alioth", name: "알리오스", ra: 193.51, dec: 55.96, mag: 1.8 },
+  { id: "mizar", name: "미자르", ra: 200.98, dec: 54.93, mag: 2.2 },
+  { id: "alkaid", name: "알카이드", ra: 206.89, dec: 49.31, mag: 1.9 },
+  { id: "caph", name: "카프", ra: 2.29, dec: 59.15, mag: 2.3 },
+  { id: "schedar", name: "셰다르", ra: 10.13, dec: 56.54, mag: 2.2 },
+  { id: "gcas", name: "감마 카시오페이아", ra: 14.18, dec: 60.72, mag: 2.4 },
+  { id: "ruchbah", name: "루크바", ra: 21.45, dec: 60.24, mag: 2.7 },
+  { id: "segin", name: "세긴", ra: 28.6, dec: 63.67, mag: 3.4 },
+  // 가을
+  { id: "alpheratz", name: "알페라츠", ra: 2.1, dec: 29.09, mag: 2.1 },
+  { id: "scheat", name: "셰아트", ra: 345.94, dec: 28.08, mag: 2.4 },
+  { id: "markab", name: "마르카브", ra: 346.19, dec: 15.21, mag: 2.5 },
+  { id: "algenib", name: "알게니브", ra: 3.31, dec: 15.18, mag: 2.8 },
+];
+
+export const CONSTELLATIONS: Constellation[] = [
+  { id: "orion", name: "오리온자리", season: "겨울", hint: "허리띠 별 세 개가 나란히!", stars: ["betelgeuse", "bellatrix", "mintaka", "alnilam", "alnitak", "saiph", "rigel"], lines: [["betelgeuse", "bellatrix"], ["betelgeuse", "alnitak"], ["bellatrix", "mintaka"], ["mintaka", "alnilam"], ["alnilam", "alnitak"], ["alnitak", "saiph"], ["mintaka", "rigel"], ["saiph", "rigel"]] },
+  { id: "winter-triangle", name: "겨울 대삼각형", season: "겨울", hint: "가장 밝은 별 시리우스를 찾아봐", stars: ["betelgeuse", "sirius", "procyon"], lines: [["betelgeuse", "sirius"], ["sirius", "procyon"], ["procyon", "betelgeuse"]] },
+  { id: "gemini", name: "쌍둥이자리", season: "겨울", hint: "나란한 밝은 별 두 개", stars: ["castor", "pollux"], lines: [["castor", "pollux"]] },
+  { id: "taurus", name: "황소자리 · 좀생이별", season: "겨울", hint: "붉은 눈 알데바란, 옆에 작은 별 무리", stars: ["aldebaran", "pleiades"], lines: [["aldebaran", "pleiades"]] },
+  { id: "canopus", name: "노인성", season: "겨울", hint: "남쪽 수평선 바로 위, 제주라서 보여요", stars: ["canopus"], lines: [] },
+  { id: "leo", name: "사자자리 레굴루스", season: "봄", hint: "사자의 심장 별", stars: ["regulus"], lines: [] },
+  { id: "spring-curve", name: "봄의 큰 곡선", season: "봄", hint: "북두칠성 손잡이 → 아크투루스 → 스피카", stars: ["alkaid", "arcturus", "spica"], lines: [["alkaid", "arcturus"], ["arcturus", "spica"]] },
+  { id: "summer-triangle", name: "여름 대삼각형", season: "여름", hint: "직녀성 · 견우성 · 데네브", stars: ["vega", "altair", "deneb"], lines: [["vega", "altair"], ["altair", "deneb"], ["deneb", "vega"]] },
+  { id: "scorpius", name: "전갈자리", season: "여름", hint: "붉은 안타레스, 남쪽 낮게 꼬리까지", stars: ["antares", "shaula"], lines: [["antares", "shaula"]] },
+  { id: "pegasus", name: "페가수스 사각형", season: "가을", hint: "큰 네모를 찾아봐", stars: ["alpheratz", "scheat", "markab", "algenib"], lines: [["alpheratz", "scheat"], ["scheat", "markab"], ["markab", "algenib"], ["algenib", "alpheratz"]] },
+  { id: "cassiopeia", name: "카시오페이아자리", season: "1년 내내", hint: "W 모양 별 다섯 개", stars: ["caph", "schedar", "gcas", "ruchbah", "segin"], lines: [["caph", "schedar"], ["schedar", "gcas"], ["gcas", "ruchbah"], ["ruchbah", "segin"]] },
+  { id: "dipper", name: "북두칠성", season: "1년 내내", hint: "국자 모양, 끝 두 별로 북극성 찾기", stars: ["dubhe", "merak", "phecda", "megrez", "alioth", "mizar", "alkaid", "polaris"], lines: [["dubhe", "merak"], ["merak", "phecda"], ["phecda", "megrez"], ["megrez", "dubhe"], ["megrez", "alioth"], ["alioth", "mizar"], ["mizar", "alkaid"]] },
+];
+
+const byId = new Map(STARS.map((s) => [s.id, s]));
+export type SkyStar = Star & { elevation: number; azimuth: number };
+
+/** 그 시각 제주 하늘의 별(높이 · 방향). */
+export function skyStars(at: Date, place = JEJU_CITY): SkyStar[] {
+  return STARS.map((s) => ({ ...s, ...starAltAz(s, place.lat, place.lon, at) }));
+}
+
+/** 그 시각 떠 있는 별자리(별 절반 이상이 수평선 10도 위). */
+export function visibleConstellations(at: Date, place = JEJU_CITY): Constellation[] {
+  return CONSTELLATIONS.filter((c) => {
+    const up = c.stars.filter((id) => starAltAz(byId.get(id)!, place.lat, place.lon, at).elevation > (c.id === "canopus" ? 0 : 10)).length;
+    return up * 2 >= c.stars.length && up > 0;
+  });
+}
+
+/** 방위(도) → 아이 말 방향 */
+export function direction(az: number): string {
+  return ["북쪽", "북동쪽", "동쪽", "남동쪽", "남쪽", "남서쪽", "서쪽", "북서쪽"][Math.round(az / 45) % 8];
+}
+
+/** 달: 높이 · 방향 · 밝은 부분(0~1) · 차오르는지 */
+export function moonNow(at: Date, place = JEJU_CITY) {
+  const p = SunCalc.getMoonPosition(at, place.lat, place.lon);
+  const ill = SunCalc.getMoonIllumination(at);
+  return { elevation: (p.altitude * 180) / Math.PI, azimuth: (((p.azimuth * 180) / Math.PI + 180) % 360 + 360) % 360, fraction: ill.fraction, waxing: ill.phase < 0.5 };
+}
+
+/** 해가 진 뒤 충분히 어두운지(해 높이 -12도 아래) */
+export function isDark(at: Date, place = JEJU_CITY): boolean {
+  return (SunCalc.getPosition(at, place.lat, place.lon).altitude * 180) / Math.PI < -12;
+}
+
+/** 그날(KST) 저녁 h시 시각 */
+export function tonightAt(now: Date, hour: number): Date {
+  const kst = new Date(now.getTime() + 9 * 3600000);
+  return new Date(Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate(), hour - 9, 0, 0));
+}
