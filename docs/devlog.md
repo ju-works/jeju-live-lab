@@ -612,3 +612,11 @@
   - `/play/sky` 첫 탭: `430×820` · `1280×800` 한 화면에 맞고, `375×667` 은 `794px`(아래 달 안내 2줄 스크롤).
 - 테스트: `npx tsc --noEmit -p .`, `npx eslint src/app/play/sky/page.tsx src/app/play/iss/page.tsx`, `npx vitest run` 36파일 177개 통과.
 - 다음: `/diary` 오늘 쓰기, `/jeju` 오늘 탭, `/missions/[id]` 도전 탭, `/adult` 폰 화면 (같은 `dvh`·반응형 구성 원칙으로 한 화면씩).
+
+## 2026-12-04 오후 — `/jeju` `오늘` · `궁금증` 탭 분리 및 배율 맞춤
+- 수정: `web/src/app/jeju/page.tsx` `오늘` 탭에 함께 있던 `WonderBox`를 `🤔 궁금증` 탭으로 분리하고, `오늘의 한 장` 그림 높이를 `max-h-[18dvh] min-h-[110px] md:max-h-[42dvh]`로 조정해 기기 높이별 배율 적용.
+- 확인(임시 서버 3105, headless Chrome, 4종 화면, 콘솔 오류 0건 · 가로 넘침 0px):
+  - `오늘` 탭: `430×820`(폰) · `768×1024`(태블릿) · `1280×800`(큰 화면)에서 `오늘의 한 장` + `시작!` 단추까지 한 화면에 들어옴. `375×667`은 머리글(`WhereBar` · `AgeSwitch` · 데모 띠)이 400px 넘어 카드 아래쪽 스크롤(`918px`).
+  - `궁금증` 탭: `768×1024` · `1280×800` 한 화면(`800px`), 폰(`430×820`)은 `946px`. 탭이 6개(`오늘 · 궁금증 · 바다 · 산 · 하늘 · 배지`)가 되어 폰 너비에선 탭 줄 가로 스크롤.
+- 테스트: `npx tsc --noEmit -p .`, `npx eslint src/app/jeju/page.tsx`, `npx vitest run` 36파일 177개 통과.
+- 다음: `/diary` 오늘 쓰기, `/missions/[id]` 도전 탭, `/adult` 폰 화면.

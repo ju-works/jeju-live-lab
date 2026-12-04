@@ -75,28 +75,30 @@ export default function JejuBookPage() {
             id: "today",
             emoji: "📖",
             label: "오늘",
-            panel: (
-              <>
-                <WonderBox first={today.id} />
-                {band === "low" ? (
-                  <Link href={`/jeju/${today.id}`} className="art-card rise-in group grid overflow-hidden rounded-[32px] bg-white shadow-[0_8px_30px_rgba(28,35,39,0.08)] md:grid-cols-[1.3fr_1fr]">
-                    <ArtCard slot={artSlot("chapter", today.id)} fallback={`/jeju/${today.id}.svg`} emoji={today.emoji} className="aspect-[8/5] w-full" />
-                    <span className="grid content-center gap-3 p-6">
-                      <span className="w-fit rounded-full bg-[#ff8a3d] px-3 py-1 text-sm font-extrabold text-white">오늘의 한 장</span>
-                      <b className="text-2xl leading-snug">{today.question}</b>
-                      <span className="flex min-h-14 w-fit items-center gap-1 rounded-full bg-[#5a2a10] px-6 text-lg font-extrabold text-white">
-                        시작! <ChevronRight size={22} aria-hidden="true" />
-                      </span>
+            panel:
+              band === "low" ? (
+                <Link href={`/jeju/${today.id}`} className="art-card rise-in group grid overflow-hidden rounded-[32px] bg-white shadow-[0_8px_30px_rgba(28,35,39,0.08)] md:grid-cols-[1.3fr_1fr]">
+                  <ArtCard slot={artSlot("chapter", today.id)} fallback={`/jeju/${today.id}.svg`} emoji={today.emoji} className="aspect-[8/5] max-h-[18dvh] min-h-[110px] w-full md:max-h-[42dvh]" />
+                  <span className="grid content-center gap-1.5 p-3.5 sm:gap-3 sm:p-6">
+                    <span className="w-fit rounded-full bg-[#ff8a3d] px-3 py-0.5 text-xs font-extrabold text-white sm:py-1 sm:text-sm">오늘의 한 장</span>
+                    <b className="text-lg leading-snug sm:text-2xl">{today.question}</b>
+                    <span className="flex min-h-11 w-fit items-center gap-1 rounded-full bg-[#5a2a10] px-5 text-base font-extrabold text-white sm:min-h-14 sm:px-6 sm:text-lg">
+                      시작! <ChevronRight size={20} aria-hidden="true" />
                     </span>
-                  </Link>
-                ) : (
-                  <KidCard className="grid gap-4">
-                    <SectionTitle title="12장 도감" sub="바다에서 우주까지, 높이별로 한눈에" right={bar} />
-                    <FlowSteps title="한 장의 탐구 흐름" steps={CHAPTER_FLOW} />
-                  </KidCard>
-                )}
-              </>
-            ),
+                  </span>
+                </Link>
+              ) : (
+                <KidCard className="grid gap-4">
+                  <SectionTitle title="12장 도감" sub="바다에서 우주까지, 높이별로 한눈에" right={bar} />
+                  <FlowSteps title="한 장의 탐구 흐름" steps={CHAPTER_FLOW} />
+                </KidCard>
+              ),
+          },
+          {
+            id: "wonder",
+            emoji: "🤔",
+            label: "궁금증",
+            panel: <WonderBox first={today.id} />,
           },
           ...GROUPS.map((g) => ({
             id: g.id,
