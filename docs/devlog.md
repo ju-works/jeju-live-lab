@@ -678,3 +678,8 @@
 - Android Studio용 `Jeju local` 실행 구성 추가. 최신 작업 폴더의 API 8100·웹 3101에 연결한 앱을 emulator-5554에 새로 빌드·설치. 새 얼굴 이미지와 홈 실제 관측 표시를 화면에서 확인. 로컬 주소 설정은 Git 제외 파일에만 저장.
 - 수정 Dart 파일 analyze 통과, 추가 관측값·이전 응답 호환 테스트 2개 통과. 로컬 API 관측 3종 수신과 연구소 웹 HTTP 200 확인. 에뮬레이터 3D 웹뷰에서 WebGL framebuffer 오류가 발생해 3D 렌더링 정상 여부는 미확인.
 - 학급 저장은 기존 Upstash/SQLite 구조. Supabase 전환은 수행하지 않았음. 운영 반영과 실제 Android·iOS 기기 확인은 남아 있음.
+
+## 2026-12-04 — 앱 3D 지도 렌더링 복구와 운영 상태 확인
+- 로컬 webpack 실행에서 Tailwind가 처리되지 않아 지도 높이가 0이 된 원인 확인. Turbopack이 연결된 node_modules를 찾도록 로컬 `TURBOPACK_ROOT` 설정 지원. 앞선 앱 README의 webpack 실행 안내 수정.
+- 3D 캔버스 최소 크기 보장, 크기가 0인 동안 렌더링·크기 변경을 쉬도록 보완. 에뮬레이터를 다시 연결해 제주 지형·바다·풍차 실제 렌더링과 WebGL 오류 0, framebuffer 오류 로그 0건 확인. 타입 검사와 수정 파일 ESLint 통과.
+- 운영 지도 주소 HTTP 200, 운영 위성 API HTTP 503 확인. 최신 위성 API 수정은 작업 브랜치에 있으며 운영 main에는 미반영. 운영 반영은 이전 사용자의 main 병합·배포 승인 규칙에 따라 별도 승인 필요.

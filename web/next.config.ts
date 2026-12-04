@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   // Tailwind CSS v4 를 Turbopack 에서 처리하는 설정
   turbopack: {
+    // 다른 작업 폴더의 패키지를 연결한 로컬 환경에서만 공통 상위 경로를 지정합니다.
+    root: process.env.TURBOPACK_ROOT || process.cwd(),
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

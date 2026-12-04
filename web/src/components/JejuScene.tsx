@@ -583,7 +583,10 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       return;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, high ? 2 : 1));
-    renderer.setSize(holder.clientWidth, holder.clientHeight);
+    // Flutter의 화면 밖 웹뷰는 높이가 0일 수 있어 최소 크기로 준비합니다.
+    const width = Math.max(1, holder.clientWidth);
+    const height = Math.max(1, holder.clientHeight);
+    renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping; // 영화처럼 밝은 곳과 어두운 곳을 자연스럽게
     renderer.toneMappingExposure = 0.55;
     renderer.shadowMap.enabled = high;
@@ -594,9 +597,9 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
     const fog = new THREE.Fog(0xbfd3e0, 9, 34); // 멀리 있는 것은 공기 색으로 흐려집니다
     scene.fog = fog;
 
-    const camera = new THREE.PerspectiveCamera(40, holder.clientWidth / holder.clientHeight, 0.01, 400);
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.01, 400);
     const start = VIEWPOINTS[viewRef.current];
-    camera.position.set(...start.position).multiplyScalar(cameraPullBack(holder.clientWidth / holder.clientHeight));
+    camera.position.set(...start.position).multiplyScalar(cameraPullBack(width / height));
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -928,6 +931,7 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
     }
     const sizeEffects = () => {
       if (!composer || !tiltH || !tiltV) return;
+      if (holder.clientWidth <= 0 || holder.clientHeight <= 0) return;
       composer.setSize(holder.clientWidth, holder.clientHeight);
       tiltH.uniforms.h.value = 1.6 / holder.clientWidth;
       tiltV.uniforms.v.value = 1.6 / holder.clientHeight;
@@ -935,6 +939,7 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
     sizeEffects();
 
     const onResize = () => {
+      if (holder.clientWidth <= 0 || holder.clientHeight <= 0) return;
       camera.aspect = holder.clientWidth / holder.clientHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(holder.clientWidth, holder.clientHeight);
@@ -1032,6 +1037,7 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
     const sunDir = new THREE.Vector3();
 
     renderer.setAnimationLoop(() => {
+      if (holder.clientWidth <= 0 || holder.clientHeight <= 0) return;
       timer.update();
       const step = Math.min(timer.getDelta(), 0.1);
       const t = timer.getElapsed();

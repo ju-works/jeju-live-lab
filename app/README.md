@@ -10,7 +10,7 @@
 {"API_URL":"http://10.0.2.2:8100","WEB_URL":"http://10.0.2.2:3101","DEMO":""}
 ```
 
-최신 웹 폴더에서 `npm run dev -- --webpack --hostname 0.0.0.0 -p 3101`로 실행하고, API의 `ALLOWED_ORIGINS`에 `http://localhost:3101,http://10.0.2.2:3101`을 추가합니다. 웹의 `NEXT_PUBLIC_API_URL`은 `http://localhost:8100`을 사용하며, 에뮬레이터에 `adb reverse tcp:8100 tcp:8100`과 `adb reverse tcp:3101 tcp:3101`을 설정합니다. 이 작업 폴더의 연결된 패키지 경로에서는 Turbopack 대신 webpack으로 로컬 실행을 확인했습니다.
+최신 웹 폴더에서 `npm run dev -- --hostname 0.0.0.0 -p 3101`로 실행하고, API의 `ALLOWED_ORIGINS`에 `http://localhost:3101,http://10.0.2.2:3101`을 추가합니다. 웹의 `NEXT_PUBLIC_API_URL`은 `http://localhost:8100`을 사용하며, 에뮬레이터에 `adb reverse tcp:8100 tcp:8100`과 `adb reverse tcp:3101 tcp:3101`을 설정합니다. 다른 작업 폴더의 node_modules를 연결한 환경은 웹의 `.env.local`에 `TURBOPACK_ROOT`를 두 폴더의 공통 상위 경로로 설정합니다. Tailwind 처리가 필요한 프로젝트이므로 기본 Turbopack으로 실행합니다.
 
 웹(`web/`) 화면을 앱으로 옮긴 것이에요. 오늘 제주 · 교과서 12장 · 데이터 일기 · 놀이 · 선생님.
 3D 제주는 웹의 `/embed/jeju3d` 를 앱 안에 끼워 넣어(웹뷰) 보여 줘요.
