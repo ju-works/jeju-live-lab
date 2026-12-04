@@ -30,6 +30,9 @@ export default function LabView({ lab }: { lab: Lab }) {
   const sun = data ? sunAltitudeAt(data.updated_at) : null;
   const p = useProgress();
   const missions = labMissions(lab);
+  const hubGauge = info.gauges(data, sun).find((gauge) =>
+    ["제주 일사량", "윗세오름 실측 기온", "고산 자외선지수"].includes(gauge.label),
+  );
 
   return (
     <KidPage>
@@ -72,6 +75,15 @@ export default function LabView({ lab }: { lab: Lab }) {
             label: "관찰",
             panel: (
               <>
+            {hubGauge && (
+              <KidCard>
+                <dl className="flex flex-wrap items-center justify-between gap-2">
+                  <dt className="font-bold">{hubGauge.label}</dt>
+                  <dd className="text-xl font-bold" style={{ color: info.color }}>{hubGauge.value}</dd>
+                </dl>
+                {hubGauge.hint && <p className="mt-1 text-xs text-muted">{hubGauge.hint}</p>}
+              </KidCard>
+            )}
             {(lab === "space" || lab === "energy") && (
               <Link href={lab === "space" ? "/play/iss" : "/play/windmill"} className="flex items-center justify-between gap-3 rounded-[28px] bg-[#fff4e2] p-4 transition hover:-translate-y-0.5">
                 <span>
