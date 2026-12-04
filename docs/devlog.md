@@ -380,3 +380,8 @@
 - 웹 탐구 노트는 이미 단계 흐름이 있어 이번엔 안 고침.
 - flutter analyze 문제 없음, flutter test 31 통과. 에뮬레이터가 이 PC 에서 안 켜져 화면 확인 못 함. 단계 넘김 위젯 테스트는 아직 없음.
 - 남은 9번: 일주일 달력 도장 줄 · 작은 그래프 다듬기 · 웹도 노트 종이 모양.
+
+## 2026-12-04 — 바람귤 친구 닉네임 바꾸기 (plan 3)
+- 웹: `components/kid/MateName.tsx`(연필 단추 → 입력 → 저장, localStorage `jejulivelab.mateName.v1`, 학급 닉네임과 같은 검사). '나의 자리'(MeSidebar, 폰 띠 · 넓은 화면)에 표시. 학급에 들어가 있으면 학급 닉네임이 먼저.
+- 앱: models/crew.dart `mateName` · `loadMateName` · `saveMateName`(shared_preferences 같은 키), 홈 프로필 이름 옆 연필 → 바꾸기 창(nicknameProblem 검사). test/mate_name_test.dart 추가.
+- 웹 tsc · eslint · vitest 144 통과, 브라우저에서 홈 연필 → 저장 → 화면 · 저장값 확인. 앱 analyze 문제 없음 · test 32 통과, 앱 화면은 확인 못 함(에뮬레이터 안 켜짐). 닉네임은 AI 로 보내지 않음.

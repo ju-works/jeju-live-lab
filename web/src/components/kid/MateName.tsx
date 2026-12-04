@@ -1,0 +1,61 @@
+"use client";
+
+// 바람귤 친구(나) 닉네임: 이 기기에만 저장. 학급 닉네임과 같은 검사(전화번호 · 주소 · 이메일 막기), AI 로 보내지 않아요.
+import { Pencil } from "lucide-react";
+import { useEffect, useState } from "react";
+import { nicknameProblem, NICK_MAX } from "@/lib/classroom";
+
+export const MATE_NAME_KEY = "jejulivelab.mateName.v1";
+export const MATE_NAME_DEFAULT = "바람귤 친구";
+
+export function loadMateName(): string {
+  try {
+    return localStorage.getItem(MATE_NAME_KEY) || MATE_NAME_DEFAULT;
+  } catch {
+    return MATE_NAME_DEFAULT;
+  }
+}
+
+export default function MateName({ className = "" }: { className?: string }) {
+  const [name, setName] = useState(MATE_NAME_DEFAULT);
+  const [draft, setDraft] = useState<string | null>(null);
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setName(loadMateName());
+  }, []);
+
+  const save = () => {
+    const v = (draft ?? "").trim();
+    const problem = v ? nicknameProblem(v) : null;
+    if (problem) return setErr(problem);
+    const next = v || MATE_NAME_DEFAULT;
+    try {
+      localStorage.setItem(MATE_NAME_KEY, next);
+    } catch {}
+    setName(next);
+    setDraft(null);
+    setErr("");
+  };
+
+  if (draft === null)
+    return (
+      <span className={`inline-flex items-center gap-1 ${className}`}>
+        <b>{name}</b>
+        <button type="button" onClick={() => setDraft(name === MATE_NAME_DEFAULT ? "" : name)} aria-label="닉네임 바꾸기" className="squishy grid h-6 w-6 place-items-center rounded-full bg-[#fff3e6] text-[#c0531a]">
+          <Pencil size={12} />
+        </button>
+      </span>
+    );
+  return (
+    <span className={`grid gap-1 ${className}`}>
+      <span className="flex items-center gap-1">
+        <input autoFocus value={draft} maxLength={NICK_MAX} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} placeholder="새 닉네임" aria-label="새 닉네임" className="w-28 rounded-full border border-[#f1e6d8] bg-white px-3 py-1 text-sm" />
+        <button type="button" onClick={save} className="rounded-full bg-[#ff8a3d] px-2.5 py-1 text-xs font-bold text-white">
+          저장
+        </button>
+      </span>
+      {err && <span className="text-xs text-[#c0392b]">{err}</span>}
+    </span>
+  );
+}

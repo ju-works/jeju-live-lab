@@ -5,6 +5,7 @@
 // 모든 값은 이 기기(브라우저)에만 있는 기록이에요. 서버로 보내지 않아요.
 import { BookOpen, ChevronRight, NotebookPen, Puzzle, Sparkles, Target, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import MateName from "@/components/kid/MateName";
 import { useEffect, useState } from "react";
 import Mascot from "@/components/Mascot";
 import { loadStudent, type StudentClass } from "@/lib/classroom";
@@ -44,7 +45,7 @@ export default function MeSidebar() {
       <div className="flex items-center gap-3 rounded-[24px] bg-white/95 px-3 py-2 shadow-[0_8px_30px_rgba(28,35,39,0.08)] lg:hidden print:hidden">
         <Mascot size={44} mood="hi" spin={false} />
         <p className="min-w-0 flex-1 text-sm">
-          <b>{student ? student.nickname : "오늘의 탐구자"}</b>
+          {student ? <b>{student.nickname}</b> : <MateName />}
           <span className="block truncate text-xs text-muted">
             일기 {diary.length}일 · 조각 {n}/{PIECES}
           </span>
@@ -64,9 +65,12 @@ export default function MeSidebar() {
               <span className="block text-xs text-muted">{student.name}</span>
             </p>
           ) : (
+            <>
+            <MateName className="text-base" />
             <Link href="/diary" className="rounded-full bg-[#ff9f2e] px-4 py-1.5 text-sm font-bold text-white">
               학급 코드로 들어가기
             </Link>
+            </>
           )}
           {today && <p className="text-xs text-muted">오늘은 {today}</p>}
         </section>

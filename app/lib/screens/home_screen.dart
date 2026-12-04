@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../controllers/diary_controller.dart' show nicknameProblem;
 import '../models/crew.dart';
 import '../widgets/crew_card.dart';
 
@@ -291,13 +292,19 @@ class _MySpot extends StatelessWidget {
                       border: AppColors.orange,
                     ),
                     const SizedBox(height: 6),
-                    Text(
-                      diary.student?.nickname ?? '바람귤 친구',
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
+                    if (diary.student != null)
+                      Text(diary.student!.nickname, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900))
+                    else
+                      ValueListenableBuilder<String>(
+                        valueListenable: mateName,
+                        builder: (context, name, _) => Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(child: Text(name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900))),
+                            IconButton(key: const ValueKey('mate-name-edit'), tooltip: '닉네임 바꾸기', iconSize: 18, visualDensity: VisualDensity.compact, onPressed: () => editMateName(context), icon: const Icon(Icons.edit, color: AppColors.orangeDeep)),
+                          ],
+                        ),
                       ),
-                    ),
                     Text.rich(
                       TextSpan(
                         style: const TextStyle(
@@ -1119,4 +1126,40 @@ class CrewFace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CrewTile(id: id, size: size);
+}
+
+/// 닉네임 바꾸기 창(학급 닉네임과 같은 검사)
+Future<void> editMateName(BuildContext context) async {
+  final ctrl = TextEditingController(text: mateName.value == mateNameDefault ? '' : mateName.value);
+  String? err;
+  await showDialog<void>(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setLocal) => AlertDialog(
+        title: const Text('바람귤 친구 닉네임'),
+        content: TextField(
+          key: const ValueKey('mate-name-field'),
+          controller: ctrl,
+          autofocus: true,
+          maxLength: 10,
+          decoration: InputDecoration(hintText: '새 닉네임', errorText: err, helperText: '이름 · 사는 곳은 적지 않아요.'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('취소')),
+          FilledButton(
+            key: const ValueKey('mate-name-save'),
+            onPressed: () {
+              final v = ctrl.text.trim();
+              final problem = v.isEmpty ? null : nicknameProblem(v);
+              if (problem != null) return setLocal(() => err = problem);
+              saveMateName(v);
+              Navigator.pop(context);
+            },
+            child: const Text('저장'),
+          ),
+        ],
+      ),
+    ),
+  );
+  ctrl.dispose();
 }

@@ -20,6 +20,7 @@ Future<void> main() async {
   final chapters = await loadChapters();
   await ArtManifest.load(); // 그림 카드 슬롯(없으면 지금 그림)
   await loadCrewPick();
+  await loadMateName();
   runApp(LiveLabApp(api: ApiClient(), chapters: chapters));
 }
 

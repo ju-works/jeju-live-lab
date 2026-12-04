@@ -45,6 +45,23 @@ void pickCrew(String id) {
   SharedPreferences.getInstance().then((p) => p.setString(mateKey, id)).catchError((_) => false);
 }
 
+/// 바람귤 친구(나) 닉네임 — 기기에만 저장(웹과 같은 키), AI 로 보내지 않아요.
+const mateNameKey = 'jejulivelab.mateName.v1';
+const mateNameDefault = '바람귤 친구';
+final mateName = ValueNotifier<String>(mateNameDefault);
+
+Future<void> loadMateName() async {
+  try {
+    final v = (await SharedPreferences.getInstance()).getString(mateNameKey);
+    if (v != null && v.trim().isNotEmpty) mateName.value = v;
+  } catch (_) {}
+}
+
+void saveMateName(String v) {
+  mateName.value = v.trim().isEmpty ? mateNameDefault : v.trim();
+  SharedPreferences.getInstance().then((p) => p.setString(mateNameKey, mateName.value)).catchError((_) => false);
+}
+
 Crew crewById(String id) => crewList.firstWhere((c) => c.id == id, orElse: () => crewList.first);
 
 /// 도감 장 → 안내하는 친구(웹 CREW_OF_CHAPTER 와 같음)
