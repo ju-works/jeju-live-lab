@@ -8,12 +8,20 @@ import { useMemo, useState } from "react";
 import DemoBanner from "@/components/DemoBanner";
 import { InlineIcon, KidCard, KidPage, KidTabs, PageHead, Pill } from "@/components/kid/KidUI";
 import TeacherToday from "@/components/TeacherToday";
+import TopicCardCatalog from "@/components/TopicCardCatalog";
 import { CHAPTERS } from "@/data/jeju";
 import { MISSIONS, type Age } from "@/data/missions";
 import { BAND_LABEL, BANDS, bandOf, highAge, type Band } from "@/lib/ageBand";
 import { useNow } from "@/hooks/useNow";
 import { sunAltitudeAt } from "@/lib/sun";
 import { buildChapterWorksheet, buildWorksheet, outdoorNote } from "@/lib/worksheet";
+
+const TEACHER_CATALOG = [
+  { slot: "catalog-teacher-observe", title: "오늘 제주 관찰", description: "실시간 환경 값을 함께 보고 아이들의 첫 질문을 열어요.", ratio: "card" },
+  { slot: "catalog-teacher-predict", title: "예측하고 확인하기", description: "정답을 먼저 가르치지 않고 예측·관찰·놀람 순서로 진행해요.", ratio: "card" },
+  { slot: "catalog-teacher-outdoor", title: "바깥 관찰 도움말", description: "곶자왈·바닷가·한라산 주변에서 안전하게 살펴볼 점을 준비해요.", ratio: "card" },
+  { slot: "catalog-teacher-family", title: "가정과 이어가기", description: "수업 뒤 보호자와 오늘의 제주 이야기를 가볍게 이어가요.", ratio: "card" },
+] as const;
 
 
 function Lines({ n = 2 }: { n?: number }) {
@@ -247,6 +255,8 @@ export default function TeacherPage() {
           ) }] : []),
         ]}
       />
+
+      <TopicCardCatalog title="교사·보호자 그림카드" items={TEACHER_CATALOG} />
     </KidPage>
   );
 }
