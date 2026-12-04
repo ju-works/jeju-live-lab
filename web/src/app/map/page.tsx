@@ -109,7 +109,7 @@ export default function Home() {
             panel: (
         <section className="grid gap-3 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
           <div className="grid gap-2">
-          <div className="relative h-[340px] overflow-hidden rounded-card border border-line bg-surface md:h-[540px]">
+          <div className="relative h-[340px] overflow-hidden rounded-card border border-line bg-surface md:h-[420px]">
             {no3d ? (
               <p className="flex h-full items-center justify-center p-6 text-center text-sm text-muted">
                 이 컴퓨터에서는 3D 화면을 보여 줄 수 없어요. 오른쪽 카드로 지금의 제주를 볼 수 있어요.

@@ -48,7 +48,7 @@ export default function LadderPanel({ data }: { data: JejuNow }) {
     : null;
 
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-3 md:grid-cols-2">
       <Layer tone="var(--color-space)" title="🛰️ 우주 · 우주 집(ISS)" height="400km" rows={issRows} source={space?.source} at={observedLabel(iss?.observed_at)} />
       <Layer
         tone="var(--color-space)"

@@ -588,3 +588,11 @@
 **그다음 후보**: 자연 건강 실험실 남은 것(색 바뀌는 차 · 향기 지도 · 곶자왈 짝 맞추기), 밤하늘 행성(`astronomy-engine` 설치는 사용자 허락 먼저), 앱(Flutter) 화면도 같은 탭 형식으로.
 
 **화면 확인 방법(이번에 씀)**: 개발 서버 3100 + headless Chrome 스크립트(CDP)로 폰 크기 스크린샷. 여러 에이전트가 동시에 찍을 땐 포트 · 프로필을 다르게(같은 포트면 다른 화면이 찍힘).
+
+## 2026-12-04 오후 — `/map` 탭 화면 확인 및 첫 화면 높이 맞춤
+- 확인: 폰(`430×820`) · 큰 화면(`1280×800`) 모두 콘솔 오류 0건, 가로 넘침 0px, 탭 4개 한 줄 유지.
+- 발견: 큰 화면에서 `3D 지도` 높이(`540px`) 때문에 아래 `ZoneLink`(`에너지 · 우주 · 바이오` 단추)가 잘리고, `지금 값` 탭(`LadderPanel`)이 세로 1열이라 스크롤이 길었음(`1108px`).
+- 수정: `web/src/app/map/page.tsx` 3D 높이 `md:h-[420px]`, `web/src/components/LadderPanel.tsx` 큰 화면 2열(`md:grid-cols-2`).
+- 재확인: 임시 서버(3105) 캡처에서 큰 화면 `3D 지도`(+`ZoneLink`)와 `지금 값` 탭 모두 첫 화면 안에 들어옴 확인. 폰 `3D 지도`(`SceneControls` 아래쪽)와 `이야기` 탭(10장)은 스크롤 남음.
+- 테스트: `npx tsc --noEmit -p .`, `npx eslint src/app/map/page.tsx src/components/LadderPanel.tsx`, `npx vitest run` 36파일 177개 통과.
+- 다음: `/try` 체험 화면 탭 전환, 또는 남은 높이 넘침(`/diary`, `/jeju`, `/missions/[id]`, `/play/sky`, `/play/iss`, `/adult`).
