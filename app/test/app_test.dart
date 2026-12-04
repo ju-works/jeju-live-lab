@@ -10,6 +10,8 @@ import 'package:jeju_live_lab/app.dart';
 import 'package:jeju_live_lab/models/chapter.dart';
 import 'package:jeju_live_lab/screens/home_screen.dart';
 import 'package:jeju_live_lab/screens/home_shell.dart';
+import 'package:jeju_live_lab/screens/play_screen.dart';
+import 'package:jeju_live_lab/widgets/web_frame.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 List<Chapter> chapters() {
@@ -19,6 +21,39 @@ List<Chapter> chapters() {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  for (final path in ['/play/tide', '/play/sat']) {
+    testWidgets('놀이터에서 $path 열고 돌아와요', (tester) async {
+      tester.view.physicalSize = const Size(430, 820);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final api = ApiClient(
+        client: MockClient((_) async => throw Exception('꺼짐')),
+        baseUrl: 'http://x',
+        loadAsset: (_) async => File('assets/data/demo_now.json').readAsStringSync(),
+      );
+      await tester.pumpWidget(LiveLabApp(api: api, chapters: chapters()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('놀이터').last);
+      await tester.pumpAndSettle();
+      final game = PlayScreen.games.singleWhere((g) => g.path == path);
+      await tester.scrollUntilVisible(
+        find.text(game.title), 300,
+        scrollable: find.descendant(of: find.byType(PlayScreen), matching: find.byType(Scrollable)).first,
+      );
+      await Scrollable.ensureVisible(tester.element(find.text(game.title)), alignment: 0.5);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(game.title));
+      await tester.pumpAndSettle();
+      expect(find.byType(WebPageScreen), findsOneWidget);
+      expect(Uri.parse(tester.widget<WebFrame>(find.byType(WebFrame)).url).path, path);
+      expect(tester.takeException(), isNull);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(WebPageScreen), findsNothing);
+      expect(find.text(game.title), findsOneWidget);
+    });
+  }
 
   test('도감 12장을 모두 읽어요', () {
     final list = chapters();
