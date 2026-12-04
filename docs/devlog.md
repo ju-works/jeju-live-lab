@@ -423,3 +423,10 @@
 - 아이 화면(탐구 노트 `/diary` → "우리 반에 내기" → ClassBox 투표): 학급 들어간 상태에서 "보통이에요" 누르면 단추 강조 + "냈어! 선생님 큰 화면에서 같이 확인해요." → 서버 집계 mid=1 → 선생님 `/teacher/class` 막대 "오늘 1명 냈어요 · 보통이에요 1". 웹 → 실제 서버(Upstash) 흐름 확인 끝. 못 본 것: 앱 화면, 큰 화면 수업 모드.
 - **사건:** 확인 중 `api` 서버 전체가 500(`ModuleNotFoundError: fastapi`). 원인: 5분 전 올라간 Production 배포가 `api/` 가 아닌 곳에서 만들어져(9초, 라이브러리 설치 없음) 별칭 `jeju-live-lab-api.vercel.app` 을 차지함. `api/` 에서 `vercel deploy --prod --yes` 로 다시 배포해 복구(`/now` 200).
 - **조심:** my-jeju 에 push 할 때마다 Vercel Git 연결이 배포를 만드는 것으로 보임(Preview 여러 개, 이번엔 Production 도 하나). 또 죽으면 같은 방법으로 복구. 근본 해결(Vercel 프로젝트 설정: Root Directory 를 `api` 로 하고 Git 배포 켜 두기, 또는 Git 배포 끄기)은 사용자 확인이 필요해서 손대지 않음.
+
+## 2026-12-04 앱 보물 상자 (계획 4번 앱 쪽)
+- `app/lib/models/oranges.dart`: 웹 `lib/oranges.ts` 와 같은 귤 규칙 · 보상 5단계. 테스트 `app/test/oranges_test.dart`(웹 테스트와 같은 값).
+- `app/lib/screens/treasure_screen.dart`: 웹 /treasure 와 같은 구성(모은 귤 · 진행 막대 · 다음 선물 · 보상 카드 5개, 잠김 🔒). 20개 보상은 웹 /jeju 열기.
+- 홈 '나의 자리' 모은 귤: 예전 식(노트×10 + 맞힘×5) → 웹과 같은 규칙, 누르면 보물 상자.
+- 다른 점: 앱은 도전 기록이 없어(도전은 웹 화면 안) 도전 = 0으로 셈. 50개 인증서 인쇄 단추는 앱에 없음(앱·웹 기록이 따로라서).
+- flutter test 36 · analyze 통과. 앱 화면은 에뮬레이터가 안 떠서 못 봄.

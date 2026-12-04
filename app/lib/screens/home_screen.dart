@@ -15,6 +15,7 @@ import '../widgets/common.dart';
 import '../widgets/mascot.dart';
 import '../widgets/web_frame.dart';
 import 'chapters_screen.dart';
+import 'treasure_screen.dart';
 
 /// 오늘의 제주 (홈) — 웹 새 메인 시안(/preview v3)을 앱으로 옮김. 어린이 학습 서비스처럼 "나"를 중심에 둡니다.
 ///   서비스 막대 → 나의 자리(칭호 · 별명 · 날짜 · 모은 귤 · 이달 현황) → 지금, 제주(3D + 지금 값)
@@ -259,8 +260,7 @@ class _MySpot extends StatelessWidget {
     final diary = AppScope.of(context).diary;
     final checks = checkPredictions(diary.entries);
     final hits = checks.where((c) => c.hit).length;
-    final oranges =
-        diary.entries.length * 10 + hits * 5; // 일기 하루 10개 · 예측 맞히면 5개
+    final oranges = appOranges(diary.entries); // 웹과 같은 귤 규칙(models/oranges.dart)
     return SoftCard(
       color: AppColors.side,
       child: Column(
@@ -326,7 +326,11 @@ class _MySpot extends StatelessWidget {
                   ],
                 ),
               ),
-              Column(
+              InkWell(
+                key: const ValueKey('open-treasure'),
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => TreasureScreen.open(context),
+                child: Column(
                 children: [
                   const Text('🍊', style: TextStyle(fontSize: 26)),
                   const Text(
@@ -337,7 +341,9 @@ class _MySpot extends StatelessWidget {
                     '$oranges개',
                     style: const TextStyle(fontWeight: FontWeight.w900),
                   ),
+                  const Text('보물 상자 ›', style: TextStyle(fontSize: 11, color: AppColors.orangeDeep, fontWeight: FontWeight.w800)),
                 ],
+              ),
               ),
             ],
           ),
