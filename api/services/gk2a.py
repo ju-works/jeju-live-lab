@@ -15,14 +15,14 @@ def pick(now_kst: datetime) -> str:
     return "VI006" if 7 <= now_kst.hour < 17 else "IR105"
 
 
-def latest_time(listing: str, channel: str, now_utc: datetime) -> datetime | None:
+def latest_time(listing: str, channel: str, now_utc: datetime, interval_minutes: int = 1) -> datetime | None:
     """이미지 목록의 실제 관측 시각 중 현재까지의 가장 최근 값을 찾습니다."""
     pattern = rf"gk2a_ami_le1b_{channel.lower()}_ko[^,\r\n]*?_(\d{{12}})\.srv\.png"
     times = (
         datetime.strptime(match, "%Y%m%d%H%M").replace(tzinfo=timezone.utc)
         for match in re.findall(pattern, listing, flags=re.IGNORECASE)
     )
-    return max((at for at in times if at <= now_utc), default=None)
+    return max((at for at in times if at <= now_utc and at.minute % interval_minutes == 0), default=None)
 
 
 def fetch_image(http, key: str, now_kst: datetime) -> dict:
@@ -31,10 +31,14 @@ def fetch_image(http, key: str, now_kst: datetime) -> dict:
     try:
         return _fetch_channel(http, key, now_kst, channel)
     except (httpx.HTTPError, ValueError):
-        if channel == "IR105":
-            raise
         # 가시 영상 제공이 늦거나 실패하면 같은 위성의 실제 적외 영상으로 비교합니다.
-        return _fetch_channel(http, key, now_kst, "IR105")
+        if channel != "IR105":
+            try:
+                return _fetch_channel(http, key, now_kst, "IR105")
+            except (httpx.HTTPError, ValueError):
+                pass
+        # 최신 목록에 올라온 파일도 제공이 지연될 수 있어 직전 관측분을 확인합니다.
+        return _fetch_channel(http, key, now_kst - timedelta(minutes=10), "IR105")
 
 
 def _fetch_channel(http, key: str, now_kst: datetime, channel: str) -> dict:
@@ -46,7 +50,8 @@ def _fetch_channel(http, key: str, now_kst: datetime, channel: str) -> dict:
             "tm": day.strftime("%Y%m%d"), "authKey": key,
         })
         listing.raise_for_status()
-        at = latest_time(listing.text, channel, now_utc)
+        # 적외 대체 영상은 화면 갱신 주기에 맞춰 10분 간격 관측분을 사용합니다.
+        at = latest_time(listing.text, channel, now_utc, 10 if channel == "IR105" else 1)
         if at is not None:
             break
     if at is None:

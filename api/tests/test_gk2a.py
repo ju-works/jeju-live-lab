@@ -69,3 +69,22 @@ def test_visible_timeout_falls_back_to_real_infrared():
     assert out["channel"] == "IR105"
     assert out["observed_at"].startswith("2026-12-03T13:40")
     assert out["bytes"].startswith(b"\x89PNG")
+
+
+def test_delayed_latest_infrared_uses_previous_observation():
+    class DelayedHttp(FakeHttp):
+        def get(self, url, params):
+            if params["chn"] == "vi006":
+                raise httpx.ReadTimeout("visible unavailable")
+            if url == gk2a.LIST_URL:
+                return FakeRes(text="\n".join([
+                    "gk2a_ami_le1b_ir105_ko020lc_202612030430.srv.png,=",
+                    "gk2a_ami_le1b_ir105_ko020lc_202612030440.srv.png,=",
+                ]))
+            if params["tm"] == "202612030440":
+                raise httpx.ReadTimeout("latest delayed")
+            return FakeRes(content=self.image)
+
+    out = gk2a.fetch_image(DelayedHttp(), "k", datetime(2026, 12, 3, 13, 47, tzinfo=KST))
+    assert out["channel"] == "IR105"
+    assert out["observed_at"].startswith("2026-12-03T13:30")
