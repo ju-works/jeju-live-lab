@@ -1,6 +1,7 @@
 """천리안 2A호 한반도 영상 — 기상청 API허브의 신규 자료조회 API."""
 
 import re
+import httpx
 from datetime import datetime, timedelta, timezone
 
 LIST_URL = "https://apihub.kma.go.kr/api/typ01/url/sat_file_data_list.php"
@@ -27,6 +28,16 @@ def latest_time(listing: str, channel: str, now_utc: datetime) -> datetime | Non
 def fetch_image(http, key: str, now_kst: datetime) -> dict:
     """신청한 목록조회·이미지 다운로드 API로 실제 PNG를 받습니다."""
     channel = pick(now_kst)
+    try:
+        return _fetch_channel(http, key, now_kst, channel)
+    except (httpx.HTTPError, ValueError):
+        if channel == "IR105":
+            raise
+        # 가시 영상 제공이 늦거나 실패하면 같은 위성의 실제 적외 영상으로 비교합니다.
+        return _fetch_channel(http, key, now_kst, "IR105")
+
+
+def _fetch_channel(http, key: str, now_kst: datetime, channel: str) -> dict:
     now_utc = now_kst.astimezone(timezone.utc)
     at = None
     for day in (now_utc.date(), (now_utc - timedelta(days=1)).date()):

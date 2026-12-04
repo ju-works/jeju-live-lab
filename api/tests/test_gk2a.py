@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
 import pytest
+import httpx
 from fastapi.testclient import TestClient
 
 from config import settings
@@ -53,3 +54,18 @@ def test_no_key_gives_503(monkeypatch):
     monkeypatch.setattr(settings, "kma_hub_key", "")
     res = TestClient(app).get("/space/satellite")
     assert res.status_code == 503 and "KMA_HUB_KEY" in res.json()["detail"]
+
+
+def test_visible_timeout_falls_back_to_real_infrared():
+    class InfraredHttp(FakeHttp):
+        def get(self, url, params):
+            if params["chn"] == "vi006":
+                raise httpx.ReadTimeout("visible unavailable")
+            if url == gk2a.LIST_URL:
+                return FakeRes(text="gk2a_ami_le1b_ir105_ko020lc_202612030440.srv.png,=")
+            return FakeRes(content=self.image)
+
+    out = gk2a.fetch_image(InfraredHttp(), "k", datetime(2026, 12, 3, 13, 47, tzinfo=KST))
+    assert out["channel"] == "IR105"
+    assert out["observed_at"].startswith("2026-12-03T13:40")
+    assert out["bytes"].startswith(b"\x89PNG")

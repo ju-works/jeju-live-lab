@@ -42,7 +42,7 @@ def get_satellite():
     if _sat["value"] is None or time.monotonic() - _sat["at"] >= 600:
         try:
             # API허브는 목록조회 연결을 재사용하면 이미지 응답이 멈추는 경우가 있어 새 연결을 씁니다.
-            with httpx.Client(timeout=httpx.Timeout(60, connect=10), limits=httpx.Limits(max_keepalive_connections=0)) as http:
+            with httpx.Client(timeout=httpx.Timeout(10, connect=5), limits=httpx.Limits(max_keepalive_connections=0)) as http:
                 value = gk2a.fetch_image(http, settings.kma_hub_key, datetime.now(timezone(timedelta(hours=9))))
         except Exception as error:
             if _sat["value"] is None:
