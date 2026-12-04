@@ -19,6 +19,10 @@ class PlayScreen extends StatelessWidget {
     (id: 'diary', path: '', title: '탐구 노트', who: '1 ~ 5학년 · 5분', color: AppColors.orangeDeep),
     (id: 'missions', path: '/missions', title: '오늘의 도전', who: '예측 → 관찰 → 놀람 → 이름 붙이기', color: Color(0xFFD64545)),
     (id: 'labs', path: '/labs', title: '미래 연구소', who: '에너지 · 우주 · 바다와 한라산 · 바이오', color: AppColors.sea),
+    (id: 'pair', path: '/play/pair', title: '짝 퀴즈', who: '2학년 ~ 5학년 · 5분 · 오늘 값으로 문제 내기', color: Color(0xFFE0661A)),
+    (id: 'move', path: '/play/move', title: '몸 놀이 큰 화면', who: '4~6세 · 저학년 · 5분', color: AppColors.wind),
+    (id: 'water', path: '/play/water', title: '물방울 여행', who: '1 ~ 5학년 · 5분 · 한라산에서 바다까지', color: Color(0xFF1F8AA6)),
+    (id: 'bio', path: '/play/bio', title: '자연 건강 실험실', who: '1 ~ 5학년 · 5분 · 준비물 없이', color: AppColors.orangeDeep),
   ];
 
   @override
