@@ -108,7 +108,7 @@ export default function JejuBookPage() {
             id: "wonder",
             emoji: "🤔",
             label: "궁금증",
-            panel: <div className="grid gap-4"><WonderBox first={today.id} /><TopicCardCatalog items={NATURE_CATALOG} /></div>,
+            panel: <div className="grid gap-4"><WonderBox first={today.id} /><TopicCardCatalog title="자연 도감 그림카드" items={NATURE_CATALOG} /></div>,
           },
           {
             id: "stories",

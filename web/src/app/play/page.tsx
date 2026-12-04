@@ -6,6 +6,7 @@ import { ChevronRight, Clock, Eye, Lightbulb, PartyPopper, Puzzle, Sparkles } fr
 import Link from "next/link";
 import CrewAvatar from "@/components/CrewAvatar";
 import ArtCard from "@/components/ArtCard";
+import TopicCardCatalog from "@/components/TopicCardCatalog";
 import { artSrc } from "@/lib/art";
 import { CREW, type CrewId } from "@/data/crew";
 import { AgeSwitch, FlowSteps, KidCard, KidPage, KidTabs, PageHead, SectionTitle, Stamp, useAgeBand, WhereBar } from "@/components/kid/KidUI";
@@ -205,6 +206,15 @@ const PLAY_FLOW = [
   { label: "조각 모으기", icon: Puzzle },
 ];
 
+const PLAY_CATALOG = [
+  { slot: "catalog-play-windmill", title: "풍차와 바람", description: "오늘 바람과 풍력 발전을 몸으로 느껴봐요.", ratio: "card" },
+  { slot: "catalog-play-iss", title: "우주 집 ISS", description: "실시간 통과 시각과 방향을 살펴봐요.", ratio: "card" },
+  { slot: "catalog-play-sky", title: "오늘 밤 제주 하늘", description: "구름과 달, 별을 관찰해요.", ratio: "card" },
+  { slot: "catalog-play-water", title: "물방울 여행", description: "한라산에서 바다까지 물의 길을 따라가요.", ratio: "card" },
+  { slot: "catalog-play-bio", title: "자연 건강 실험실", description: "준비물 없이 식물과 자외선을 가볍게 살펴봐요.", ratio: "card" },
+  { slot: "catalog-play-pair", title: "짝 퀴즈", description: "오늘의 실시간 값으로 친구와 예측해요.", ratio: "card" },
+] as const;
+
 export default function PlayPage() {
   const now = useNow();
   const data = now.status === "ready" ? now.data : null;
@@ -252,6 +262,7 @@ export default function PlayPage() {
           { id: "pieces", emoji: "🧩", label: "조각", panel: <Pieces n={n} /> },
         ]}
       />
+      <TopicCardCatalog title="놀이터 그림카드" items={PLAY_CATALOG} />
     </KidPage>
   );
 }
