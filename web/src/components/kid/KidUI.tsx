@@ -4,7 +4,7 @@
 // KidPage: 넓은 화면은 왼쪽 "나" 칸 + 가운데 내용, 휴대폰은 위에 얇은 "나" 띠.
 import { Check, ChevronLeft, ChevronRight, House, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Mascot from "@/components/Mascot";
 import { BANDS, type Band } from "@/lib/ageBand";
 import MeSidebar from "./MeSidebar";
@@ -36,6 +36,34 @@ export function KidCard({ children, className = "", as: Tag = "section", ...rest
     <Tag className={`rounded-[28px] bg-white/95 p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)] ${className}`} {...rest}>
       {children}
     </Tag>
+  );
+}
+
+export type KidTab = { id: string; label: string; emoji?: string; panel: React.ReactNode };
+
+/**
+ * 탭 화면(세로로 길게 내리지 않기): 위에 감귤 탭 단추, 아래엔 고른 칸 하나만 보여요.
+ * 다른 탭으로 가도 칸을 지우지 않고 숨기기만 해서, 하던 활동이 그대로 남아요.
+ */
+export function KidTabs({ tabs, label, value, onChange, initial = 0 }: { tabs: KidTab[]; label: string; value?: number; onChange?: (i: number) => void; initial?: number }) {
+  const [own, setOwn] = useState(initial);
+  const tab = Math.min(value ?? own, tabs.length - 1);
+  const pick = (i: number) => (onChange ? onChange(i) : setOwn(i));
+  return (
+    <>
+      <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto rounded-full bg-white p-1 shadow-sm print:hidden">
+        {tabs.map((t, i) => (
+          <button key={t.id} type="button" role="tab" aria-selected={tab === i} onClick={() => pick(i)} className={`flex min-h-11 min-w-[5.5rem] flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-bold ${tab === i ? "bg-[#ff8a3d] text-white" : "text-muted"}`}>
+            {t.emoji && <span aria-hidden="true">{t.emoji}</span>} {t.label}
+          </button>
+        ))}
+      </div>
+      {tabs.map((t, i) => (
+        <div key={t.id} role="tabpanel" aria-label={t.label} hidden={tab !== i} className={`grid min-w-0 content-start gap-4 print:!grid ${tab === i ? "swap-in" : ""}`}>
+          {t.panel}
+        </div>
+      ))}
+    </>
   );
 }
 

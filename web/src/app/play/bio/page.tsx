@@ -3,7 +3,7 @@
 // 자연 건강 실험실(바이오 보조): 준비물 없이 화면 안에서, 지금 실시간 값으로만. 제품 · 상표 이름 없음, 숙제 아님.
 import { FlaskConical } from "lucide-react";
 import { useEffect, useState } from "react";
-import { KidCard, KidPage, PageHead } from "@/components/kid/KidUI";
+import { KidCard, KidPage, KidTabs, PageHead } from "@/components/kid/KidUI";
 import { useNow } from "@/hooks/useNow";
 import { DRY_LABEL, DRY_SECONDS, GROW_LABEL, GROW_SIZE, peelDry, plantGrow, shadow, type DrySpeed, type GrowSpeed } from "@/lib/bio";
 
@@ -179,30 +179,18 @@ function PlantLab() {
   );
 }
 
-const LABS = [
-  { id: "peel", emoji: "🍊", label: "귤 껍질", Lab: PeelLab },
-  { id: "shadow", emoji: "☀️", label: "그림자", Lab: ShadowLab },
-  { id: "plant", emoji: "🌱", label: "화분", Lab: PlantLab },
-] as const;
-
 export default function BioPage() {
-  const [tab, setTab] = useState(0);
   return (
     <KidPage>
       <PageHead icon={FlaskConical} title="자연 건강 실험실" sub="준비물 없이 화면에서, 오늘 제주 날씨로 해 보는 자연 과학 실험이에요." say="오늘 날씨로 실험해 볼까?" mood="wow" />
-      {/* 탭: 실험 하나만 보여 줘요(스크롤 없이). 다른 탭으로 가도 하던 실험은 그대로 남아요. */}
-      <div role="tablist" aria-label="실험 고르기" className="grid grid-cols-3 gap-1 rounded-full bg-white p-1 shadow-sm">
-        {LABS.map((l, i) => (
-          <button key={l.id} type="button" role="tab" aria-selected={tab === i} onClick={() => setTab(i)} className={`flex min-h-11 items-center justify-center gap-1 rounded-full px-1 py-2 text-sm font-bold ${tab === i ? "bg-[#ff8a3d] text-white" : "text-muted"}`}>
-            <span aria-hidden="true">{l.emoji}</span> {l.label}
-          </button>
-        ))}
-      </div>
-      {LABS.map((l, i) => (
-        <div key={l.id} role="tabpanel" aria-label={l.label} hidden={tab !== i} className={tab === i ? "swap-in" : ""}>
-          <l.Lab />
-        </div>
-      ))}
+      <KidTabs
+        label="실험 고르기"
+        tabs={[
+          { id: "peel", emoji: "🍊", label: "귤 껍질", panel: <PeelLab /> },
+          { id: "shadow", emoji: "☀️", label: "그림자", panel: <ShadowLab /> },
+          { id: "plant", emoji: "🌱", label: "화분", panel: <PlantLab /> },
+        ]}
+      />
     </KidPage>
   );
 }
