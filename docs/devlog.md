@@ -550,3 +550,9 @@
 - 규칙: `CLAUDE.md`, 다른 도구 안내: `AGENTS.md`, 계획: `docs/plan-next.md`, 기록: `docs/devlog.md`
 - 학급 서버: `api/services/classroom.py`(저장소 두 가지), `api/routers/classroom.py`, 테스트 `api/tests/test_classroom*.py`
 - 3D: `web/src/components/JejuScene.tsx`, 겹 목록 `web/src/lib/timeline.ts`, 설명 판 `web/src/components/SceneControls.tsx`
+
+## 2026-12-04 인수인계 이후: 앱 놀이터 연결 (인수인계 3번)
+- `app/lib/screens/play_screen.dart`: 웹 화면 4개 추가 — `pair`(짝 퀴즈), `move`(몸 놀이 큰 화면), `water`(물방울 여행), `bio`(자연 건강 실험실). 웹뷰로 열림.
+- 그림은 임시: `assets/play/{pair,move,water,bio}.svg` 는 기존 그림 복사본(missions · windmill · iss · labs). 전용 그림은 나중에 교체.
+- flutter analyze · flutter test 36 통과. 앱 화면은 에뮬레이터 문제로 확인 안 함.
+- 다음: 인수인계 1번(Vercel 배포 설정 — 사용자 결정 필요), 2번(앱 화면 확인).
