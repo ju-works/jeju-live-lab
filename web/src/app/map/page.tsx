@@ -9,6 +9,7 @@ import DemoBanner from "@/components/DemoBanner";
 import { CREW, saveMate } from "@/data/crew";
 import { useMate } from "@/hooks/useMate";
 import CrewPicker from "@/components/CrewPicker";
+import ProfileSettingsPanel from "@/components/kid/ProfileSettingsPanel";
 import EyeLevelPanel from "@/components/EyeLevelPanel";
 import SceneControls, { timeOf, type Pick } from "@/components/SceneControls";
 import type { LayerId } from "@/lib/timeline";
@@ -197,6 +198,7 @@ export default function Home() {
             panel: (
               <>
       {/* 탐구 친구(새 5종 + 5인방): 왼쪽은 고른 친구 한 명 + 2줄 말풍선, 오른쪽은 좌우로 넘기며 고르기(하나만 강조) */}
+      <ProfileSettingsPanel />
       <section className="grid grid-cols-1 items-stretch gap-3 rounded-[28px] bg-[#fbf5ea] p-3 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-4 md:p-4">
         <div className="relative grid min-h-[200px] grid-cols-[auto_minmax(0,1fr)] items-end gap-3 overflow-hidden rounded-[22px] px-4 pb-4 pt-6 sm:min-h-[240px] sm:gap-5 sm:px-6" style={{ background: `linear-gradient(180deg, ${CREW[mate].color}22, #fff6e6)` }}>
           <img key={mate} src={CREW[mate].img} alt={CREW[mate].name} height={220} className="squish-in h-32 w-auto object-contain drop-shadow-[0_8px_8px_rgba(0,0,0,0.12)] sm:h-52" />

@@ -25,6 +25,7 @@ export const CREW: Record<CrewId, Crew> = {
 export const NEW_CREW: CrewId[] = ["lighthouse", "sprout", "camellia", "cosmos", "droplet"];
 /** 친구 고르기 순서: 새 5종 먼저, 그다음 5인방(좌우로 넘겨 골라요) */
 export const CREW_ORDER: CrewId[] = ["gyul", "lighthouse", "camellia", "sprout", "sallang", "droplet", "sumbi", "doldol", "hallasan", "cosmos", "banjjak", "byeori"];
+export const randomCrewId = (): CrewId => CREW_ORDER[Math.floor(Math.random() * CREW_ORDER.length)];
 
 /** 오늘 제주 이야기 주제 → 안내하는 친구 */
 export const CREW_OF_TOPIC: Record<string, CrewId> = {
@@ -47,7 +48,10 @@ export function loadMate(): CrewId {
     const profile = JSON.parse(window.localStorage.getItem(PROFILE_KEY) || "null") as { crewId?: string } | null;
     if (profile?.crewId && Object.prototype.hasOwnProperty.call(CREW, profile.crewId)) return profile.crewId as CrewId;
     const v = window.localStorage.getItem(MATE_KEY);
-    return unsavedMate ?? (v && Object.prototype.hasOwnProperty.call(CREW, v) ? (v as CrewId) : DEFAULT_MATE);
+    if (v && Object.prototype.hasOwnProperty.call(CREW, v)) return unsavedMate ?? (v as CrewId);
+    const initial = randomCrewId();
+    window.localStorage.setItem(PROFILE_KEY, JSON.stringify({ crewId: initial }));
+    return unsavedMate ?? initial;
   } catch {
     return unsavedMate ?? DEFAULT_MATE;
   }
