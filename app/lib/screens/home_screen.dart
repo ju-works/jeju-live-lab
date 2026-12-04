@@ -59,6 +59,14 @@ const topics = [
         say: (c?.wind ?? 0) >= 4 ? '풍력발전기가 힘차게 돌 바람이야!' : '살랑살랑, 풍차가 쉬엄쉬엄 돌아.',
       );
     case 'sun':
+      if (d?.solarMj != null) {
+        return (
+          title: '제주 관측소 햇빛',
+          big: num1(d!.solarMj, ' MJ/㎡', 2),
+          small: '${d.solarObservedAt ?? ''} · 기상청 ASOS',
+          say: '최근 한 시간 동안 땅에 닿은 햇빛 에너지야!',
+        );
+      }
       return (
         title: '오늘의 해',
         big: sky?.sunrise ?? '—',
@@ -73,6 +81,14 @@ const topics = [
         say: '바다는 하루에 두 번 숨을 쉬듯 들어왔다 나가.',
       );
     case 'mountain':
+      if (d?.mountainAws?.temp != null) {
+        return (
+          title: '윗세오름 실측 기온',
+          big: num1(d!.mountainAws!.temp, '℃'),
+          small: '${d.mountainAws!.observedAt ?? ''} · 기상청 AWS',
+          say: '높이 올라갈수록 왜 추워질까?',
+        );
+      }
       return (
         title: '한라산 꼭대기',
         big: num1(h?.temp, '℃'),

@@ -1,5 +1,17 @@
 # 제주 라이브랩 앱 (Flutter)
 
+## 현재 작업 폴더에서 최신 화면 확인
+
+현재 작업 폴더의 `app`을 Android Studio에서 열고 `Jeju local` 실행 구성을 고릅니다. 이 구성은 `env.json`의 API·웹 주소를 빌드에 넣습니다. 주소나 이미지 자산을 바꿨다면 실행을 중지하고 다시 빌드합니다.
+
+이번 로컬 확인은 API `8100`, 최신 웹 `3101`을 사용합니다. `env.json`의 `WEB_URL`을 비우면 운영 웹을 열기 때문에 작업 브랜치의 웹 변경이 보이지 않습니다. 기존 `3100` 서버와 구분해서 확인합니다.
+
+```json
+{"API_URL":"http://10.0.2.2:8100","WEB_URL":"http://10.0.2.2:3101","DEMO":""}
+```
+
+최신 웹 폴더에서 `npm run dev -- --webpack --hostname 0.0.0.0 -p 3101`로 실행하고, API의 `ALLOWED_ORIGINS`에 `http://localhost:3101,http://10.0.2.2:3101`을 추가합니다. 웹의 `NEXT_PUBLIC_API_URL`은 `http://localhost:8100`을 사용하며, 에뮬레이터에 `adb reverse tcp:8100 tcp:8100`과 `adb reverse tcp:3101 tcp:3101`을 설정합니다. 이 작업 폴더의 연결된 패키지 경로에서는 Turbopack 대신 webpack으로 로컬 실행을 확인했습니다.
+
 웹(`web/`) 화면을 앱으로 옮긴 것이에요. 오늘 제주 · 교과서 12장 · 데이터 일기 · 놀이 · 선생님.
 3D 제주는 웹의 `/embed/jeju3d` 를 앱 안에 끼워 넣어(웹뷰) 보여 줘요.
 그래서 **서버(8100)와 웹(3100)이 먼저 켜져 있어야** 해요.

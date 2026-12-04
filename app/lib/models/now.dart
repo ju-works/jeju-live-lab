@@ -44,11 +44,14 @@ class JejuNow {
   final Sea? sea;
   final Sky? sky;
   final Iss? iss;
+  final Weather? mountainAws;
+  final double? solarMj;
+  final String? solarObservedAt;
 
   /// 데모 데이터일 때만 있습니다(받은 날짜 "2026-12-01").
   final String? demoRecorded;
 
-  const JejuNow({required this.updatedAt, this.coast, this.hallasan, this.sea, this.sky, this.iss, this.demoRecorded});
+  const JejuNow({required this.updatedAt, this.coast, this.hallasan, this.sea, this.sky, this.iss, this.demoRecorded, this.mountainAws, this.solarMj, this.solarObservedAt});
 
   bool get isDemo => demoRecorded != null;
 
@@ -56,8 +59,14 @@ class JejuNow {
     final layers = (j['layers'] as Map?)?.cast<String, dynamic>() ?? {};
     Map<String, dynamic>? m(String k) => (layers[k] as Map?)?.cast<String, dynamic>();
     final space = m('space');
+    final observations = (j['observations'] as Map?) ?? {};
+    final aws = observations['mountain_aws'] as Map?;
+    final solar = observations['jeju_solar'] as Map?;
     return JejuNow(
       updatedAt: _s(j['updated_at']) ?? '',
+      mountainAws: aws == null ? null : Weather.fromJson(aws.cast<String, dynamic>()),
+      solarMj: _d(solar?['mj_m2']),
+      solarObservedAt: _s(solar?['observed_at']),
       coast: m('coast') == null ? null : Weather.fromJson(m('coast')!),
       hallasan: m('hallasan') == null ? null : Weather.fromJson(m('hallasan')!),
       sea: m('sea') == null ? null : Sea.fromJson(m('sea')!),
