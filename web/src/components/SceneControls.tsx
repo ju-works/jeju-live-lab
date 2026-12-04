@@ -220,6 +220,10 @@ function WaterPanel({ data }: { data: JejuNow }) {
         <Link href="/play/water" className="font-bold text-[#1f8aa6] underline">
           물방울 여행 놀이 해 보기 →
         </Link>
+        {" · "}
+        <Link href="/jeju/spring-water" className="font-bold text-[#1f8aa6] underline">
+          도감 &quot;땅에서 솟는 물&quot; →
+        </Link>
       </p>
       <p className="text-muted">땅속 물 높이는 실시간 공식 자료가 없어서 보여 주지 않아요. 물길 선은 그림으로 나타낸 어림이에요.</p>
     </div>

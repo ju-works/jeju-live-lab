@@ -2,6 +2,7 @@
 
 // 물방울 여행(제주 지하수): 예측 → 사다리 따라 내려가며 관찰 → 놀람 → "스며들기" 이름 붙이기. 값은 지금 비 · 습도만.
 import { Droplets } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { KidCard, KidPage, PageHead } from "@/components/kid/KidUI";
 import { useNow } from "@/hooks/useNow";
@@ -57,6 +58,9 @@ export default function WaterPage() {
             </p>
             <p className="text-sm">이름 붙이기: 물이 땅속으로 쏙 들어가는 것 = <b>스며들기</b>. 제주 땅은 구멍이 많은 화산 돌이라 잘 스며들어요.</p>
             <p className="text-xs text-muted">해 보기(선생님 · 가족과): 송이 · 모래 · 흙에 같은 양의 물을 부으면 어디가 가장 빨리 빠질까?</p>
+            <Link href="/jeju/spring-water" className="w-fit font-bold text-[#1f8aa6] underline">
+              💧 자연 도감 &quot;땅에서 솟는 물(용천수)&quot; 읽으러 가기 →
+            </Link>
           </div>
         )}
       </KidCard>
