@@ -104,66 +104,178 @@ def clean_entry(entry: dict) -> dict:
     }
 
 
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+# ── 저장소 두 가지 ─────────────────────────────────────────────────────
+# - Upstash Redis: KV_REST_API_URL · KV_REST_API_TOKEN 이 있으면(Vercel). 서버가 여러 대라도 같은 학급을 봐요.
+# - SQLite: 그 밖(내 PC · 테스트). 파일 하나.
+class _Sqlite:
+    def __init__(self, path: Path | None):
+        self.path = path
+
+    def get_class(self, code):
+        with _connect(self.path) as con:
+            row = con.execute("SELECT name, key_hash FROM classes WHERE code = ?", (code,)).fetchone()
+        return tuple(row) if row else None
+
+    def add_class(self, code, name, key_hash) -> bool:
+        try:
+            with _connect(self.path) as con:
+                con.execute("INSERT INTO classes VALUES (?, ?, ?, ?)", (code, name, key_hash, _now()))
+            return True
+        except sqlite3.IntegrityError:
+            return False
+
+    def diary_count(self, code) -> int:
+        with _connect(self.path) as con:
+            return con.execute("SELECT COUNT(*) FROM diary WHERE code = ?", (code,)).fetchone()[0]
+
+    def diary_exists(self, code, nick, date) -> bool:
+        with _connect(self.path) as con:
+            return bool(con.execute("SELECT 1 FROM diary WHERE code = ? AND nickname = ? AND date = ?", (code, nick, date)).fetchone())
+
+    def put_diary(self, code, nick, date, entry: str):
+        with _connect(self.path) as con:
+            con.execute("INSERT OR REPLACE INTO diary VALUES (?, ?, ?, ?, ?)", (code, nick, date, entry, _now()))
+
+    def list_diary(self, code):
+        """[(별명, 날짜, 기록 json)] 날짜 · 별명 순"""
+        with _connect(self.path) as con:
+            return con.execute("SELECT nickname, date, entry FROM diary WHERE code = ? ORDER BY date, nickname", (code,)).fetchall()
+
+    def del_diary(self, code, nick, date):
+        with _connect(self.path) as con:
+            con.execute("DELETE FROM diary WHERE code = ? AND nickname = ? AND date = ?", (code, nick, date))
+
+    def put_vote(self, code, date, nick, pick):
+        with _connect(self.path) as con:
+            con.execute("INSERT OR REPLACE INTO votes VALUES (?, ?, ?, ?)", (code, date, nick, pick))
+
+    def votes(self, code, date) -> list[str]:
+        with _connect(self.path) as con:
+            return [p for (p,) in con.execute("SELECT pick FROM votes WHERE code = ? AND date = ?", (code, date)).fetchall()]
+
+
+class _Redis:
+    """Upstash REST(명령을 JSON 배열로 POST). 열쇠 값은 로그에 찍지 않아요."""
+
+    VOTE_TTL = 3 * 24 * 3600  # 투표는 3일 뒤 저절로 지워져요
+
+    def __init__(self, url: str, token: str):
+        self.url = url.rstrip("/")
+        self.token = token
+
+    def _cmd(self, *args):
+        import httpx
+
+        r = httpx.post(self.url, headers={"Authorization": f"Bearer {self.token}"}, json=[str(a) for a in args], timeout=10)
+        data = r.json()
+        if r.status_code >= 400 or "error" in data:
+            raise RuntimeError(f"저장소 오류: {str(data.get('error', r.status_code))[:120]}")
+        return data.get("result")
+
+    def get_class(self, code):
+        v = self._cmd("GET", f"cls:{code}")
+        if not v:
+            return None
+        d = json.loads(v)
+        return (d["name"], d["key_hash"])
+
+    def add_class(self, code, name, key_hash) -> bool:
+        return self._cmd("SET", f"cls:{code}", json.dumps({"name": name, "key_hash": key_hash, "created_at": _now()}, ensure_ascii=False), "NX") == "OK"
+
+    def diary_count(self, code) -> int:
+        return int(self._cmd("HLEN", f"dia:{code}") or 0)
+
+    def diary_exists(self, code, nick, date) -> bool:
+        return int(self._cmd("HEXISTS", f"dia:{code}", f"{date}|{nick}") or 0) == 1
+
+    def put_diary(self, code, nick, date, entry: str):
+        self._cmd("HSET", f"dia:{code}", f"{date}|{nick}", entry)
+
+    def list_diary(self, code):
+        flat = self._cmd("HGETALL", f"dia:{code}") or []
+        rows = []
+        for i in range(0, len(flat) - 1, 2):
+            date, nick = flat[i].split("|", 1)
+            rows.append((nick, date, flat[i + 1]))
+        return sorted(rows, key=lambda r: (r[1], r[0]))
+
+    def del_diary(self, code, nick, date):
+        self._cmd("HDEL", f"dia:{code}", f"{date}|{nick}")
+
+    def put_vote(self, code, date, nick, pick):
+        self._cmd("HSET", f"vote:{code}:{date}", nick, pick)
+        self._cmd("EXPIRE", f"vote:{code}:{date}", self.VOTE_TTL)
+
+    def votes(self, code, date) -> list[str]:
+        return list(self._cmd("HVALS", f"vote:{code}:{date}") or [])
+
+
+def _store(path: Path | None = None):
+    if path is None and os.environ.get("KV_REST_API_URL") and os.environ.get("KV_REST_API_TOKEN"):
+        return _Redis(os.environ["KV_REST_API_URL"], os.environ["KV_REST_API_TOKEN"])
+    return _Sqlite(path)
+
+
+def _class_or_404(store, code, msg="그런 학급 코드가 없어요."):
+    row = store.get_class(code)
+    if not row:
+        raise LookupError(msg)
+    return row
+
+
 def create_class(name: str, path: Path | None = None) -> dict:
     name = re.sub(r"\s+", " ", (name or "")).strip()[:CLASS_NAME_MAX] or "우리 반"
     key = secrets.token_urlsafe(24)
-    with _connect(path) as con:
-        for _ in range(20):
-            code = "".join(secrets.choice(CODE_CHARS) for _ in range(CODE_LEN))
-            try:
-                con.execute(
-                    "INSERT INTO classes VALUES (?, ?, ?, ?)", (code, name, _hash(key), datetime.now(timezone.utc).isoformat())
-                )
-                return {"code": code, "name": name, "teacher_key": key}
-            except sqlite3.IntegrityError:
-                continue
+    store = _store(path)
+    for _ in range(20):
+        code = "".join(secrets.choice(CODE_CHARS) for _ in range(CODE_LEN))
+        if store.add_class(code, name, _hash(key)):
+            return {"code": code, "name": name, "teacher_key": key}
     raise RuntimeError("학급 코드를 만들지 못했어요.")
 
 
 def class_info(code: str, path: Path | None = None) -> dict:
     code = normalize_code(code)
-    with _connect(path) as con:
-        row = con.execute("SELECT name FROM classes WHERE code = ?", (code,)).fetchone()
-    if not row:
-        raise LookupError("그런 학급 코드가 없어요. 선생님께 다시 물어봐요.")
-    return {"code": code, "name": row[0]}
+    name, _ = _class_or_404(_store(path), code, "그런 학급 코드가 없어요. 선생님께 다시 물어봐요.")
+    return {"code": code, "name": name}
 
 
 def submit_diary(code: str, nickname: str, entry: dict, path: Path | None = None) -> dict:
     code = normalize_code(code)
     nick = clean_nickname(nickname)
     clean = clean_entry(entry)
-    with _connect(path) as con:
-        if not con.execute("SELECT 1 FROM classes WHERE code = ?", (code,)).fetchone():
-            raise LookupError("그런 학급 코드가 없어요. 선생님께 다시 물어봐요.")
-        (count,) = con.execute("SELECT COUNT(*) FROM diary WHERE code = ?", (code,)).fetchone()
-        exists = con.execute("SELECT 1 FROM diary WHERE code = ? AND nickname = ? AND date = ?", (code, nick, clean["date"])).fetchone()
-        if count >= MAX_PER_CLASS and not exists:
-            raise ClassError("이 학급에 기록이 너무 많아요. 선생님께 알려 주세요.")
-        con.execute(
-            "INSERT OR REPLACE INTO diary VALUES (?, ?, ?, ?, ?)",
-            (code, nick, clean["date"], json.dumps(clean, ensure_ascii=False), datetime.now(timezone.utc).isoformat()),
-        )
+    store = _store(path)
+    _class_or_404(store, code, "그런 학급 코드가 없어요. 선생님께 다시 물어봐요.")
+    if store.diary_count(code) >= MAX_PER_CLASS and not store.diary_exists(code, nick, clean["date"]):
+        raise ClassError("이 학급에 기록이 너무 많아요. 선생님께 알려 주세요.")
+    store.put_diary(code, nick, clean["date"], json.dumps(clean, ensure_ascii=False))
     return {"ok": True, "date": clean["date"], "nickname": nick}
+
+
+def _teacher_ok(store, code, teacher_key):
+    name, key_hash = _class_or_404(store, code)
+    if not secrets.compare_digest(key_hash, _hash(teacher_key or "")):
+        raise PermissionError("선생님 열쇠가 맞지 않아요.")
+    return name, key_hash
 
 
 def class_diary(code: str, teacher_key: str, path: Path | None = None) -> dict:
     code = normalize_code(code)
-    with _connect(path) as con:
-        row = con.execute("SELECT name, key_hash FROM classes WHERE code = ?", (code,)).fetchone()
-        if not row:
-            raise LookupError("그런 학급 코드가 없어요.")
-        if not secrets.compare_digest(row[1], _hash(teacher_key or "")):
-            raise PermissionError("선생님 열쇠가 맞지 않아요.")
-        rows = con.execute("SELECT nickname, entry FROM diary WHERE code = ? ORDER BY date, nickname", (code,)).fetchall()
-    return {"code": code, "name": row[0], "entries": [{"nickname": n, **json.loads(e)} for n, e in rows]}
+    store = _store(path)
+    name, _ = _teacher_ok(store, code, teacher_key)
+    return {"code": code, "name": name, "entries": [{"nickname": n, **json.loads(e)} for n, _d, e in store.list_diary(code)]}
 
 
 def remove_entry(code: str, teacher_key: str, nickname: str, date: str, path: Path | None = None) -> dict:
     """선생님이 장난 기록이나 잘못 낸 기록을 지웁니다."""
-    class_diary(code, teacher_key, path)  # 열쇠 확인
-    with _connect(path) as con:
-        con.execute("DELETE FROM diary WHERE code = ? AND nickname = ? AND date = ?", (normalize_code(code), nickname, date))
+    code = normalize_code(code)
+    store = _store(path)
+    _teacher_ok(store, code, teacher_key)
+    store.del_diary(code, nickname, date)
     return {"ok": True}
 
 
@@ -186,9 +298,7 @@ def family_invite(code: str, teacher_key: str, nickname: str, path: Path | None 
     """선생님: 아이 별명 하나에 대한 보호자 초대 코드."""
     code = normalize_code(code)
     nick = clean_nickname(nickname)
-    class_diary(code, teacher_key, path)  # 열쇠 확인
-    with _connect(path) as con:
-        (key_hash,) = con.execute("SELECT key_hash FROM classes WHERE code = ?", (code,)).fetchone()
+    _, key_hash = _teacher_ok(_store(path), code, teacher_key)
     return {"code": code, "nickname": nick, "invite": _invite_for(key_hash, code, nick)}
 
 
@@ -199,14 +309,11 @@ def family_diary(code: str, nickname: str, invite: str, path: Path | None = None
     given = (invite or "").strip().upper().replace(" ", "")
     if "-" not in given and len(given) == INVITE_LEN:
         given = f"{given[:4]}-{given[4:]}"
-    with _connect(path) as con:
-        row = con.execute("SELECT name, key_hash FROM classes WHERE code = ?", (code,)).fetchone()
-        if not row:
-            raise LookupError("그런 학급 코드가 없어요.")
-        if not secrets.compare_digest(_invite_for(row[1], code, nick), given):
-            raise PermissionError("초대 코드가 맞지 않아요. 선생님께 받은 코드를 확인해 주세요.")
-        rows = con.execute("SELECT entry FROM diary WHERE code = ? AND nickname = ? ORDER BY date", (code, nick)).fetchall()
-    return {"code": code, "name": row[0], "nickname": nick, "entries": [json.loads(e) for (e,) in rows]}
+    store = _store(path)
+    name, key_hash = _class_or_404(store, code)
+    if not secrets.compare_digest(_invite_for(key_hash, code, nick), given):
+        raise PermissionError("초대 코드가 맞지 않아요. 선생님께 받은 코드를 확인해 주세요.")
+    return {"code": code, "name": name, "nickname": nick, "entries": [json.loads(e) for n, _d, e in store.list_diary(code) if n == nick]}
 
 
 # ── 학급 함께 예측: "지금 제주 바람은 어느 정도일까?" 아이마다 한 표(오늘 날짜 · 바꾸면 덮어씀). 결과는 숫자만(이름 없이) ──
@@ -222,20 +329,19 @@ def submit_vote(code: str, nickname: str, pick: str, path: Path | None = None) -
     nick = clean_nickname(nickname)
     if pick not in VOTE_KEYS:
         raise ClassError("예측은 약해요 · 보통 · 세요 중에서 골라요.")
-    with _connect(path) as con:
-        if not con.execute("SELECT 1 FROM classes WHERE code = ?", (code,)).fetchone():
-            raise LookupError("그런 학급 코드가 없어요. 선생님께 다시 물어봐요.")
-        con.execute("INSERT OR REPLACE INTO votes VALUES (?, ?, ?, ?)", (code, _kst_today(), nick, pick))
+    store = _store(path)
+    _class_or_404(store, code, "그런 학급 코드가 없어요. 선생님께 다시 물어봐요.")
+    store.put_vote(code, _kst_today(), nick, pick)
     return {"ok": True}
 
 
 def vote_counts(code: str, path: Path | None = None) -> dict:
     code = normalize_code(code)
     day = _kst_today()
-    with _connect(path) as con:
-        if not con.execute("SELECT 1 FROM classes WHERE code = ?", (code,)).fetchone():
-            raise LookupError("그런 학급 코드가 없어요.")
-        rows = con.execute("SELECT pick, COUNT(*) FROM votes WHERE code = ? AND date = ? GROUP BY pick", (code, day)).fetchall()
+    store = _store(path)
+    _class_or_404(store, code)
     counts = {k: 0 for k in VOTE_KEYS}
-    counts.update({k: n for k, n in rows})
+    for p in store.votes(code, day):
+        if p in counts:
+            counts[p] += 1
     return {"date": day, "counts": counts, "total": sum(counts.values())}
