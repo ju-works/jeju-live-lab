@@ -30,6 +30,18 @@ AI 전환(AX) 시대를 맞아 2026년 제주 3대 미래 성장산업인 **에�
 
 - 정책 참고: [제주특별자치도 정책 보도자료](https://www.nabis.go.kr/etcDetailView.do?gbnCode=P50&menucd=50&poIdx=24026&refCode=50)
 
+## AI 협업 개발 환경
+
+| 구분 | 활용 도구 |
+|---|---|
+| Anthropic | Claude · Claude Code |
+| OpenAI | ChatGPT · Codex |
+| Google | Gemini · Antigravity |
+| AI 협업 개발 환경 | Orca |
+
+- Orca 프로그램을 통한 Claude Code · Codex · Antigravity 연결 및 작업별 활용
+- 기획·설계, 기능 구현, 코드 검토, 테스트 및 화면 캡처
+
 ## 발표 자료 보는 방법
 
 - **PDF:** 위 PDF 파일을 클릭하면 GitHub에서 미리보거나 다운로드할 수 있습니다.
