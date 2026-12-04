@@ -3,7 +3,7 @@
 // 놀이: 후~ 불어서 풍차 돌리기 (/play/windmill). 내 입김 풍차와 오늘 제주 바람 풍차를 나란히 놓고 비교합니다.
 // 마이크 소리는 이 브라우저 안에서 크기만 재고, 녹음·저장·전송하지 않습니다.
 import { Mic, Wind } from "lucide-react";
-import { InlineIcon, WhereBar } from "@/components/kid/KidUI";
+import { InlineIcon, KidTabs, WhereBar } from "@/components/kid/KidUI";
 import { useEffect, useRef, useState } from "react";
 import DemoBanner from "@/components/DemoBanner";
 import Windmill from "@/components/Windmill";
@@ -88,10 +88,13 @@ export default function PlayPage() {
       <CrewBubble id="sallang" lines={["후~ 하고 불면 풍차가 빙글!", "제주 바람이랑 누가 더 셀까?"]} />
       <DemoBanner data={data} />
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <KidTabs
+        label="풍차 돌리기 화면"
+        tabs={[
+          { id: "mine", emoji: "🌬️", label: "내 입김", panel: (
         <section className="grid gap-2 rounded-card border border-line bg-surface p-4 text-center">
           <h2 className="font-bold">내 입김 풍차</h2>
-          <Windmill spin={breathToSpin(shown)} color="var(--color-energy)" label={`내 입김 풍차, 지금 ${breathName(shown)}`} />
+          <Windmill spin={breathToSpin(shown)} color="var(--color-energy)" label={`내 입김 풍차, 지금 ${breathName(shown)}`} className="h-32 w-full" />
           <div className="h-3 overflow-hidden rounded-pill bg-mist" aria-hidden="true">
             <div className="h-full bg-energy transition-[width] duration-100" style={{ width: `${Math.round(shown * 100)}%` }} />
           </div>
@@ -132,23 +135,27 @@ export default function PlayPage() {
             </button>
           )}
         </section>
-
+          ) },
+          { id: "jeju", emoji: "🌳", label: "제주 바람", panel: (
         <section className="grid gap-2 rounded-card border border-line bg-surface p-4 text-center">
           <h2 className="font-bold">오늘 제주 바람 풍차</h2>
-          <Windmill spin={windToSpin(wind)} color="var(--color-sea)" label={`오늘 제주 바람 풍차, 바람 ${num(wind, " m/s")}`} />
+          <Windmill spin={windToSpin(wind)} color="var(--color-sea)" label={`오늘 제주 바람 풍차, 바람 ${num(wind, " m/s")}`} className="h-32 w-full" />
           <p className="text-lg font-bold">{wind != null ? windFriend(wind) : now.status === "loading" ? "불러오는 중..." : "지금은 바람 값을 받지 못했어요"}</p>
           <p className="text-sm text-muted">제주시 바람 {num(wind, " m/s")} · 기상청</p>
           <p className="rounded-xl bg-mist p-3 text-sm">
             🤔 내 입김과 오늘 제주 바람, 어느 풍차가 더 빨리 돌까요? 진짜 풍력발전기는 바람이 약하면(초속 3m쯤보다 약하면) 거의 서 있어요.
           </p>
         </section>
-      </div>
-
+          ) },
+          { id: "teacher", emoji: "👩‍🏫", label: "선생님께", panel: (
       <section className="grid gap-1 rounded-card border border-line bg-surface p-4 text-sm">
         <h2 className="font-bold">선생님께</h2>
         <p>① 오늘 제주 풍차를 먼저 보여 주고 &ldquo;바람이 셀까, 약할까?&rdquo; 물어봐요 → ② 아이들이 함께 후~ 불어 내 풍차를 돌려요 → ③ 두 풍차를 비교하고 &ldquo;바람이 일을 해요&rdquo;라고 이름 붙여요.</p>
         <p className="text-xs text-muted">입김 세기는 마이크 소리 크기로 정한 놀이용 값이라 실제 풍속(m/s)이 아니에요. 소리는 녹음·저장·전송하지 않아요.</p>
       </section>
+          ) },
+        ]}
+      />
     </main>
   );
 }

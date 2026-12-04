@@ -4,7 +4,7 @@
 import { useEffect, useRef } from "react";
 import { easeSpin } from "@/lib/play";
 
-export default function Windmill({ spin, color, label }: { spin: number; color: string; label: string }) {
+export default function Windmill({ spin, color, label, className = "h-56 w-full" }: { spin: number; color: string; label: string; className?: string }) {
   const blades = useRef<SVGGElement>(null);
   const target = useRef(spin);
   useEffect(() => {
@@ -30,7 +30,7 @@ export default function Windmill({ spin, color, label }: { spin: number; color: 
   }, []);
 
   return (
-    <svg viewBox="0 0 200 240" role="img" aria-label={label} className="h-56 w-full">
+    <svg viewBox="0 0 200 240" role="img" aria-label={label} className={className}>
       <path d="M96 92 L90 232 L110 232 L104 92 Z" fill="#c9d1d3" />
       <g ref={blades}>
         {[0, 90, 180, 270].map((r) => (

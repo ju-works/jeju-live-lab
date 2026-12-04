@@ -4,7 +4,7 @@
 import { Gift } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { KidCard, KidPage, PageHead } from "@/components/kid/KidUI";
+import { KidCard, KidPage, KidTabs, PageHead } from "@/components/kid/KidUI";
 import { loadMateName } from "@/components/kid/MateName";
 import { useProgress } from "@/hooks/useProgress";
 import { checkPredictions, loadDiary, type DiaryEntry } from "@/lib/diary";
@@ -29,6 +29,10 @@ export default function TreasurePage() {
     <KidPage>
       <PageHead icon={Gift} title="내 보물 상자" sub="도전 · 탐구 노트 · 예측 맞히기로 귤을 모아요. 이 기기에만 저장돼요." say="귤이 모이면 선물 상자가 열려!" mood="wow" />
 
+      <KidTabs
+        label="보물 상자 화면"
+        tabs={[
+          { id: "count", emoji: "🍊", label: "내 귤", panel: (
       <KidCard className="grid gap-3 print:hidden">
         <div className="flex items-center gap-3">
           <span className="text-5xl" aria-hidden="true">🍊</span>
@@ -43,7 +47,8 @@ export default function TreasurePage() {
         <p className="text-sm">{next ? <>다음 선물 <b>{next.emoji} {next.title}</b>까지 귤 <b>{next.at - n}개</b>!</> : "모든 선물을 열었어요! 🎉"}</p>
         <p className="text-xs text-muted">귤 얻기: 도전 1개 = 1 · 탐구 노트 하루 = 1 · 예측 맞힘 = +1 · 7일 연속 노트 = +3</p>
       </KidCard>
-
+          ) },
+          { id: "gifts", emoji: "🎁", label: "선물", panel: (
       <ul className="grid gap-3 sm:grid-cols-2 print:hidden">
         {REWARDS.map((r) => {
           const on = n >= r.at;
@@ -72,6 +77,9 @@ export default function TreasurePage() {
           );
         })}
       </ul>
+          ) },
+        ]}
+      />
 
       {/* 인쇄용 인증서(50개) */}
       {n >= 50 && (

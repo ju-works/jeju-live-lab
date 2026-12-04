@@ -4,7 +4,7 @@
 import { Droplets } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { KidCard, KidPage, PageHead } from "@/components/kid/KidUI";
+import { KidCard, KidPage, KidTabs, PageHead } from "@/components/kid/KidUI";
 import { useNow } from "@/hooks/useNow";
 import { PREDICT, waterSteps } from "@/lib/water";
 
@@ -15,11 +15,23 @@ export default function WaterPage() {
   const [pick, setPick] = useState<string | null>(null);
   const [at, setAt] = useState(-1); // 물방울이 내려간 칸(-1 = 아직 출발 전)
   const done = at >= steps.length - 1;
+  const [tab, setTab] = useState(0);
 
   return (
     <KidPage>
       <PageHead icon={Droplets} title="물방울 여행" sub="한라산에 내린 비는 어디로 갈까? 제주 땅속 물길을 따라가요." say="나랑 같이 땅속으로 가 볼래?" mood="think" />
 
+      <KidTabs
+        label="물방울 여행 단계"
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          {
+            id: "predict",
+            emoji: "🤔",
+            label: "예측",
+            panel: (
+              <>
       <KidCard className="grid gap-2">
         <b className="text-lg">🤔 {PREDICT.q}</b>
         <div className="grid gap-2 sm:grid-cols-3">
@@ -29,9 +41,25 @@ export default function WaterPage() {
             </button>
           ))}
         </div>
-        {pick && <p className="text-sm text-muted">좋아! 이제 물방울을 따라 내려가며 확인해 봐요.</p>}
+        {pick && (
+          <>
+            <p className="text-sm text-muted">좋아! 이제 물방울을 따라 내려가며 확인해 봐요.</p>
+            <button type="button" onClick={() => setTab(1)} className="w-fit rounded-full bg-[#1f8aa6] px-5 py-2 font-bold text-white">
+              💧 여행 떠나기 →
+            </button>
+          </>
+        )}
       </KidCard>
 
+              </>
+            ),
+          },
+          {
+            id: "trip",
+            emoji: "💧",
+            label: "여행",
+            panel: (
+              <>
       <KidCard className="grid gap-3">
         <ol className="relative grid gap-3 border-l-4 border-dashed border-[#9fd3e3] pl-6" aria-label="한라산에서 바다까지 물길">
           {steps.map((s, i) => (
@@ -63,11 +91,15 @@ export default function WaterPage() {
             </Link>
           </div>
         )}
-      </KidCard>
-
       <p className="text-xs text-muted">
         미래 연결 · 지하수를 아끼고 깨끗하게 지키는 일은 물 과학자 · 환경 연구원이 해요. 값은 지금 비 · 습도만 써요(땅속 물 높이는 실시간 공식 자료가 없어서 안 보여요).
       </p>
+      </KidCard>
+              </>
+            ),
+          },
+        ]}
+      />
     </KidPage>
   );
 }

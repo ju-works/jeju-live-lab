@@ -68,7 +68,7 @@ function SkyDome({ path, dot, dotLabel, onCatch, caught, star }: { path: SkyPoin
   const pos = dot && dot.elevation > 0 ? domeXY(dot.elevation, dot.azimuth, R) : null;
   const up = path.filter((p) => p.elevation > 0).map((p) => domeXY(p.elevation, p.azimuth, R));
   return (
-    <svg viewBox={`${-R - 24} ${-R - 24} ${2 * R + 48} ${2 * R + 48}`} className="mx-auto w-full max-w-sm" role="img" aria-label={`제주시 하늘 지도. ${dotLabel}`}>
+    <svg viewBox={`${-R - 24} ${-R - 24} ${2 * R + 48} ${2 * R + 48}`} className="mx-auto w-full max-w-[16rem]" role="img" aria-label={`제주시 하늘 지도. ${dotLabel}`}>
       <defs>
         <radialGradient id="night" cx="50%" cy="45%" r="55%">
           <stop offset="0%" stopColor="#2b3d7a" />

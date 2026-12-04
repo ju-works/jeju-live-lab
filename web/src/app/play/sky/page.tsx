@@ -3,7 +3,7 @@
 // 오늘 밤 제주 하늘: 지금 시각으로 계산한 별 · 별자리 · 달(키 · 새 패키지 없음). 장소 추천 없이 "창밖 · 마당에서".
 import { Moon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { KidCard, KidPage, PageHead } from "@/components/kid/KidUI";
+import { KidCard, KidPage, KidTabs, PageHead } from "@/components/kid/KidUI";
 import { domeXY } from "@/lib/passes";
 import { useNow } from "@/hooks/useNow";
 import { CONSTELLATIONS, direction, isDark, jejuSpecial, moonNow, skyStars, starWatch, tonightAt, visibleConstellations } from "@/lib/nightsky";
@@ -38,11 +38,15 @@ export default function SkyPage() {
     <KidPage>
       <PageHead icon={Moon} title="오늘 밤 제주 하늘" sub="지금 시각으로 계산한 별자리 지도예요. 창밖이나 마당에서 같은 쪽 하늘을 봐요." say="오늘 밤엔 어떤 별자리가 떠 있을까?" mood="wow" />
 
-      <KidCard className="grid gap-1" aria-label="오늘 밤 별 보기 좋을까?">
-        <b>🔭 오늘 밤 별 보기 좋을까?</b>
-        <p>{watch ? watch.line : "기상청 하늘 상태를 받는 중이에요…"}</p>
-        {watch && <p className="text-xs text-muted">{watch.sub} · 밖에 나갈지는 선생님 · 가족과 정해요.</p>}
-      </KidCard>
+      <KidTabs
+        label="하늘 보기"
+        tabs={[
+          {
+            id: "map",
+            emoji: "🗺️",
+            label: "하늘 지도",
+            panel: (
+              <>
 
       <KidCard className="grid gap-3">
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="시각 고르기">
@@ -59,7 +63,7 @@ export default function SkyPage() {
           <b>{at ? fmt(at) : "—"}</b> 제주시 하늘 {!dark && <span className="text-[#c0392b]">· 아직 해가 있거나 밝아서 별은 잘 안 보여요(지도는 그 시각 계산이에요)</span>}
         </p>
 
-        <svg viewBox={`${-R - 26} ${-R - 26} ${2 * R + 52} ${2 * R + 52}`} className="mx-auto w-full max-w-md" role="img" aria-label={`제주시 하늘 지도. 떠 있는 별자리: ${vis.map((c) => c.name).join(", ") || "없음"}`}>
+        <svg viewBox={`${-R - 26} ${-R - 26} ${2 * R + 52} ${2 * R + 52}`} className="mx-auto w-full max-w-xs" role="img" aria-label={`제주시 하늘 지도. 떠 있는 별자리: ${vis.map((c) => c.name).join(", ") || "없음"}`}>
           <defs>
             <radialGradient id="nsky" cx="50%" cy="45%" r="55%">
               <stop offset="0%" stopColor="#2b3d7a" />
@@ -122,7 +126,21 @@ export default function SkyPage() {
         <p className="text-xs text-muted">가운데가 머리 위, 가장자리가 수평선이에요. 별 위치는 계산값이라 실제 하늘과 조금 다를 수 있어요. 구름이 있으면 안 보여요.</p>
       </KidCard>
 
+              </>
+            ),
+          },
+          {
+            id: "cons",
+            emoji: "✨",
+            label: "별자리",
+            panel: (
+              <>
       <KidCard className="grid gap-3">
+      <div className="grid gap-1 rounded-2xl bg-[#f4f6ff] p-3" aria-label="오늘 밤 별 보기 좋을까?">
+        <b>🔭 오늘 밤 별 보기 좋을까?</b>
+        <p>{watch ? watch.line : "기상청 하늘 상태를 받는 중이에요…"}</p>
+        {watch && <p className="text-xs text-muted">{watch.sub} · 밖에 나갈지는 선생님 · 가족과 정해요.</p>}
+      </div>
         <h2 className="font-bold">✨ 지금 떠 있는 별자리 ({vis.length})</h2>
         {vis.length === 0 && <p className="text-sm text-muted">이 시각엔 높이 뜬 별자리가 없어요. 다른 시각을 골라 봐요.</p>}
         <ul className="grid gap-2 sm:grid-cols-2">
@@ -150,7 +168,17 @@ export default function SkyPage() {
         <p className="text-xs text-muted">미래 연결 · 별을 보고 방향을 찾는 방법은 지금도 인공위성이 자세를 잡을 때 써요(별 추적기).</p>
       </KidCard>
 
-      {special && (
+              </>
+            ),
+          },
+          ...(special
+            ? [
+                {
+                  id: "jeju",
+                  emoji: "🏝️",
+                  label: "제주만",
+                  panel: (
+                    <>
         <KidCard className="grid gap-2" aria-labelledby="jeju-h">
           <h2 id="jeju-h" className="font-bold">🏝️ 제주라서 보여요</h2>
           <ul className="grid gap-2 sm:grid-cols-2">
@@ -172,7 +200,13 @@ export default function SkyPage() {
           </ul>
           <p className="text-xs text-muted">위도로 계산한 값이에요(대기 굴절 빼고). 창밖 · 마당에서 남쪽 하늘이 트인 쪽을 봐요.</p>
         </KidCard>
-      )}
+                    </>
+                  ),
+                },
+              ]
+            : []),
+        ]}
+      />
     </KidPage>
   );
 }
