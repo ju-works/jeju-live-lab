@@ -390,3 +390,9 @@
 - `lib/oranges.ts`: 귤 = 도전 1 + 탐구 노트 하루 1 + 예측 맞힘 1 + 7일 연속마다 3. 보상 5 스티커 · 10 칭호 · 20 도감 그림 카드 · 30 친구 배경 · 50 인증서(인쇄 · PDF). 테스트 `oranges.test.ts`.
 - `/treasure` 내 보물 상자: 귤 수 · 다음 선물까지 막대 · 열린/잠긴 보상 카드 · 50개 인증서 인쇄. '나의 자리'(넓은 화면 링크 · 폰 띠 🍊)에서 들어감. 상점 · 순위 없음, 이 기기 기록만.
 - tsc · eslint · vitest 147 통과, 폰 너비 캡처 확인. 보상 '내용'(스티커 붙이기 · 배경 바꾸기 · 특별 그림 카드)은 아직 이름만 — 다음에 실제로 연결. 앱은 아직.
+
+## 2026-12-04 — 학급 함께 예측 (plan 11 첫 항목)
+- 서버: votes 표 + `POST /class/{code}/vote`(별명 · 약/보통/셈, 오늘 날짜 KST, 바꾸면 덮어씀) · `GET /class/{code}/vote`(이름 없이 숫자만). 테스트 추가, pytest 53 통과. 임시 로컬 서버로 내기 · 세기 확인.
+- 웹: `components/ClassVote.tsx` — 아이(VoteButtons, 탐구 노트 '우리 반에 내기' 안, 학급 들어간 뒤) · 선생님(VoteBoard, /teacher/class 학급 고르면 보임: 5초마다 막대그래프, '실제 값 공개' → 지금 실시간 바람으로 정답 · 맞힌 수). 기준 약 <3 · 보통 3~7 · 셈 ≥8 m/s. 테스트 `lib/classVote.test.ts`, vitest 148 · tsc · eslint 통과.
+- **배포 안 됨:** Vercel API 프로젝트 설정 Root Directory 가 "api" 로 바뀌어 `api/` 에서 배포가 실패. 저장소 맨 위에서 배포하면 .env 가 올라갈 위험이 있어 멈춤. → Vercel 화면 jeju-live-lab-api → Settings → Root Directory 를 비우고 `cd api && npx vercel deploy --prod`. 그 전까지 배포 서버엔 투표 주소 없음(로컬 웹도 배포 서버를 부르므로 화면 투표는 아직 안 됨).
+- 화면 캡처 확인 안 함. 앱은 아직.

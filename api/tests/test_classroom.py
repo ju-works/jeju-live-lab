@@ -82,3 +82,15 @@ def test_family_invite_shows_only_own_child(client):
     # 같은 초대 코드로 다른 아이 기록은 못 봐요
     assert client.post(f"/class/{code}/family", json={"nickname": "귤이", "invite": inv}).status_code == 403
     assert client.post(f"/class/{code}/family", json={"nickname": "바람돌이", "invite": "AAAA-AAAA"}).status_code == 403
+
+
+def test_class_vote_counts(client):
+    code = client.post("/class", json={"name": "vote"}).json()["code"]
+    assert client.post(f"/class/{code}/vote", json={"nickname": "kid1", "pick": "calm"}).status_code == 200
+    client.post(f"/class/{code}/vote", json={"nickname": "kid1", "pick": "strong"})  # 바꾸면 덮어씀
+    client.post(f"/class/{code}/vote", json={"nickname": "kid2", "pick": "strong"})
+    r = client.get(f"/class/{code}/vote").json()
+    assert r["counts"] == {"calm": 0, "mid": 0, "strong": 2} and r["total"] == 2
+    assert "kid1" not in str(r)  # 이름 없이 숫자만
+    assert client.post(f"/class/{code}/vote", json={"nickname": "kid3", "pick": "huge"}).status_code == 400
+    assert client.get("/class/ZZZZZZ/vote").status_code == 404

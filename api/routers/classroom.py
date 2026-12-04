@@ -17,6 +17,11 @@ class Family(BaseModel):
     invite: str = ""
 
 
+class Vote(BaseModel):
+    nickname: str
+    pick: str
+
+
 class Submit(BaseModel):
     nickname: str
     entry: dict
@@ -72,3 +77,15 @@ def invite(code: str, nickname: str, x_teacher_key: str = Header(default="")):
 def family(code: str, body: Family):
     """보호자: 학급 코드 + 별명 + 초대 코드로 우리 아이 기록만 보기. 초대 코드는 주소가 아니라 본문으로 받아요(기록에 남지 않게)."""
     return _call(classroom.family_diary, code, body.nickname, body.invite)
+
+
+@router.post("/{code}/vote")
+def vote(code: str, body: Vote):
+    """아이: 학급 함께 예측 한 표(오늘 · 같은 별명은 바꾸면 덮어씀)."""
+    return _call(classroom.submit_vote, code, body.nickname, body.pick)
+
+
+@router.get("/{code}/vote")
+def votes(code: str):
+    """큰 화면: 오늘 예측 표 수(이름 없이 숫자만)."""
+    return _call(classroom.vote_counts, code)

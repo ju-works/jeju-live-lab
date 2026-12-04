@@ -80,6 +80,11 @@ export const createClass = (name: string) => call<NewClass>("/class", json("POST
 export const getClass = (code: string) => call<ClassInfo>(`/class/${encodeURIComponent(code)}`);
 export const submitClassDiary = (code: string, nickname: string, entry: DiaryEntry) =>
   call<{ ok: true }>(`/class/${encodeURIComponent(code)}/diary`, json("POST", { nickname, entry }));
+export type VoteKey = "calm" | "mid" | "strong";
+export type VoteCounts = { date: string; counts: Record<VoteKey, number>; total: number };
+export const submitVote = (code: string, nickname: string, pick: VoteKey) =>
+  call<{ ok: true }>(`/class/${encodeURIComponent(code)}/vote`, json("POST", { nickname, pick }));
+export const getVotes = (code: string) => call<VoteCounts>(`/class/${encodeURIComponent(code)}/vote`);
 export const fetchClassDiary = (code: string, key: string) =>
   call<ClassDiary>(`/class/${encodeURIComponent(code)}/diary`, { headers: { "X-Teacher-Key": key } });
 /** 선생님: 아이 별명 하나의 보호자 초대 코드 */

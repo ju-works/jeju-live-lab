@@ -14,7 +14,7 @@ import os
 import re
 import secrets
 import sqlite3
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 # Vercel 같은 서버리스는 /tmp 만 쓸 수 있어요(다시 켜지면 비워짐). CLASS_DB_PATH 로 바꿀 수 있어요.
@@ -53,6 +53,10 @@ def _connect(path: Path | None = None) -> sqlite3.Connection:
     con.execute(
         "CREATE TABLE IF NOT EXISTS diary (code TEXT NOT NULL, nickname TEXT NOT NULL, date TEXT NOT NULL, entry TEXT NOT NULL,"
         " sent_at TEXT NOT NULL, PRIMARY KEY (code, nickname, date))"
+    )
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS votes (code TEXT NOT NULL, date TEXT NOT NULL, nickname TEXT NOT NULL, pick TEXT NOT NULL,"
+        " PRIMARY KEY (code, date, nickname))"
     )
     return con
 
@@ -203,3 +207,35 @@ def family_diary(code: str, nickname: str, invite: str, path: Path | None = None
             raise PermissionError("초대 코드가 맞지 않아요. 선생님께 받은 코드를 확인해 주세요.")
         rows = con.execute("SELECT entry FROM diary WHERE code = ? AND nickname = ? ORDER BY date", (code, nick)).fetchall()
     return {"code": code, "name": row[0], "nickname": nick, "entries": [json.loads(e) for (e,) in rows]}
+
+
+# ── 학급 함께 예측: "지금 제주 바람은 어느 정도일까?" 아이마다 한 표(오늘 날짜 · 바꾸면 덮어씀). 결과는 숫자만(이름 없이) ──
+VOTE_KEYS = ("calm", "mid", "strong")
+
+
+def _kst_today() -> str:
+    return (datetime.now(timezone.utc) + timedelta(hours=9)).strftime("%Y-%m-%d")
+
+
+def submit_vote(code: str, nickname: str, pick: str, path: Path | None = None) -> dict:
+    code = normalize_code(code)
+    nick = clean_nickname(nickname)
+    if pick not in VOTE_KEYS:
+        raise ClassError("예측은 약해요 · 보통 · 세요 중에서 골라요.")
+    with _connect(path) as con:
+        if not con.execute("SELECT 1 FROM classes WHERE code = ?", (code,)).fetchone():
+            raise LookupError("그런 학급 코드가 없어요. 선생님께 다시 물어봐요.")
+        con.execute("INSERT OR REPLACE INTO votes VALUES (?, ?, ?, ?)", (code, _kst_today(), nick, pick))
+    return {"ok": True}
+
+
+def vote_counts(code: str, path: Path | None = None) -> dict:
+    code = normalize_code(code)
+    day = _kst_today()
+    with _connect(path) as con:
+        if not con.execute("SELECT 1 FROM classes WHERE code = ?", (code,)).fetchone():
+            raise LookupError("그런 학급 코드가 없어요.")
+        rows = con.execute("SELECT pick, COUNT(*) FROM votes WHERE code = ? AND date = ? GROUP BY pick", (code, day)).fetchall()
+    counts = {k: 0 for k in VOTE_KEYS}
+    counts.update({k: n for k, n in rows})
+    return {"date": day, "counts": counts, "total": sum(counts.values())}
