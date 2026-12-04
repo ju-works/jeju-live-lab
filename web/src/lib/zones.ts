@@ -26,7 +26,7 @@ export const ZONES: Record<Zone, { label: string; crew: CrewId; lines: [string, 
 
 /** 엔진 → 날아갈 시점 · 데이터 겹 · 연구소. 기존 주제(바람=오름+바람 겹, 우주=우주 시점, 한라산=높이별 기온)와 같은 짝을 써요. */
 export const ENGINES: Record<Engine, { label: string; view: ViewpointId; layer: LayerId; lab: Lab; crew: CrewId; hint: string }> = {
-  energy: { label: "에너지", view: "oreum", layer: "wind", lab: "energy", crew: "droplet", hint: "바람 화살표 · 풍력" },
+  energy: { label: "에너지", view: "oreum", layer: "wind", lab: "energy", crew: "sallang", hint: "바람 화살표 · 풍력" },
   space: { label: "우주", view: "space", layer: "base", lab: "space", crew: "cosmos", hint: "우주 집 · 위성" },
   bio: { label: "바이오", view: "oreum", layer: "temp", lab: "bio", crew: "droplet", hint: "높이별 기온 · 숲" },
 };
