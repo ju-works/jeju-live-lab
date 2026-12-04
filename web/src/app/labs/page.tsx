@@ -8,11 +8,19 @@ import { ChevronRight, FlaskConical } from "lucide-react";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
 import { KidPage, KidTabs, PageHead } from "@/components/kid/KidUI";
+import TopicCardCatalog from "@/components/TopicCardCatalog";
 
 import { useNow } from "@/hooks/useNow";
 import { useProgress } from "@/hooks/useProgress";
 import { LAB_ORDER, LABS, labMissions } from "@/lib/labs";
 import { sunAltitudeAt } from "@/lib/sun";
+
+const CATALOG = {
+  energy: [{ slot: "catalog-energy-wind", title: "오늘 바람과 풍차", description: "실시간 바람 세기와 풍력 발전을 이어 살펴봐요.", ratio: "card" as const }, { slot: "catalog-energy-sun", title: "햇빛과 에너지", description: "해의 높이와 일사량을 보며 에너지 흐름을 관찰해요.", ratio: "card" as const }],
+  space: [{ slot: "catalog-space-iss", title: "오늘 ISS를 볼 수 있을까?", description: "실시간 궤도와 하늘 상태를 함께 확인해요.", ratio: "card" as const }, { slot: "catalog-space-moon", title: "달 관찰 시간", description: "달 모양과 뜨고 지는 시간을 차분히 살펴봐요.", ratio: "card" as const }],
+  earth: [{ slot: "catalog-earth-tide", title: "밀물·썰물", description: "오늘 물 높이와 흐름을 바닷가 관찰로 이어가요.", ratio: "card" as const }, { slot: "catalog-earth-temp", title: "바다와 한라산 기온", description: "높이에 따른 실제 기온 차이를 비교해요.", ratio: "card" as const }],
+  bio: [{ slot: "catalog-bio-uv", title: "자외선과 식물", description: "오늘 자외선과 식물의 가벼운 관찰 팁을 연결해요.", ratio: "card" as const }, { slot: "catalog-bio-care", title: "저부담 바이오 활동", description: "가르치지 않고 스며들게, 주변 식물을 살펴봐요.", ratio: "card" as const }],
+} as const;
 
 export default function LabsPage() {
   const now = useNow();
@@ -35,8 +43,7 @@ export default function LabsPage() {
             id,
             emoji: lab.emoji,
             label: lab.title.replace(" 연구소", ""),
-            panel: (
-              <Link href={`/labs/${id}`} className="group grid h-full overflow-hidden rounded-[28px] bg-white shadow-[0_6px_0_rgba(232,98,26,0.08)] transition hover:-translate-y-1">
+            panel: (<div className="grid gap-4"><Link href={`/labs/${id}`} className="group grid h-full overflow-hidden rounded-[28px] bg-white shadow-[0_6px_0_rgba(232,98,26,0.08)] transition hover:-translate-y-1">
                 <span className="relative block bg-[#fff8ee]">
                   <ArtCard slot={`banner-${id}`} fallback={ms[0]?.image} className="h-[clamp(115px,23dvh,200px)] w-full" />
                   <span className="absolute left-3 top-3 rounded-full px-3 py-1 text-sm font-bold text-white" style={{ background: lab.color }}>
@@ -66,7 +73,7 @@ export default function LabsPage() {
                     탐구하러 가기 <ChevronRight size={16} aria-hidden="true" className="transition group-hover:translate-x-0.5" />
                   </span>
                 </span>
-              </Link>
+              </Link><TopicCardCatalog items={CATALOG[id]} /></div>
             ),
           };
         })}
