@@ -556,3 +556,9 @@
 - 그림은 임시: `assets/play/{pair,move,water,bio}.svg` 는 기존 그림 복사본(missions · windmill · iss · labs). 전용 그림은 나중에 교체.
 - flutter analyze · flutter test 36 통과. 앱 화면은 에뮬레이터 문제로 확인 안 함.
 - 다음: 인수인계 1번(Vercel 배포 설정 — 사용자 결정 필요), 2번(앱 화면 확인).
+
+## 2026-12-04 Vercel 배포 설정 점검 (인수인계 1번)
+- 확인: 프로젝트 `jeju-live-lab-api` 의 Root Directory = `.`(저장소 루트), Install Command = `pip install -r requirements.txt`, Production Branch = main, Git = yyjj9408-crypto/jeju-live-lab.
+- 원인: 루트에는 `requirements.txt` 가 없고 `api/requirements.txt` 에만 있음 → Git 배포 때 fastapi 가 설치되지 않아 500 (`ModuleNotFoundError: fastapi`).
+- 해결(사용자 대시보드에서 1회): Vercel → jeju-live-lab-api → Settings → General → Root Directory 를 `api` 로 지정 후 Save → 재배포. CLI 배포(`api/` 에서 `vercel deploy --prod --yes`)는 그대로 가능.
+- 아직 안 함: 대시보드 변경은 사용자가 직접. 변경 후 `/now` 와 `/class/XXXXXX` 로 확인할 것.
