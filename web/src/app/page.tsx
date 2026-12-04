@@ -5,7 +5,7 @@
 //   가운데 큰 판: 3D 제주(시그니처) + 주제 단추 + 지도 위 말풍선 / 오른쪽: 지금 제주 썸네일 카드
 //   아래: 오늘의 탐구(어제 · 오늘 · 내일, 진행 막대) · 골라서 탐구(둥근 단추) · 이벤트 · 바람귤 말풍선
 // 첫 화면(/)은 그대로 두고 이 주소에서만 봅니다.
-import { KidPage } from "@/components/kid/KidUI";
+import { KidPage, KidTabs } from "@/components/kid/KidUI";
 import {
   ChevronRight,
   Cloud,
@@ -136,7 +136,15 @@ export default function PreviewHome() {
   return (
     <KidPage wide>
       {data?.demo && <p className="text-xs text-muted">※ 데모 화면: {data.demo.recorded} 에 실제로 받은 공공데이터를 다시 보여 주고 있어요.</p>}
-          {/* ── 가운데 큰 판: 3D 제주 + 지금 제주 ── */}
+      {/* 세로로 길게 내리지 않게: 큰 칸 3개를 탭으로(3D 는 첫 탭) */}
+      <KidTabs
+        label="오늘 화면 고르기"
+        tabs={[
+          {
+            id: "now",
+            emoji: "🏝️",
+            label: "지금 제주",
+            panel: (
           <Panel>
             <SectionTitle
               title="지금, 제주"
@@ -149,7 +157,7 @@ export default function PreviewHome() {
             />
             <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_220px]">
               <div className="grid gap-3">
-                <div className="relative h-[420px] overflow-hidden rounded-[20px] md:h-[500px]">
+                <div className="relative h-[340px] overflow-hidden rounded-[20px] md:h-[500px]">
                   <JejuSceneView data={data} viewpoint={t.view} quality="high" layer={t.layer} onUnsupported={onUnsupported} className="h-full" />
                   {/* 주제 고르기: 지도 안쪽 위, 차분한 반투명 단추 묶음 */}
                   <div className="absolute left-1/2 top-3 flex -translate-x-1/2 gap-0.5 rounded-full bg-black/35 p-1 backdrop-blur-md" role="group" aria-label="무엇을 볼까요">
@@ -181,27 +189,32 @@ export default function PreviewHome() {
                   </Link>
                 </div>
               </div>
-              <div className="grid content-start gap-2">
-                <h3 className="text-sm font-extrabold">지금 제주는</h3>
+              <div className="grid grid-cols-5 content-start gap-1.5 xl:grid-cols-1 xl:gap-2">
+                <h3 className="col-span-5 text-sm font-extrabold xl:col-span-1">지금 제주는</h3>
                 {nowCards.map((c) => (
-                  <div key={c.label} className="flex items-center gap-3 rounded-2xl p-2.5" style={{ background: "#faf6f0" }}>
-                    <IconDot icon={c.icon} color={c.color} />
+                  <div key={c.label} className="flex items-center gap-2 rounded-xl px-1.5 py-1.5 xl:gap-3 xl:rounded-2xl xl:p-2.5" style={{ background: "#faf6f0" }}>
+                    <span className="hidden xl:block"><IconDot icon={c.icon} color={c.color} /></span>
                     <div className="grid">
                       <span className="text-xs" style={{ color: C.muted }}>
                         {c.label}
                       </span>
-                      <b className="text-base">{c.value}</b>
+                      <b className="text-xs leading-tight sm:text-base">{c.value}</b>
                     </div>
                   </div>
                 ))}
-                <p className="text-[11px]" style={{ color: C.muted }}>
+                <p className="col-span-5 text-[11px] xl:col-span-1" style={{ color: C.muted }}>
                   기상청 · 국립해양조사원 · 한국천문연구원
                 </p>
               </div>
             </div>
           </Panel>
-
-          {/* ── 오늘의 탐구 ── */}
+            ),
+          },
+          {
+            id: "lesson",
+            emoji: "📖",
+            label: "오늘 탐구",
+            panel: (
           <Panel>
             <SectionTitle
               title="오늘의 탐구"
@@ -257,8 +270,13 @@ export default function PreviewHome() {
               })}
             </div>
           </Panel>
-
-          {/* ── 아래 줄: 골라서 탐구 · 이벤트 · 말풍선 ── */}
+            ),
+          },
+          {
+            id: "more",
+            emoji: "✨",
+            label: "더 해 보기",
+            panel: (
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,0.9fr)]">
             <Panel>
               <SectionTitle title="골라서 탐구" sub="더 해 보고 싶다면!" />
@@ -311,6 +329,10 @@ export default function PreviewHome() {
               </span>
             </div>
           </div>
+            ),
+          },
+        ]}
+      />
       <footer className="mt-2 border-t py-4" style={{ borderColor: "#e9e1d5", background: "#f1ebe2" }}>
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-4 gap-y-1 px-4 text-xs" style={{ color: C.muted }}>
           <b style={{ color: C.orange }}>JEJU LIVE LAB</b>
