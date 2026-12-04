@@ -748,7 +748,7 @@ class _TodayLessons extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  CrewTile(id: crewOfChapter[today.id] ?? 'sprout', size: 90),
+                  CrewTile(id: crewOfChapter[today.id] ?? 'sprout', size: 90, fullBody: true),
                 ],
               ),
             ),
@@ -917,7 +917,7 @@ class _EventAndBubble extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 12, color: Color(0xFF4B5B8F)),
                   ),
-                  CrewTile(id: 'banjjak', size: 70),
+                  CrewTile(id: 'banjjak', size: 70, fullBody: true),
                 ],
               ),
             ),
@@ -964,7 +964,7 @@ class _EventAndBubble extends StatelessWidget {
                   ),
                 ),
               ),
-              const ActiveCrewTile(size: 90),
+              const ActiveCrewTile(size: 90, fullBody: true),
             ],
           ),
         ),
@@ -1097,7 +1097,7 @@ class _CrewHero extends StatelessWidget {
   }
 }
 
-/// 친구 얼굴 자리: 원형 크롭 대신 둥근 네모 그림 카드(CrewTile, 전신 그대로).
+/// 친구 얼굴을 둥근 네모 카드에 맞춰 표시해요.
 class CrewFace extends StatelessWidget {
   const CrewFace({super.key, required this.id, required this.size, this.bg});
   final String id;

@@ -368,7 +368,7 @@ export default function DiaryPage() {
               놀이터에서 알아낸 것
             </h2>
             <ArtCard slot="diary-collection" className="h-20 w-28 rounded-xl print:hidden" />
-            <CrewBubble id={mate} size={64} lines={["놀이에서 알아낸 걸 모아 뒀어!", "어제랑 오늘, 뭐가 달라졌을까?"]} />
+            <CrewBubble id={mate} size={64} face lines={["놀이에서 알아낸 걸 모아 뒀어!", "어제랑 오늘, 뭐가 달라졌을까?"]} />
             {plays.length === 0 ? (
               <p className="text-sm font-light text-muted">
                 <Link href="/play/windmill" className="font-medium text-[#e8621a] underline-offset-2 hover:underline">풍차 돌리기</Link>나{" "}

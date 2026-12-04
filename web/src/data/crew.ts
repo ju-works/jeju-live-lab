@@ -1,6 +1,6 @@
 // 제주 탐구 친구 10명: 새 마스코트 5종(등대 · 새싹 · 동백꽃 · 우주 · 물방울, 2026-12-03 확정)이 주제별 기본 안내,
 // 기존 5인방(숨비 · 살랑 · 뀰 · 반짝 · 돌돌)도 그대로 함께 써요. 단체 그림에서 한 명씩 떼어 낸 전신 그림(배경 투명, public/crew/*.png).
-// 그림은 원으로 자르지 않고 components/CrewAvatar 의 둥근 네모 카드에 전신 그대로 넣어요.
+// 작은 안내 그림은 얼굴 WebP, 큰 활동 그림은 기존 전신 PNG를 써요.
 // 이름은 그림에 넣지 않고 화면 글씨(Gmarket Sans)로 보여 줘요.
 // 말풍선은 2줄까지(유아·저학년이 읽어 주기로 들어도 짧게).
 export type CrewId = "lighthouse" | "sprout" | "camellia" | "cosmos" | "droplet" | "sumbi" | "sallang" | "gyul" | "banjjak" | "doldol";
@@ -58,9 +58,8 @@ export function saveMate(id: CrewId) {
   window.dispatchEvent(new Event(MATE_CHANGE));
 }
 
-/** 얼굴 아이콘 전용 그림(5인방만 있음: public/crew/face-*.png). 새 5종은 얼굴 그림이 없어 전신 그림을 써요.
- *  화면에서는 원형 크롭 대신 CrewAvatar(둥근 네모 카드 + 전신)를 써요. */
-export const faceImg = (id: CrewId) => (NEW_CREW.includes(id) ? CREW[id].img : `/crew/face-${id}.png`);
+/** 공식 시트에서 분리한 탐구 친구 얼굴. */
+export const faceImg = (id: CrewId) => `/crew/face-${id}.webp`;
 export const FACE_IMG = "h-full w-full object-contain";
 
 /** 제주 자연 도감 장 → 안내하는 친구 */

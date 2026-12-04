@@ -1,6 +1,6 @@
 // 탐구 친구 10명 — 웹 web/src/data/crew.ts 와 같은 id · 이름 · 색 · 2줄 말풍선 · 주제 매칭.
 // 새 마스코트 5종(등대 · 새싹 · 동백꽃 · 우주 · 물방울)이 주제별 기본 안내, 기존 5인방도 그대로 함께 써요.
-// 그림: assets/images/crew_<id>.png(전신, 배경 투명). 원으로 자르지 않고 둥근 네모 카드(CrewTile)에 넣어요.
+// 작은 안내 그림은 얼굴 WebP, 큰 활동 그림은 기존 전신 PNG를 써요.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,6 +11,7 @@ class Crew {
   final String line1, line2;
   const Crew(this.id, this.name, this.role, this.color, this.line1, this.line2);
   String get asset => 'assets/images/crew_$id.png';
+  String get faceAsset => 'assets/images/crew_face_$id.webp';
 }
 
 const newCrew = ['lighthouse', 'sprout', 'camellia', 'cosmos', 'droplet'];

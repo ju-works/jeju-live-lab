@@ -261,7 +261,7 @@ export default function PreviewHome() {
                           탐구하기
                         </span>
                         <span className="absolute bottom-2 right-2">
-                          <CrewAvatar id={CREW_OF_CHAPTER[ch.id] ?? "sprout"} size={80} />
+                          <CrewAvatar id={CREW_OF_CHAPTER[ch.id] ?? "sprout"} size={80} fullBody />
                         </span>
                       </>
                     ) : (
@@ -315,7 +315,7 @@ export default function PreviewHome() {
                 하늘 지도에서 잡아 봐요!
               </span>
               <span className="mx-auto mt-2">
-                <CrewAvatar id="banjjak" size={80} />
+                <CrewAvatar id="banjjak" size={80} fullBody />
               </span>
             </Link>
             <div className="relative grid content-start">
@@ -329,7 +329,7 @@ export default function PreviewHome() {
                 <span className="absolute -bottom-2 right-10 h-4 w-4 rotate-45 border-b-2 border-r-2 bg-white" style={{ borderColor: "#f0c9ad" }} />
               </div>
               <span className="mt-1 justify-self-end">
-                <CrewAvatar id={mate} size={110} />
+                <CrewAvatar id={mate} size={110} fullBody />
               </span>
             </div>
           </div>

@@ -1,4 +1,4 @@
-// 탐구 친구 그림 카드(원형 크롭 없이 둥근 네모 + 전신) · 2줄 말풍선 · 좌우로 넘기는 친구 고르기.
+// 탐구 친구 얼굴 · 전신 카드, 두 줄 말풍선, 좌우로 넘기는 친구 고르기.
 // 웹 components/CrewAvatar · CrewBubble · CrewPicker 와 같은 모양.
 import 'dart:ui' show PointerDeviceKind;
 
@@ -8,9 +8,10 @@ import '../models/crew.dart';
 import '../theme.dart';
 
 class CrewTile extends StatelessWidget {
-  const CrewTile({super.key, required this.id, this.size = 56});
+  const CrewTile({super.key, required this.id, this.size = 56, this.fullBody = false});
   final String id;
   final double size;
+  final bool fullBody;
 
   @override
   Widget build(BuildContext context) {
@@ -28,19 +29,20 @@ class CrewTile extends StatelessWidget {
         ),
       ),
       alignment: Alignment.bottomCenter,
-      child: Image.asset(c.asset, fit: BoxFit.contain, semanticLabel: c.name),
+      child: Image.asset(fullBody ? c.asset : c.faceAsset, fit: BoxFit.contain, semanticLabel: c.name),
     );
   }
 }
 
 class ActiveCrewTile extends StatelessWidget {
-  const ActiveCrewTile({super.key, this.size = 56});
+  const ActiveCrewTile({super.key, this.size = 56, this.fullBody = false});
   final double size;
+  final bool fullBody;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<String>(
     valueListenable: crewPick,
-    builder: (_, id, _) => CrewTile(id: id, size: size),
+    builder: (_, id, _) => CrewTile(id: id, size: size, fullBody: fullBody),
   );
 }
 

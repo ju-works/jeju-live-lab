@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CREW, CREW_OF_CHAPTER, CREW_ORDER, NEW_CREW, crewOfMission } from "./crew";
+import { CREW, CREW_OF_CHAPTER, CREW_ORDER, NEW_CREW, crewOfMission, faceImg } from "./crew";
 import { CHAPTERS } from "./jeju";
 import { ENGINES, ZONES } from "@/lib/zones";
 
@@ -12,6 +12,7 @@ describe("탐구 친구 10명(새 5종 + 5인방)", () => {
     for (const id of CREW_ORDER) {
       expect(CREW[id].lines).toHaveLength(2);
       expect(existsSync(`public${CREW[id].img}`)).toBe(true);
+      expect(existsSync(`public${faceImg(id)}`)).toBe(true);
       expect(existsSync(`../app/assets/images/crew_${id}.png`)).toBe(true);
     }
   });

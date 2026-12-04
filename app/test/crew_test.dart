@@ -12,6 +12,7 @@ void main() {
     expect(crewList.map((c) => c.id).toSet().length, 10);
     for (final c in crewList) {
       expect(File(c.asset).existsSync(), isTrue, reason: c.asset);
+      expect(File(c.faceAsset).existsSync(), isTrue, reason: c.faceAsset);
       expect(c.line1, isNotEmpty);
       expect(c.line2, isNotEmpty);
     }
