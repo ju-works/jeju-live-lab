@@ -50,6 +50,9 @@ export default function MeSidebar() {
             일기 {diary.length}일 · 조각 {n}/{PIECES}
           </span>
         </p>
+        <Link href="/treasure" aria-label="내 보물 상자" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#fff3e6] text-base">
+          🍊
+        </Link>
         <Link href="/diary" className="shrink-0 rounded-full bg-[#ff8a3d] px-3 py-1.5 text-xs font-bold text-white">
           탐구 노트
         </Link>
@@ -117,6 +120,12 @@ export default function MeSidebar() {
           <span className="flex items-center gap-2">
             <NotebookPen size={18} className="text-[#ff8a3d]" aria-hidden="true" /> 나의 탐구 노트
           </span>
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#ff8a3d] text-white" aria-hidden="true">
+            <ChevronRight size={18} />
+          </span>
+        </Link>
+        <Link href="/treasure" className="flex items-center justify-between rounded-[28px] bg-white/95 p-4 font-bold shadow-[0_8px_30px_rgba(28,35,39,0.08)] hover:bg-[#fff8ee]">
+          <span className="flex items-center gap-2">🍊 내 보물 상자</span>
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#ff8a3d] text-white" aria-hidden="true">
             <ChevronRight size={18} />
           </span>

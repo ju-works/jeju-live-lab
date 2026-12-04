@@ -385,3 +385,8 @@
 - 웹: `components/kid/MateName.tsx`(연필 단추 → 입력 → 저장, localStorage `jejulivelab.mateName.v1`, 학급 닉네임과 같은 검사). '나의 자리'(MeSidebar, 폰 띠 · 넓은 화면)에 표시. 학급에 들어가 있으면 학급 닉네임이 먼저.
 - 앱: models/crew.dart `mateName` · `loadMateName` · `saveMateName`(shared_preferences 같은 키), 홈 프로필 이름 옆 연필 → 바꾸기 창(nicknameProblem 검사). test/mate_name_test.dart 추가.
 - 웹 tsc · eslint · vitest 144 통과, 브라우저에서 홈 연필 → 저장 → 화면 · 저장값 확인. 앱 analyze 문제 없음 · test 32 통과, 앱 화면은 확인 못 함(에뮬레이터 안 켜짐). 닉네임은 AI 로 보내지 않음.
+
+## 2026-12-04 — 귤 모으기 보상 · 내 보물 상자 (plan 4, 웹)
+- `lib/oranges.ts`: 귤 = 도전 1 + 탐구 노트 하루 1 + 예측 맞힘 1 + 7일 연속마다 3. 보상 5 스티커 · 10 칭호 · 20 도감 그림 카드 · 30 친구 배경 · 50 인증서(인쇄 · PDF). 테스트 `oranges.test.ts`.
+- `/treasure` 내 보물 상자: 귤 수 · 다음 선물까지 막대 · 열린/잠긴 보상 카드 · 50개 인증서 인쇄. '나의 자리'(넓은 화면 링크 · 폰 띠 🍊)에서 들어감. 상점 · 순위 없음, 이 기기 기록만.
+- tsc · eslint · vitest 147 통과, 폰 너비 캡처 확인. 보상 '내용'(스티커 붙이기 · 배경 바꾸기 · 특별 그림 카드)은 아직 이름만 — 다음에 실제로 연결. 앱은 아직.
