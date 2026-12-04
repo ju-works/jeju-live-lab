@@ -5,7 +5,7 @@ import { FlaskConical } from "lucide-react";
 import { useEffect, useState } from "react";
 import { KidCard, KidPage, PageHead } from "@/components/kid/KidUI";
 import { useNow } from "@/hooks/useNow";
-import { DRY_LABEL, DRY_SECONDS, peelDry, shadow, type DrySpeed } from "@/lib/bio";
+import { DRY_LABEL, DRY_SECONDS, GROW_LABEL, GROW_SIZE, peelDry, plantGrow, shadow, type DrySpeed, type GrowSpeed } from "@/lib/bio";
 
 const CHOICES: { key: DrySpeed; text: string }[] = [
   { key: "fast", text: "빨리 마를 것 같아" },
@@ -115,12 +115,77 @@ function ShadowLab() {
   );
 }
 
+const GROW_CHOICES: { key: GrowSpeed; text: string }[] = [
+  { key: "fast", text: "쑥쑥 자랄 것 같아" },
+  { key: "mid", text: "조금씩 자랄 것 같아" },
+  { key: "slow", text: "거의 안 자랄 것 같아" },
+];
+
+function PlantLab() {
+  const now = useNow();
+  const [elevation, setElevation] = useState<number | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setElevation(shadow(new Date()).elevation);
+  }, []);
+  const grow = now.status === "ready" && elevation != null ? plantGrow(now.data.layers.coast, elevation) : null;
+  const [pick, setPick] = useState<GrowSpeed | null>(null);
+  const [run, setRun] = useState(false);
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (!run) return;
+    const t = setTimeout(() => setDone(true), 4000);
+    return () => clearTimeout(t);
+  }, [run]);
+  return (
+    <KidCard className="grid gap-3">
+      <h2 className="text-lg font-bold">🌱 가상 화분</h2>
+      {now.status !== "ready" ? (
+        <p>{now.status === "loading" ? "지금 제주 값을 받는 중이에요…" : "값을 받지 못했어요 —"}</p>
+      ) : !grow ? (
+        <p>지금 기온 값이 없어서 화분을 키울 수 없어요 —</p>
+      ) : (
+        <>
+          <p>🤔 오늘 날씨에 새싹을 화분에 심으면 어떻게 자랄까? <span className="text-sm text-muted">({grow.why})</span></p>
+          <div className="flex flex-wrap gap-2">
+            {GROW_CHOICES.map((c) => (
+              <button key={c.key} type="button" disabled={run} onClick={() => setPick(c.key)} aria-pressed={pick === c.key} className={`squishy rounded-2xl border-2 px-3 py-2 font-bold ${pick === c.key ? "border-[#3f8a3a] bg-[#e8f6e3]" : "border-transparent bg-[#f7f9fa]"}`}>
+                {c.text}
+              </button>
+            ))}
+          </div>
+          <div className="flex h-28 items-end gap-4">
+            <span className="inline-block origin-bottom text-6xl transition-transform ease-out" style={{ transform: `scale(${run ? 0.5 + GROW_SIZE[grow.speed] * 0.9 : 0.5})`, transitionDuration: "4s" }} aria-hidden="true">
+              🌱
+            </span>
+            {!run ? (
+              <button type="button" disabled={!pick} onClick={() => setRun(true)} className="rounded-full bg-[#3f8a3a] px-5 py-2 font-bold text-white disabled:opacity-40">
+                ⏩ 하루 빨리 감기
+              </button>
+            ) : !done ? (
+              <p className="animate-pulse">자라는 중…</p>
+            ) : (
+              <p className="rise-in text-lg font-bold" role="status">
+                오늘은 <b>{GROW_LABEL[grow.speed]}</b>! {pick === grow.speed ? "🎯 예측이 맞았어!" : "😮 생각과 달랐지?"}
+              </p>
+            )}
+          </div>
+          {done && <p className="text-sm">왜 그럴까? 식물은 햇빛을 받아 스스로 양분을 만들어요. 해가 없거나 너무 춥거나 더우면 잘 못 만들어서 천천히 자라요. 이름 붙이기: <b>광합성</b>.</p>}
+          <p className="text-xs text-muted">새싹 크기는 오늘 기온 · 해 높이로 나눈 어림이에요(실제 키가 아니에요). 해 높이는 지금 시각으로 계산한 값이고 구름은 뺐어요.</p>
+          <p className="text-xs text-muted">미래 연결 · 식물이 잘 자라는 조건을 찾는 연구로 건강한 먹거리를 만들어요.</p>
+        </>
+      )}
+    </KidCard>
+  );
+}
+
 export default function BioPage() {
   return (
     <KidPage>
       <PageHead icon={FlaskConical} title="자연 건강 실험실" sub="준비물 없이 화면에서, 오늘 제주 날씨로 해 보는 자연 과학 실험이에요." say="오늘 날씨로 실험해 볼까?" mood="wow" />
       <PeelLab />
       <ShadowLab />
+      <PlantLab />
     </KidPage>
   );
 }
