@@ -60,9 +60,9 @@ function Choice<K extends string>({ items, value, onChange, name, big = false }:
             role="radio"
             aria-checked={on}
             onClick={() => onChange(item.key)}
-            className={`font-bold shadow-sm transition ${big ? "grid min-h-20 min-w-[5.5rem] justify-items-center gap-0.5 rounded-[20px] px-2 py-2 text-base sm:min-h-24 sm:min-w-24 sm:px-4 sm:py-3 sm:text-lg" : "rounded-full px-4 py-2"} ${on ? "bg-[#ff8a3d] text-white" : "bg-white hover:-translate-y-0.5"}`}
+            className={`font-bold shadow-sm transition ${big ? "grid min-h-16 min-w-[4.8rem] justify-items-center gap-0.5 rounded-[18px] px-2 py-1.5 text-sm sm:min-h-22 sm:min-w-24 sm:rounded-[20px] sm:px-4 sm:py-3 sm:text-lg" : "rounded-full px-4 py-2"} ${on ? "bg-[#ff8a3d] text-white" : "bg-white hover:-translate-y-0.5"}`}
           >
-            {item.emoji && <span aria-hidden="true" className={big ? "text-3xl sm:text-4xl" : ""}>{item.emoji} </span>}
+            {item.emoji && <span aria-hidden="true" className={big ? "text-2xl sm:text-4xl" : ""}>{item.emoji} </span>}
             {item.label}
           </button>
         );
@@ -114,27 +114,27 @@ function TodayForm({ initial, onSave, message, age }: { initial?: DiaryEntry; on
           <span key={i} className={`h-2 flex-1 rounded-full ${i <= step ? "bg-[#ff8a3d]" : "bg-[#f1e6d8]"}`} />
         ))}
       </div>
-      <div className="note-paper relative grid gap-3 rounded-3xl py-5 pl-12 pr-4 shadow-sm">
+      <div className="note-paper relative grid gap-2 rounded-3xl py-3.5 pl-11 pr-4 shadow-sm sm:gap-3 sm:py-5 sm:pl-12">
         <span className="absolute -top-2 left-1/2 -translate-x-1/2 -rotate-2 rounded-sm bg-[#ffd98a]/85 px-3 py-0.5 text-xs font-bold text-[#7a4a10] shadow-sm" aria-hidden="true">
           {shortDate(initial?.date ?? kstDate(new Date()))}
         </span>
         <p className="text-xs font-bold text-[#e0661a]">
           {step + 1} / {steps.length}
         </p>
-        <p className={big ? "text-2xl font-extrabold" : "text-lg font-bold"}>{steps[step].title}</p>
+        <p className={big ? "text-lg font-extrabold sm:text-2xl" : "text-lg font-bold"}>{steps[step].title}</p>
         {steps[step].body}
         {steps[step].done && <Cheer>{CHEER[steps[step].id]}</Cheer>}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} className={`rounded-full bg-white px-4 font-bold shadow-sm disabled:opacity-40 ${big ? "min-h-14 text-lg" : "py-2"}`}>
+        <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} className={`rounded-full bg-white px-4 font-bold shadow-sm disabled:opacity-40 ${big ? "min-h-11 text-base sm:min-h-14 sm:text-lg" : "py-2"}`}>
           ← 이전
         </button>
         {last ? (
-          <button type="button" onClick={() => onSave({ sky, feel, note: age === "kid" ? "" : note, predict_wind: age === "kid" ? null : predict })} className={`rounded-full bg-[#ff8a3d] px-5 font-bold text-white ${big ? "min-h-14 text-lg" : "py-2"}`}>
+          <button type="button" onClick={() => onSave({ sky, feel, note: age === "kid" ? "" : note, predict_wind: age === "kid" ? null : predict })} className={`rounded-full bg-[#ff8a3d] px-5 font-bold text-white ${big ? "min-h-11 text-base sm:min-h-14 sm:text-lg" : "py-2"}`}>
             {initial ? "오늘 일기 고쳐 쓰기" : big ? "다 했어! 붙이기" : "오늘 일기 적기"}
           </button>
         ) : (
-          <button type="button" onClick={() => setStep((s) => s + 1)} className={`rounded-full bg-[#5a2a10] px-5 font-bold text-white ${big ? "min-h-14 text-lg" : "py-2"}`}>
+          <button type="button" onClick={() => setStep((s) => s + 1)} className={`rounded-full bg-[#5a2a10] px-5 font-bold text-white ${big ? "min-h-11 text-base sm:min-h-14 sm:text-lg" : "py-2"}`}>
             다음 →
           </button>
         )}
@@ -221,22 +221,22 @@ export default function DiaryPage() {
             {now.status === "loading" && <p className="text-muted">오늘의 제주를 불러오는 중이에요…</p>}
             {now.status === "error" && <p>오늘 값을 받지 못했어요. 잠시 뒤에 다시 열어 주세요.</p>}
             {values && (
-              <>
-                <div>
-                  <p className="mb-1 text-sm font-bold">오늘 제주의 값 (자동으로 적혀요)</p>
-                  <dl className="grid grid-cols-3 gap-1.5">
+              <div className="grid min-w-0 gap-3 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:items-start">
+                <div className="min-w-0">
+                  <p className="mb-1 text-xs font-bold sm:text-sm">오늘 제주의 값 (자동으로 적혀요)</p>
+                  <dl className="flex gap-1.5 overflow-x-auto pb-1 md:grid md:grid-cols-2 md:overflow-visible md:pb-0 lg:grid-cols-3">
                     {VALUE_META.map((m) => (
-                      <div key={m.key} className="rounded-xl bg-[#f2f7f9] px-2 py-1">
-                        <dt className="truncate text-[11px] text-muted">{m.label}</dt>
-                        <dd className="font-mono text-sm sm:text-lg">{num(values[m.key], ` ${m.unit}`, m.digits)}</dd>
+                      <div key={m.key} className="shrink-0 rounded-xl bg-[#f2f7f9] px-2.5 py-1 md:shrink">
+                        <dt className="truncate text-[10px] text-muted sm:text-[11px]">{m.label}</dt>
+                        <dd className="whitespace-nowrap font-mono text-xs font-bold sm:text-base">{num(values[m.key], ` ${m.unit}`, m.digits)}</dd>
                       </div>
                     ))}
                   </dl>
-                  {data && <p className="mt-1 text-xs text-muted">출처: 기상청 · 국립해양조사원 · 한국천문연구원 (서버가 모은 시각 {data.updated_at.slice(0, 16).replace("T", " ")}). — 는 받지 못한 값이에요.</p>}
+                  {data && <p className="mt-1 hidden text-xs text-muted sm:block">출처: 기상청 · 국립해양조사원 · 한국천문연구원 ({data.updated_at.slice(11, 16)}). — 는 받지 못한 값이에요.</p>}
+                  {data?.demo && <p className="mt-0.5 text-[11px] text-muted sm:text-xs">데모 데이터는 {data.demo.recorded} 날짜로 적혀요.</p>}
                 </div>
                 {loaded && <TodayForm key={`${age}-${todays?.date ?? "new"}`} initial={todays} onSave={save} message={message} age={age} />}
-                {data?.demo && <p className="text-xs text-muted">데모 데이터는 {data.demo.recorded} 날짜로 적혀요. 지금 제주의 값이 아니라서 오늘 날짜로 적지 않아요.</p>}
-              </>
+              </div>
             )}
           </KidCard>
           {todays && (

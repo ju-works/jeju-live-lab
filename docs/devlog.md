@@ -620,3 +620,11 @@
   - `궁금증` 탭: `768×1024` · `1280×800` 한 화면(`800px`), 폰(`430×820`)은 `946px`. 탭이 6개(`오늘 · 궁금증 · 바다 · 산 · 하늘 · 배지`)가 되어 폰 너비에선 탭 줄 가로 스크롤.
 - 테스트: `npx tsc --noEmit -p .`, `npx eslint src/app/jeju/page.tsx`, `npx vitest run` 36파일 177개 통과.
 - 다음: `/diary` 오늘 쓰기, `/missions/[id]` 도전 탭, `/adult` 폰 화면.
+
+## 2026-12-04 오후 — `/diary` 오늘 쓰기 기기별 구성(2열 · 1줄 띠) 맞춤
+- 수정: `web/src/app/diary/page.tsx` `오늘 쓰기` 탭을 태블릿·PC(`md 이상`)에서는 왼쪽 `오늘 제주의 값`(2~3열) + 오른쪽 노트 종이(`TodayForm`) 2열로, 폰에서는 값 6개를 1줄 가로 스크롤 띠로 축소하고 선택 단추·노트 간격을 줄임. `min-w-0` 추가해 좁은 폰에서 가로가 441px 로 늘어나던 문제도 함께 수정.
+- 확인(임시 서버 3105, headless Chrome, 4종 화면, 콘솔 오류 0건 · 가로 넘침 0px):
+  - 태블릿(`768×1024`, `mainHeight 1024`) · 큰 화면(`1280×800`, `mainHeight 800`) 한 화면에 딱 맞음.
+  - 폰(`430×820` → `scrollHeight 1027`, `375×667` → `1115`)은 상단 공통 머리글(`MeSidebar` · `WhereBar` · `AgeSwitch` · `PageHead` · 데모 띠 · 탭) 아래 노트 선택 2번째 줄·`다음` 단추가 살짝 아래에 위치.
+- 테스트: `npx tsc --noEmit -p .`, `npx eslint src/app/diary/page.tsx`, `npx vitest run` 36파일 177개 통과.
+- 다음: `/missions/[id]` 도전 탭, `/adult` 폰 화면.
