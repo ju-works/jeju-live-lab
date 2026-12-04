@@ -39,7 +39,7 @@ export default function MissionView({ id }: { id: string }) {
             label: "도전",
             panel: (
               <ul className="grid">
-                <MissionCard key={m.id} mission={m} answer={liveAnswer(m.answerFrom, data, sun)} loading={now.status === "loading"} />
+                <MissionCard key={m.id} mission={m} answer={liveAnswer(m.answerFrom, data, sun)} loading={now.status === "loading"} compact />
               </ul>
             ),
           },

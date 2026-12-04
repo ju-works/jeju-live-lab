@@ -24,7 +24,7 @@ const GUESSES = [
   { label: "아닐 것 같아요", icon: ThumbsDown, color: "#d64545" },
 ];
 
-export default function MissionCard({ mission, answer, loading }: { mission: Mission; answer: string | null; loading: boolean }) {
+export default function MissionCard({ mission, answer, loading, compact = false }: { mission: Mission; answer: string | null; loading: boolean; compact?: boolean }) {
   const [guess, setGuess] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const revealed = guess !== null;
@@ -39,7 +39,7 @@ export default function MissionCard({ mission, answer, loading }: { mission: Mis
 
   return (
     <li className="grid content-start overflow-hidden rounded-[28px] bg-white shadow-[0_8px_30px_rgba(28,35,39,0.08)]" style={{ borderTop: `5px solid ${LAB_COLOR[mission.lab]}` }}>
-      <img src={mission.image} alt="" width={320} height={200} className="aspect-[8/5] w-full object-cover" />
+      <img src={mission.image} alt="" width={320} height={200} className={compact ? "h-[clamp(100px,16dvh,160px)] w-full object-contain" : "aspect-[8/5] w-full object-cover"} />
       <div className="grid gap-2 p-4">
         <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
           <span className="rounded-pill border border-line px-2 py-0.5">{mission.kind}</span>
