@@ -18,6 +18,7 @@ import { chapterOfDay } from "@/lib/jeju";
 import { VIEWPOINTS, type ViewpointId } from "@/lib/scene";
 import { sunAltitudeAt } from "@/lib/sun";
 import ZoneLink from "@/components/ZoneLink";
+import { KidTabs } from "@/components/kid/KidUI";
 import { ENGINES, zoneView, type Engine, type Zone } from "@/lib/zones";
 
 const ORDER: ViewpointId[] = ["sea", "oreum", "hallasan", "space"];
@@ -97,42 +98,18 @@ export default function Home() {
         {data && <p className="text-sm text-muted">서버가 데이터를 모은 시각 {data.updated_at.slice(11, 16)}</p>}
       </header>
       <DemoBanner data={data} />
-      {/* 탐구 친구(새 5종 + 5인방): 왼쪽은 고른 친구 한 명 + 2줄 말풍선, 오른쪽은 좌우로 넘기며 고르기(하나만 강조) */}
-      <section className="grid grid-cols-1 items-stretch gap-3 rounded-[28px] bg-[#fbf5ea] p-3 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-4 md:p-4">
-        <div className="relative grid min-h-[200px] grid-cols-[auto_minmax(0,1fr)] items-end gap-3 overflow-hidden rounded-[22px] px-4 pb-4 pt-6 sm:min-h-[240px] sm:gap-5 sm:px-6" style={{ background: `linear-gradient(180deg, ${CREW[mate].color}22, #fff6e6)` }}>
-          <img key={mate} src={CREW[mate].img} alt={CREW[mate].name} height={220} className="squish-in h-32 w-auto object-contain drop-shadow-[0_8px_8px_rgba(0,0,0,0.12)] sm:h-52" />
-          <div className="relative mb-10 grid gap-0.5 self-center rounded-2xl bg-white px-3 py-2.5 shadow-sm sm:px-4 sm:py-3 before:absolute before:-left-1.5 before:top-1/2 before:h-3 before:w-3 before:-translate-y-1/2 before:rotate-45 before:bg-white sm:mb-12">
-            <span className="break-keep text-sm font-bold leading-snug sm:text-lg">{CREW[mate].lines[0]}</span>
-            <span className="break-keep text-xs font-light leading-snug sm:text-base">{CREW[mate].lines[1]}</span>
-          </div>
-        </div>
-        <div className="grid min-w-0 content-center gap-3">
-          <p className="text-sm font-bold text-muted">누구랑 탐구할까? <span className="font-light">· 좌우로 넘겨 보세요</span></p>
-          <CrewPicker value={mate} onChange={setMate} />
-          <Link href={CREW[mate].href} className="squishy flex min-h-11 items-center justify-between gap-2 rounded-2xl bg-white px-4 py-2 text-sm hover:shadow-md">
-            <span className="min-w-0 truncate font-light">{CREW[mate].role}</span>
-            <b className="shrink-0" style={{ color: CREW[mate].color }}>같이 가기 →</b>
-          </Link>
-        </div>
-      </section>
-      {data && (() => {
-        const today = chapterOfDay(new Date(data.updated_at));
-        return (
-          <Link href={`/jeju/${today.id}`} className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface px-4 py-3 hover:shadow-md">
-            <span className="text-3xl" aria-hidden="true">{today.emoji}</span>
-            <span className="grid min-w-0 flex-1">
-              <span className="text-xs text-muted">제주 자연 도감 · 오늘의 한 장</span>
-              <b>제{today.no}장 {today.title}</b>
-              <span className="text-sm text-muted">🤔 {today.question}</span>
-            </span>
-            <span className="text-sm font-bold">읽기 →</span>
-          </Link>
-        );
-      })()}
-
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <section className="grid gap-2">
-          <div className="relative h-[420px] overflow-hidden rounded-card border border-line bg-surface md:h-[540px]">
+      {/* 세로로 길게 내리지 않게: 3D 지도 · 지금 값 · 이야기 · 친구를 탭으로(3D 는 첫 탭) */}
+      <KidTabs
+        label="지도 화면 고르기"
+        tabs={[
+          {
+            id: "map",
+            emoji: "🗺️",
+            label: "3D 지도",
+            panel: (
+        <section className="grid gap-3 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
+          <div className="grid gap-2">
+          <div className="relative h-[340px] overflow-hidden rounded-card border border-line bg-surface md:h-[540px]">
             {no3d ? (
               <p className="flex h-full items-center justify-center p-6 text-center text-sm text-muted">
                 이 컴퓨터에서는 3D 화면을 보여 줄 수 없어요. 오른쪽 카드로 지금의 제주를 볼 수 있어요.
@@ -178,6 +155,8 @@ export default function Home() {
             </div>
           </div>
           {!no3d && <ZoneLink zone={zone} engine={engine} onEngine={goEngine} />}
+          </div>
+          <div className="grid gap-2">
           {data && !no3d && (
             <SceneControls data={data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} place={place} onPlace={setPlace} />
           )}
@@ -197,8 +176,15 @@ export default function Home() {
             </ul>
             </details>
           )}
+          </div>
         </section>
-
+            ),
+          },
+          {
+            id: "now",
+            emoji: "📏",
+            label: "지금 값",
+            panel: (
         <aside className="rounded-card border border-line bg-surface p-4">
           <h2 className="mb-3 font-bold">바다에서 우주까지, 지금 값</h2>
           {now.status === "loading" && <p role="status" className="text-sm text-muted">제주 데이터를 불러오는 중이에요...</p>}
@@ -209,9 +195,53 @@ export default function Home() {
           )}
           {data && <LadderPanel data={data} />}
         </aside>
-      </div>
+            ),
+          },
+          { id: "story", emoji: "📖", label: "이야기", panel: data ? <EyeLevelPanel data={data} sunAltitude={sunAltitude} /> : <p className="text-sm text-muted">제주 데이터를 불러오는 중이에요...</p> },
+          {
+            id: "mate",
+            emoji: "🍊",
+            label: "친구",
+            panel: (
+              <>
+      {/* 탐구 친구(새 5종 + 5인방): 왼쪽은 고른 친구 한 명 + 2줄 말풍선, 오른쪽은 좌우로 넘기며 고르기(하나만 강조) */}
+      <section className="grid grid-cols-1 items-stretch gap-3 rounded-[28px] bg-[#fbf5ea] p-3 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-4 md:p-4">
+        <div className="relative grid min-h-[200px] grid-cols-[auto_minmax(0,1fr)] items-end gap-3 overflow-hidden rounded-[22px] px-4 pb-4 pt-6 sm:min-h-[240px] sm:gap-5 sm:px-6" style={{ background: `linear-gradient(180deg, ${CREW[mate].color}22, #fff6e6)` }}>
+          <img key={mate} src={CREW[mate].img} alt={CREW[mate].name} height={220} className="squish-in h-32 w-auto object-contain drop-shadow-[0_8px_8px_rgba(0,0,0,0.12)] sm:h-52" />
+          <div className="relative mb-10 grid gap-0.5 self-center rounded-2xl bg-white px-3 py-2.5 shadow-sm sm:px-4 sm:py-3 before:absolute before:-left-1.5 before:top-1/2 before:h-3 before:w-3 before:-translate-y-1/2 before:rotate-45 before:bg-white sm:mb-12">
+            <span className="break-keep text-sm font-bold leading-snug sm:text-lg">{CREW[mate].lines[0]}</span>
+            <span className="break-keep text-xs font-light leading-snug sm:text-base">{CREW[mate].lines[1]}</span>
+          </div>
+        </div>
+        <div className="grid min-w-0 content-center gap-3">
+          <p className="text-sm font-bold text-muted">누구랑 탐구할까? <span className="font-light">· 좌우로 넘겨 보세요</span></p>
+          <CrewPicker value={mate} onChange={setMate} />
+          <Link href={CREW[mate].href} className="squishy flex min-h-11 items-center justify-between gap-2 rounded-2xl bg-white px-4 py-2 text-sm hover:shadow-md">
+            <span className="min-w-0 truncate font-light">{CREW[mate].role}</span>
+            <b className="shrink-0" style={{ color: CREW[mate].color }}>같이 가기 →</b>
+          </Link>
+        </div>
+      </section>
+      {data && (() => {
+        const today = chapterOfDay(new Date(data.updated_at));
+        return (
+          <Link href={`/jeju/${today.id}`} className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface px-4 py-3 hover:shadow-md">
+            <span className="text-3xl" aria-hidden="true">{today.emoji}</span>
+            <span className="grid min-w-0 flex-1">
+              <span className="text-xs text-muted">제주 자연 도감 · 오늘의 한 장</span>
+              <b>제{today.no}장 {today.title}</b>
+              <span className="text-sm text-muted">🤔 {today.question}</span>
+            </span>
+            <span className="text-sm font-bold">읽기 →</span>
+          </Link>
+        );
+      })()}
+              </>
+            ),
+          },
+        ]}
+      />
 
-      {data && <EyeLevelPanel data={data} sunAltitude={sunAltitude} />}
 
       <footer className="grid gap-1 border-t border-line pt-3 text-xs text-muted">
         <p>데이터: 기상청 · 국립해양조사원 · 한국천문연구원 (공공데이터포털), 우주정거장 위치: Where the ISS at</p>

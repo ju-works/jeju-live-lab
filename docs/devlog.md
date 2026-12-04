@@ -562,3 +562,29 @@
 - 원인: 루트에는 `requirements.txt` 가 없고 `api/requirements.txt` 에만 있음 → Git 배포 때 fastapi 가 설치되지 않아 500 (`ModuleNotFoundError: fastapi`).
 - 해결(사용자 대시보드에서 1회): Vercel → jeju-live-lab-api → Settings → General → Root Directory 를 `api` 로 지정 후 Save → 재배포. CLI 배포(`api/` 에서 `vercel deploy --prod --yes`)는 그대로 가능.
 - 아직 안 함: 대시보드 변경은 사용자가 직접. 변경 후 `/now` 와 `/class/XXXXXX` 로 확인할 것.
+
+## 2026-12-04 오후 — 물 겹 · 가상 화분 · 전 화면 탭 형식 (Orca+Claude → Antigravity 인수인계)
+
+**한 것 (모두 my-jeju 에 push)**
+- 프로덕션 API(`jeju-live-lab-api`) 점검: `/now` 200, `/class/{code}/tree` · `/praise` · `/ai/helper` 경로가 올라가 있음(= my-jeju 코드). Root Directory=`api` 로 바뀐 상태. 프로덕션 브랜치는 아직 `main` → my-jeju 새 커밋은 자동으로 프로덕션에 안 올라감(필요하면 Deployments 에서 Promote).
+- 3D 지도 "💧 물" 겹(`417d09f`): 한라산 → 땅속 물길(점선, 그림 어림) → 해안 용천수 고리. 물방울 수 · 빠르기 = 지금 한라산 비(기상청 pty). `lib/water.ts` flowPath · waterFlow · SPRING_SPOTS.
+- 물방울 여행 · 물 겹 → 도감 `/jeju/spring-water` 링크(`553782c`).
+- 자연 건강 실험실 가상 화분(`9a38fae`): 지금 기온 · 해 높이(계산)로 새싹 빠르기. 기준 숫자(12~28℃, 해 25°)는 어림.
+- 전역 규칙을 도구 공통으로(`160c96a`): "토큰" → "사용량". AGENTS.md · GEMINI.md 맨 위에 `docs/global-rules.md` 먼저 읽기.
+- **화면 형식 결정(사용자): 세로로 길게 내리는 화면은 모두 없앤다 → 탭 전환, 한 화면에 한눈에.** 화면마다 허락 없이 바꿔도 됨(별로면 사용자가 다시 말함).
+  - 공통 부품 `KidTabs`(components/kid/KidUI.tsx): 감귤 탭 + 고른 칸만 보임, 숨긴 칸도 상태 유지, 인쇄 땐 모두 출력.
+  - 공통 머리 낮춤: WhereBar 한 줄(폰에서 "지금 여기" 글자 숨김), AgeSwitch 아래 설명 폰에서 숨김, PageHead 폰에서 작게.
+  - 탭으로 바꾼 화면: 홈 `/`, 놀이터 `/play`, 자연 건강 실험실, 물방울 여행, 밤하늘, 풍차, 보물 상자, 탐구 노트, 도전(목록 · 상세), 연구소(목록 · 상세), 도감 목록, 선생님 학습지, 학급 코드, 3D 지도 `/map`(마지막 커밋).
+  - 원래 탭이라 그대로: 짝 퀴즈, 몸 놀이, 밀물·썰물, 위성, 체험 날 카드, 우주 집(이미 탭, 하늘 지도만 작게).
+- 테스트: 웹 177 통과, tsc · eslint 깨끗(api.test.ts 경고 2개는 원래 있던 것).
+
+**아직 한 화면에 다 안 들어가는 곳 (다음에 할 일)**
+- `/map` 탭 변경은 tsc · eslint 만 통과, **화면으로 확인 못 함** → 먼저 폰(430×820) · 큰 화면으로 확인.
+- `/diary` 오늘 쓰기(약 1000px), `/jeju` 오늘 탭(궁금증 카드 + 오늘의 한 장, 약 1000px), `/missions/[id]` 도전 탭(공용 `MissionCard` 그림이 큼 — ChapterView 도 써서 같이 확인), `/play/iss` 첫 탭(살짝), `/play/sky` 하늘 지도 탭(약 160px 넘침), `/adult` 폰 화면.
+- `/try`(체험 화면)는 아직 안 바꿈.
+- 탭 줄이 5개 이상이면 폰에서 옆으로 밀어야 함(`/missions`, `/teacher/class`).
+- 고학년 보기 · 인쇄 화면 · 학급 탭(투표 · 나무 · 모둠)은 화면 확인 안 함.
+
+**그다음 후보**: 자연 건강 실험실 남은 것(색 바뀌는 차 · 향기 지도 · 곶자왈 짝 맞추기), 밤하늘 행성(`astronomy-engine` 설치는 사용자 허락 먼저), 앱(Flutter) 화면도 같은 탭 형식으로.
+
+**화면 확인 방법(이번에 씀)**: 개발 서버 3100 + headless Chrome 스크립트(CDP)로 폰 크기 스크린샷. 여러 에이전트가 동시에 찍을 땐 포트 · 프로필을 다르게(같은 포트면 다른 화면이 찍힘).
