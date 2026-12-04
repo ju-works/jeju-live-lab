@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CREW, CREW_OF_CHAPTER, CREW_ORDER, NEW_CREW, crewOfMission, faceImg } from "./crew";
+import { CREW, CREW_OF_CHAPTER, CREW_ORDER, DEFAULT_MATE, NEW_CREW, crewOfMission, faceImg } from "./crew";
 import { CHAPTERS } from "./jeju";
 import { ENGINES, ZONES } from "@/lib/zones";
 
@@ -15,6 +15,9 @@ describe("탐구 친구 10명(새 5종 + 5인방)", () => {
       expect(existsSync(`public${faceImg(id)}`)).toBe(true);
       expect(existsSync(`../app/assets/images/crew_${id}.png`)).toBe(true);
     }
+  });
+  it("대표 탐구 친구는 우주", () => {
+    expect(DEFAULT_MATE).toBe("cosmos");
   });
   it("주제별 기본 안내는 새 5종", () => {
     expect(ZONES.sea.crew).toBe("lighthouse");

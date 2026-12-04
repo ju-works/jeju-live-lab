@@ -1,12 +1,12 @@
 "use client";
 
-// 바람귤 친구(나) 닉네임: 이 기기에만 저장. 학급 닉네임과 같은 검사(전화번호 · 주소 · 이메일 막기), AI 로 보내지 않아요.
+// 탐구 친구(나) 닉네임: 이 기기에만 저장. 학급 닉네임과 같은 검사(전화번호 · 주소 · 이메일 막기), AI 로 보내지 않아요.
 import { Pencil } from "lucide-react";
 import { useEffect, useState } from "react";
 import { nicknameProblem, NICK_MAX } from "@/lib/classroom";
 
 export const MATE_NAME_KEY = "jejulivelab.mateName.v1";
-export const MATE_NAME_DEFAULT = "바람귤 친구";
+export const MATE_NAME_DEFAULT = "우주";
 
 export function loadMateName(): string {
   try {

@@ -32,7 +32,7 @@ const crewList = [
 
 /// 고른 탐구 친구 id. 기기에 저장해서 앱을 다시 열어도 그대로(웹과 같은 키).
 const mateKey = 'jejulivelab.mate.v1';
-final crewPick = ValueNotifier<String>('lighthouse');
+final crewPick = ValueNotifier<String>('cosmos');
 
 Future<void> loadCrewPick() async {
   try {
@@ -46,9 +46,9 @@ void pickCrew(String id) {
   SharedPreferences.getInstance().then((p) => p.setString(mateKey, id)).catchError((_) => false);
 }
 
-/// 바람귤 친구(나) 닉네임 — 기기에만 저장(웹과 같은 키), AI 로 보내지 않아요.
+/// 탐구 친구(나) 닉네임 — 기기에만 저장(웹과 같은 키), AI 로 보내지 않아요.
 const mateNameKey = 'jejulivelab.mateName.v1';
-const mateNameDefault = '바람귤 친구';
+const mateNameDefault = '우주';
 final mateName = ValueNotifier<String>(mateNameDefault);
 
 Future<void> loadMateName() async {

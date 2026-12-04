@@ -683,3 +683,8 @@
 - 로컬 webpack 실행에서 Tailwind가 처리되지 않아 지도 높이가 0이 된 원인 확인. Turbopack이 연결된 node_modules를 찾도록 로컬 `TURBOPACK_ROOT` 설정 지원. 앞선 앱 README의 webpack 실행 안내 수정.
 - 3D 캔버스 최소 크기 보장, 크기가 0인 동안 렌더링·크기 변경을 쉬도록 보완. 에뮬레이터를 다시 연결해 제주 지형·바다·풍차 실제 렌더링과 WebGL 오류 0, framebuffer 오류 로그 0건 확인. 타입 검사와 수정 파일 ESLint 통과.
 - 운영 지도 주소 HTTP 200, 운영 위성 API HTTP 503 확인. 최신 위성 API 수정은 작업 브랜치에 있으며 운영 main에는 미반영. 운영 반영은 이전 사용자의 main 병합·배포 승인 규칙에 따라 별도 승인 필요.
+
+## 2026-12-04 — 대표 탐구 친구를 우주로 변경
+- `my-jeju`를 `origin/main` 최신 커밋까지 fast-forward하고, `main`은 변경하지 않음.
+- 웹·Flutter의 새 기기 기본 친구를 `cosmos`(우주), 기본 닉네임을 `우주`로 변경. 기존 기기 저장값은 유지.
+- `git diff --check` 통과. 이 PC 셸에서 `npx`·`flutter` 실행 경로를 찾지 못해 테스트·화면 확인은 확인 안 함.

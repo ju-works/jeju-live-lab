@@ -36,8 +36,8 @@ export const CREW_OF_TOPIC: Record<string, CrewId> = {
 
 /** 고른 탐구 친구(이 기기에만). 홈의 '누구랑 탐구할까?'와 프로필 얼굴이 같이 바뀌어요. */
 const MATE_KEY = "jejulivelab.mate.v1";
-/** 처음 쓰는 기기의 기본 친구: 오늘의 제주 길잡이 등대 */
-export const DEFAULT_MATE: CrewId = "lighthouse";
+/** 처음 쓰는 기기의 기본 친구: 대표 안내 친구 우주 */
+export const DEFAULT_MATE: CrewId = "cosmos";
 export const MATE_CHANGE = "jejulivelab:mate-change";
 let unsavedMate: CrewId | null = null;
 export function loadMate(): CrewId {
