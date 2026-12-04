@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { direction, isDark, moonNow, skyStars, tonightAt, visibleConstellations } from "@/lib/nightsky";
+import { direction, isDark, jejuSpecial, moonNow, skyStars, starWatch, tonightAt, visibleConstellations } from "@/lib/nightsky";
+import type { Weather } from "@/lib/now";
 
 describe("오늘 밤 제주 하늘", () => {
   const night = new Date("2026-12-04T23:00:00+09:00");
@@ -28,5 +29,30 @@ describe("오늘 밤 제주 하늘", () => {
     expect(isDark(night)).toBe(true);
     expect(isDark(new Date("2026-12-04T13:00:00+09:00"))).toBe(false);
     expect(tonightAt(new Date("2026-12-04T10:00:00+09:00"), 19).toISOString()).toBe("2026-12-04T10:00:00.000Z");
+  });
+});
+
+describe("오늘 밤 별 보기 · 제주라서", () => {
+  const base: Weather = { place: "제주시", temp: 5, wind: 2, wind_dir: 0, humidity: 60, rain_1h: 0, pty: 0, pty_label: "없음", observed_at: "2026-12-04 18:00", source: "기상청", sky_code: 1, sky_label: "맑음" };
+  it("밤 예보가 있으면 밤 값으로", () => {
+    const w = starWatch({ ...base, sky_next: [{ time: "17:00", sky_code: 4, sky_label: "흐림" }, { time: "20:00", sky_code: 3, sky_label: "구름많음" }] });
+    expect(w.line).toContain("20:00");
+    expect(w.line).toContain("구름많음");
+  });
+  it("밤 예보가 없으면 지금 값 + 저녁에 다시", () => {
+    const w = starWatch({ ...base, sky_next: [{ time: "11:00", sky_code: 1, sky_label: "맑음" }] });
+    expect(w.line).toContain("지금 제주시 하늘 맑음");
+    expect(w.sub).toContain("저녁에 다시");
+  });
+  it("비 · 값 없음은 짐작하지 않아요", () => {
+    expect(starWatch({ ...base, pty: 1, pty_label: "비" }).line).toContain("비");
+    expect(starWatch(null).line).toContain("—");
+  });
+  it("노인성 · 전갈 꼬리: 제주가 서울보다 높이", () => {
+    const j = jejuSpecial(new Date("2026-12-04T18:00:00+09:00"));
+    expect(j.canopus.jeju).toBeGreaterThan(3.5);
+    expect(j.canopus.seoul).toBeLessThan(0);
+    expect(j.shaula.jeju - j.shaula.seoul).toBeCloseTo(4.07, 1);
+    expect(j.canopus.best).not.toBeNull(); // 12월 새벽엔 떠요
   });
 });

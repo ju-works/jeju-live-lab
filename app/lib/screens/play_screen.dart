@@ -15,6 +15,7 @@ class PlayScreen extends StatelessWidget {
   static const games = [
     (id: 'windmill', path: '/play/windmill', title: '후~ 불어서 풍차 돌리기', who: '4~6세 ~ 2학년 · 5분', color: AppColors.wind),
     (id: 'iss', path: '/play/iss', title: '우주 집 잡기', who: '4~6세 ~ 5학년 · 5분', color: AppColors.space),
+    (id: 'sky', path: '/play/sky', title: '오늘 밤 제주 하늘', who: '1 ~ 5학년 · 5분 · 지금 시각 별자리', color: AppColors.space),
     (id: 'diary', path: '', title: '탐구 노트', who: '1 ~ 5학년 · 5분', color: AppColors.orangeDeep),
     (id: 'missions', path: '/missions', title: '오늘의 도전', who: '예측 → 관찰 → 놀람 → 이름 붙이기', color: Color(0xFFD64545)),
     (id: 'labs', path: '/labs', title: '미래 연구소', who: '에너지 · 우주 · 바다와 한라산 · 바이오', color: AppColors.sea),

@@ -5,7 +5,8 @@ import { Moon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { KidCard, KidPage, PageHead } from "@/components/kid/KidUI";
 import { domeXY } from "@/lib/passes";
-import { CONSTELLATIONS, direction, isDark, moonNow, skyStars, tonightAt, visibleConstellations } from "@/lib/nightsky";
+import { useNow } from "@/hooks/useNow";
+import { CONSTELLATIONS, direction, isDark, jejuSpecial, moonNow, skyStars, starWatch, tonightAt, visibleConstellations } from "@/lib/nightsky";
 
 const R = 140;
 const HOURS = [19, 20, 21, 22, 23];
@@ -27,12 +28,21 @@ export default function SkyPage() {
   const vis = useMemo(() => (at ? visibleConstellations(at) : []), [at]);
   const moon = at ? moonNow(at) : null;
   const dark = at ? isDark(at) : true;
+  const live = useNow();
+  const watch = live.status === "ready" ? starWatch(live.data.layers.coast) : live.status === "error" ? starWatch(null) : null;
+  const special = useMemo(() => (now ? jejuSpecial(now) : null), [now]);
   const pos = new Map(stars.map((s) => [s.id, s]));
   const visIds = new Set(vis.map((c) => c.id));
 
   return (
     <KidPage>
       <PageHead icon={Moon} title="오늘 밤 제주 하늘" sub="지금 시각으로 계산한 별자리 지도예요. 창밖이나 마당에서 같은 쪽 하늘을 봐요." say="오늘 밤엔 어떤 별자리가 떠 있을까?" mood="wow" />
+
+      <KidCard className="grid gap-1" aria-label="오늘 밤 별 보기 좋을까?">
+        <b>🔭 오늘 밤 별 보기 좋을까?</b>
+        <p>{watch ? watch.line : "기상청 하늘 상태를 받는 중이에요…"}</p>
+        {watch && <p className="text-xs text-muted">{watch.sub} · 밖에 나갈지는 선생님 · 가족과 정해요.</p>}
+      </KidCard>
 
       <KidCard className="grid gap-3">
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="시각 고르기">
@@ -139,6 +149,30 @@ export default function SkyPage() {
         </ul>
         <p className="text-xs text-muted">미래 연결 · 별을 보고 방향을 찾는 방법은 지금도 인공위성이 자세를 잡을 때 써요(별 추적기).</p>
       </KidCard>
+
+      {special && (
+        <KidCard className="grid gap-2" aria-labelledby="jeju-h">
+          <h2 id="jeju-h" className="font-bold">🏝️ 제주라서 보여요</h2>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            <li className="grid gap-1 rounded-2xl bg-[#fff4e2] p-3">
+              <b>노인성(카노푸스)</b>
+              <span className="text-sm">
+                가장 높이 떠도 제주 남쪽 <b>{special.canopus.jeju.toFixed(1)}°</b>, 서울은 <b>{special.canopus.seoul.toFixed(1)}°</b>(수평선 아래). 제주가 서울보다 남쪽이라 보여요.
+              </span>
+              <span className="text-sm text-[#3b4bc8]">
+                {special.canopus.best ? `이번 밤엔 ${fmt(special.canopus.best.at)}쯤 남쪽 수평선 바로 위(${special.canopus.best.elevation.toFixed(1)}°)` : "이번 밤엔 어두울 때 뜨지 않아요(봄 · 여름엔 낮에 떠요)"}
+              </span>
+            </li>
+            <li className="grid gap-1 rounded-2xl bg-[#fff4e2] p-3">
+              <b>전갈 꼬리 별(샤울라)</b>
+              <span className="text-sm">
+                가장 높이 뜰 때 제주 <b>{special.shaula.jeju.toFixed(1)}°</b>, 서울 <b>{special.shaula.seoul.toFixed(1)}°</b>. 제주에서는 꼬리까지 더 높이 보여요(여름 밤 남쪽).
+              </span>
+            </li>
+          </ul>
+          <p className="text-xs text-muted">위도로 계산한 값이에요(대기 굴절 빼고). 창밖 · 마당에서 남쪽 하늘이 트인 쪽을 봐요.</p>
+        </KidCard>
+      )}
     </KidPage>
   );
 }

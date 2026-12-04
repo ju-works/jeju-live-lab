@@ -1,7 +1,8 @@
 // 오늘 밤 제주 하늘: 밝은 별 · 별자리 선을 "지금 시각"으로 계산(키 · 패키지 추가 없음).
 // 별 좌표: J2000 적경 · 적위(도), SIMBAD 값을 소수 둘째 자리로 반올림. 세차 · 대기 굴절은 뺐어요(아이 하늘 지도에는 충분).
 import SunCalc from "suncalc";
-import { starAltAz } from "@/lib/canopus";
+import { canopusNight, maxAltitude, SEOGWIPO, starAltAz } from "@/lib/canopus";
+import type { Weather } from "@/lib/now";
 
 export const JEJU_CITY = { lat: 33.5, lon: 126.53 };
 
@@ -110,4 +111,41 @@ export function isDark(at: Date, place = JEJU_CITY): boolean {
 export function tonightAt(now: Date, hour: number): Date {
   const kst = new Date(now.getTime() + 9 * 3600000);
   return new Date(Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate(), hour - 9, 0, 0));
+}
+
+// ── 오늘 밤 별 보기: 기상청 초단기예보(/now 제주시 하늘) 그대로 한 줄. 판단은 선생님 · 가족 ──
+const SKY_SAY: Record<number, string> = {
+  1: "구름이 적어서 별 보기 좋은 하늘이에요",
+  3: "구름 사이로 밝은 별만 보일 수 있어요",
+  4: "구름에 가려 별이 잘 안 보일 것 같아요",
+};
+
+export function starWatch(coast: Weather | null | undefined): { line: string; sub: string } {
+  if (!coast) return { line: "하늘 상태를 받지 못했어요 —", sub: "기상청 값이 없어서 짐작하지 않아요." };
+  const night = (coast.sky_next ?? []).filter((p) => {
+    const h = Number(p.time.slice(0, 2));
+    return h >= 19 || h <= 4;
+  });
+  if (coast.pty && coast.pty > 0) return { line: `지금 하늘: ${coast.pty_label ?? "비 · 눈"}. 구름 뒤 별은 안 보여요.`, sub: `기상청 관측 ${coast.observed_at}` };
+  if (night.length > 0) {
+    const p = night[0];
+    return { line: `밤 ${p.time} 제주시 하늘 ${p.sky_label ?? "—"}: ${SKY_SAY[p.sky_code] ?? "하늘 상태를 확인해요"}.`, sub: `기상청 초단기예보 (${coast.observed_at} 발표 기준)` };
+  }
+  if (coast.sky_code == null) return { line: "하늘 상태 값이 없어요 —", sub: "기상청 값이 없어서 짐작하지 않아요." };
+  return {
+    line: `지금 제주시 하늘 ${coast.sky_label ?? "—"}: ${SKY_SAY[coast.sky_code] ?? "하늘 상태를 확인해요"}.`,
+    sub: `기상청 ${coast.observed_at}. 밤 예보는 6시간 앞까지만 나와서, 저녁에 다시 열면 밤 하늘이 보여요.`,
+  };
+}
+
+// ── 제주라서 보여요: 위도로 계산(제주 33.5° · 서귀포 33.25° · 서울 37.57°) ──
+const SEOUL_LAT = 37.57;
+const SHAULA_DEC = -37.1;
+
+export function jejuSpecial(now: Date) {
+  const n = canopusNight(now);
+  return {
+    canopus: { jeju: maxAltitude(SEOGWIPO.lat), seoul: maxAltitude(SEOUL_LAT), best: n.best },
+    shaula: { jeju: maxAltitude(JEJU_CITY.lat, SHAULA_DEC), seoul: maxAltitude(SEOUL_LAT, SHAULA_DEC) },
+  };
 }
