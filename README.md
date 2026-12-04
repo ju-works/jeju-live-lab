@@ -41,6 +41,8 @@
 | PPTX | [파일](./portfolio/jeju_live_lab_portfolio.pptx) |
 | 소개 영상 | 최종 제출 시 추가 예정 |
 
+<img src="portfolio/qr_web.png" alt="제주 라이브랩 웹 접속 QR" width="180">
+
 ## 4. 구조 그림
 ```mermaid
 flowchart LR
