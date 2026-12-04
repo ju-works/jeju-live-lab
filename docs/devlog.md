@@ -445,3 +445,10 @@
 - `/play/sky` 위에 "오늘 밤 별 보기 좋을까?", 아래에 "제주라서 보여요" 카드. 테스트 4개 추가(vitest 157 · tsc · eslint 통과), 화면 캡처 확인(실시간 '맑음', 노인성 새벽 2시 4.1°).
 - 앱: 놀이터 목록에 "오늘 밤 제주 하늘"(웹 /play/sky 를 앱 안 화면으로), 그림은 `assets/play/sky.svg`(우주 집 그림 복사). flutter test 36 통과, 앱 화면은 에뮬레이터가 안 떠서 못 봄.
 - 남은 5번: ③ 행성(astronomy-engine 설치 확인 필요) · 유성우.
+
+## 2026-12-04 학급 귤 나무 (계획 11번)
+- 서버: `classroom.class_tree` + `GET /class/{code}/tree` → `{oranges}`(우리 반에 낸 탐구 노트 수, 같은 날 다시 내면 덮어써서 1). 이름 · 개인 수 없음. pytest 55 통과. Upstash 경로도 같은 `diary_count` 사용. `api/` 에서 배포 완료.
+- 웹: `components/ClassTree.tsx`(단계 씨앗 0 · 새싹 10 · 어린 나무 30 · 꽃 60 · 귤 100 · 다 자람 150, SVG 나무, 15초마다 새로), 선생님 `/teacher/class` 큰 카드 · 아이 ClassBox 작은 카드. `lib/api.ts` `getTree`, 테스트 `lib/classTree.test.ts`. vitest 158 · tsc · eslint 통과.
+- 화면 확인: 실제 서버에 노트 34편 → "어린 나무 · 꽃 핀 나무까지 26개". 못 본 것: 꽃 · 귤 단계 그림, 아이 화면 작은 카드, 앱.
+- 학급 보상 내용(다 자라면 무엇을 할지)은 선생님이 정하는 것으로 두고 "학급 축하!"만 표시.
+- 11번 남은 것: 모둠 역할 카드 · 칭찬 스티커 · 짝 퀴즈 · 몸 놀이 큰 화면 · 체험 날 연계.

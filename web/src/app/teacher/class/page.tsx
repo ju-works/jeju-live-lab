@@ -5,6 +5,7 @@
 import { MonitorPlay, School } from "lucide-react";
 import { InlineIcon, WhereBar } from "@/components/kid/KidUI";
 import { useCallback, useEffect, useState } from "react";
+import { ClassTree } from "@/components/ClassTree";
 import { VoteBoard } from "@/components/ClassVote";
 import { createClass, deleteClassEntry, DEMO_ONLY, familyInvite, fetchClassDiary, type ClassDiary } from "@/lib/api";
 import { classTable, loadTeacherClasses, prettyCode, saveTeacherClasses, skyTally, type TeacherClass } from "@/lib/classroom";
@@ -163,6 +164,7 @@ export default function TeacherClassPage() {
       </section>
 
       {current && <VoteBoard code={current.code} />}
+      {current && <ClassTree code={current.code} big />}
 
       {table && (
         <section className="grid gap-3" aria-labelledby="table-h">

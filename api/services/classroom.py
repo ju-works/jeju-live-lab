@@ -345,3 +345,12 @@ def vote_counts(code: str, path: Path | None = None) -> dict:
         if p in counts:
             counts[p] += 1
     return {"date": day, "counts": counts, "total": sum(counts.values())}
+
+
+# ── 학급 귤 나무: 우리 반에 낸 탐구 노트 1편 = 귤 1개. 숫자만(이름 · 순위 없음) ──
+def class_tree(code: str, path: Path | None = None) -> dict:
+    code = normalize_code(code)
+    store = _store(path)
+    _class_or_404(store, code)
+    return {"oranges": store.diary_count(code)}
+

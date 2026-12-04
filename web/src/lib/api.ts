@@ -85,6 +85,7 @@ export type VoteCounts = { date: string; counts: Record<VoteKey, number>; total:
 export const submitVote = (code: string, nickname: string, pick: VoteKey) =>
   call<{ ok: true }>(`/class/${encodeURIComponent(code)}/vote`, json("POST", { nickname, pick }));
 export const getVotes = (code: string) => call<VoteCounts>(`/class/${encodeURIComponent(code)}/vote`);
+export const getTree = (code: string) => call<{ oranges: number }>(`/class/${encodeURIComponent(code)}/tree`);
 export const fetchClassDiary = (code: string, key: string) =>
   call<ClassDiary>(`/class/${encodeURIComponent(code)}/diary`, { headers: { "X-Teacher-Key": key } });
 /** 선생님: 아이 별명 하나의 보호자 초대 코드 */

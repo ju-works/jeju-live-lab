@@ -4,6 +4,7 @@
 import { School } from "lucide-react";
 import { InlineIcon } from "@/components/kid/KidUI";
 import { useEffect, useState } from "react";
+import { ClassTree } from "@/components/ClassTree";
 import { VoteButtons } from "@/components/ClassVote";
 import { DEMO_ONLY, getClass, submitClassDiary } from "@/lib/api";
 import { loadStudent, nicknameProblem, NICK_MAX, normalizeCode, prettyCode, saveStudent, type StudentClass } from "@/lib/classroom";
@@ -67,6 +68,7 @@ export default function ClassBox({ today }: { today?: DiaryEntry }) {
             <b>{student.name}</b> <span className="font-mono">({prettyCode(student.code)})</span> · 닉네임 <b>{student.nickname}</b>
           </p>
           <VoteButtons code={student.code} nickname={student.nickname} />
+          <ClassTree code={student.code} />
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" disabled={!today || busy} onClick={send} className="rounded-full bg-[#ff8a3d] px-4 py-1.5 font-bold text-white disabled:opacity-40">
               오늘 일기 선생님께 보내기

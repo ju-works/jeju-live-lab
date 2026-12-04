@@ -94,3 +94,15 @@ def test_class_vote_counts(client):
     assert "kid1" not in str(r)  # 이름 없이 숫자만
     assert client.post(f"/class/{code}/vote", json={"nickname": "kid3", "pick": "huge"}).status_code == 400
     assert client.get("/class/ZZZZZZ/vote").status_code == 404
+
+
+def test_class_tree_counts_notes(client):
+    code = client.post("/class", json={"name": "tree"}).json()["code"]
+    assert client.get(f"/class/{code}/tree").json() == {"oranges": 0}
+    for nick, date in [("kid1", "2026-12-03"), ("kid1", "2026-12-04"), ("kid2", "2026-12-04"), ("kid2", "2026-12-04")]:
+        client.post(f"/class/{code}/diary", json={"nickname": nick, "entry": {"date": date}})
+    r = client.get(f"/class/{code}/tree").json()
+    assert r == {"oranges": 3}  # 같은 날 다시 내면 덮어써서 3
+    assert "kid1" not in str(r)
+    assert client.get("/class/ZZZZZZ/tree").status_code == 404
+

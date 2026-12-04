@@ -89,3 +89,10 @@ def vote(code: str, body: Vote):
 def votes(code: str):
     """큰 화면: 오늘 예측 표 수(이름 없이 숫자만)."""
     return _call(classroom.vote_counts, code)
+
+
+@router.get("/{code}/tree")
+def tree(code: str):
+    """학급 귤 나무: 반에 모인 귤 수(이름 없이 숫자만)."""
+    return _call(classroom.class_tree, code)
+
