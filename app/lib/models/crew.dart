@@ -1,7 +1,9 @@
 // 탐구 친구 10명 — 웹 web/src/data/crew.ts 와 같은 id · 이름 · 색 · 2줄 말풍선 · 주제 매칭.
 // 새 마스코트 5종(등대 · 새싹 · 동백꽃 · 우주 · 물방울)이 주제별 기본 안내, 기존 5인방도 그대로 함께 써요.
 // 그림: assets/images/crew_<id>.png(전신, 배경 투명). 원으로 자르지 않고 둥근 네모 카드(CrewTile)에 넣어요.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class Crew {
   final String id, name, role;
@@ -26,6 +28,22 @@ const crewList = [
   Crew('banjjak', '반짝', '우주 집 · 밤하늘 · 별 · 달', Color(0xFF5560C8), '저 위에 우주 집이 날아가!', '오늘 밤 달님은 어떤 모양일까?'),
   Crew('doldol', '돌돌', '한라산 · 오름 · 높이', Color(0xFF5D5D66), '영차영차, 높이 올라가 보자!', '한라산 꼭대기는 더 추울까?'),
 ];
+
+/// 고른 탐구 친구 id. 기기에 저장해서 앱을 다시 열어도 그대로(웹과 같은 키).
+const mateKey = 'jejulivelab.mate.v1';
+final crewPick = ValueNotifier<String>('lighthouse');
+
+Future<void> loadCrewPick() async {
+  try {
+    final v = (await SharedPreferences.getInstance()).getString(mateKey);
+    if (v != null && crewList.any((c) => c.id == v)) crewPick.value = v;
+  } catch (_) {}
+}
+
+void pickCrew(String id) {
+  crewPick.value = id;
+  SharedPreferences.getInstance().then((p) => p.setString(mateKey, id)).catchError((_) => false);
+}
 
 Crew crewById(String id) => crewList.firstWhere((c) => c.id == id, orElse: () => crewList.first);
 

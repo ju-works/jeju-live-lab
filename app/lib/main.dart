@@ -7,6 +7,7 @@ import 'api/api_client.dart';
 import 'app.dart';
 import 'art.dart';
 import 'models/chapter.dart';
+import 'models/crew.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,6 +19,7 @@ Future<void> main() async {
   await loader.load();
   final chapters = await loadChapters();
   await ArtManifest.load(); // 그림 카드 슬롯(없으면 지금 그림)
+  await loadCrewPick();
   runApp(LiveLabApp(api: ApiClient(), chapters: chapters));
 }
 

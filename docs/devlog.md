@@ -360,3 +360,9 @@
 - 21번(체험 학습 장소)은 CLAUDE.md 결정과 부딪힘 → 만들기 전 사용자 확인.
 - 서버: https://jeju-live-lab-api.vercel.app (키는 Vercel 환경변수에만). 웹: https://jeju-live-lab.vercel.app (main 코드, 데모 꺼짐).
 - 로컬 전용(커밋 안 됨): api/.env, web/.env.local, app/env.json — 다른 PC 에서는 docs/setup.md 보고 새로 만들기.
+
+## 2026-12-04 — 앱 기본 캐릭터 · 오늘의 장 고침 (plan 8 · 15)
+- 고른 친구를 기기에 저장(shared_preferences `jejulivelab.mate.v1`, 웹과 같은 키) → 앱을 다시 열어도 유지. `crewPick` 을 models/crew.dart 로 옮기고 main 에서 불러옴.
+- 탐구 노트 안내 · AI 한마디 친구: 동백꽃 고정 → 내가 고른 친구.
+- "곶자왈이 기본"의 원인: 홈 '오늘의 탐구'가 날짜로 12장을 돌림(그날이 곶자왈). → 고른 친구 주제의 장 안에서 날마다 바뀌게(등대 → 바다 장).
+- flutter analyze 문제 없음, flutter test 31 통과. 에뮬레이터 꺼져 있어 화면 확인 못 함. 웹은 안 고침.

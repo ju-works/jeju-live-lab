@@ -129,7 +129,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   onTopic: (t) => setState(() => topic = t),
                 ),
                 const SizedBox(height: 14),
-                _TodayLessons(at: at),
+                ValueListenableBuilder<String>(valueListenable: crewPick, builder: (_, _, _) => _TodayLessons(at: at)),
                 const SizedBox(height: 14),
                 const _ChooseGrid(),
                 const SizedBox(height: 14),
@@ -607,7 +607,9 @@ class _TodayLessons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final chapters = AppScope.of(context).chapters;
-    Chapter day(int n) => chapterOfDay(chapters, at.add(Duration(days: n)));
+    // 고른 친구 주제의 장 중에서 날마다 바뀜(없으면 전체)
+    final mine = chapters.where((c) => crewOfChapter[c.id] == crewPick.value).toList();
+    Chapter day(int n) => chapterOfDay(mine.isEmpty ? chapters : mine, at.add(Duration(days: n)));
     final today = day(0);
     final pct = today.no / chapters.length;
     Widget small(String tag, Chapter c) => Expanded(
@@ -1092,7 +1094,7 @@ class _CrewHeroState extends State<_CrewHero> {
             ),
           ),
           const SizedBox(height: 8),
-          CrewPicker(value: id, onChanged: (v) => setState(() => crewPick.value = v)),
+          CrewPicker(value: id, onChanged: (v) => setState(() => pickCrew(v))),
           const SizedBox(height: 4),
           Text(
             '${c.name} · ${c.role}',
@@ -1107,8 +1109,6 @@ class _CrewHeroState extends State<_CrewHero> {
   }
 }
 
-/// 고른 탐구 친구 id(기본: 오늘의 제주 길잡이 등대). 홈 친구 고르기와 프로필 얼굴이 같이 바뀌어요.
-final crewPick = ValueNotifier<String>('lighthouse');
 
 /// 친구 얼굴 자리: 원형 크롭 대신 둥근 네모 그림 카드(CrewTile, 전신 그대로).
 class CrewFace extends StatelessWidget {

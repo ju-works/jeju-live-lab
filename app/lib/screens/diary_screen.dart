@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_scope.dart';
 import '../art.dart';
 import '../config.dart';
+import '../models/crew.dart';
 import '../models/diary.dart';
 import '../models/now.dart';
 import '../theme.dart';
@@ -35,7 +36,7 @@ class DiaryScreen extends StatelessWidget {
               const PageHeader(title: '탐구 노트', sub: '하루에 한 번, 오늘의 제주를 적어요 (3~5학년)', mood: MascotMood.think),
 
               const SizedBox(height: 6),
-              const CrewSay(id: 'camellia', height: 76), // 탐구 노트 안내: 동백꽃
+              ValueListenableBuilder<String>(valueListenable: crewPick, builder: (_, id, _) => CrewSay(id: id, height: 76)), // 내가 고른 친구가 안내
               const SizedBox(height: 10),
               DemoBanner(data: data),
               const SizedBox(height: 10),
@@ -52,7 +53,7 @@ class DiaryScreen extends StatelessWidget {
                       const SectionTitle(title: '오늘 관찰 한마디'),
                       HelperCard(
                         kind: 'note',
-                        mascot: 'camellia',
+                        mascot: crewPick.value,
                         topic: '${shortDate(today.date)} 관찰',
                         facts: [
                           '기온 ${_v(today.values['temp'], '℃')}, 바람 ${_v(today.values['wind'], ' m/s')}, 한라산 ${_v(today.values['hallasan_temp'], '℃')}',
