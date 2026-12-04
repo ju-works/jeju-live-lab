@@ -5,9 +5,9 @@
 | 번호 | 제출 항목 | 파일 · 주소 | 설명 |
 |---|---|---|---|
 | 1 | 기능 구현 · 소개 영상 | **최종 제출 시 추가 예정** | 1~3분 웹·앱 실제 기능 시연 영상. 2차 중간평가에는 미제출 |
-| 2 | 포트폴리오 PDF | [jeju_live_lab_portfolio.pdf](jeju_live_lab_portfolio.pdf) | 58쪽. 기획 배경 · 시스템 구조 · 기능 · 화면 · DB · API · 테스트 · 배포 |
+| 2 | 포트폴리오 PDF | [jeju_live_lab_portfolio.pdf](jeju_live_lab_portfolio.pdf) | 59쪽. 기획 배경 · 시스템 구조 · 기능 · 화면 · DB · API · 테스트 · 배포 |
 | 3 | Vercel 배포 주소와 QR 코드 | 웹 <https://jeju-live-lab.vercel.app> · 서버 <https://jeju-live-lab-api.vercel.app/docs> · [qr_web.png](qr_web.png) | QR을 휴대폰 카메라로 찍으면 웹이 열립니다. |
-| 4 | 포트폴리오 PPTX | [jeju_live_lab_portfolio.pptx](jeju_live_lab_portfolio.pptx) | 16:9, 58장. 수정 가능한 발표용 원본 |
+| 4 | 포트폴리오 PPTX | [jeju_live_lab_portfolio.pptx](jeju_live_lab_portfolio.pptx) | 16:9, 59장. 수정 가능한 발표용 원본 |
 | 5 | GitHub 코드 | <https://github.com/yyjj9408-crypto/jeju-live-lab> | 웹(Next.js) · 앱(Flutter) · 서버(FastAPI) 소스 |
 
 <img src="qr_web.png" alt="제주 라이브랩 웹 접속 QR" width="250">
