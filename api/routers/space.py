@@ -41,16 +41,17 @@ def get_satellite():
         raise HTTPException(status_code=503, detail="위성 사진 키(KMA_HUB_KEY)가 아직 없어요.")
     if _sat["value"] is None or time.monotonic() - _sat["at"] >= 600:
         try:
-            with httpx.Client(timeout=8) as http:
+            # API허브는 목록조회 연결을 재사용하면 이미지 응답이 멈추는 경우가 있어 새 연결을 씁니다.
+            with httpx.Client(timeout=20, limits=httpx.Limits(max_keepalive_connections=0)) as http:
                 value = gk2a.fetch_image(http, settings.kma_hub_key, datetime.now(timezone(timedelta(hours=9))))
         except Exception as error:
             if _sat["value"] is None:
-                raise HTTPException(status_code=503, detail=f"위성 사진을 받지 못했어요: {type(error).__name__}") from error
+                raise HTTPException(status_code=503, detail=f"위성 사진을 받지 못했어요: {type(error).__name__}") from None
         else:
             _sat.update(at=time.monotonic(), value=value)
     v = _sat["value"]
     return Response(
         v["bytes"],
         media_type=v["type"],
-        headers={"X-Observed-At": v["observed_at"], "X-Channel": v["channel"], "X-Source": "KMA GK2A", "Access-Control-Expose-Headers": "X-Observed-At, X-Channel, X-Source"},
+        headers={"X-Observed-At": v["observed_at"], "X-Channel": v["channel"], "X-Source": "KMA GK2A", "Access-Control-Expose-Headers": "X-Observed-At, X-Channel, X-Source", "Cache-Control": "public, s-maxage=600, stale-while-revalidate=300"},
     )

@@ -1,30 +1,57 @@
-"""천리안 2A호(GK2A) 위성 영상 — 기상청 API허브(apihub.kma.go.kr).
+"""천리안 2A호 한반도 영상 — 기상청 API허브의 신규 자료조회 API."""
 
-- 키: KMA_HUB_KEY (API허브 인증키, 공공데이터포털 키와 다름). api/.env 에만 둡니다.
-- 낮에는 가시 채널(VI006, 눈으로 보는 것과 비슷), 밤에는 적외 채널(IR105, 구름 꼭대기 온도)로 봅니다.
-- 영상은 몇 분 늦게 올라오므로 20분 전을 10분 단위로 내려서 부릅니다.
-- 주의: 주소 모양은 API허브 안내(GK2A LE1B 영상 조회)를 따랐지만, 이 저장소에서는 아직 실제 키로 확인하지 못했습니다.
-"""
-
+import re
 from datetime import datetime, timedelta, timezone
 
-URL = "https://apihub.kma.go.kr/api/typ05/api/GK2A/LE1B/{channel}/KO/image"
+LIST_URL = "https://apihub.kma.go.kr/api/typ01/url/sat_file_data_list.php"
+IMAGE_URL = "https://apihub.kma.go.kr/api/typ01/url/sat_file_img_down.php"
+KST = timezone(timedelta(hours=9))
 SOURCE = "기상청 천리안위성 2A호(GK2A) · 한반도 영역"
 
 
-def pick(now_kst: datetime) -> tuple[str, datetime]:
-    """(채널, 관측 시각 UTC). 제주 기준 7~17시는 가시, 그 밖은 적외."""
-    channel = "VI006" if 7 <= now_kst.hour < 17 else "IR105"
-    at = now_kst.astimezone(timezone.utc) - timedelta(minutes=20)
-    return channel, at.replace(minute=at.minute - at.minute % 10, second=0, microsecond=0)
+def pick(now_kst: datetime) -> str:
+    """제주 기준 낮에는 가시, 밤에는 적외 채널을 선택합니다."""
+    return "VI006" if 7 <= now_kst.hour < 17 else "IR105"
+
+
+def latest_time(listing: str, channel: str, now_utc: datetime) -> datetime | None:
+    """이미지 목록의 실제 관측 시각 중 현재까지의 가장 최근 값을 찾습니다."""
+    pattern = rf"gk2a_ami_le1b_{channel.lower()}_ko[^,\r\n]*?_(\d{{12}})\.srv\.png"
+    times = (
+        datetime.strptime(match, "%Y%m%d%H%M").replace(tzinfo=timezone.utc)
+        for match in re.findall(pattern, listing, flags=re.IGNORECASE)
+    )
+    return max((at for at in times if at <= now_utc), default=None)
 
 
 def fetch_image(http, key: str, now_kst: datetime) -> dict:
-    """{bytes, type, channel, observed_at(KST ISO)}. 그림이 아니면 오류."""
-    channel, at = pick(now_kst)
-    res = http.get(URL.format(channel=channel), params={"date": at.strftime("%Y%m%d%H%M"), "authKey": key})
-    res.raise_for_status()
-    kind = res.headers.get("content-type", "")
-    if not kind.startswith("image/"):
-        raise ValueError(f"그림이 아닌 답이 왔어요({kind[:30]})")
-    return {"bytes": res.content, "type": kind, "channel": channel, "observed_at": at.astimezone(timezone(timedelta(hours=9))).isoformat()}
+    """신청한 목록조회·이미지 다운로드 API로 실제 PNG를 받습니다."""
+    channel = pick(now_kst)
+    now_utc = now_kst.astimezone(timezone.utc)
+    at = None
+    for day in (now_utc.date(), (now_utc - timedelta(days=1)).date()):
+        listing = http.get(LIST_URL, params={
+            "type": "img", "lvl": "l1b", "chn": channel.lower(), "area": "ko",
+            "tm": day.strftime("%Y%m%d"), "authKey": key,
+        })
+        listing.raise_for_status()
+        at = latest_time(listing.text, channel, now_utc)
+        if at is not None:
+            break
+    if at is None:
+        raise ValueError("최근 위성 영상 목록이 없습니다")
+
+    image = http.get(IMAGE_URL, params={
+        "lvl": "l1b", "chn": channel.lower(), "area": "ko",
+        "tm": at.strftime("%Y%m%d%H%M"), "authKey": key,
+    })
+    image.raise_for_status()
+    # API허브는 PNG 본문에 ZIP Content-Type을 붙이기도 합니다. 실제 파일 서명으로 확인합니다.
+    if not image.content.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("위성 이미지가 아닌 응답입니다")
+    return {
+        "bytes": image.content,
+        "type": "image/png",
+        "channel": channel,
+        "observed_at": at.astimezone(KST).isoformat(),
+    }

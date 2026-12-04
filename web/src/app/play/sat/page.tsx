@@ -120,7 +120,7 @@ export default function SatPlayPage() {
             셋이 같나요, 다른가요? 땅에서는 머리 위 하늘만, 위성은 넓은 땅 위를 한꺼번에 봐요. 정답은 없어요. 다르면 왜 다를지 친구와 이야기해 봐요. <b>미래 연결 ·</b> 제주에서도 작은 위성을 만들어 우주에서 지구를 지켜봐요.
           </SpeechTip>
           <Source>
-            출처: 기상청 천리안위성 2A호(GK2A){sat.status === "ready" ? ` · 관측 ${time(sat.observedAt)}` : ""} · 기상청 초단기예보({coast?.observed_at ?? "—"}){data?.demo ? " · 데모(지난 실제 값)" : ""}
+            출처: 기상청 천리안위성 2A호(GK2A){sat.status === "ready" ? ` · 관측 ${time(sat.observedAt)} · 사진은 약 10분마다 새로 확인해요` : ""} · 기상청 초단기예보({coast?.observed_at ?? "—"}){data?.demo ? " · 데모(지난 실제 값)" : ""}
           </Source>
           <Link href="/play" className="justify-self-start rounded-pill bg-basalt px-5 py-2 text-sm font-bold text-white">
             놀이 목록으로 →

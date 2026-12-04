@@ -11,35 +11,42 @@ KST = timezone(timedelta(hours=9))
 
 
 def test_pick_day_and_night():
-    ch, at = gk2a.pick(datetime(2026, 12, 3, 13, 47, tzinfo=KST))
-    assert ch == "VI006" and at.strftime("%Y%m%d%H%M") == "202612030420"  # 13:27 KST → 04:20 UTC
-    assert gk2a.pick(datetime(2026, 12, 3, 22, 5, tzinfo=KST))[0] == "IR105"
+    assert gk2a.pick(datetime(2026, 12, 3, 13, 47, tzinfo=KST)) == "VI006"
+    assert gk2a.pick(datetime(2026, 12, 3, 22, 5, tzinfo=KST)) == "IR105"
 
 
 class FakeRes:
-    def __init__(self, kind):
-        self.headers, self.content = {"content-type": kind}, b"\x89PNG"
+    def __init__(self, text="", content=b""):
+        self.text, self.content = text, content
 
     def raise_for_status(self):
         pass
 
 
 class FakeHttp:
-    def __init__(self, kind):
-        self.kind, self.calls = kind, []
+    def __init__(self, image=b"\x89PNG\r\n\x1a\nimage"):
+        self.image, self.calls = image, []
 
     def get(self, url, params):
         self.calls.append((url, params))
-        return FakeRes(self.kind)
+        if url == gk2a.LIST_URL:
+            return FakeRes(text="\n".join([
+                "gk2a_ami_le1b_vi006_ko005lc_202612030440.srv.png,=",
+                "gk2a_ami_le1b_vi006_ko005lc_202612030450.srv.png,=",
+            ]))
+        return FakeRes(content=self.image)
 
 
 def test_fetch_image_ok_and_rejects_non_image():
-    http = FakeHttp("image/png")
+    http = FakeHttp()
     out = gk2a.fetch_image(http, "k", datetime(2026, 12, 3, 13, 47, tzinfo=KST))
-    assert out["channel"] == "VI006" and out["observed_at"].startswith("2026-12-03T13:20")
-    assert "VI006/KO/image" in http.calls[0][0]
+    assert out["channel"] == "VI006" and out["observed_at"].startswith("2026-12-03T13:40")
+    assert out["type"] == "image/png"
+    assert http.calls[0][0] == gk2a.LIST_URL
+    assert http.calls[1][0] == gk2a.IMAGE_URL
+    assert http.calls[1][1]["tm"] == "202612030440"
     with pytest.raises(ValueError):
-        gk2a.fetch_image(FakeHttp("application/json"), "k", datetime(2026, 12, 3, 13, 47, tzinfo=KST))
+        gk2a.fetch_image(FakeHttp(b"not an image"), "k", datetime(2026, 12, 3, 13, 47, tzinfo=KST))
 
 
 def test_no_key_gives_503(monkeypatch):
