@@ -7,6 +7,11 @@ import 'package:flutter/material.dart';
 import '../models/crew.dart';
 import '../theme.dart';
 
+const faceScale = <String, double>{
+  'gyul': .94, 'lighthouse': .96, 'camellia': .94, 'sprout': .95, 'sallang': .96, 'droplet': .95,
+  'sumbi': .95, 'doldol': .96, 'hallasan': 1, 'cosmos': .95, 'banjjak': .95, 'byeori': 1,
+};
+
 class CrewTile extends StatelessWidget {
   const CrewTile({super.key, required this.id, this.size = 56, this.fullBody = false});
   final String id;
@@ -29,7 +34,7 @@ class CrewTile extends StatelessWidget {
         ),
       ),
       alignment: Alignment.bottomCenter,
-      child: Image.asset(fullBody ? c.asset : c.faceAsset, fit: BoxFit.contain, semanticLabel: c.name),
+      child: Transform.scale(scale: fullBody ? 1 : (faceScale[id] ?? 1), child: Image.asset(fullBody ? c.asset : c.faceAsset, fit: BoxFit.contain, semanticLabel: c.name)),
     );
   }
 }
