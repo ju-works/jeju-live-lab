@@ -5,12 +5,20 @@ import { Gift } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { KidCard, KidPage, KidTabs, PageHead } from "@/components/kid/KidUI";
+import TopicCardCatalog from "@/components/TopicCardCatalog";
 import { loadMateName } from "@/components/kid/MateName";
 import { useMate } from "@/hooks/useMate";
 import { useProgress } from "@/hooks/useProgress";
 import { checkPredictions, loadDiary, type DiaryEntry } from "@/lib/diary";
 import { nextReward, orangeCount, REWARDS } from "@/lib/oranges";
 import { stampCount } from "@/lib/progress";
+
+const TREASURE_CATALOG = [
+  { slot: "catalog-treasure-challenge", title: "도전 보물", description: "오늘의 제주 값을 예측하고 도전에 성공해 귤을 모아요.", ratio: "card" },
+  { slot: "catalog-treasure-note", title: "탐구 노트 보물", description: "하루의 관찰을 기록하면 새로운 보물에 가까워져요.", ratio: "card" },
+  { slot: "catalog-treasure-prediction", title: "예측 맞히기", description: "바람·바다·하늘의 실제 값과 내 생각을 비교해요.", ratio: "card" },
+  { slot: "catalog-treasure-streak", title: "꾸준한 기록", description: "이어진 탐구 기록을 모아 특별한 선물을 열어요.", ratio: "card" },
+] as const;
 
 export default function TreasurePage() {
   const p = useProgress();
@@ -82,6 +90,8 @@ export default function TreasurePage() {
           ) },
         ]}
       />
+
+      <TopicCardCatalog title="보물 상자 그림카드" items={TREASURE_CATALOG} />
 
       {/* 인쇄용 인증서(50개) */}
       {n >= 50 && (
