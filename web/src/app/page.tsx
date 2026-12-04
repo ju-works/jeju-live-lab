@@ -5,35 +5,26 @@
 //   가운데 큰 판: 3D 제주(시그니처) + 주제 단추 + 지도 위 말풍선 / 오른쪽: 지금 제주 썸네일 카드
 //   아래: 오늘의 탐구(어제 · 오늘 · 내일, 진행 막대) · 골라서 탐구(둥근 단추) · 이벤트 · 바람귤 말풍선
 // 첫 화면(/)은 그대로 두고 이 주소에서만 봅니다.
+import { KidPage } from "@/components/kid/KidUI";
 import {
-  Bell,
-  BookOpen,
   ChevronRight,
   Cloud,
-  Map as MapIcon,
-  Menu,
   Moon,
   Mountain,
-  NotebookPen,
   Orbit,
   Satellite,
   Sun,
-  Target,
   Thermometer,
   Waves,
   Wind,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import JejuSceneView from "@/components/JejuSceneView";
 import Mascot from "@/components/Mascot";
-import { CREW, DEFAULT_MATE, loadMate, type CrewId } from "@/data/crew";
-import CrewAvatar from "@/components/CrewAvatar";
 import { CHAPTERS } from "@/data/jeju";
 import { useNow } from "@/hooks/useNow";
-import { loadStudent, type StudentClass } from "@/lib/classroom";
-import { checkPredictions, loadDiary, type DiaryEntry } from "@/lib/diary";
 import { kmLabel, num, tideTrendLabel } from "@/lib/format";
 import { chapterOfDay } from "@/lib/jeju";
 import type { JejuNow } from "@/lib/now";
@@ -54,10 +45,6 @@ const C = {
   muted: "#9a7b6a",
 };
 
-// 은은한 바람 · 별 무늬 배경(직접 그린 SVG)
-const PATTERN = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><g fill='none' stroke='#ece2d4' stroke-width='3' stroke-linecap='round'><path d='M14 30 q10 -10 20 0 t20 0'/><path d='M74 92 q8 -8 16 0 t16 0'/></g><g fill='#ece2d4'><path d='M92 22 l3 6 6 1 -4.5 4 1 6 -5.5 -3 -5.5 3 1 -6 -4.5 -4 6 -1z'/><circle cx='30' cy='86' r='3'/></g></svg>`,
-)}")`;
 
 type TopicId = "wind" | "sun" | "sea" | "mountain" | "space";
 const TOPICS: { id: TopicId; icon: LucideIcon; label: string; view: ViewpointId; layer: LayerId; color: string }[] = [
@@ -90,18 +77,6 @@ function bubble(topic: TopicId, d: JejuNow | null): { title: string; big: string
   }
 }
 
-/** 이 기기 기록으로 정하는 칭호(일기 일수). */
-function titleOf(days: number): string {
-  if (days >= 7) return "바람 연구원";
-  if (days >= 3) return "꼬마 기상캐스터";
-  return "새싹 탐구원";
-}
-
-function kstToday(at: Date) {
-  const k = new Date(at.getTime() + 9 * 3600 * 1000);
-  return `${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일 ${"일월화수목금토"[k.getUTCDay()]}요일`;
-}
-
 function IconDot({ icon: Icon, color, size = 40 }: { icon: LucideIcon; color: string; size?: number }) {
   return (
     <span className="grid shrink-0 place-items-center rounded-full" style={{ width: size, height: size, background: `${color}1f`, color }}>
@@ -112,7 +87,7 @@ function IconDot({ icon: Icon, color, size = 40 }: { icon: LucideIcon; color: st
 
 function Panel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <section className={`rounded-[28px] p-5 shadow-[0_6px_0_rgba(232,98,26,0.08)] ${className}`} style={{ background: C.panel }}>
+    <section className={`rounded-[28px] bg-white/95 p-5 shadow-[0_8px_30px_rgba(28,35,39,0.08)] ${className}`} >
       {children}
     </section>
   );
@@ -140,24 +115,7 @@ export default function PreviewHome() {
   const [topic, setTopic] = useState<TopicId>("wind");
   const t = TOPICS.find((x) => x.id === topic)!;
   const b = bubble(topic, data);
-  const [student, setStudent] = useState<StudentClass | null>(null);
-  const [mate, setMate] = useState<CrewId>(DEFAULT_MATE);
-  useEffect(() => {
-    // 홈에서 고른 친구 얼굴을 프로필에(이 기기에만 기억)
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMate(loadMate());
-  }, []);
-  const [diary, setDiary] = useState<DiaryEntry[]>([]);
-  useEffect(() => {
-    // 이 기기에 저장된 내 자리 · 일기(브라우저에만 있음)
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setStudent(loadStudent());
-    setDiary(loadDiary());
-  }, []);
   const onUnsupported = useCallback(() => {}, []);
-  const checks = checkPredictions(diary);
-  const hits = checks.filter((c) => c.hit).length;
-  const oranges = diary.length * 10 + hits * 5; // 모은 귤: 일기 하루 10개 · 예측 맞히면 5개
   const at = data ? new Date(data.updated_at) : new Date();
   const day = (n: number) => chapterOfDay(new Date(at.getTime() + n * 86400000));
   const today = day(0);
@@ -176,107 +134,8 @@ export default function PreviewHome() {
   ];
 
   return (
-    <div className="min-h-screen" style={{ background: C.bg, backgroundImage: PATTERN, color: C.ink }}>
-      {/* ── 위: 서비스 막대 ── */}
-      <header className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-3 px-4 pt-4">
-        <Link href="/preview" className="flex items-center gap-1 rounded-full bg-white px-3 py-1.5 shadow-sm">
-          <Mascot size={34} spin={false} />
-          <span className="text-xl font-black tracking-tight" style={{ color: C.orange }}>
-            제주 라이브랩
-          </span>
-        </Link>
-        <nav className="flex gap-2">
-          {[
-            { href: "/diary", icon: NotebookPen, label: "탐구 노트" },
-            { href: "/map", icon: MapIcon, label: "제주 지도" },
-            { href: "/jeju", icon: BookOpen, label: "제주 자연 도감" },
-          ].map((n) => (
-            <Link key={n.label} href={n.href} className="flex items-center gap-1.5 rounded-full bg-white/80 px-3.5 py-2 text-sm font-bold shadow-sm hover:bg-white">
-              <n.icon size={16} style={{ color: C.orange }} /> {n.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="ml-auto flex items-center gap-2" style={{ color: C.brown }}>
-          <Link href="/teacher" className="hidden rounded-full px-3 py-2 text-sm font-bold sm:block" style={{ background: "#2f3a8f", color: "#fff" }}>
-            선생님 자리
-          </Link>
-          <button type="button" aria-label="알림" className="grid h-10 w-10 place-items-center rounded-full bg-white/80">
-            <Bell size={20} />
-          </button>
-          <button type="button" aria-label="메뉴" className="grid h-10 w-10 place-items-center rounded-full bg-white/80">
-            <Menu size={20} />
-          </button>
-        </div>
-      </header>
-
-      {data?.demo && (
-        <p className="mx-auto mt-3 max-w-[1240px] px-4 text-xs" style={{ color: C.muted }}>
-          ※ 데모 화면: {data.demo.recorded} 에 실제로 받은 공공데이터를 다시 보여 주고 있어요.
-        </p>
-      )}
-
-      <main className="mx-auto grid max-w-[1240px] gap-4 px-4 py-4 lg:grid-cols-[250px_minmax(0,1fr)]">
-        {/* ── 왼쪽: 나의 자리 ── */}
-        <aside className="grid content-start gap-4 rounded-[28px] p-4" style={{ background: "#fffdf9" }}>
-          <div className="grid justify-items-center gap-1.5 text-center">
-            <CrewAvatar id={mate} size={112} alt={CREW[mate].name} />
-            <span className="rounded-full border-2 px-2.5 py-0.5 text-xs font-bold" style={{ borderColor: C.orange, color: C.orangeDeep, background: "#fff" }}>
-              칭호 · {titleOf(diary.length)}
-            </span>
-            <b className="text-lg">{student ? student.nickname : "바람귤 친구"}</b>
-            <span className="text-sm" style={{ color: C.muted }}>
-              오늘은 <b style={{ color: C.ink }}>{kstToday(at)}</b>
-            </span>
-          </div>
-          <div className="grid justify-items-center gap-0.5 text-center">
-            <span className="text-3xl" aria-hidden="true">
-              🍊
-            </span>
-            <span className="text-xs" style={{ color: C.muted }}>
-              내가 모은 귤
-            </span>
-            <b className="text-lg">{oranges.toLocaleString("ko-KR")}개</b>
-          </div>
-          <div>
-            <h3 className="mb-2 text-sm font-extrabold">이달의 나의 현황</h3>
-            <div className="grid gap-2 rounded-2xl p-3 text-sm font-bold text-white" style={{ background: `linear-gradient(135deg, ${C.orange}, #ff6f5b)` }}>
-              <p className="flex justify-between">
-                <span>탐구 노트</span>
-                <span>{diary.length}일</span>
-              </p>
-              <p className="flex justify-between">
-                <span>바람 예측</span>
-                <span>
-                  {hits}/{checks.length} 맞힘
-                </span>
-              </p>
-            </div>
-            <div className="mt-2 grid gap-1.5 px-1 text-sm">
-              <p className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5">
-                  <BookOpen size={15} style={{ color: C.orange }} /> 읽은 도감
-                </span>
-                <b>{CHAPTERS.length}장 중</b>
-              </p>
-              <p className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5">
-                  <Target size={15} style={{ color: C.orange }} /> 오늘의 도전
-                </span>
-                <b>20개</b>
-              </p>
-            </div>
-          </div>
-          <Link href="/diary" className="grid gap-1 rounded-2xl bg-white p-3">
-            <span className="flex items-center justify-between text-sm font-extrabold">
-              나의 탐구 보고서 <ChevronRight size={18} style={{ color: C.orange }} />
-            </span>
-            <span className="text-xs" style={{ color: C.muted }}>
-              {student ? `${student.name} · 우리 반에 내기` : "학급 코드로 들어가면 선생님께 낼 수 있어요"}
-            </span>
-          </Link>
-        </aside>
-
-        <div className="grid min-w-0 content-start gap-4">
+    <KidPage wide>
+      {data?.demo && <p className="text-xs text-muted">※ 데모 화면: {data.demo.recorded} 에 실제로 받은 공공데이터를 다시 보여 주고 있어요.</p>}
           {/* ── 가운데 큰 판: 3D 제주 + 지금 제주 ── */}
           <Panel>
             <SectionTitle
@@ -452,9 +311,6 @@ export default function PreviewHome() {
               </span>
             </div>
           </div>
-        </div>
-      </main>
-
       <footer className="mt-2 border-t py-4" style={{ borderColor: "#e9e1d5", background: "#f1ebe2" }}>
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-4 gap-y-1 px-4 text-xs" style={{ color: C.muted }}>
           <b style={{ color: C.orange }}>JEJU LIVE LAB</b>
@@ -463,6 +319,6 @@ export default function PreviewHome() {
           <span>3D 땅 사진: Sentinel-2 cloudless 2024 (EOX, CC BY-NC-SA 4.0)</span>
         </div>
       </footer>
-    </div>
+    </KidPage>
   );
 }
