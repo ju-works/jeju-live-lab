@@ -1,7 +1,9 @@
 "use client";
 
 // 3D 제주 아래 조작판: 데이터 겹 고르기 + 오늘 하루 시간 이동(막대 · 재생). 값의 출처를 함께 보여 줍니다.
+import Link from "next/link";
 import { useEffect } from "react";
+import { rainLine, waterFlow } from "@/lib/water";
 import type { JejuNow } from "@/lib/now";
 import { num } from "@/lib/format";
 import { PLACES, placeById } from "@/lib/places";
@@ -120,6 +122,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
       )}
       {layer === "seatemp" && <SeaTempPanel data={data} />}
       {layer === "energy" && <EnergyPanel wind={st.wind} windSrc={sourceLabel(st.wind_src)} at={st.at} />}
+      {layer === "water" && <WaterPanel data={data} />}
       {layer === "wind" && st.wind == null && <p className="text-xs">이 시각에는 바람 자료가 없어서 화살표를 띄우지 않았어요.</p>}
 
       <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -198,6 +201,27 @@ function SeaTempPanel({ data }: { data: JejuNow }) {
           : "북쪽과 남쪽 값이 다 모이지 않아서 비교하지 않았어요."}
       </p>
       <p className="text-muted">출처: 국립해양조사원 실시간 수온 · {list.find((s) => s.observed_at)?.observed_at ?? "—"}{data.demo ? " · 데모(지난 실제 값)" : ""}</p>
+    </div>
+  );
+}
+
+/** 물 겹 설명: 지금 한라산 · 제주시 비만(지하수위는 실시간 공식 자료가 없어 안 씀). */
+function WaterPanel({ data }: { data: JejuNow }) {
+  const flow = waterFlow(data.layers.hallasan);
+  const lines = [rainLine(data.layers.hallasan, "한라산"), rainLine(data.layers.coast, "제주시")].filter(Boolean);
+  return (
+    <div className="grid gap-1 text-xs">
+      <p role="status" className="text-sm">💧 {flow.text}</p>
+      {lines.map((l) => (
+        <p key={l} className="text-muted">{l}</p>
+      ))}
+      <p>🤔 비가 많이 와도 제주 냇물은 왜 금방 마를까? 구멍 많은 화산 돌 사이로 <b>스며들어서</b>예요.</p>
+      <p>
+        <Link href="/play/water" className="font-bold text-[#1f8aa6] underline">
+          물방울 여행 놀이 해 보기 →
+        </Link>
+      </p>
+      <p className="text-muted">땅속 물 높이는 실시간 공식 자료가 없어서 보여 주지 않아요. 물길 선은 그림으로 나타낸 어림이에요.</p>
     </div>
   );
 }

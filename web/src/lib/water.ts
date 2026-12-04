@@ -25,6 +25,34 @@ export function waterSteps(now: JejuNow | null): WaterStep[] {
   ];
 }
 
+/** 3D "물" 겹: 한라산 꼭대기에서 해안으로 가는 땅속 물길 끝(해안 마을 쪽 대략 자리, 이름은 안 붙임). */
+export const HALLA_TOP = { lng: 126.5332, lat: 33.3617 };
+export const SPRING_SPOTS: { lng: number; lat: number }[] = [
+  { lng: 126.52, lat: 33.515 },
+  { lng: 126.66, lat: 33.54 },
+  { lng: 126.9, lat: 33.45 },
+  { lng: 126.72, lat: 33.275 },
+  { lng: 126.56, lat: 33.243 },
+  { lng: 126.27, lat: 33.225 },
+  { lng: 126.265, lat: 33.41 },
+  { lng: 126.33, lat: 33.465 },
+];
+
+/** 꼭대기 → 해안 물길 점(경도 · 위도 · 0~1 진행). n 칸으로 나눔. */
+export function flowPath(to: { lng: number; lat: number }, n = 24): { lng: number; lat: number; f: number }[] {
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const f = i / n;
+    return { lng: HALLA_TOP.lng + (to.lng - HALLA_TOP.lng) * f, lat: HALLA_TOP.lat + (to.lat - HALLA_TOP.lat) * f, f };
+  });
+}
+
+/** 지금 한라산 비로 물방울 흐름 정하기(실시간 값만). 값이 없으면 rain = null. */
+export function waterFlow(h: Weather | null | undefined): { rain: boolean | null; drops: number; speed: number; text: string } {
+  if (!h || h.pty == null) return { rain: null, drops: 2, speed: 0.04, text: "한라산 비 자료가 없어요 — 물방울은 평소 빠르기로 보여 줘요." };
+  if (h.pty > 0) return { rain: true, drops: 5, speed: 0.09, text: `지금 한라산에 ${h.pty_label ?? "비"}가 내려요 → 물방울이 많이 스며들어요!` };
+  return { rain: false, drops: 2, speed: 0.04, text: "지금 한라산은 비 · 눈이 없어요 → 전에 스며든 물이 땅속에서 천천히 내려가요." };
+}
+
 export const PREDICT = {
   q: "비가 많이 와도 제주 냇물은 왜 금방 마를까?",
   options: [

@@ -26,6 +26,7 @@ import { placeById } from "@/lib/places";
 import type { JejuNow, SeaStation } from "@/lib/now";
 import { seaStations, seaTempColor } from "@/lib/seatemp";
 import { ENERGY_SITES } from "@/lib/energy";
+import { flowPath, HALLA_TOP, SPRING_SPOTS, waterFlow } from "@/lib/water";
 import {
   bearingDeg,
   cloudAmount,
@@ -179,6 +180,85 @@ function buildEnergyMarks(): THREE.Group {
     label.renderOrder = 10;
     group.add(label);
   }
+  return group;
+}
+
+/** 물 겹 이름표(화면 크기 기준). */
+function waterLabel(text: string, x: number, y: number, z: number): THREE.Sprite {
+  const canvas = document.createElement("canvas");
+  canvas.width = 560;
+  canvas.height = 72;
+  const g = canvas.getContext("2d")!;
+  g.fillStyle = "rgba(255,255,255,0.92)";
+  g.beginPath();
+  g.roundRect(4, 4, 552, 64, 32);
+  g.fill();
+  g.fillStyle = "#0f5f73";
+  g.font = "bold 30px sans-serif";
+  g.fillText(text, 22, 48);
+  const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas), depthTest: false, transparent: true, toneMapped: false, fog: false, sizeAttenuation: false }));
+  label.scale.set(0.25, 0.033, 1);
+  label.position.set(x, y, z);
+  label.renderOrder = 10;
+  return label;
+}
+
+/** 물 겹: 한라산 → 땅속 물길(점선) → 해안 용천수(퍼지는 고리). 물방울은 땅 아래로 비쳐 보이게 그려요. 움직임은 userData.update. */
+function buildWaterMarks(grid: HeightGrid, drops: number): THREE.Group {
+  const group = new THREE.Group();
+  const lineMat = new THREE.LineDashedMaterial({ color: 0x3fb6d6, dashSize: 0.08, gapSize: 0.06, transparent: true, opacity: 0.7, depthTest: false, toneMapped: false, fog: false });
+  const dropGeo = new THREE.SphereGeometry(0.045, 12, 8);
+  const dropMat = new THREE.MeshBasicMaterial({ color: 0x1f9fd0, transparent: true, opacity: 0.95, depthTest: false, toneMapped: false, fog: false });
+  const paths: THREE.Vector3[][] = [];
+  const rings: THREE.Mesh[] = [];
+  const dropMeshes: { mesh: THREE.Mesh; path: number; phase: number }[] = [];
+  SPRING_SPOTS.forEach((spot, i) => {
+    // 땅 표면보다 조금 아래(땅속)로 이어진 물길
+    const pts = flowPath(spot).map((p) => {
+      const { x, z } = lngLatToModel(p.lng, p.lat);
+      return new THREE.Vector3(x, Math.max(0.01, metersToY(Math.max(0, heightAt(grid, p.lng, p.lat))) * 0.85), z);
+    });
+    paths.push(pts);
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat);
+    line.computeLineDistances();
+    line.renderOrder = 8;
+    group.add(line);
+    const end = pts[pts.length - 1];
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.06, 0.1, 32).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0x3fb6d6, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false, fog: false, side: THREE.DoubleSide }),
+    );
+    ring.position.set(end.x, 0.03, end.z);
+    rings.push(ring);
+    group.add(ring);
+    for (let k = 0; k < drops; k++) {
+      const mesh = new THREE.Mesh(dropGeo, dropMat);
+      mesh.renderOrder = 9;
+      dropMeshes.push({ mesh, path: i, phase: (k / drops + i * 0.13) % 1 });
+      group.add(mesh);
+    }
+  });
+  const top = lngLatToModel(HALLA_TOP.lng, HALLA_TOP.lat);
+  group.add(waterLabel("☔ 한라산에 내린 비", top.x, metersToY(1950) + 0.45, top.z));
+  const north = paths[0][paths[0].length - 1];
+  group.add(waterLabel("💧 바닷가에서 솟는 용천수", north.x, 0.55, north.z));
+  let f = 0;
+  group.userData.update = (step: number, speed: number) => {
+    f += step * speed;
+    for (const d of dropMeshes) {
+      const pts = paths[d.path];
+      const u = (f + d.phase) % 1;
+      const s = u * (pts.length - 1);
+      const a = pts[Math.floor(s)];
+      const b = pts[Math.min(pts.length - 1, Math.floor(s) + 1)];
+      d.mesh.position.lerpVectors(a, b, s - Math.floor(s));
+    }
+    const pulse = (f * 4) % 1;
+    for (const r of rings) {
+      r.scale.setScalar(1 + pulse * 1.5);
+      (r.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - pulse);
+    }
+  };
   return group;
 }
 
@@ -655,6 +735,8 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
     let seaMarks: THREE.Group | null = null;
     let seaMarksKey = "";
     let energyMarks: THREE.Group | null = null;
+    let waterMarks: THREE.Group | null = null;
+    let waterKey = "";
     const ARROWS = 420; // 바람 줄기 수
     let arrows: THREE.InstancedMesh | null = null;
     const arrowSpots: { x: number; z: number }[] = [];
@@ -1126,6 +1208,30 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
         });
         energyMarks = null;
       }
+
+      // 물 겹: 지금 한라산 비(실시간)로 물방울 수 · 빠르기를 정해요. 비가 오고 그침이 바뀔 때만 다시 만들어요.
+      const waterOn = layerRef.current === "water" && grid != null;
+      const flow = waterFlow(now?.layers.hallasan);
+      const wKey = waterOn ? `${flow.drops}` : "";
+      if (wKey !== waterKey) {
+        if (waterMarks) {
+          scene.remove(waterMarks);
+          waterMarks.traverse((o) => {
+            const m = o as THREE.Mesh;
+            m.geometry?.dispose();
+            const mat = m.material as THREE.MeshBasicMaterial | undefined;
+            mat?.map?.dispose();
+            mat?.dispose();
+          });
+          waterMarks = null;
+        }
+        if (waterOn && grid) {
+          waterMarks = buildWaterMarks(grid, flow.drops);
+          scene.add(waterMarks);
+        }
+        waterKey = wKey;
+      }
+      if (waterMarks) waterMarks.userData.update(step, flow.speed);
 
       sunLight.intensity = 3.4 * Math.pow(dayness, 1.5);
       fillLight.intensity = 0.85 + 0.15 * dayness; // 밤에도 주변광을 넉넉히 — 한라산 · 오름 · 해안선 실루엣이 은은하게

@@ -3,13 +3,14 @@
 // 바람·구름은 기상청 초단기예보(앞으로 약 6시간)에서만 꺼냅니다. 자료가 없는 시각은 "없음"으로 두고 지어내지 않습니다.
 import type { JejuNow } from "@/lib/now";
 
-export type LayerId = "base" | "wind" | "temp" | "seatemp" | "energy";
+export type LayerId = "base" | "wind" | "temp" | "seatemp" | "energy" | "water";
 export const LAYERS: { id: LayerId; label: string; emoji: string; hint: string }[] = [
   { id: "base", label: "기본", emoji: "🏝️", hint: "풍차·바다·구름·해와 달이 지금 데이터로 움직여요." },
   { id: "wind", label: "바람", emoji: "🌬️", hint: "화살표가 바람이 불어 가는 쪽으로 흘러요. 길고 빠를수록 센 바람이에요." },
   { id: "temp", label: "높이별 기온", emoji: "🌡️", hint: "제주시와 한라산 두 곳의 기온을 높이에 따라 이어서 칠한 어림이에요. 땅을 누르면 그곳 값을 보여 줘요." },
   { id: "seatemp", label: "바다 수온", emoji: "🌊", hint: "북쪽(제주·성산포)과 남쪽(서귀포·모슬포) 바다의 지금 수온이에요. 파랄수록 차갑고, 주황일수록 따뜻해요." },
   { id: "energy", label: "에너지", emoji: "⚡", hint: "풍력 발전 시설 자리(대략)와 지금 바람 · 해 높이로 본 풍차 · 태양광 이야기예요. 풍차는 지금 바람만큼 돌아요." },
+  { id: "water", label: "물", emoji: "💧", hint: "한라산에 내린 비가 땅속으로 스며들어 바닷가에서 용천수로 솟는 길이에요(물길은 그림으로 나타낸 어림). 물방울 수는 지금 한라산 비로 정해요." },
 ];
 
 export type Source = "now" | "forecast" | "predicted" | "none";
