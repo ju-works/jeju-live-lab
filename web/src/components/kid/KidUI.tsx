@@ -53,7 +53,7 @@ export function KidTabs({ tabs, label, value, onChange, initial = 0 }: { tabs: K
     <>
       <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto rounded-full bg-white p-1 shadow-sm print:hidden">
         {tabs.map((t, i) => (
-          <button key={t.id} type="button" role="tab" aria-selected={tab === i} onClick={() => pick(i)} className={`flex min-h-11 min-w-[5.5rem] flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-bold ${tab === i ? "bg-[#ff8a3d] text-white" : "text-muted"}`}>
+          <button key={t.id} type="button" role="tab" aria-selected={tab === i} onClick={() => pick(i)} className={`flex min-h-11 min-w-[4.25rem] flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-2 py-2 text-sm font-bold ${tab === i ? "bg-[#ff8a3d] text-white" : "text-muted"}`}>
             {t.emoji && <span aria-hidden="true">{t.emoji}</span>} {t.label}
           </button>
         ))}
@@ -91,16 +91,17 @@ export function SectionTitle({ title, sub, right, icon }: { title: string; sub?:
 /** 화면 머리: 바람귤 한마디 + 제목(선 아이콘 또는 강조 이모지 하나) */
 export function PageHead({ emoji, icon, title, sub, say, mood = "hi", right }: { emoji?: string; icon?: LucideIcon; title: string; sub?: string; say: string; mood?: "hi" | "wow" | "think"; right?: React.ReactNode }) {
   return (
-    <header className="flex flex-wrap items-center gap-3 print:hidden">
-      <Mascot size={64} mood={mood} spin={false} className="shrink-0" />
-      <div className="grid min-w-[200px] flex-1 gap-1">
-        <p className="w-fit rounded-2xl rounded-bl-sm bg-[#fff4e2] px-3 py-1 text-sm">{say}</p>
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold">
-          {icon && <IconDot icon={icon} size={36} />}
+    // 폰에서는 낮게(세로로 길어지지 않게): 바람귤 작게, 설명은 한 줄로 줄임
+    <header className="flex flex-wrap items-center gap-2 sm:gap-3 print:hidden">
+      <Mascot size={48} mood={mood} spin={false} className="shrink-0" />
+      <div className="grid min-w-[200px] flex-1 gap-0.5 sm:gap-1">
+        <p className="w-fit rounded-2xl rounded-bl-sm bg-[#fff4e2] px-3 py-0.5 text-xs sm:py-1 sm:text-sm">{say}</p>
+        <h1 className="flex items-center gap-2 text-xl font-extrabold sm:text-2xl">
+          {icon && <IconDot icon={icon} size={30} />}
           {emoji && <span aria-hidden="true">{emoji}</span>}
           {title}
         </h1>
-        {sub && <p className="text-sm text-muted">{sub}</p>}
+        {sub && <p className="line-clamp-1 text-sm text-muted sm:line-clamp-none">{sub}</p>}
       </div>
       {right}
     </header>
@@ -156,23 +157,23 @@ export function InlineIcon({ icon: Icon, size = 18, color = KID.tangerine }: { i
 export function WhereBar({ trail, back, big = false }: { trail: { label: string; href?: string; icon?: LucideIcon }[]; back?: string; big?: boolean }) {
   const parent = back ?? [...trail].reverse().find((t) => t.href)?.href ?? "/";
   // big: 저학년 보기 — 단추를 엄지 2~3배 크기로, '처음으로' 글자도 함께
-  const btn = big ? "min-h-14 px-5 text-base" : "min-h-11 px-3.5";
+  const btn = big ? "min-h-12 px-3.5 text-base" : "min-h-11 px-3.5"; // 한 줄에 들어가게(세로로 길어지지 않게)
   return (
     <nav aria-label="지금 여기" className={`flex min-w-0 flex-wrap items-center gap-2 print:hidden ${big ? "text-base" : "text-sm"}`}>
       <Link href={parent} className={`flex items-center gap-1 rounded-full bg-white font-bold shadow-sm hover:bg-[#fff3e6] ${btn}`}>
-        <ChevronLeft size={big ? 24 : 18} className="text-[#ff8a3d]" aria-hidden="true" /> 뒤로
+        <ChevronLeft size={big ? 22 : 18} className="text-[#ff8a3d]" aria-hidden="true" /> 뒤로
       </Link>
       {big ? (
         <Link href="/" className={`flex items-center gap-1.5 rounded-full bg-[#ff8a3d] font-bold text-white shadow-sm hover:bg-[#f57a2a] ${btn}`}>
-          <House size={22} aria-hidden="true" /> 처음으로
+          <House size={20} aria-hidden="true" /> 처음으로
         </Link>
       ) : (
         <Link href="/" aria-label="처음 화면(오늘의 제주)" className="grid h-11 w-11 place-items-center rounded-full bg-white shadow-sm hover:bg-[#fff3e6]">
           <House size={18} className="text-[#ff8a3d]" aria-hidden="true" />
         </Link>
       )}
-      <span className={`flex min-w-0 flex-wrap items-center gap-1 rounded-full bg-[#fff3e6] text-muted ${big ? "px-4 py-3" : "px-3 py-1.5"}`}>
-        <span className="text-xs font-bold text-[#e8621a]">지금 여기</span>
+      <span className={`flex min-w-0 flex-wrap items-center gap-1 rounded-full bg-[#fff3e6] text-muted ${big ? "px-3 py-2" : "px-3 py-1.5"}`}>
+        <span className="hidden text-xs font-bold text-[#e8621a] sm:inline">지금 여기</span>
         {trail.map((t, i) => (
           <span key={t.label} className="flex min-w-0 items-center gap-1">
             {i > 0 && <ChevronRight size={14} aria-hidden="true" />}
@@ -248,7 +249,7 @@ export function AgeSwitch() {
           className={`grid min-h-11 rounded-full px-4 py-1 text-left leading-tight transition ${age === o.id ? "bg-[#5a2a10] text-white" : "hover:bg-[#fff3e6]"}`}
         >
           <b className="text-sm">{o.label}</b>
-          <span className={`text-[11px] ${age === o.id ? "text-white/80" : "text-muted"}`}>{o.sub}</span>
+          <span className={`hidden text-[11px] sm:block ${age === o.id ? "text-white/80" : "text-muted"}`}>{o.sub}</span>
         </button>
       ))}
     </div>

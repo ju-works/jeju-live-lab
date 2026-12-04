@@ -5,7 +5,7 @@
 import { ChevronRight, Clock, Eye, Lightbulb, PartyPopper, Puzzle, Sparkles } from "lucide-react";
 import Link from "next/link";
 import Mascot from "@/components/Mascot";
-import { AgeSwitch, FlowSteps, KidCard, KidPage, PageHead, SectionTitle, Stamp, useAgeBand, WhereBar } from "@/components/kid/KidUI";
+import { AgeSwitch, FlowSteps, KidCard, KidPage, KidTabs, PageHead, SectionTitle, Stamp, useAgeBand, WhereBar } from "@/components/kid/KidUI";
 import { useNow } from "@/hooks/useNow";
 import { useProgress } from "@/hooks/useProgress";
 import { num } from "@/lib/format";
@@ -14,6 +14,7 @@ import { pieces, PIECES } from "@/lib/progress";
 const GAMES = [
   {
     id: "windmill",
+    tab: "wind",
     say: "후~ 불면 풍차가 빙글빙글!",
     low: true,
     href: "/play/windmill",
@@ -28,6 +29,7 @@ const GAMES = [
   },
   {
     id: "iss",
+    tab: "space",
     say: "우주 집을 잡아 보자!",
     low: true,
     href: "/play/iss",
@@ -42,6 +44,7 @@ const GAMES = [
   },
   {
     id: "tide",
+    tab: "wind",
     say: "바닷물이 가장 낮은 때는 언제일까?",
     low: true,
     href: "/play/tide",
@@ -56,6 +59,7 @@ const GAMES = [
   },
   {
     id: "sat",
+    tab: "space",
     say: "우주에서 제주를 내려다보자!",
     low: true,
     href: "/play/sat",
@@ -70,6 +74,7 @@ const GAMES = [
   },
   {
     id: "bio",
+    tab: "lab",
     say: "오늘 날씨로 실험해 볼까?",
     low: true,
     href: "/play/bio",
@@ -84,6 +89,7 @@ const GAMES = [
   },
   {
     id: "water",
+    tab: "wind",
     say: "나랑 같이 땅속으로 가 볼래?",
     low: true,
     href: "/play/water",
@@ -98,6 +104,7 @@ const GAMES = [
   },
   {
     id: "pair",
+    tab: "lab",
     say: "짝에게 오늘 제주 문제를 내 보자!",
     low: true,
     href: "/play/pair",
@@ -112,6 +119,7 @@ const GAMES = [
   },
   {
     id: "move",
+    tab: "lab",
     say: "다 같이 일어나 볼까?",
     low: true,
     href: "/play/move",
@@ -126,6 +134,7 @@ const GAMES = [
   },
   {
     id: "sky",
+    tab: "space",
     say: "오늘 밤 어떤 별자리가 떠 있을까?",
     low: true,
     href: "/play/sky",
@@ -140,6 +149,7 @@ const GAMES = [
   },
   {
     id: "diary",
+    tab: "record",
     say: "오늘 하늘을 그려 볼까?",
     low: true,
     href: "/diary",
@@ -154,6 +164,7 @@ const GAMES = [
   },
   {
     id: "missions",
+    tab: "record",
     say: "맞힐까? 먼저 골라 봐!",
     low: true,
     href: "/missions",
@@ -168,6 +179,7 @@ const GAMES = [
   },
   {
     id: "labs",
+    tab: "record",
     say: "연구원이 되어 볼까?",
     low: false,
     href: "/labs",
@@ -207,46 +219,68 @@ export default function PlayPage() {
         <AgeSwitch />
       </div>
       {band === "low" ? (
-        <PageHead icon={Sparkles} title="바람귤 놀이터" say="몸으로 해 보면 더 잘 기억나!" mood="wow" />
+        null /* 저학년: 제목은 위 "지금 여기" 띠에 있고, 바람귤은 추천 칸에 있어서 한 화면에 들어가게 뺐어요 */
       ) : (
         <PageHead icon={Sparkles} title="바람귤 놀이터" sub="오늘의 실제 제주 데이터로 하는 짧은 놀이예요. 선생님이 큰 화면에 띄우고 함께 해요." say="예측하고, 놀고, 오늘 값과 비교해 보자!" mood="think" />
       )}
 
       {pick && (
-        <Link href={pick.href} className="flex flex-wrap items-center gap-4 rounded-[28px] p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)] transition hover:-translate-y-0.5" style={{ background: pick.bg }}>
-          <Mascot size={72} mood="wow" spin={pick.id === "windmill"} />
+        <Link href={pick.href} className="flex items-center gap-3 rounded-[24px] px-3 py-2 shadow-[0_8px_30px_rgba(28,35,39,0.08)] transition hover:-translate-y-0.5" style={{ background: pick.bg }}>
+          <Mascot size={44} mood="wow" spin={pick.id === "windmill"} />
           <span className="grid min-w-0 flex-1 gap-0.5">
             <span className="text-xs font-bold" style={{ color: pick.color }}>
-              바람귤의 오늘 추천
+              바람귤의 오늘 추천 · {pick.title}
             </span>
-            <b className="text-lg">
+            <b className="text-sm leading-snug">
               {pick.id === "windmill" ? `지금 제주 바람 ${num(wind, " m/s")}! 풍차 놀이 딱 좋은 날이야.` : `지금 바람은 ${num(wind, " m/s")}로 잔잔해. 오늘은 우주 집을 잡아 볼까?`}
             </b>
           </span>
-          <span className="rounded-full px-4 py-1.5 text-sm font-bold text-white" style={{ background: pick.color }}>
-            {pick.title} →
+          <span className="shrink-0 rounded-full px-3 py-1.5 text-sm font-bold text-white" style={{ background: pick.color }}>
+            가기 →
           </span>
         </Link>
       )}
 
-      {band === "low" ? (
-        /* 저학년: 큰 그림 카드 · 말 한 줄 · 큰 시작 단추(1~2열) */
-        <ul className="grid gap-4 sm:grid-cols-2">
-          {GAMES.filter((g) => g.low).map((g) => (
+      <KidTabs
+        label="놀이 고르기"
+        tabs={[
+          ...PLAY_TABS.map((t) => ({ id: t.id, emoji: t.emoji, label: t.label, panel: <GameList band={band} games={GAMES.filter((g) => g.tab === t.id)} done={p.play} /> })),
+          { id: "pieces", emoji: "🧩", label: "조각", panel: <Pieces n={n} /> },
+        ]}
+      />
+    </KidPage>
+  );
+}
+
+// 놀이 묶음 탭(한 탭에 3개씩 — 스크롤 없이 한눈에)
+const PLAY_TABS = [
+  { id: "wind", emoji: "🌊", label: "바람·물" },
+  { id: "space", emoji: "🚀", label: "우주" },
+  { id: "lab", emoji: "🧪", label: "실험" },
+  { id: "record", emoji: "📒", label: "기록" },
+] as const;
+
+type Game = (typeof GAMES)[number];
+
+function GameList({ band, games, done }: { band: "low" | "high"; games: readonly Game[]; done: Record<string, unknown> }) {
+  return band === "low" ? (
+        /* 저학년: 그림 카드 · 말 한 줄 · 시작 단추(2~3열, 한 화면에) */
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {games.filter((g) => g.low).map((g) => (
             <li key={g.id}>
-              <Link href={g.href} className="grid h-full overflow-hidden rounded-[32px] bg-white shadow-[0_8px_30px_rgba(28,35,39,0.08)] transition hover:-translate-y-1">
-                <span className="relative block" style={{ background: g.bg }}>
-                  <img src={g.img} alt="" width={480} height={300} className="aspect-[8/5] w-full object-cover" />
+              <Link href={g.href} className="flex h-full overflow-hidden rounded-[28px] bg-white sm:grid shadow-[0_8px_30px_rgba(28,35,39,0.08)] transition hover:-translate-y-1">
+                <span className="relative block w-24 shrink-0 sm:w-auto" style={{ background: g.bg }}>
+                  <img src={g.img} alt="" width={480} height={300} className="h-full w-full object-cover sm:aspect-[8/5] sm:h-auto" />
                   {g.stamp && (
-                    <span className="absolute right-3 top-3">
-                      <Stamp done={!!p.play[g.id]} />
+                    <span className="absolute right-2 top-2">
+                      <Stamp done={!!done[g.id]} small />
                     </span>
                   )}
                 </span>
-                <span className="grid gap-2 p-5">
-                  <b className="text-2xl">{g.title}</b>
-                  <span className="text-lg leading-snug">{g.say}</span>
-                  <span className="mt-1 flex min-h-14 w-fit items-center gap-1 rounded-full px-6 text-lg font-extrabold text-white" style={{ background: g.color }}>
+                <span className="grid content-start gap-1 p-2.5">
+                  <b className="text-base leading-tight">{g.title}</b>
+                  <span className="text-sm leading-snug">{g.say}</span>
+                  <span className="flex min-h-10 w-fit items-center gap-1 rounded-full px-4 text-base font-extrabold text-white" style={{ background: g.color }}>
                     시작! <ChevronRight size={22} aria-hidden="true" />
                   </span>
                 </span>
@@ -257,10 +291,9 @@ export default function PlayPage() {
       ) : (
         /* 고학년: 놀이 흐름 띠 + 한 줄 목록(대상 · 시간 · 하는 일) */
         <KidCard className="grid gap-4">
-          <SectionTitle title="놀이 5가지" sub="모든 놀이는 이 순서로 해요" />
           <FlowSteps title="놀이 흐름" steps={PLAY_FLOW} />
           <ul className="grid gap-2">
-            {GAMES.map((g) => (
+            {games.map((g) => (
               <li key={g.id}>
                 <Link href={g.href} className="group flex items-center gap-3 rounded-[18px] bg-[#fffaf3] p-2 pr-3 transition hover:bg-[#fff3e6]">
                   <img src={g.img} alt="" width={128} height={80} className="aspect-[8/5] w-32 shrink-0 rounded-xl object-cover" style={{ background: g.bg }} />
@@ -276,15 +309,18 @@ export default function PlayPage() {
                     </span>
                     <span className="line-clamp-2 text-sm text-muted">{g.text}</span>
                   </span>
-                  {g.stamp && <Stamp done={!!p.play[g.id]} small />}
+                  {g.stamp && <Stamp done={!!done[g.id]} small />}
                   <ChevronRight size={18} className="shrink-0 text-[#ff8a3d] transition group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
               </li>
             ))}
           </ul>
         </KidCard>
-      )}
+      );
+}
 
+function Pieces({ n }: { n: number }) {
+  return (
       <KidCard className="grid gap-3">
         <SectionTitle
           icon={Puzzle}
@@ -304,6 +340,5 @@ export default function PlayPage() {
         </div>
         <p className="text-sm text-muted">도감 한 장 · 도전 하나 · 놀이 하나를 해 볼 때마다 조각이 하나씩 채워져요. 기록은 이 기기에만 있어요.</p>
       </KidCard>
-    </KidPage>
   );
 }
