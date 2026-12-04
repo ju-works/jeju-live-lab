@@ -418,3 +418,8 @@
 - 웹: 오늘 일기 단계 칸을 노트 종이(크림 · 왼쪽 빨간 여백 줄 · 가로 줄 · 날짜 테이프)로. CSS `.note-paper`(globals.css). 나이별 단계 순서를 `lib/diary.ts` `diarySteps` 로 빼고 테스트. vitest 149 · tsc · eslint 통과, /diary 화면 캡처 확인.
 - 주의: globals.css 를 고친 뒤 개발 서버가 새 CSS 를 안 보내서 껐다 켬(전에 적은 Fast Refresh 문제와 같음).
 - 9번에서 남은 것: 없음(이번 주 달력 · 그래프는 웹에 이미 있었음).
+
+## 2026-12-04 아이 화면 투표 확인 + 서버 한때 죽은 일
+- 아이 화면(탐구 노트 `/diary` → "우리 반에 내기" → ClassBox 투표): 학급 들어간 상태에서 "보통이에요" 누르면 단추 강조 + "냈어! 선생님 큰 화면에서 같이 확인해요." → 서버 집계 mid=1 → 선생님 `/teacher/class` 막대 "오늘 1명 냈어요 · 보통이에요 1". 웹 → 실제 서버(Upstash) 흐름 확인 끝. 못 본 것: 앱 화면, 큰 화면 수업 모드.
+- **사건:** 확인 중 `api` 서버 전체가 500(`ModuleNotFoundError: fastapi`). 원인: 5분 전 올라간 Production 배포가 `api/` 가 아닌 곳에서 만들어져(9초, 라이브러리 설치 없음) 별칭 `jeju-live-lab-api.vercel.app` 을 차지함. `api/` 에서 `vercel deploy --prod --yes` 로 다시 배포해 복구(`/now` 200).
+- **조심:** my-jeju 에 push 할 때마다 Vercel Git 연결이 배포를 만드는 것으로 보임(Preview 여러 개, 이번엔 Production 도 하나). 또 죽으면 같은 방법으로 복구. 근본 해결(Vercel 프로젝트 설정: Root Directory 를 `api` 로 하고 Git 배포 켜 두기, 또는 Git 배포 끄기)은 사용자 확인이 필요해서 손대지 않음.
