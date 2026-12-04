@@ -9,6 +9,7 @@ import DemoBanner from "@/components/DemoBanner";
 import { AgeSwitch, FlowSteps, KidCard, KidPage, PageHead, KidTabs, SectionTitle, Stamp, useAgeBand, WhereBar } from "@/components/kid/KidUI";
 import { LAB_COLOR } from "@/components/MissionCard";
 import WonderBox from "@/components/WonderBox";
+import TopicCardCatalog from "@/components/TopicCardCatalog";
 import { CHAPTERS, LAYERS, type Layer } from "@/data/jeju";
 import { useNow } from "@/hooks/useNow";
 import { useProgress } from "@/hooks/useProgress";
@@ -28,6 +29,15 @@ const CHAPTER_FLOW = [
   { label: "해 보기", icon: Hand },
   { label: "미래 연결", icon: Rocket },
 ];
+
+const NATURE_CATALOG = [
+  { slot: "catalog-jeju-sea", title: "바다와 물때", description: "밀물·썰물과 바닷가 관측값을 함께 살펴봐요.", ratio: "card" as const },
+  { slot: "catalog-jeju-gotjawal", title: "곶자왈 관찰", description: "숲의 빛과 습도, 살아 있는 자연을 천천히 찾아봐요.", ratio: "card" as const },
+  { slot: "catalog-jeju-oreum", title: "오름과 높이", description: "높이가 달라지면 기온과 풍경이 어떻게 달라지는지 봐요.", ratio: "card" as const },
+  { slot: "catalog-jeju-hallasan", title: "한라산 이야기", description: "제주 바다에서 한라산까지 이어지는 자연의 변화를 살펴봐요.", ratio: "card" as const },
+  { slot: "catalog-jeju-sky", title: "하늘과 작은 위성", description: "구름·달·위성 자료를 오늘의 제주 관측과 연결해요.", ratio: "card" as const },
+  { slot: "catalog-jeju-spring", title: "용천수와 바다", description: "땅속 물이 바닷가로 나오는 길을 상상하고 관찰해요.", ratio: "card" as const },
+] as const;
 
 export default function JejuBookPage() {
   const now = useNow();
@@ -98,7 +108,7 @@ export default function JejuBookPage() {
             id: "wonder",
             emoji: "🤔",
             label: "궁금증",
-            panel: <WonderBox first={today.id} />,
+            panel: <div className="grid gap-4"><WonderBox first={today.id} /><TopicCardCatalog items={NATURE_CATALOG} /></div>,
           },
           {
             id: "stories",
