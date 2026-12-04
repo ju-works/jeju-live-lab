@@ -4,6 +4,7 @@
 // 맨 위 오늘의 미션 하나를 크게. 유아 · 저학년을 고르면 큰 그림 카드만, 고학년(또는 모두)은 시간 · 단계가 보이는 목록.
 // 예측 · 정답 확인은 미션 상세(/missions/[id])에서 해요.
 import ArtCard from "@/components/ArtCard";
+import TopicCardCatalog from "@/components/TopicCardCatalog";
 import { crewOfMission } from "@/data/crew";
 import { Target } from "lucide-react";
 import Link from "next/link";
@@ -27,6 +28,13 @@ const LAB_PILLS: { id: Lab | "all"; label: string }[] = [
   { id: "bio", label: "바이오" },
 ];
 const AGES: (Band | "all")[] = ["all", ...BANDS.map((b) => b.id)];
+
+const CHALLENGE_CATALOG = [
+  { slot: "catalog-challenge-energy", title: "에너지 예측", description: "오늘 바람과 햇빛을 보고 결과를 먼저 예상해요.", ratio: "card" },
+  { slot: "catalog-challenge-space", title: "우주 관찰", description: "ISS와 달의 움직임을 제주 하늘에서 찾아봐요.", ratio: "card" },
+  { slot: "catalog-challenge-earth", title: "바다·한라산 비교", description: "밀물·썰물과 높이에 따른 환경 값을 비교해요.", ratio: "card" },
+  { slot: "catalog-challenge-bio", title: "바이오 한 걸음", description: "식물과 자외선을 부담 없이 관찰하고 기록해요.", ratio: "card" },
+] as const;
 
 export default function MissionsPage() {
   const now = useNow();
@@ -139,6 +147,8 @@ export default function MissionsPage() {
           },
         ]}
       />
+
+      <TopicCardCatalog title="오늘의 도전 그림카드" items={CHALLENGE_CATALOG} />
 
       <footer className="grid gap-1 px-2 text-xs text-muted">
         <p>미션 내용은 샘플이에요. 정답은 기상청 · 국립해양조사원 · 한국천문연구원 · Where the ISS at 의 실제 값으로 계산해요.</p>
