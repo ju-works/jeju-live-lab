@@ -47,8 +47,8 @@ def test_jeju_observations_and_warning_filter():
     assert len(warnings) == 1 and warnings[0]["level"] == "예비"
     assert http.calls[1][1]["tm"] == "202612041500"
     assert http.calls[2][1]["stn"] == 13
-    assert http.calls[0][2] == 20
-    assert http.calls[3][2] == 20
+    assert http.calls[0][2] == kma_hub.HUB_TIMEOUT
+    assert http.calls[3][2] == kma_hub.HUB_TIMEOUT
 
 
 def test_missing_and_sentinel_values_stay_empty():
