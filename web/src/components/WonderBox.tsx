@@ -12,7 +12,7 @@ import { SectionTitle, useAge } from "@/components/kid/KidUI";
 import CrewAvatar from "@/components/CrewAvatar";
 import { CREW, CREW_OF_CHAPTER } from "@/data/crew";
 import { polishCards } from "@/lib/api";
-import { artSlot } from "@/lib/art";
+import { APPROVED_TOPIC_ART, artSlot } from "@/lib/art";
 import { askWonder, chapterOf, MAX_ASK, STORY_KEY, WONDER_FALLBACK, WONDERS, wonderLines, type WonderCard } from "@/lib/wonder";
 
 type Answer = { card: WonderCard | null; n: number };
@@ -73,7 +73,7 @@ export default function WonderBox({ first }: { first?: string }) {
           return (
             <li key={w.chapter} className="rise-in w-44 shrink-0 snap-start" style={{ "--d": `${Math.min(i, 8) * 50}ms` } as React.CSSProperties}>
               <button type="button" onClick={() => pick(w)} aria-pressed={on} className={`art-card grid h-full w-full overflow-hidden rounded-[22px] bg-[#fff8ee] text-left ${on ? "ring-[3px] ring-[#ff8a3d]" : ""}`}>
-                <ArtCard slot={artSlot("wonder", w.chapter)} fallback={`/jeju/${w.chapter}.svg`} emoji={c.emoji} className="aspect-[8/5] w-full" />
+              <ArtCard slot={APPROVED_TOPIC_ART[w.chapter] ?? artSlot("wonder", w.chapter)} fallback={`/jeju/${w.chapter}.svg`} emoji={c.emoji} className="aspect-[8/5] w-full" />
                 <span className="p-3 text-sm font-medium leading-snug">{c.question}</span>
               </button>
             </li>

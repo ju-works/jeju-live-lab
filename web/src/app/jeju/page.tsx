@@ -13,7 +13,7 @@ import TopicCardCatalog from "@/components/TopicCardCatalog";
 import { CHAPTERS, LAYERS, type Layer } from "@/data/jeju";
 import { useNow } from "@/hooks/useNow";
 import { useProgress } from "@/hooks/useProgress";
-import { artSlot } from "@/lib/art";
+import { APPROVED_TOPIC_ART, artSlot } from "@/lib/art";
 import { LAYER_ICON } from "@/lib/icons";
 import { chapterOfDay, jejuLive } from "@/lib/jeju";
 import { stampCount } from "@/lib/progress";
@@ -88,7 +88,7 @@ export default function JejuBookPage() {
             panel:
               band === "low" ? (
                 <Link href={`/jeju/${today.id}`} className="art-card rise-in group grid overflow-hidden rounded-[32px] bg-white shadow-[0_8px_30px_rgba(28,35,39,0.08)] md:grid-cols-[1.3fr_1fr]">
-                  <ArtCard slot={artSlot("chapter", today.id)} fallback={`/jeju/${today.id}.svg`} emoji={today.emoji} className="aspect-[8/5] max-h-[18dvh] min-h-[110px] w-full md:max-h-[42dvh]" />
+                  <ArtCard slot={APPROVED_TOPIC_ART[today.id] ?? artSlot("chapter", today.id)} fallback={`/jeju/${today.id}.svg`} emoji={today.emoji} className="aspect-[8/5] max-h-[18dvh] min-h-[110px] w-full md:max-h-[42dvh]" />
                   <span className="grid content-center gap-1.5 p-3.5 sm:gap-3 sm:p-6">
                     <span className="w-fit rounded-full bg-[#ff8a3d] px-3 py-0.5 text-xs font-extrabold text-white sm:py-1 sm:text-sm">오늘의 한 장</span>
                     <b className="text-lg leading-snug sm:text-2xl">{today.question}</b>
@@ -132,7 +132,7 @@ export default function JejuBookPage() {
                         <li key={c.id} className="rise-in w-[82%] shrink-0 snap-start sm:w-auto" style={{ "--d": `${Math.min(i, 8) * 60}ms` } as React.CSSProperties}>
                           <Link href={`/jeju/${c.id}`} className={`art-card grid h-full content-start overflow-hidden rounded-[28px] bg-[#fff8ee] ${c.id === today.id ? "ring-[3px] ring-[#ff8a3d]" : ""}`}>
                             <span className="relative block">
-                              <ArtCard slot={artSlot("chapter", c.id)} fallback={`/jeju/${c.id}.svg`} emoji={c.emoji} className="aspect-[8/5] w-full" />
+                              <ArtCard slot={APPROVED_TOPIC_ART[c.id] ?? artSlot("chapter", c.id)} fallback={`/jeju/${c.id}.svg`} emoji={c.emoji} className="aspect-[8/5] w-full" />
                               <span className="absolute right-3 top-3">
                                 <Stamp done={!!p.chapter[c.id]} />
                               </span>
@@ -178,7 +178,7 @@ export default function JejuBookPage() {
                             return (
                               <li key={c.id} className="rise-in" style={{ "--d": `${i * 60}ms` } as React.CSSProperties}>
                                 <Link href={`/jeju/${c.id}`} className={`art-card group flex h-full items-center gap-3 rounded-[18px] bg-[#fffaf3] p-2 pr-3 hover:bg-[#fff3e6] ${c.id === today.id ? "ring-2 ring-[#ff8a3d]" : ""}`}>
-                                  <ArtCard slot={artSlot("chapter", c.id)} fallback={`/jeju/${c.id}.svg`} emoji={c.emoji} className="aspect-[8/5] w-28 shrink-0 rounded-xl" />
+                                  <ArtCard slot={APPROVED_TOPIC_ART[c.id] ?? artSlot("chapter", c.id)} fallback={`/jeju/${c.id}.svg`} emoji={c.emoji} className="aspect-[8/5] w-28 shrink-0 rounded-xl" />
                                   <span className="grid min-w-0 flex-1 gap-0.5">
                                     <span className="flex items-center gap-1.5 text-xs font-extrabold" style={{ color: LAB_COLOR[c.lab] }}>
                                       제{c.no}장{c.id === today.id && <span className="rounded-full bg-[#ff8a3d] px-1.5 text-white">오늘</span>}

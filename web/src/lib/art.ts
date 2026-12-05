@@ -24,6 +24,15 @@ export const ART_SLOTS: string[] = [
   ...["bio", "energy", "playground", "space"].map((id) => `banner-${id}`),
   ...["complete", "start"].map((id) => `challenge-${id}`),
   ...["collection", "complete", "observe", "write"].map((id) => `diary-${id}`),
+  ...["forest-humidity", "lab-energy", "moon-observation", "night-harbor", "weather-alert"],
 ];
 export const ART_EXT = manifest.ext;
 export const ART_READY: readonly string[] = manifest.ready;
+
+/** 1차 승인 이미지 중 자연 도감·궁금증·오늘의 한 장에서 주제가 맞는 경우만 재사용합니다. */
+export const APPROVED_TOPIC_ART: Record<string, string> = {
+  gotjawal: "forest-humidity",
+  "offshore-wind": "lab-energy",
+  canopus: "night-harbor",
+  "small-satellite": "moon-observation",
+};

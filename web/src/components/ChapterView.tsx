@@ -7,7 +7,7 @@ import CrewAvatar from "@/components/CrewAvatar";
 import ArtCard from "@/components/ArtCard";
 import HelperCard from "@/components/HelperCard";
 import { CREW_OF_CHAPTER } from "@/data/crew";
-import { artSlot } from "@/lib/art";
+import { APPROVED_TOPIC_ART, artSlot } from "@/lib/art";
 import { ArrowLeft, ArrowRight, BookOpen, Hand, Lightbulb, MonitorPlay, Plane, Rocket, Tag, Volume2, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { PLACES } from "@/lib/places";
@@ -93,7 +93,7 @@ export default function ChapterView({ id }: { id: string }) {
 
         {/* 맨 위: 그 장 그림 + 제목 + 큰 질문 */}
         <header className="relative overflow-hidden rounded-[28px] bg-white shadow-[0_6px_0_rgba(232,98,26,0.08)]">
-          <ArtCard slot={artSlot("chapter", c.id)} fallback={`/jeju/${c.id}.svg`} emoji={c.emoji} className="h-[clamp(130px,28dvh,250px)] w-full" />
+          <ArtCard slot={APPROVED_TOPIC_ART[c.id] ?? artSlot("chapter", c.id)} fallback={`/jeju/${c.id}.svg`} emoji={c.emoji} className="h-[clamp(130px,28dvh,250px)] w-full" />
           <div className="grid gap-1 p-4">
             <CrewAvatar id={CREW_OF_CHAPTER[c.id] ?? "sprout"} size={48} />
             <p className="flex items-center gap-1.5 text-xs font-bold" style={{ color }}>
@@ -195,9 +195,10 @@ export default function ChapterView({ id }: { id: string }) {
               <h2 className="text-lg font-extrabold">
                 {c.activity.title} <span className="text-sm font-normal text-muted">({c.activity.minutes}분)</span>
               </h2>
-              <ol className="grid list-decimal gap-1 pl-5">
-                {c.activity.steps.map((s) => (
-                  <li key={s}>{s}</li>
+              <ol className={`grid gap-3 ${c.activity.steps.length === 1 ? "grid-cols-1" : c.activity.steps.length === 2 ? "grid-cols-1 sm:grid-cols-2" : c.activity.steps.length === 3 ? "grid-cols-1 sm:grid-cols-3" : c.activity.steps.length === 4 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-3"}`}>
+                {c.activity.steps.map((s, i) => (
+                  <li key={s} className="grid content-start gap-2 rounded-2xl bg-[#fffaf3] p-3 text-sm leading-relaxed"><span className="grid h-8 w-8 place-items-center rounded-full bg-[#ff8a3d] font-bold text-white">{i + 1}</span><img src={`/cards/step-${["observe", "predict", "wow", "name"][i % 4]}.svg`} alt="" className="aspect-[8/5] w-full object-contain" /><span>{s}</span>
+                  </li>
                 ))}
               </ol>
               <p className="rounded-2xl bg-[#fff3e6] p-3 text-sm">

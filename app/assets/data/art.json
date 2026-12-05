@@ -23,6 +23,11 @@
     "diary-collection",
     "diary-complete",
     "diary-observe",
-    "diary-write"
+    "diary-write",
+    "forest-humidity",
+    "lab-energy",
+    "moon-observation",
+    "night-harbor",
+    "weather-alert"
   ]
 }
