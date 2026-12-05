@@ -206,6 +206,9 @@ export default function PreviewHome() {
                     </div>
                   </div>
                 ))}
+                <Link href="/map" className="col-span-5 flex items-center justify-between rounded-xl bg-[#fff0df] px-3 py-2 text-sm font-extrabold text-[#a94e16] transition hover:-translate-y-0.5 xl:col-span-1 xl:rounded-2xl">
+                  <span>3D 탐험 · 제주 펼치기</span><span aria-hidden="true">→</span>
+                </Link>
                 <p className="col-span-5 text-[11px] xl:col-span-1" style={{ color: C.muted }}>
                   기상청 · 국립해양조사원 · 한국천문연구원
                 </p>
