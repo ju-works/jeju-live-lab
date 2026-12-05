@@ -1,6 +1,7 @@
 // 오늘 밤 제주 하늘: 밝은 별 · 별자리 선을 "지금 시각"으로 계산(키 · 패키지 추가 없음).
 // 별 좌표: J2000 적경 · 적위(도), SIMBAD 값을 소수 둘째 자리로 반올림. 세차 · 대기 굴절은 뺐어요(아이 하늘 지도에는 충분).
 import SunCalc from "suncalc";
+import constellationData from "@/data/constellations.json";
 import { canopusNight, maxAltitude, SEOGWIPO, starAltAz } from "@/lib/canopus";
 import type { Weather } from "@/lib/now";
 
@@ -147,5 +148,39 @@ export function jejuSpecial(now: Date) {
   return {
     canopus: { jeju: maxAltitude(SEOGWIPO.lat), seoul: maxAltitude(SEOUL_LAT), best: n.best },
     shaula: { jeju: maxAltitude(JEJU_CITY.lat, SHAULA_DEC), seoul: maxAltitude(SEOUL_LAT, SHAULA_DEC) },
+  };
+}
+
+// ── 공식 IAU 88개 별자리 중 제주시 도심(33.5°N, KST) 관측 가능 전체(79종) ──
+export type JejuConstellation = {
+  id: string;
+  abbr: string;
+  name: string;
+  en: string;
+  visibility: "full" | "partial";
+  season: "봄" | "여름" | "가을" | "겨울" | "연중";
+  bestMonths: string;
+  bestTime: string;
+  direction: string;
+  decRange: [number, number];
+  majorStars: string[];
+  leadStar: { name: string; ra: number; dec: number; mag: number };
+  summary: string;
+};
+
+export const IAU_COUNTS = constellationData.counts;
+export const SEOGWIPO_SPECIAL = constellationData.seogwipoSpecial;
+export const IAU_CONSTELLATIONS = constellationData.constellations as JejuConstellation[];
+
+/** 선택한 시각(KST) 기준 대표 별 고도·방향·실제 관측 가능 여부(추천 관측 정보와 구분). */
+export function constellationLiveStatus(c: JejuConstellation, at: Date, place = JEJU_CITY) {
+  const pos = starAltAz(c.leadStar, place.lat, place.lon, at);
+  const minEl = c.visibility === "partial" ? 0 : 10;
+  return {
+    elevation: pos.elevation,
+    azimuth: pos.azimuth,
+    direction: direction(pos.azimuth),
+    dark: isDark(at, place),
+    visibleNow: pos.elevation > minEl,
   };
 }

@@ -798,3 +798,9 @@
 - **연구소**: `web/src/lib/labs.ts` 계기판 설명에 풍력 기준·일사량(`MJ/㎡`)·ISS 고도/속력·달 주기·물때 인력·고도별 기온차(`100m ≈ 0.6℃`)·자외선 의미를 어린이 눈높이로 보강하고 `LabView.tsx`에 관측/데모 구분 표시 추가.
 - **도전·놀이터·체험학습·노트·보물 상자**: `MissionCard.tsx`에 `샘플 도전` 배지·활동 순서 안내·학습 피드백 추가, `play/page.tsx`에 활동 안내 추가, `teacher/trip/page.tsx`에 `준비물·활동 순서·안전 수칙` 안내 추가, `diary/page.tsx`·`treasure/page.tsx`·Flutter `treasure_screen.dart`에 예측 맞힘·달성 현황 배지 추가.
 - **검증·미확인**: 웹 `tsc --noEmit`, 수정 9파일 `eslint`, `vitest run` 36파일 178개 통과. 이 PC에 Flutter SDK가 없어 Flutter 테스트·실화면 확인은 미실행.
+
+## 2026-12-05 — 제주시 기준 공식 88개 별자리 데이터 고도화
+- **제주시 도심(33.5°N, KST) 기준 공용 데이터**: IAU 공식 88개 별자리 중 제주시에서 관측 가능한 **79종**(전부 관측 63 · 일부 관측 16, 지평선 아래 9종 제외)을 `web/src/data/constellations.json`과 `app/assets/data/constellations.json`에 동일 반영(계절·추천 월/시간(KST)/방향·주요 별·J2000 대표 별 좌표·어린이 설명 포함).
+- **노인성 분리 및 실시간/추천 구분**: 노인성(`Canopus`)은 `seogwipoSpecial` 및 기존 `제주만` 탭의 서귀포 특별 천문 이야기로 분리 유지. `nightsky.ts`에 `constellationLiveStatus()`(기존 `starAltAz`·`isDark` 재사용)를 추가해 추천 관측 정보와 지금 시각(KST) 실제 관측 여부를 구분하고 `/play/sky` 별자리 탭에 필터·표시 연결.
+- **Flutter 모델 반영**: `app/lib/models/constellation.dart` 추가(`assets/data/constellations.json` 로더).
+- **검증·미확인**: 웹 `tsc --noEmit`, 수정 파일 `eslint`, `vitest run` 36파일 180개 통과(`nightsky.test.ts` 10개 포함). Flutter SDK 미설치로 Flutter 실행 검증 생략.

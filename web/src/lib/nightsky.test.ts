@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { direction, isDark, jejuSpecial, moonNow, skyStars, starWatch, tonightAt, visibleConstellations } from "@/lib/nightsky";
+import { constellationLiveStatus, direction, IAU_CONSTELLATIONS, IAU_COUNTS, isDark, jejuSpecial, moonNow, SEOGWIPO_SPECIAL, skyStars, starWatch, tonightAt, visibleConstellations } from "@/lib/nightsky";
 import type { Weather } from "@/lib/now";
 
 describe("오늘 밤 제주 하늘", () => {
@@ -54,5 +55,24 @@ describe("오늘 밤 별 보기 · 제주라서", () => {
     expect(j.canopus.seoul).toBeLessThan(0);
     expect(j.shaula.jeju - j.shaula.seoul).toBeCloseTo(4.07, 1);
     expect(j.canopus.best).not.toBeNull(); // 12월 새벽엔 떠요
+  });
+});
+
+describe("공식 88개 별자리 제주시(KST) 기준 데이터", () => {
+  it("IAU 88개 중 제주시 관측 가능 79개(전부 63 · 일부 16) 및 앱 JSON 일치", () => {
+    expect(IAU_COUNTS).toEqual({ iauTotal: 88, observableTotal: 79, full: 63, partial: 16, none: 9 });
+    expect(IAU_CONSTELLATIONS).toHaveLength(79);
+    expect(SEOGWIPO_SPECIAL.id).toBe("canopus");
+    expect(JSON.parse(readFileSync("../app/assets/data/constellations.json", "utf8"))).toEqual(
+      JSON.parse(readFileSync("src/data/constellations.json", "utf8")),
+    );
+  });
+  it("실제 관측 가능 여부는 KST 시각에 따라 달라져요", () => {
+    const ori = IAU_CONSTELLATIONS.find((c) => c.abbr === "Ori")!;
+    const decNight = constellationLiveStatus(ori, new Date("2026-12-04T23:00:00+09:00"));
+    const julNight = constellationLiveStatus(ori, new Date("2026-07-15T21:00:00+09:00"));
+    expect(decNight.visibleNow).toBe(true);
+    expect(decNight.elevation).toBeGreaterThan(10);
+    expect(julNight.visibleNow).toBe(false);
   });
 });

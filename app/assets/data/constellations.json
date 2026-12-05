@@ -1,0 +1,2107 @@
+{
+  "version": 1,
+  "source": "IAU 공식 88개 별자리 · SIMBAD J2000 좌표 기준",
+  "observer": {
+    "place": "제주시 도심",
+    "lat": 33.5,
+    "lon": 126.53,
+    "tz": "Asia/Seoul (KST)",
+    "horizonLimitDec": -56.5
+  },
+  "counts": {
+    "iauTotal": 88,
+    "observableTotal": 79,
+    "full": 63,
+    "partial": 16,
+    "none": 9
+  },
+  "seogwipoSpecial": {
+    "id": "canopus",
+    "name": "노인성(카노푸스)",
+    "constellation": "용골자리(Car) α별",
+    "ra": 95.99,
+    "dec": -52.7,
+    "mag": -0.7,
+    "note": "제주시 도심에서는 남쪽 한라산에 가려 보이지 않고, 남쪽 바다가 트인 서귀포(33.25°N)에서 겨울 새벽·초봄 수평선 바로 위(이론 최대 약 4.1°)로 볼 수 있는 특별 천문 이야기예요."
+  },
+  "constellations": [
+    {
+      "id": "and",
+      "abbr": "And",
+      "name": "안드로메다자리",
+      "en": "Andromeda",
+      "visibility": "full",
+      "season": "겨울",
+      "bestMonths": "11~1월",
+      "bestTime": "12월 기준 밤 8시~10시 (KST)",
+      "direction": "머리 위 · 동서쪽 하늘",
+      "decRange": [
+        21.7,
+        53.2
+      ],
+      "majorStars": [
+        "알페라츠",
+        "미라크",
+        "알마크"
+      ],
+      "leadStar": {
+        "name": "알페라츠",
+        "ra": 2.1,
+        "dec": 29.09,
+        "mag": 2.1
+      },
+      "summary": "가을 밤 머리 위에서 페가수스 사각형과 이어진 별자리를 찾아요."
+    },
+    {
+      "id": "ant",
+      "abbr": "Ant",
+      "name": "공기펌프자리",
+      "en": "Antlia",
+      "visibility": "full",
+      "season": "봄",
+      "bestMonths": "4~6월",
+      "bestTime": "5월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 하늘",
+      "decRange": [
+        -40.4,
+        -24.5
+      ],
+      "majorStars": [
+        "알파 안틀리아에"
+      ],
+      "leadStar": {
+        "name": "알파 안틀리아에",
+        "ra": 156.8,
+        "dec": -31.07,
+        "mag": 4.3
+      },
+      "summary": "봄철 남쪽 낮은 하늘에 아주 희미하게 떠 있는 별자리예요."
+    },
+    {
+      "id": "aqr",
+      "abbr": "Aqr",
+      "name": "물병자리",
+      "en": "Aquarius",
+      "visibility": "full",
+      "season": "가을",
+      "bestMonths": "10~12월",
+      "bestTime": "11월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 하늘",
+      "decRange": [
+        -24.9,
+        3.3
+      ],
+      "majorStars": [
+        "사달수드",
+        "사달멜리크"
+      ],
+      "leadStar": {
+        "name": "사달수드",
+        "ra": 322.89,
+        "dec": -5.57,
+        "mag": 2.9
+      },
+      "summary": "가을 밤 남쪽 하늘에서 물을 붓는 모습을 상상해 볼 수 있어요."
+    },
+    {
+      "id": "aql",
+      "abbr": "Aql",
+      "name": "독수리자리",
+      "en": "Aquila",
+      "visibility": "full",
+      "season": "가을",
+      "bestMonths": "8~10월",
+      "bestTime": "9월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 · 동서쪽 하늘",
+      "decRange": [
+        -11.9,
+        18.7
+      ],
+      "majorStars": [
+        "견우성(알타이르)",
+        "타라제드"
+      ],
+      "leadStar": {
+        "name": "견우성(알타이르)",
+        "ra": 297.7,
+        "dec": 8.87,
+        "mag": 0.8
+      },
+      "summary": "여름 밤 은하수 아래에서 밝은 견우성이 날개를 펼친 모양이에요."
+    },
+    {
+      "id": "ara",
+      "abbr": "Ara",
+      "name": "제단자리",
+      "en": "Ara",
+      "visibility": "partial",
+      "season": "여름",
+      "bestMonths": "7~9월",
+      "bestTime": "8월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 수평선 바로 위",
+      "decRange": [
+        -67.7,
+        -45.5
+      ],
+      "majorStars": [
+        "베타 아라에",
+        "감마 아라에"
+      ],
+      "leadStar": {
+        "name": "베타 아라에",
+        "ra": 261.32,
+        "dec": -55.53,
+        "mag": 2.9
+      },
+      "summary": "여름 밤 남쪽 수평선 바로 위에 북쪽 일부만 아주 낮게 걸쳐요."
+    },
+    {
+      "id": "ari",
+      "abbr": "Ari",
+      "name": "양자리",
+      "en": "Aries",
+      "visibility": "full",
+      "season": "겨울",
+      "bestMonths": "12~2월",
+      "bestTime": "1월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 · 동서쪽 하늘",
+      "decRange": [
+        10.4,
+        31.2
+      ],
+      "majorStars": [
+        "하말",
+        "셰라탄"
+      ],
+      "leadStar": {
+        "name": "하말",
+        "ra": 31.79,
+        "dec": 23.46,
+        "mag": 2.0
+      },
+      "summary": "가을과 초겨울 밤 황소자리 위쪽에서 세 별이 나란히 빛나요."
+    },
+    {
+      "id": "aur",
+      "abbr": "Aur",
+      "name": "마차부자리",
+      "en": "Auriga",
+      "visibility": "full",
+      "season": "봄",
+      "bestMonths": "2~4월",
+      "bestTime": "3월 기준 밤 8시~10시 (KST)",
+      "direction": "머리 위 · 동서쪽 하늘",
+      "decRange": [
+        27.9,
+        56.2
+      ],
+      "majorStars": [
+        "카펠라",
+        "멘칼리난"
+      ],
+      "leadStar": {
+        "name": "카펠라",
+        "ra": 79.17,
+        "dec": 46.0,
+        "mag": 0.1
+      },
+      "summary": "겨울 밤 머리 위 가까이에서 노란빛 카펠라가 크게 빛나는 오각형이에요."
+    },
+    {
+      "id": "boo",
+      "abbr": "Boo",
+      "name": "목동자리",
+      "en": "Bootes",
+      "visibility": "full",
+      "season": "여름",
+      "bestMonths": "6~8월",
+      "bestTime": "7월 기준 밤 8시~10시 (KST)",
+      "direction": "머리 위 · 동서쪽 하늘",
+      "decRange": [
+        7.4,
+        55.1
+      ],
+      "majorStars": [
+        "아크투루스",
+        "이자르"
+      ],
+      "leadStar": {
+        "name": "아크투루스",
+        "ra": 213.92,
+        "dec": 19.18,
+        "mag": -0.1
+      },
+      "summary": "봄철 밤하늘에서 주황색으로 밝게 빛나는 아크투루스가 넥타이 모양을 이뤄요."
+    },
+    {
+      "id": "cae",
+      "abbr": "Cae",
+      "name": "조각칼자리",
+      "en": "Caelum",
+      "visibility": "full",
+      "season": "겨울",
+      "bestMonths": "1~3월",
+      "bestTime": "2월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 하늘",
+      "decRange": [
+        -48.7,
+        -27.0
+      ],
+      "majorStars": [
+        "알파 카엘리"
+      ],
+      "leadStar": {
+        "name": "알파 카엘리",
+        "ra": 70.14,
+        "dec": -41.86,
+        "mag": 4.5
+      },
+      "summary": "겨울철 남쪽 낮은 하늘에 작은 별들이 모여 있어요."
+    },
+    {
+      "id": "cam",
+      "abbr": "Cam",
+      "name": "기린자리",
+      "en": "Camelopardalis",
+      "visibility": "full",
+      "season": "연중",
+      "bestMonths": "1~12월 (연중)",
+      "bestTime": "해 진 뒤 밤 내내 (KST)",
+      "direction": "북쪽 하늘",
+      "decRange": [
+        52.7,
+        86.1
+      ],
+      "majorStars": [
+        "베타 카멜로파르달리스"
+      ],
+      "leadStar": {
+        "name": "베타 카멜로파르달리스",
+        "ra": 75.85,
+        "dec": 60.44,
+        "mag": 4.0
+      },
+      "summary": "북극성 근처에 일 년 내내 떠 있지만 어두운 별들로 이루어져 있어요."
+    },
+    {
+      "id": "cnc",
+      "abbr": "Cnc",
+      "name": "게자리",
+      "en": "Cancer",
+      "visibility": "full",
+      "season": "봄",
+      "bestMonths": "3~5월",
+      "bestTime": "4월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 · 동서쪽 하늘",
+      "decRange": [
+        6.5,
+        33.1
+      ],
+      "majorStars": [
+        "알타르프",
+        "프레세페 성단"
+      ],
+      "leadStar": {
+        "name": "알타르프",
+        "ra": 124.13,
+        "dec": 9.19,
+        "mag": 3.5
+      },
+      "summary": "봄철 사자자리와 쌍둥이자리 사이에서 희미한 별 무리를 찾을 수 있어요."
+    },
+    {
+      "id": "cvn",
+      "abbr": "CVn",
+      "name": "사냥개자리",
+      "en": "Canes Venatici",
+      "visibility": "full",
+      "season": "여름",
+      "bestMonths": "5~7월",
+      "bestTime": "6월 기준 밤 8시~10시 (KST)",
+      "direction": "머리 위 · 동서쪽 하늘",
+      "decRange": [
+        27.8,
+        52.4
+      ],
+      "majorStars": [
+        "코르 카롤리"
+      ],
+      "leadStar": {
+        "name": "코르 카롤리",
+        "ra": 194.01,
+        "dec": 38.32,
+        "mag": 2.9
+      },
+      "summary": "봄 밤 북두칠성 국자 손잡이 아래에서 두 별이 반짝여요."
+    },
+    {
+      "id": "cma",
+      "abbr": "CMa",
+      "name": "큰개자리",
+      "en": "Canis Major",
+      "visibility": "full",
+      "season": "봄",
+      "bestMonths": "2~4월",
+      "bestTime": "3월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 하늘",
+      "decRange": [
+        -33.2,
+        -11.0
+      ],
+      "majorStars": [
+        "시리우스",
+        "아다라"
+      ],
+      "leadStar": {
+        "name": "시리우스",
+        "ra": 101.29,
+        "dec": -16.72,
+        "mag": -1.5
+      },
+      "summary": "겨울 밤하늘에서 가장 밝은 별 시리우스가 있는 남쪽 별자리예요."
+    },
+    {
+      "id": "cmi",
+      "abbr": "CMi",
+      "name": "작은개자리",
+      "en": "Canis Minor",
+      "visibility": "full",
+      "season": "봄",
+      "bestMonths": "2~4월",
+      "bestTime": "3월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 · 동서쪽 하늘",
+      "decRange": [
+        -0.4,
+        13.2
+      ],
+      "majorStars": [
+        "프로키온",
+        "고메이사"
+      ],
+      "leadStar": {
+        "name": "프로키온",
+        "ra": 114.83,
+        "dec": 5.22,
+        "mag": 0.4
+      },
+      "summary": "겨울 대삼각형을 이루는 밝은 별 프로키온을 바로 찾을 수 있어요."
+    },
+    {
+      "id": "cap",
+      "abbr": "Cap",
+      "name": "염소자리",
+      "en": "Capricornus",
+      "visibility": "full",
+      "season": "가을",
+      "bestMonths": "9~11월",
+      "bestTime": "10월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 하늘",
+      "decRange": [
+        -27.7,
+        -8.4
+      ],
+      "majorStars": [
+        "데네브 알게디",
+        "알게디"
+      ],
+      "leadStar": {
+        "name": "데네브 알게디",
+        "ra": 326.76,
+        "dec": -16.13,
+        "mag": 2.9
+      },
+      "summary": "가을 초저녁 남쪽 하늘에서 커다란 역삼각형 모양을 그려요."
+    },
+    {
+      "id": "car",
+      "abbr": "Car",
+      "name": "용골자리",
+      "en": "Carina",
+      "visibility": "partial",
+      "season": "봄",
+      "bestMonths": "3~5월",
+      "bestTime": "4월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 수평선 바로 위",
+      "decRange": [
+        -75.7,
+        -50.8
+      ],
+      "majorStars": [
+        "노인성(카노푸스)",
+        "아비오르"
+      ],
+      "leadStar": {
+        "name": "아비오르(엡실론 카리나에)",
+        "ra": 125.63,
+        "dec": -59.51,
+        "mag": 1.9
+      },
+      "summary": "북쪽 끝 일부만 제주시 이론 지평선 부근에 걸치며, 노인성은 서귀포 남쪽 바다에서 잘 보여요."
+    },
+    {
+      "id": "cas",
+      "abbr": "Cas",
+      "name": "카시오페이아자리",
+      "en": "Cassiopeia",
+      "visibility": "full",
+      "season": "연중",
+      "bestMonths": "1~12월 (연중)",
+      "bestTime": "해 진 뒤 밤 내내 (KST)",
+      "direction": "북쪽 하늘",
+      "decRange": [
+        46.7,
+        77.7
+      ],
+      "majorStars": [
+        "카프",
+        "셰다르",
+        "감마",
+        "루크바",
+        "세긴"
+      ],
+      "leadStar": {
+        "name": "셰다르",
+        "ra": 10.13,
+        "dec": 56.54,
+        "mag": 2.2
+      },
+      "summary": "북쪽 하늘에서 일 년 내내 W 또는 M 모양으로 쉽게 찾을 수 있어요."
+    },
+    {
+      "id": "cen",
+      "abbr": "Cen",
+      "name": "센타우루스자리",
+      "en": "Centaurus",
+      "visibility": "partial",
+      "season": "여름",
+      "bestMonths": "5~7월",
+      "bestTime": "6월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 수평선 바로 위",
+      "decRange": [
+        -64.7,
+        -29.9
+      ],
+      "majorStars": [
+        "멘켄트",
+        "무흘리페인"
+      ],
+      "leadStar": {
+        "name": "멘켄트",
+        "ra": 211.67,
+        "dec": -36.37,
+        "mag": 2.1
+      },
+      "summary": "봄철 남쪽 수평선 위로 북쪽 별들이 일부 떠올라요."
+    },
+    {
+      "id": "cep",
+      "abbr": "Cep",
+      "name": "세페우스자리",
+      "en": "Cepheus",
+      "visibility": "full",
+      "season": "연중",
+      "bestMonths": "1~12월 (연중)",
+      "bestTime": "해 진 뒤 밤 내내 (KST)",
+      "direction": "북쪽 하늘",
+      "decRange": [
+        53.4,
+        88.6
+      ],
+      "majorStars": [
+        "알데라민",
+        "알피르크"
+      ],
+      "leadStar": {
+        "name": "알데라민",
+        "ra": 319.64,
+        "dec": 62.59,
+        "mag": 2.5
+      },
+      "summary": "북쪽 하늘 카시오페이아자리 옆에서 오각형 집 모양을 이뤄요."
+    },
+    {
+      "id": "cet",
+      "abbr": "Cet",
+      "name": "고래자리",
+      "en": "Cetus",
+      "visibility": "full",
+      "season": "겨울",
+      "bestMonths": "11~1월",
+      "bestTime": "12월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 · 동서쪽 하늘",
+      "decRange": [
+        -24.9,
+        10.5
+      ],
+      "majorStars": [
+        "디프다",
+        "멘카르"
+      ],
+      "leadStar": {
+        "name": "디프다",
+        "ra": 10.9,
+        "dec": -17.99,
+        "mag": 2.0
+      },
+      "summary": "가을 밤 남쪽 하늘에 넓게 퍼져 있는 커다란 별자리예요."
+    },
+    {
+      "id": "cir",
+      "abbr": "Cir",
+      "name": "컴퍼스자리",
+      "en": "Circinus",
+      "visibility": "partial",
+      "season": "여름",
+      "bestMonths": "6~8월",
+      "bestTime": "7월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 수평선 바로 위",
+      "decRange": [
+        -70.6,
+        -55.4
+      ],
+      "majorStars": [
+        "알파 키르키니"
+      ],
+      "leadStar": {
+        "name": "알파 키르키니",
+        "ra": 220.63,
+        "dec": -64.98,
+        "mag": 3.2
+      },
+      "summary": "남쪽 하늘에 매우 낮아 북쪽 가장자리 극히 일부만 지평선에 닿아요."
+    },
+    {
+      "id": "col",
+      "abbr": "Col",
+      "name": "비둘기자리",
+      "en": "Columba",
+      "visibility": "full",
+      "season": "겨울",
+      "bestMonths": "1~3월",
+      "bestTime": "2월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 하늘",
+      "decRange": [
+        -43.1,
+        -27.1
+      ],
+      "majorStars": [
+        "팍트",
+        "와즌"
+      ],
+      "leadStar": {
+        "name": "팍트",
+        "ra": 84.91,
+        "dec": -34.07,
+        "mag": 2.6
+      },
+      "summary": "겨울 밤 큰개자리 아래 남쪽 낮은 하늘에서 찾을 수 있어요."
+    },
+    {
+      "id": "com",
+      "abbr": "Com",
+      "name": "머리털자리",
+      "en": "Coma Berenices",
+      "visibility": "full",
+      "season": "여름",
+      "bestMonths": "5~7월",
+      "bestTime": "6월 기준 밤 8시~10시 (KST)",
+      "direction": "머리 위 · 동서쪽 하늘",
+      "decRange": [
+        13.3,
+        33.3
+      ],
+      "majorStars": [
+        "디아뎀",
+        "베타"
+      ],
+      "leadStar": {
+        "name": "베타 코마에 베레니키스",
+        "ra": 197.97,
+        "dec": 27.88,
+        "mag": 4.3
+      },
+      "summary": "봄철 사자자리 뒤쪽에서 은은한 별 무리가 반짝여요."
+    },
+    {
+      "id": "cra",
+      "abbr": "CrA",
+      "name": "남쪽왕관자리",
+      "en": "Corona Australis",
+      "visibility": "full",
+      "season": "가을",
+      "bestMonths": "8~10월",
+      "bestTime": "9월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 수평선 바로 위",
+      "decRange": [
+        -45.5,
+        -36.8
+      ],
+      "majorStars": [
+        "알페카 메리디아나"
+      ],
+      "leadStar": {
+        "name": "알페카 메리디아나",
+        "ra": 287.37,
+        "dec": -37.9,
+        "mag": 4.1
+      },
+      "summary": "여름철 전갈자리 꼬리 옆 남쪽 낮은 하늘에 작게 휘어져 있어요."
+    },
+    {
+      "id": "crb",
+      "abbr": "CrB",
+      "name": "북쪽왕관자리",
+      "en": "Corona Borealis",
+      "visibility": "full",
+      "season": "여름",
+      "bestMonths": "6~8월",
+      "bestTime": "7월 기준 밤 8시~10시 (KST)",
+      "direction": "머리 위 · 동서쪽 하늘",
+      "decRange": [
+        25.5,
+        39.7
+      ],
+      "majorStars": [
+        "알페카"
+      ],
+      "leadStar": {
+        "name": "알페카",
+        "ra": 233.67,
+        "dec": 26.71,
+        "mag": 2.2
+      },
+      "summary": "봄과 초여름 밤 목동자리 옆에서 둥근 반원 왕관 모양을 보여 줘요."
+    },
+    {
+      "id": "crv",
+      "abbr": "Crv",
+      "name": "까마귀자리",
+      "en": "Corvus",
+      "visibility": "full",
+      "season": "여름",
+      "bestMonths": "5~7월",
+      "bestTime": "6월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 하늘",
+      "decRange": [
+        -25.2,
+        -11.7
+      ],
+      "majorStars": [
+        "기에나",
+        "크라즈"
+      ],
+      "leadStar": {
+        "name": "기에나",
+        "ra": 183.95,
+        "dec": -17.54,
+        "mag": 2.6
+      },
+      "summary": "봄 밤 남쪽 하늘에서 찌그러진 사각형 모양으로 찾기 쉬워요."
+    },
+    {
+      "id": "crt",
+      "abbr": "Crt",
+      "name": "컵자리",
+      "en": "Crater",
+      "visibility": "full",
+      "season": "봄",
+      "bestMonths": "4~6월",
+      "bestTime": "5월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 하늘",
+      "decRange": [
+        -25.2,
+        -6.7
+      ],
+      "majorStars": [
+        "델타 크라테리스",
+        "알케스"
+      ],
+      "leadStar": {
+        "name": "델타 크라테리스",
+        "ra": 169.84,
+        "dec": -14.78,
+        "mag": 3.6
+      },
+      "summary": "봄 밤 사자자리 아래 남쪽 하늘에 작은 잔 모양으로 떠 있어요."
+    },
+    {
+      "id": "cru",
+      "abbr": "Cru",
+      "name": "남십자자리",
+      "en": "Crux",
+      "visibility": "partial",
+      "season": "여름",
+      "bestMonths": "5~7월",
+      "bestTime": "6월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 수평선 바로 위",
+      "decRange": [
+        -64.7,
+        -55.7
+      ],
+      "majorStars": [
+        "가크룩스",
+        "아크룩스"
+      ],
+      "leadStar": {
+        "name": "가크룩스",
+        "ra": 187.79,
+        "dec": -57.11,
+        "mag": 1.6
+      },
+      "summary": "제주시 이론 한계(-56.5°)에 북쪽 끝만 간신히 걸쳐 실제 관측은 어려워요."
+    },
+    {
+      "id": "cyg",
+      "abbr": "Cyg",
+      "name": "백조자리",
+      "en": "Cygnus",
+      "visibility": "full",
+      "season": "가을",
+      "bestMonths": "9~11월",
+      "bestTime": "10월 기준 밤 8시~10시 (KST)",
+      "direction": "머리 위 · 동서쪽 하늘",
+      "decRange": [
+        27.8,
+        61.3
+      ],
+      "majorStars": [
+        "데네브",
+        "알비레오",
+        "사드르"
+      ],
+      "leadStar": {
+        "name": "데네브",
+        "ra": 310.36,
+        "dec": 45.28,
+        "mag": 1.3
+      },
+      "summary": "여름 밤 은하수 위를 큰 십자가 모양으로 날아가는 모습이에요."
+    },
+    {
+      "id": "del",
+      "abbr": "Del",
+      "name": "돌고래자리",
+      "en": "Delphinus",
+      "visibility": "full",
+      "season": "가을",
+      "bestMonths": "9~11월",
+      "bestTime": "10월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 · 동서쪽 하늘",
+      "decRange": [
+        2.1,
+        20.9
+      ],
+      "majorStars": [
+        "수알로친",
+        "로타네브"
+      ],
+      "leadStar": {
+        "name": "로타네브",
+        "ra": 309.39,
+        "dec": 14.6,
+        "mag": 3.8
+      },
+      "summary": "여름 밤 독수리자리 옆에서 작은 마름모꼴로 귀여운 모양을 이뤄요."
+    },
+    {
+      "id": "dor",
+      "abbr": "Dor",
+      "name": "황새치자리",
+      "en": "Dorado",
+      "visibility": "partial",
+      "season": "겨울",
+      "bestMonths": "1~3월",
+      "bestTime": "2월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 수평선 바로 위",
+      "decRange": [
+        -70.1,
+        -48.7
+      ],
+      "majorStars": [
+        "알파 도라두스"
+      ],
+      "leadStar": {
+        "name": "알파 도라두스",
+        "ra": 68.5,
+        "dec": -55.05,
+        "mag": 3.3
+      },
+      "summary": "남쪽 하늘에 매우 낮아 북쪽 일부만 지평선에 아주 살짝 걸쳐요."
+    },
+    {
+      "id": "dra",
+      "abbr": "Dra",
+      "name": "용자리",
+      "en": "Draco",
+      "visibility": "full",
+      "season": "연중",
+      "bestMonths": "1~12월 (연중)",
+      "bestTime": "해 진 뒤 밤 내내 (KST)",
+      "direction": "북쪽 하늘",
+      "decRange": [
+        47.5,
+        86.4
+      ],
+      "majorStars": [
+        "엘타닌",
+        "투반"
+      ],
+      "leadStar": {
+        "name": "엘타닌",
+        "ra": 269.15,
+        "dec": 51.49,
+        "mag": 2.2
+      },
+      "summary": "북극성과 북두칠성 사이를 구불구불 감싸며 일 년 내내 떠 있어요."
+    },
+    {
+      "id": "equ",
+      "abbr": "Equ",
+      "name": "조랑말자리",
+      "en": "Equuleus",
+      "visibility": "full",
+      "season": "가을",
+      "bestMonths": "9~11월",
+      "bestTime": "10월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 · 동서쪽 하늘",
+      "decRange": [
+        2.4,
+        13.0
+      ],
+      "majorStars": [
+        "키탈파"
+      ],
+      "leadStar": {
+        "name": "키탈파",
+        "ra": 318.96,
+        "dec": 5.25,
+        "mag": 3.9
+      },
+      "summary": "가을 초저녁 돌고래자리와 페가수스자리 사이에 있는 아주 작은 사각형이에요."
+    },
+    {
+      "id": "eri",
+      "abbr": "Eri",
+      "name": "에리다누스자리",
+      "en": "Eridanus",
+      "visibility": "partial",
+      "season": "겨울",
+      "bestMonths": "12~2월",
+      "bestTime": "1월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 하늘",
+      "decRange": [
+        -57.9,
+        0.0
+      ],
+      "majorStars": [
+        "쿠르사",
+        "자우라크"
+      ],
+      "leadStar": {
+        "name": "쿠르사",
+        "ra": 76.96,
+        "dec": -5.09,
+        "mag": 2.8
+      },
+      "summary": "겨울 밤 오리온자리 발밑에서 남쪽 하늘로 길게 흐르는 강 모양이에요(남쪽 끝 일부 제외)."
+    },
+    {
+      "id": "for",
+      "abbr": "For",
+      "name": "화로자리",
+      "en": "Fornax",
+      "visibility": "full",
+      "season": "겨울",
+      "bestMonths": "12~2월",
+      "bestTime": "1월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 하늘",
+      "decRange": [
+        -39.6,
+        -23.8
+      ],
+      "majorStars": [
+        "알파 포르나키스"
+      ],
+      "leadStar": {
+        "name": "알파 포르나키스",
+        "ra": 48.02,
+        "dec": -28.99,
+        "mag": 3.9
+      },
+      "summary": "늦가을·초겨울 남쪽 낮은 하늘에 희미하게 떠 있어요."
+    },
+    {
+      "id": "gem",
+      "abbr": "Gem",
+      "name": "쌍둥이자리",
+      "en": "Gemini",
+      "visibility": "full",
+      "season": "봄",
+      "bestMonths": "2~4월",
+      "bestTime": "3월 기준 밤 8시~10시 (KST)",
+      "direction": "머리 위 · 동서쪽 하늘",
+      "decRange": [
+        9.8,
+        35.4
+      ],
+      "majorStars": [
+        "카스토르",
+        "폴룩스"
+      ],
+      "leadStar": {
+        "name": "폴룩스",
+        "ra": 116.33,
+        "dec": 28.03,
+        "mag": 1.1
+      },
+      "summary": "겨울 밤 나란히 반짝이는 두 별 카스토르와 폴룩스가 사이좋게 서 있어요."
+    },
+    {
+      "id": "gru",
+      "abbr": "Gru",
+      "name": "두루미자리",
+      "en": "Grus",
+      "visibility": "full",
+      "season": "가을",
+      "bestMonths": "10~12월",
+      "bestTime": "11월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 수평선 바로 위",
+      "decRange": [
+        -56.4,
+        -36.3
+      ],
+      "majorStars": [
+        "알나이르",
+        "티아키"
+      ],
+      "leadStar": {
+        "name": "알나이르",
+        "ra": 332.06,
+        "dec": -46.96,
+        "mag": 1.7
+      },
+      "summary": "가을 밤 남쪽 수평선 바로 위에서 날아오르는 모습을 살짝 볼 수 있어요."
+    },
+    {
+      "id": "her",
+      "abbr": "Her",
+      "name": "헤르쿨레스자리",
+      "en": "Hercules",
+      "visibility": "full",
+      "season": "여름",
+      "bestMonths": "7~9월",
+      "bestTime": "8월 기준 밤 8시~10시 (KST)",
+      "direction": "머리 위 · 동서쪽 하늘",
+      "decRange": [
+        3.7,
+        51.3
+      ],
+      "majorStars": [
+        "코르네포로스",
+        "라스알게티"
+      ],
+      "leadStar": {
+        "name": "코르네포로스",
+        "ra": 247.56,
+        "dec": 21.49,
+        "mag": 2.8
+      },
+      "summary": "여름 밤 직녀성과 북쪽왕관자리 사이에서 H 모양을 찾아요."
+    },
+    {
+      "id": "hor",
+      "abbr": "Hor",
+      "name": "시계자리",
+      "en": "Horologium",
+      "visibility": "partial",
+      "season": "겨울",
+      "bestMonths": "12~2월",
+      "bestTime": "1월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 수평선 바로 위",
+      "decRange": [
+        -67.1,
+        -39.6
+      ],
+      "majorStars": [
+        "알파 호롤로기"
+      ],
+      "leadStar": {
+        "name": "알파 호롤로기",
+        "ra": 63.5,
+        "dec": -42.29,
+        "mag": 3.9
+      },
+      "summary": "늦가을·초겨울 남쪽 수평선 근처에 북쪽 일부만 아주 낮게 떠요."
+    },
+    {
+      "id": "hya",
+      "abbr": "Hya",
+      "name": "바다뱀자리",
+      "en": "Hydra",
+      "visibility": "full",
+      "season": "봄",
+      "bestMonths": "4~6월",
+      "bestTime": "5월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 하늘",
+      "decRange": [
+        -35.6,
+        6.6
+      ],
+      "majorStars": [
+        "알파르드"
+      ],
+      "leadStar": {
+        "name": "알파르드",
+        "ra": 141.9,
+        "dec": -8.66,
+        "mag": 2.0
+      },
+      "summary": "봄 밤 남쪽 하늘을 가로질러 가장 길게 뻗어 있는 별자리예요."
+    },
+    {
+      "id": "ind",
+      "abbr": "Ind",
+      "name": "인디언자리",
+      "en": "Indus",
+      "visibility": "partial",
+      "season": "가을",
+      "bestMonths": "9~11월",
+      "bestTime": "10월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 수평선 바로 위",
+      "decRange": [
+        -74.5,
+        -45.0
+      ],
+      "majorStars": [
+        "알파 인디"
+      ],
+      "leadStar": {
+        "name": "알파 인디",
+        "ra": 309.39,
+        "dec": -47.29,
+        "mag": 3.1
+      },
+      "summary": "가을 초저녁 남쪽 지평선 바로 위에 북쪽 일부만 아주 낮게 걸쳐요."
+    },
+    {
+      "id": "lac",
+      "abbr": "Lac",
+      "name": "도마뱀자리",
+      "en": "Lacerta",
+      "visibility": "full",
+      "season": "가을",
+      "bestMonths": "10~12월",
+      "bestTime": "11월 기준 밤 8시~10시 (KST)",
+      "direction": "머리 위 · 동서쪽 하늘",
+      "decRange": [
+        35.1,
+        56.9
+      ],
+      "majorStars": [
+        "알파 라케르타에"
+      ],
+      "leadStar": {
+        "name": "알파 라케르타에",
+        "ra": 337.82,
+        "dec": 50.28,
+        "mag": 3.8
+      },
+      "summary": "가을 밤 백조자리와 카시오페이아자리 사이 은하수 안에 있어요."
+    },
+    {
+      "id": "leo",
+      "abbr": "Leo",
+      "name": "사자자리",
+      "en": "Leo",
+      "visibility": "full",
+      "season": "봄",
+      "bestMonths": "4~6월",
+      "bestTime": "5월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 · 동서쪽 하늘",
+      "decRange": [
+        -6.4,
+        33.0
+      ],
+      "majorStars": [
+        "레굴루스",
+        "데네볼라",
+        "알기에바"
+      ],
+      "leadStar": {
+        "name": "레굴루스",
+        "ra": 152.09,
+        "dec": 11.97,
+        "mag": 1.4
+      },
+      "summary": "봄 밤 낫 모양 머리와 밝은 별 레굴루스로 사자 모습을 쉽게 찾아요."
+    },
+    {
+      "id": "lmi",
+      "abbr": "LMi",
+      "name": "작은사자자리",
+      "en": "Leo Minor",
+      "visibility": "full",
+      "season": "봄",
+      "bestMonths": "4~6월",
+      "bestTime": "5월 기준 밤 8시~10시 (KST)",
+      "direction": "머리 위 · 동서쪽 하늘",
+      "decRange": [
+        22.8,
+        41.4
+      ],
+      "majorStars": [
+        "프래키푸아"
+      ],
+      "leadStar": {
+        "name": "프래키푸아",
+        "ra": 163.33,
+        "dec": 34.21,
+        "mag": 3.8
+      },
+      "summary": "봄 밤 큰곰자리와 사자자리 사이에 있는 아담한 별자리예요."
+    },
+    {
+      "id": "lep",
+      "abbr": "Lep",
+      "name": "토끼자리",
+      "en": "Lepus",
+      "visibility": "full",
+      "season": "겨울",
+      "bestMonths": "1~3월",
+      "bestTime": "2월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 하늘",
+      "decRange": [
+        -27.3,
+        -10.8
+      ],
+      "majorStars": [
+        "아르네브",
+        "니할"
+      ],
+      "leadStar": {
+        "name": "아르네브",
+        "ra": 83.18,
+        "dec": -17.82,
+        "mag": 2.6
+      },
+      "summary": "겨울 밤 오리온자리 발아래에서 작은 별들이 모여 있어요."
+    },
+    {
+      "id": "lib",
+      "abbr": "Lib",
+      "name": "천칭자리",
+      "en": "Libra",
+      "visibility": "full",
+      "season": "여름",
+      "bestMonths": "6~8월",
+      "bestTime": "7월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 하늘",
+      "decRange": [
+        -30.0,
+        -0.5
+      ],
+      "majorStars": [
+        "주베네스카말리",
+        "주베넬게누비"
+      ],
+      "leadStar": {
+        "name": "주베네스카말리",
+        "ra": 229.25,
+        "dec": -9.38,
+        "mag": 2.6
+      },
+      "summary": "봄과 초여름 밤 처녀자리와 전갈자리 사이에서 저울 모양을 찾아요."
+    },
+    {
+      "id": "lup",
+      "abbr": "Lup",
+      "name": "이리자리",
+      "en": "Lupus",
+      "visibility": "full",
+      "season": "여름",
+      "bestMonths": "6~8월",
+      "bestTime": "7월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 수평선 바로 위",
+      "decRange": [
+        -55.6,
+        -29.8
+      ],
+      "majorStars": [
+        "알파 루피",
+        "베타 루피"
+      ],
+      "leadStar": {
+        "name": "알파 루피",
+        "ra": 220.48,
+        "dec": -47.39,
+        "mag": 2.3
+      },
+      "summary": "초여름 밤 전갈자리 오른쪽 남쪽 낮은 하늘에 낮게 떠요."
+    },
+    {
+      "id": "lyn",
+      "abbr": "Lyn",
+      "name": "살쾡이자리",
+      "en": "Lynx",
+      "visibility": "full",
+      "season": "봄",
+      "bestMonths": "2~4월",
+      "bestTime": "3월 기준 밤 8시~10시 (KST)",
+      "direction": "머리 위 · 동서쪽 하늘",
+      "decRange": [
+        32.9,
+        62.0
+      ],
+      "majorStars": [
+        "알파 린키스"
+      ],
+      "leadStar": {
+        "name": "알파 린키스",
+        "ra": 140.26,
+        "dec": 34.39,
+        "mag": 3.1
+      },
+      "summary": "겨울·초봄 밤 큰곰자리와 마차부자리 사이를 지나는 희미한 줄 모양이에요."
+    },
+    {
+      "id": "lyr",
+      "abbr": "Lyr",
+      "name": "거문고자리",
+      "en": "Lyra",
+      "visibility": "full",
+      "season": "가을",
+      "bestMonths": "8~10월",
+      "bestTime": "9월 기준 밤 8시~10시 (KST)",
+      "direction": "머리 위 · 동서쪽 하늘",
+      "decRange": [
+        25.6,
+        47.7
+      ],
+      "majorStars": [
+        "직녀성(베가)",
+        "슐리아트"
+      ],
+      "leadStar": {
+        "name": "직녀성(베가)",
+        "ra": 279.23,
+        "dec": 38.78,
+        "mag": 0.0
+      },
+      "summary": "여름 밤 머리 위에서 푸르게 빛나는 직녀성과 작은 평행사변형을 찾아요."
+    },
+    {
+      "id": "mic",
+      "abbr": "Mic",
+      "name": "현미경자리",
+      "en": "Microscopium",
+      "visibility": "full",
+      "season": "가을",
+      "bestMonths": "9~11월",
+      "bestTime": "10월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 하늘",
+      "decRange": [
+        -45.1,
+        -27.5
+      ],
+      "majorStars": [
+        "감마 미크로스코피"
+      ],
+      "leadStar": {
+        "name": "감마 미크로스코피",
+        "ra": 315.32,
+        "dec": -32.26,
+        "mag": 4.7
+      },
+      "summary": "가을 초저녁 염소자리 아래 남쪽 낮은 하늘에 희미하게 떠요."
+    },
+    {
+      "id": "mon",
+      "abbr": "Mon",
+      "name": "외뿔소자리",
+      "en": "Monoceros",
+      "visibility": "full",
+      "season": "봄",
+      "bestMonths": "2~4월",
+      "bestTime": "3월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 · 동서쪽 하늘",
+      "decRange": [
+        -11.4,
+        11.9
+      ],
+      "majorStars": [
+        "베타 모노케로티스"
+      ],
+      "leadStar": {
+        "name": "베타 모노케로티스",
+        "ra": 97.2,
+        "dec": -7.03,
+        "mag": 3.8
+      },
+      "summary": "겨울 대삼각형 안쪽 은하수가 지나는 자리에 있어요."
+    },
+    {
+      "id": "nor",
+      "abbr": "Nor",
+      "name": "직각자자리",
+      "en": "Norma",
+      "visibility": "partial",
+      "season": "여름",
+      "bestMonths": "6~8월",
+      "bestTime": "7월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 수평선 바로 위",
+      "decRange": [
+        -60.4,
+        -42.3
+      ],
+      "majorStars": [
+        "감마2 노르마에"
+      ],
+      "leadStar": {
+        "name": "감마2 노르마에",
+        "ra": 244.96,
+        "dec": -50.16,
+        "mag": 4.0
+      },
+      "summary": "여름 밤 전갈자리 아래 남쪽 수평선 근처에 북쪽 일부만 낮게 걸쳐요."
+    },
+    {
+      "id": "oph",
+      "abbr": "Oph",
+      "name": "뱀주인자리",
+      "en": "Ophiuchus",
+      "visibility": "full",
+      "season": "여름",
+      "bestMonths": "7~9월",
+      "bestTime": "8월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 · 동서쪽 하늘",
+      "decRange": [
+        -30.2,
+        14.4
+      ],
+      "majorStars": [
+        "라스알하게",
+        "사비크"
+      ],
+      "leadStar": {
+        "name": "라스알하게",
+        "ra": 263.73,
+        "dec": 12.56,
+        "mag": 2.1
+      },
+      "summary": "여름 밤 전갈자리 위쪽 남쪽 하늘을 크게 차지하는 별자리예요."
+    },
+    {
+      "id": "ori",
+      "abbr": "Ori",
+      "name": "오리온자리",
+      "en": "Orion",
+      "visibility": "full",
+      "season": "겨울",
+      "bestMonths": "1~3월",
+      "bestTime": "2월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 · 동서쪽 하늘",
+      "decRange": [
+        -11.0,
+        22.9
+      ],
+      "majorStars": [
+        "베텔게우스",
+        "리겔",
+        "벨라트릭스",
+        "삼태성(허리띠)"
+      ],
+      "leadStar": {
+        "name": "리겔",
+        "ra": 78.63,
+        "dec": -8.2,
+        "mag": 0.1
+      },
+      "summary": "겨울 밤 남쪽 하늘에서 나란한 허리띠 별 세 개와 밝은 별들이 반겨요."
+    },
+    {
+      "id": "peg",
+      "abbr": "Peg",
+      "name": "페가수스자리",
+      "en": "Pegasus",
+      "visibility": "full",
+      "season": "가을",
+      "bestMonths": "10~12월",
+      "bestTime": "11월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 · 동서쪽 하늘",
+      "decRange": [
+        2.3,
+        36.6
+      ],
+      "majorStars": [
+        "에니프",
+        "셰아트",
+        "마르카브",
+        "알게니브"
+      ],
+      "leadStar": {
+        "name": "에니프",
+        "ra": 326.05,
+        "dec": 9.88,
+        "mag": 2.4
+      },
+      "summary": "가을 밤 큰 사각형 모양으로 하늘의 방향을 알려 주는 이정표예요."
+    },
+    {
+      "id": "per",
+      "abbr": "Per",
+      "name": "페르세우스자리",
+      "en": "Perseus",
+      "visibility": "full",
+      "season": "겨울",
+      "bestMonths": "12~2월",
+      "bestTime": "1월 기준 밤 8시~10시 (KST)",
+      "direction": "머리 위 · 동서쪽 하늘",
+      "decRange": [
+        30.9,
+        59.1
+      ],
+      "majorStars": [
+        "미르파크",
+        "알골"
+      ],
+      "leadStar": {
+        "name": "미르파크",
+        "ra": 51.08,
+        "dec": 49.86,
+        "mag": 1.8
+      },
+      "summary": "늦가을·겨울 밤 카시오페이아자리 아래 은하수를 따라 뻗어 있어요."
+    },
+    {
+      "id": "phe",
+      "abbr": "Phe",
+      "name": "불사조자리",
+      "en": "Phoenix",
+      "visibility": "partial",
+      "season": "겨울",
+      "bestMonths": "11~1월",
+      "bestTime": "12월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 수평선 바로 위",
+      "decRange": [
+        -57.8,
+        -39.3
+      ],
+      "majorStars": [
+        "안카아"
+      ],
+      "leadStar": {
+        "name": "안카아",
+        "ra": 6.57,
+        "dec": -42.31,
+        "mag": 2.4
+      },
+      "summary": "가을 밤 남쪽 수평선 바로 위에 북쪽 밝은 별이 아주 낮게 떠올라요."
+    },
+    {
+      "id": "pic",
+      "abbr": "Pic",
+      "name": "화가자리",
+      "en": "Pictor",
+      "visibility": "partial",
+      "season": "겨울",
+      "bestMonths": "1~3월",
+      "bestTime": "2월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 수평선 바로 위",
+      "decRange": [
+        -64.2,
+        -42.8
+      ],
+      "majorStars": [
+        "알파 픽토리스"
+      ],
+      "leadStar": {
+        "name": "알파 픽토리스",
+        "ra": 102.05,
+        "dec": -61.94,
+        "mag": 3.3
+      },
+      "summary": "겨울 밤 남쪽 수평선 부근에 북쪽 끝 일부만 아주 낮게 걸쳐요."
+    },
+    {
+      "id": "psc",
+      "abbr": "Psc",
+      "name": "물고기자리",
+      "en": "Pisces",
+      "visibility": "full",
+      "season": "겨울",
+      "bestMonths": "11~1월",
+      "bestTime": "12월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 · 동서쪽 하늘",
+      "decRange": [
+        -6.4,
+        33.7
+      ],
+      "majorStars": [
+        "알레샤",
+        "알파르그"
+      ],
+      "leadStar": {
+        "name": "알파르그",
+        "ra": 22.87,
+        "dec": 15.35,
+        "mag": 3.6
+      },
+      "summary": "가을 밤 페가수스 사각형 남쪽과 동쪽을 감싸는 V자 모양이에요."
+    },
+    {
+      "id": "psa",
+      "abbr": "PsA",
+      "name": "남쪽물고기자리",
+      "en": "Piscis Austrinus",
+      "visibility": "full",
+      "season": "가을",
+      "bestMonths": "10~12월",
+      "bestTime": "11월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 하늘",
+      "decRange": [
+        -36.5,
+        -24.8
+      ],
+      "majorStars": [
+        "포말하우트"
+      ],
+      "leadStar": {
+        "name": "포말하우트",
+        "ra": 344.41,
+        "dec": -29.62,
+        "mag": 1.2
+      },
+      "summary": "가을 밤 남쪽 낮은 하늘에 홀로 외롭게 빛나는 포말하우트를 볼 수 있어요."
+    },
+    {
+      "id": "pup",
+      "abbr": "Pup",
+      "name": "고물자리",
+      "en": "Puppis",
+      "visibility": "full",
+      "season": "봄",
+      "bestMonths": "2~4월",
+      "bestTime": "3월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 하늘",
+      "decRange": [
+        -51.1,
+        -11.3
+      ],
+      "majorStars": [
+        "나오스",
+        "투레이스"
+      ],
+      "leadStar": {
+        "name": "나오스",
+        "ra": 120.9,
+        "dec": -40.0,
+        "mag": 2.3
+      },
+      "summary": "겨울 밤 시리우스 왼쪽 아래 남쪽 하늘에 펼쳐지는 큰 별자리예요."
+    },
+    {
+      "id": "pyx",
+      "abbr": "Pyx",
+      "name": "나침반자리",
+      "en": "Pyxis",
+      "visibility": "full",
+      "season": "봄",
+      "bestMonths": "3~5월",
+      "bestTime": "4월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 하늘",
+      "decRange": [
+        -37.3,
+        -17.4
+      ],
+      "majorStars": [
+        "알파 픽시디스"
+      ],
+      "leadStar": {
+        "name": "알파 픽시디스",
+        "ra": 130.9,
+        "dec": -33.19,
+        "mag": 3.7
+      },
+      "summary": "초봄 남쪽 낮은 하늘에서 은하수를 따라 세 별이 줄지어 있어요."
+    },
+    {
+      "id": "ret",
+      "abbr": "Ret",
+      "name": "그물자리",
+      "en": "Reticulum",
+      "visibility": "partial",
+      "season": "겨울",
+      "bestMonths": "12~2월",
+      "bestTime": "1월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 수평선 바로 위",
+      "decRange": [
+        -67.0,
+        -52.8
+      ],
+      "majorStars": [
+        "알파 레티쿨리"
+      ],
+      "leadStar": {
+        "name": "알파 레티쿨리",
+        "ra": 63.61,
+        "dec": -62.47,
+        "mag": 3.3
+      },
+      "summary": "겨울 밤 남쪽 수평선 바로 아래쪽에 북쪽 가장자리만 간신히 걸쳐요."
+    },
+    {
+      "id": "sge",
+      "abbr": "Sge",
+      "name": "화살자리",
+      "en": "Sagitta",
+      "visibility": "full",
+      "season": "가을",
+      "bestMonths": "8~10월",
+      "bestTime": "9월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 · 동서쪽 하늘",
+      "decRange": [
+        16.1,
+        21.6
+      ],
+      "majorStars": [
+        "감마 사기타에"
+      ],
+      "leadStar": {
+        "name": "감마 사기타에",
+        "ra": 299.69,
+        "dec": 19.49,
+        "mag": 3.5
+      },
+      "summary": "여름 밤 독수리자리와 백조자리 사이에 있는 귀여운 화살 모양이에요."
+    },
+    {
+      "id": "sgr",
+      "abbr": "Sgr",
+      "name": "궁수자리",
+      "en": "Sagittarius",
+      "visibility": "full",
+      "season": "가을",
+      "bestMonths": "8~10월",
+      "bestTime": "9월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 하늘",
+      "decRange": [
+        -45.4,
+        -11.7
+      ],
+      "majorStars": [
+        "카우스 아우스트랄리스",
+        "눈키"
+      ],
+      "leadStar": {
+        "name": "카우스 아우스트랄리스",
+        "ra": 276.04,
+        "dec": -34.38,
+        "mag": 1.8
+      },
+      "summary": "여름 밤 남쪽 하늘 은하수가 가장 두껍고 밝은 곳에 주전자 모양이 있어요."
+    },
+    {
+      "id": "sco",
+      "abbr": "Sco",
+      "name": "전갈자리",
+      "en": "Scorpius",
+      "visibility": "full",
+      "season": "여름",
+      "bestMonths": "7~9월",
+      "bestTime": "8월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 하늘",
+      "decRange": [
+        -45.8,
+        -8.3
+      ],
+      "majorStars": [
+        "안타레스",
+        "샤울라"
+      ],
+      "leadStar": {
+        "name": "안타레스",
+        "ra": 247.35,
+        "dec": -26.43,
+        "mag": 1.0
+      },
+      "summary": "여름 밤 남쪽 하늘에 붉은 안타레스와 S자 꼬리가 길게 늘어져요."
+    },
+    {
+      "id": "scl",
+      "abbr": "Scl",
+      "name": "조각가자리",
+      "en": "Sculptor",
+      "visibility": "full",
+      "season": "겨울",
+      "bestMonths": "11~1월",
+      "bestTime": "12월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 하늘",
+      "decRange": [
+        -39.4,
+        -24.8
+      ],
+      "majorStars": [
+        "알파 스쿨프토리스"
+      ],
+      "leadStar": {
+        "name": "알파 스쿨프토리스",
+        "ra": 14.65,
+        "dec": -29.36,
+        "mag": 4.3
+      },
+      "summary": "가을 밤 포말하우트 동쪽 남쪽 낮은 하늘에 있어요."
+    },
+    {
+      "id": "sct",
+      "abbr": "Sct",
+      "name": "방패자리",
+      "en": "Scutum",
+      "visibility": "full",
+      "season": "가을",
+      "bestMonths": "8~10월",
+      "bestTime": "9월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 · 동서쪽 하늘",
+      "decRange": [
+        -15.9,
+        -3.8
+      ],
+      "majorStars": [
+        "알파 스쿠티"
+      ],
+      "leadStar": {
+        "name": "알파 스쿠티",
+        "ra": 278.8,
+        "dec": -8.24,
+        "mag": 3.9
+      },
+      "summary": "여름 밤 독수리자리와 궁수자리 사이 은하수 속에 있어요."
+    },
+    {
+      "id": "ser",
+      "abbr": "Ser",
+      "name": "뱀자리",
+      "en": "Serpens",
+      "visibility": "full",
+      "season": "여름",
+      "bestMonths": "7~9월",
+      "bestTime": "8월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 · 동서쪽 하늘",
+      "decRange": [
+        -16.1,
+        25.7
+      ],
+      "majorStars": [
+        "우누칼하이"
+      ],
+      "leadStar": {
+        "name": "우누칼하이",
+        "ra": 236.07,
+        "dec": 6.43,
+        "mag": 2.6
+      },
+      "summary": "여름 밤 뱀주인자리의 양옆으로 머리와 꼬리가 나뉘어 있어요."
+    },
+    {
+      "id": "sex",
+      "abbr": "Sex",
+      "name": "육분의자리",
+      "en": "Sextans",
+      "visibility": "full",
+      "season": "봄",
+      "bestMonths": "4~6월",
+      "bestTime": "5월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 · 동서쪽 하늘",
+      "decRange": [
+        -11.7,
+        6.4
+      ],
+      "majorStars": [
+        "알파 섹스탄티스"
+      ],
+      "leadStar": {
+        "name": "알파 섹스탄티스",
+        "ra": 151.98,
+        "dec": -0.37,
+        "mag": 4.5
+      },
+      "summary": "봄 밤 사자자리 아래 남쪽 하늘에서 희미하게 찾을 수 있어요."
+    },
+    {
+      "id": "tau",
+      "abbr": "Tau",
+      "name": "황소자리",
+      "en": "Taurus",
+      "visibility": "full",
+      "season": "겨울",
+      "bestMonths": "1~3월",
+      "bestTime": "2월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 · 동서쪽 하늘",
+      "decRange": [
+        -1.3,
+        31.1
+      ],
+      "majorStars": [
+        "알데바란",
+        "좀생이별(플레이아데스)"
+      ],
+      "leadStar": {
+        "name": "알데바란",
+        "ra": 68.98,
+        "dec": 16.51,
+        "mag": 0.9
+      },
+      "summary": "겨울 밤 V자 얼굴과 붉은 눈 알데바란, 보석 같은 좀생이별 무리가 보여요."
+    },
+    {
+      "id": "tel",
+      "abbr": "Tel",
+      "name": "망원경자리",
+      "en": "Telescopium",
+      "visibility": "partial",
+      "season": "가을",
+      "bestMonths": "8~10월",
+      "bestTime": "9월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 수평선 바로 위",
+      "decRange": [
+        -57.0,
+        -45.1
+      ],
+      "majorStars": [
+        "알파 텔레스코피"
+      ],
+      "leadStar": {
+        "name": "알파 텔레스코피",
+        "ra": 276.74,
+        "dec": -45.97,
+        "mag": 3.5
+      },
+      "summary": "여름 밤 궁수자리 아래 남쪽 지평선 바로 위에 북쪽 일부만 낮게 떠요."
+    },
+    {
+      "id": "tri",
+      "abbr": "Tri",
+      "name": "삼각형자리",
+      "en": "Triangulum",
+      "visibility": "full",
+      "season": "겨울",
+      "bestMonths": "12~2월",
+      "bestTime": "1월 기준 밤 8시~10시 (KST)",
+      "direction": "머리 위 · 동서쪽 하늘",
+      "decRange": [
+        25.6,
+        37.3
+      ],
+      "majorStars": [
+        "베타 트리앙굴리",
+        "모탈라"
+      ],
+      "leadStar": {
+        "name": "베타 트리앙굴리",
+        "ra": 32.39,
+        "dec": 34.99,
+        "mag": 3.0
+      },
+      "summary": "가을 밤 안드로메다자리 아래에서 길쭉한 삼각형을 찾을 수 있어요."
+    },
+    {
+      "id": "tuc",
+      "abbr": "Tuc",
+      "name": "큰부리새자리",
+      "en": "Tucana",
+      "visibility": "partial",
+      "season": "가을",
+      "bestMonths": "10~12월",
+      "bestTime": "11월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 수평선 바로 위",
+      "decRange": [
+        -75.4,
+        -56.3
+      ],
+      "majorStars": [
+        "알파 투카나에"
+      ],
+      "leadStar": {
+        "name": "알파 투카나에",
+        "ra": 334.63,
+        "dec": -60.26,
+        "mag": 2.9
+      },
+      "summary": "거의 전부가 남쪽 지평선 아래(-56.3°까지)여서 제주시에서는 사실상 보이지 않아요."
+    },
+    {
+      "id": "uma",
+      "abbr": "UMa",
+      "name": "큰곰자리",
+      "en": "Ursa Major",
+      "visibility": "full",
+      "season": "봄",
+      "bestMonths": "4~6월",
+      "bestTime": "5월 기준 밤 8시~10시 (KST)",
+      "direction": "머리 위 · 동서쪽 하늘",
+      "decRange": [
+        28.3,
+        73.1
+      ],
+      "majorStars": [
+        "북두칠성(두베~알카이드)"
+      ],
+      "leadStar": {
+        "name": "알리오스",
+        "ra": 193.51,
+        "dec": 55.96,
+        "mag": 1.8
+      },
+      "summary": "국자 모양 북두칠성이 포함된 별자리로 북쪽 하늘에서 일 년 내내 잘 보여요."
+    },
+    {
+      "id": "umi",
+      "abbr": "UMi",
+      "name": "작은곰자리",
+      "en": "Ursa Minor",
+      "visibility": "full",
+      "season": "연중",
+      "bestMonths": "1~12월 (연중)",
+      "bestTime": "해 진 뒤 밤 내내 (KST)",
+      "direction": "북쪽 하늘",
+      "decRange": [
+        65.4,
+        90.0
+      ],
+      "majorStars": [
+        "북극성(폴라리스)",
+        "코카브"
+      ],
+      "leadStar": {
+        "name": "북극성(폴라리스)",
+        "ra": 37.95,
+        "dec": 89.26,
+        "mag": 2.0
+      },
+      "summary": "꼬리 끝에 북쪽을 알려 주는 북극성이 일 년 내내 같은 자리에 떠 있어요."
+    },
+    {
+      "id": "vel",
+      "abbr": "Vel",
+      "name": "돛자리",
+      "en": "Vela",
+      "visibility": "partial",
+      "season": "봄",
+      "bestMonths": "3~5월",
+      "bestTime": "4월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 수평선 바로 위",
+      "decRange": [
+        -57.2,
+        -37.2
+      ],
+      "majorStars": [
+        "감마 벨로룸",
+        "델타 벨로룸"
+      ],
+      "leadStar": {
+        "name": "레고르(감마2 벨로룸)",
+        "ra": 122.38,
+        "dec": -47.34,
+        "mag": 1.8
+      },
+      "summary": "늦겨울·초봄 남쪽 수평선 바로 위에서 대부분을 낮게 볼 수 있어요."
+    },
+    {
+      "id": "vir",
+      "abbr": "Vir",
+      "name": "처녀자리",
+      "en": "Virgo",
+      "visibility": "full",
+      "season": "여름",
+      "bestMonths": "5~7월",
+      "bestTime": "6월 기준 밤 8시~10시 (KST)",
+      "direction": "남쪽 · 동서쪽 하늘",
+      "decRange": [
+        -22.7,
+        14.3
+      ],
+      "majorStars": [
+        "스피카",
+        "빈데미아트릭스"
+      ],
+      "leadStar": {
+        "name": "스피카",
+        "ra": 201.3,
+        "dec": -11.16,
+        "mag": 1.0
+      },
+      "summary": "봄 밤 하얗게 반짝이는 스피카를 중심으로 넓게 펼쳐져 있어요."
+    },
+    {
+      "id": "vul",
+      "abbr": "Vul",
+      "name": "여우자리",
+      "en": "Vulpecula",
+      "visibility": "full",
+      "season": "가을",
+      "bestMonths": "9~11월",
+      "bestTime": "10월 기준 밤 8시~10시 (KST)",
+      "direction": "머리 위 · 동서쪽 하늘",
+      "decRange": [
+        19.4,
+        29.5
+      ],
+      "majorStars": [
+        "안세르"
+      ],
+      "leadStar": {
+        "name": "안세르",
+        "ra": 292.18,
+        "dec": 24.66,
+        "mag": 4.4
+      },
+      "summary": "여름 밤 백조자리와 화살자리 사이 은하수 속에 있어요."
+    }
+  ],
+  "notVisibleFromJeju": [
+    {
+      "abbr": "Aps",
+      "name": "극락조자리",
+      "en": "Apus"
+    },
+    {
+      "abbr": "Cha",
+      "name": "카멜레온자리",
+      "en": "Chamaeleon"
+    },
+    {
+      "abbr": "Hyi",
+      "name": "물뱀자리",
+      "en": "Hydrus"
+    },
+    {
+      "abbr": "Men",
+      "name": "테이블산자리",
+      "en": "Mensa"
+    },
+    {
+      "abbr": "Mus",
+      "name": "파리자리",
+      "en": "Musca"
+    },
+    {
+      "abbr": "Oct",
+      "name": "팔분의자리",
+      "en": "Octans"
+    },
+    {
+      "abbr": "Pav",
+      "name": "공작자리",
+      "en": "Pavo"
+    },
+    {
+      "abbr": "TrA",
+      "name": "남쪽삼각형자리",
+      "en": "Triangulum Australe"
+    },
+    {
+      "abbr": "Vol",
+      "name": "날치자리",
+      "en": "Volans"
+    }
+  ]
+}

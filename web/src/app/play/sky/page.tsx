@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { KidCard, KidPage, KidTabs, PageHead } from "@/components/kid/KidUI";
 import { domeXY } from "@/lib/passes";
 import { useNow } from "@/hooks/useNow";
-import { CONSTELLATIONS, direction, isDark, jejuSpecial, moonNow, skyStars, starWatch, tonightAt, visibleConstellations } from "@/lib/nightsky";
+import { CONSTELLATIONS, constellationLiveStatus, direction, IAU_CONSTELLATIONS, IAU_COUNTS, isDark, jejuSpecial, moonNow, skyStars, starWatch, tonightAt, visibleConstellations } from "@/lib/nightsky";
 
 const R = 140;
 const HOURS = [19, 20, 21, 22, 23];
@@ -17,6 +17,8 @@ export default function SkyPage() {
   const [hour, setHour] = useState<number | null>(null); // null = 지금
   const [shown, setShown] = useState<Record<string, boolean>>({});
   const [pick, setPick] = useState<string | null>(null);
+  const [seasonFilter, setSeasonFilter] = useState<"전체" | "봄" | "여름" | "가을" | "겨울" | "연중">("전체");
+  const [visFilter, setVisFilter] = useState<"all" | "full" | "partial">("all");
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setNow(new Date());
@@ -166,6 +168,52 @@ export default function SkyPage() {
           })}
         </ul>
         <p className="text-xs text-muted">미래 연결 · 별을 보고 방향을 찾는 방법은 지금도 인공위성이 자세를 잡을 때 써요(별 추적기).</p>
+      </KidCard>
+
+      <KidCard className="grid gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-bold">📚 제주시에서 볼 수 있는 공식 별자리 ({IAU_COUNTS.observableTotal}/{IAU_COUNTS.iauTotal})</h2>
+          <span className="text-xs text-muted">제주시 도심(33.5°N · KST) 기준 · 전부 {IAU_COUNTS.full} · 일부 {IAU_COUNTS.partial}</span>
+        </div>
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="계절 고르기">
+          {(["전체", "봄", "여름", "가을", "겨울", "연중"] as const).map((s) => (
+            <button key={s} type="button" onClick={() => setSeasonFilter(s)} aria-pressed={seasonFilter === s} className={`rounded-full px-3 py-1 text-xs font-bold ${seasonFilter === s ? "bg-[#3b4bc8] text-white" : "bg-[#eef0fb] text-ink"}`}>
+              {s}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="관측 범위 고르기">
+          {([["all", `전체 (${IAU_COUNTS.observableTotal})`], ["full", `전부 관측 (${IAU_COUNTS.full})`], ["partial", `일부 관측 (${IAU_COUNTS.partial})`]] as const).map(([id, label]) => (
+            <button key={id} type="button" onClick={() => setVisFilter(id)} aria-pressed={visFilter === id} className={`rounded-full px-3 py-1 text-xs font-bold ${visFilter === id ? "bg-[#5a2a10] text-white" : "bg-[#fff4e2] text-ink"}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {IAU_CONSTELLATIONS.filter((c) => (seasonFilter === "전체" || c.season === seasonFilter) && (visFilter === "all" || c.visibility === visFilter)).map((c) => {
+            const live = at ? constellationLiveStatus(c, at) : null;
+            return (
+              <li key={c.id} className="grid gap-1.5 rounded-2xl bg-[#fffaf3] p-3 text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-1">
+                  <b>{c.name} <span className="text-xs font-normal text-muted">({c.abbr})</span></b>
+                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${c.visibility === "full" ? "bg-[#e8f6e3] text-[#2f6f2b]" : "bg-[#fff4e2] text-[#b45309]"}`}>
+                    {c.visibility === "full" ? "전부 관측" : "일부 관측"}
+                  </span>
+                </div>
+                <p className="text-xs text-muted">{c.summary}</p>
+                <p className="text-xs"><b>추천 관측:</b> {c.season} · {c.bestMonths} · {c.bestTime} · {c.direction}</p>
+                <p className="text-xs text-muted"><b>주요 별:</b> {c.majorStars.join(", ")}</p>
+                {live && (
+                  <p className={`text-xs font-bold ${live.visibleNow ? "text-[#3b4bc8]" : "text-muted"}`}>
+                    {live.visibleNow
+                      ? `지금 시각(${fmt(at!)}) 실제 관측: ${live.direction} · 고도 ${Math.round(live.elevation)}°${live.dark ? "" : " (해가 덜 져 밝음)"}`
+                      : `지금 시각(${fmt(at!)}) 실제 관측: 수평선 아래/너무 낮음`}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </KidCard>
 
               </>
