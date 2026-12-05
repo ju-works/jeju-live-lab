@@ -5,6 +5,7 @@
 import { Bus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { InlineIcon, WhereBar } from "@/components/kid/KidUI";
+import ArtCard from "@/components/ArtCard";
 import { useNow } from "@/hooks/useNow";
 import { liveFact, loadTrip, newTrip, predictHit, saveTrip, SURPRISES, THEMES, type ThemeKey, type Trip } from "@/lib/trip";
 
@@ -35,6 +36,7 @@ export default function TripPage() {
         <h1 className="text-2xl font-bold"><InlineIcon icon={Bus} size={24} />체험 날 카드 · 예측 → 놀람 → 모둠 발표</h1>
         <p className="text-sm text-muted">장소 · 코스는 안내하지 않아요. 정해진 카드만 쓰고, 모둠은 번호로만 적어요. 이 기기에만 저장돼요.</p>
       </header>
+      <ArtCard slot="trip-weather" className="h-28 w-full rounded-2xl sm:h-36" />
 
       {!trip ? (
         <section className="grid gap-3 rounded-card border border-line bg-surface p-4">

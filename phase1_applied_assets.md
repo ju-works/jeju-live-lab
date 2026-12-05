@@ -45,6 +45,19 @@
 6. 기존 정적 SVG 미션·놀이 카드 중 옛 바람귤 포함 여부는 원본별 시각 검토 필요.
 7. Flutter 해 보기 단계 레이아웃은 이번 작업에서 수정하지 않음.
 
+## 옛 바람귤·미교체 그림 카드 목록
+
+정적 원본은 임의 수정하지 않고, 교체 후보 파일명만 기록한다.
+
+| 주제 | 경로 | 파일 |
+|---|---|---|
+| 오늘의 도전 | `web/public/missions/`, `app/assets/missions/` | `e01-wind-friend.svg`~`e08-cloud-solar.svg`, `s01-find-iss.svg`~`s08-hallasan-vs-space.svg`, `l01-hallasan-colder.svg`, `l02-tide-in-out.svg`, `b01-sun-hat.svg`, `b02-plant-shield.svg` |
+| 놀이터 | `web/public/play/`, `app/assets/play/` | `windmill.svg`, `iss.svg`, `diary.svg`, `missions.svg`, `labs.svg`, `water.svg`, `tide.svg`, `sky.svg`, `sat.svg`, `pair.svg`, `move.svg`, `bio.svg` |
+| 자연 도감 fallback | `web/public/jeju/`, `app/assets/jeju/` | `basalt-holes.svg`, `canopus.svg`, `gotjawal.svg`, `haenyeo-tide.svg`, `iss-over-jeju.svg`, `korean-fir.svg`, `offshore-wind.svg`, `oreum.svg`, `small-satellite.svg`, `solar-island.svg`, `spring-water.svg`, `stone-wall.svg` |
+| 교사·체험학습 | `web/public/cards/`, `app/assets/images/cards/` | `teacher-class.svg`, `teacher-bigscreen.svg`, `teacher-worksheet.svg`, `family-together.svg`, `trip-ready.svg`, `trip-weather.svg` |
+
+추가 제작 필요: 위 SVG 중 실제 바람귤이 포함된 컷의 공식 캐릭터 교체본, 아직 이미지가 없는 `catalog-*` 신규 슬롯, Flutter 해 보기 화면의 동일 카드 캡처·미세 조정. `review/airport-weather.webp`, `review/market-food.webp`는 적용 보류.
+
 ## 검증
 
 - 웹 TypeScript 통과

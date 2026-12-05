@@ -246,11 +246,31 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
           children: [
             Text('${c.activityTitle} (${c.activityMinutes}분)', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
-            for (final (i, s) in c.activitySteps.indexed)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text('${i + 1}. $s', style: const TextStyle(height: 1.5)),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: c.activitySteps.length == 1 ? 1 : c.activitySteps.length == 2 ? 2 : c.activitySteps.length == 4 ? 2 : 3,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+                childAspectRatio: 0.9,
               ),
+              itemCount: c.activitySteps.length,
+              itemBuilder: (context, i) {
+                final art = ['observe', 'predict', 'wow', 'name'][i % 4];
+                return Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(16)),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    CircleAvatar(radius: 14, backgroundColor: AppColors.orange, child: Text('${i + 1}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
+                    const SizedBox(height: 6),
+                    Expanded(child: ArtSlot(slot: 'step-$art', fallbackSvg: 'assets/images/cards/step-$art.svg')),
+                    const SizedBox(height: 6),
+                    Text(c.activitySteps[i], style: const TextStyle(height: 1.35)),
+                  ]),
+                );
+              },
+            ),
             const SizedBox(height: 6),
             Container(
               width: double.infinity,
