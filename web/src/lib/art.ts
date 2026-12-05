@@ -24,7 +24,7 @@ export const ART_SLOTS: string[] = [
   ...["bio", "energy", "playground", "space"].map((id) => `banner-${id}`),
   ...["complete", "start"].map((id) => `challenge-${id}`),
   ...["collection", "complete", "observe", "write"].map((id) => `diary-${id}`),
-  ...["forest-humidity", "lab-energy", "moon-observation", "night-harbor", "weather-alert", "trip-weather", "catalog-energy-wind", "catalog-space-iss", "catalog-space-moon", "catalog-earth-tide", "catalog-earth-temp", "catalog-jeju-sea", "catalog-jeju-sky", "catalog-bio-uv", "catalog-play-windmill", "catalog-play-iss", "catalog-play-water", "catalog-play-pair", "catalog-teacher-outdoor", "catalog-teacher-observe", "catalog-teacher-predict", "catalog-teacher-family"],
+  ...["forest-humidity", "lab-energy", "moon-observation", "night-harbor", "weather-alert", "trip-weather", "catalog-energy-wind", "catalog-space-iss", "catalog-space-moon", "catalog-earth-tide", "catalog-earth-temp", "catalog-jeju-sea", "catalog-jeju-sky", "catalog-bio-uv", "catalog-challenge-energy", "catalog-challenge-space", "catalog-play-windmill", "catalog-play-iss", "catalog-play-sky", "catalog-play-water", "catalog-play-pair", "catalog-teacher-outdoor", "catalog-teacher-observe", "catalog-teacher-predict", "catalog-teacher-family"],
 ];
 export const ART_EXT = manifest.ext;
 export const ART_READY: readonly string[] = manifest.ready;

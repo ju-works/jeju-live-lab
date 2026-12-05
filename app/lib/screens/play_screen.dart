@@ -14,6 +14,7 @@ class PlayScreen extends StatelessWidget {
 
   static const _artOfGame = {
     'windmill': 'banner-energy',
+    'sky': 'catalog-play-sky',
     'sat': 'banner-space',
     'diary': 'diary-write',
     'missions': 'challenge-start',

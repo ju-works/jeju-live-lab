@@ -778,3 +778,11 @@
 - 이야기 화면에서 연령 선택 탭을 숨기고 네 연령의 관측 이야기 카드를 한 화면에서 자유롭게 열람하도록 변경.
 - 관측값·상세 설명·음성 듣기·AI 보조 기능은 유지. 다른 도감 화면의 난이도 설정은 유지.
 - 웹 6개 관련 테스트·TypeScript·ESLint 통과. Flutter SDK가 없어 Flutter 테스트·실기기 확인은 확인 안 함.
+
+## 2026-12-05 — 2차 탐구 카드 승인 이미지 3종 매핑
+- `jeju_exploration_cards_phase2.zip`의 6종 중 콘텐츠·슬롯이 맞고 1차 승인 이미지를 덮어쓰지 않는 3종을 웹·Flutter 공용 경로에 적용:
+  - `star-observation.webp` → `catalog-play-sky.webp`(웹 `/play` 오늘 밤 제주 하늘, Flutter `PlayScreen` `'sky'`)
+  - `night-sky-duo.webp` → `catalog-challenge-space.webp`(웹 `/missions` 우주 관찰)
+  - `wind-curiosity.webp` → `catalog-challenge-energy.webp`(웹 `/missions` 에너지 예측)
+- 미매핑 3종(`citrus-orchard.webp`, `market-food.webp`, `airport-weather.webp`)은 적합한 슬롯이 없거나(귤밭 궁금증·동문시장·제주공항) 1차 승인 이미지(`trip-weather`, `weather-alert`) 유지·비관광 원칙에 따라 미적용.
+- 웹 TypeScript·수정 파일 ESLint·Vitest 36파일 178개 통과. 이 PC에 Flutter SDK가 없어 Flutter 테스트·화면 확인은 하지 못함.
