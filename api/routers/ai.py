@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from config import settings
-from services import helper, polish
+from services import ask, helper, polish
 
 router = APIRouter(prefix="/ai", tags=["AI"])
 
@@ -37,5 +37,18 @@ def helper_card(body: HelperBody):
     call = helper.gemini_call(settings.gemini_api_key, settings.gemini_model) if settings.gemini_api_key else None
     try:
         return helper.helper(body.model_dump(), call)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+
+
+class AskBody(BaseModel):
+    question: str
+    context: list[str] = []
+
+
+@router.post("/ask")
+def ask_question(body: AskBody):
+    try:
+        return ask.ask(settings.gemini_api_key, settings.gemini_model, body.question, body.context)
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
