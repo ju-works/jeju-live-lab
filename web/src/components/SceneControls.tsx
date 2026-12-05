@@ -26,8 +26,6 @@ type Props = {
   pick: Pick;
   place?: string | null;
   onPlace?: (id: string | null) => void;
-  cloudsVisible?: boolean;
-  onCloudsVisible?: (visible: boolean) => void;
 };
 
 /** 막대 값 → 장면 시각. */
@@ -35,7 +33,7 @@ export function timeOf(data: JejuNow, minutes: number | null): Date | null {
   return minutes == null ? null : new Date(dayStart(data).getTime() + minutes * 60000);
 }
 
-export default function SceneControls({ data, layer, onLayer, minutes, onMinutes, playing, onPlaying, pick, place = null, onPlace, cloudsVisible = true, onCloudsVisible }: Props) {
+export default function SceneControls({ data, layer, onLayer, minutes, onMinutes, playing, onPlaying, pick, place = null, onPlace }: Props) {
   const [placeIndex, setPlaceIndex] = useState(0);
   const [placePickerOpen, setPlacePickerOpen] = useState(false);
   const featuredPlace = PLACES[placeIndex];
@@ -105,7 +103,6 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
           </button>
         ))}
       </div>
-      {onCloudsVisible && <button type="button" aria-pressed={cloudsVisible} onClick={() => onCloudsVisible(!cloudsVisible)} className={`w-fit rounded-pill border px-3 py-1 ${cloudsVisible ? "border-ink bg-ink text-white" : "border-line hover:bg-mist"}`}>☁️ 구름 걷기 {cloudsVisible ? "ON" : "OFF"}</button>}
       <p className="text-xs text-muted">{hint}</p>
       <p className="rounded-xl bg-mist px-3 py-2 text-xs">{layer === "base" && "기본: 제주 장면과 현재 바다·하늘을 함께 봐요."}{layer === "wind" && "바람: m/s는 1초에 몇 m 움직이는지예요. 화살표 방향도 실제 바람 자료를 따라가요."}{layer === "temp" && "높이별 기온: ℃는 기온 단위예요. 제주시와 한라산 값을 이어 색으로 보여 줘요."}{layer === "seatemp" && "바다 수온: ℃는 바닷물 온도예요. 관측된 바다 지점끼리 비교해요."}{layer === "energy" && "에너지: 바람 m/s와 해 높이(°)로 풍차와 햇빛 조건을 살펴봐요."}{layer === "water" && "물: cm는 바닷물 높이예요. 비와 물길은 관측 자료가 있는 만큼만 보여 줘요."}</p>
       {layer === "temp" && (

@@ -124,19 +124,13 @@ export default function Home() {
                 className="h-full"
               />
             )}
-            <button type="button" onClick={() => setMapExpanded((v) => !v)} className="absolute left-2 top-2 rounded-pill border border-line bg-surface/85 px-3 py-1 text-xs font-bold backdrop-blur">
+            <button type="button" onClick={() => setMapExpanded((v) => !v)} className="absolute left-2 top-2 rounded-pill border border-line bg-surface/90 px-3 py-1.5 text-xs font-bold shadow-sm backdrop-blur">
               {mapExpanded ? "지도 전체보기 닫기" : "지도 전체보기"}
             </button>
-            {!no3d && (
-              <button
-                type="button"
-                onClick={() => setQuality((q) => (q === "high" ? "low" : "high"))}
-                className="absolute right-2 top-2 rounded-pill border border-line bg-surface/85 px-3 py-1 text-xs backdrop-blur"
-                aria-label={`화질 바꾸기 (지금 ${quality === "high" ? "고화질" : "가볍게"})`}
-              >
-                {quality === "high" ? "고화질 ✓" : "가볍게 ✓"}
-              </button>
-            )}
+            {!no3d && <div className="absolute right-2 top-2 flex gap-1.5">
+              <button type="button" onClick={() => setCloudsVisible((v) => !v)} aria-pressed={cloudsVisible} className={`rounded-pill border bg-surface/90 px-3 py-1.5 text-xs font-bold shadow-sm backdrop-blur ${cloudsVisible ? "border-ink text-ink" : "border-line text-muted"}`}>☁️ 구름 {cloudsVisible ? "ON" : "OFF"}</button>
+              <button type="button" onClick={() => setQuality((q) => (q === "high" ? "low" : "high"))} className="rounded-pill border border-line bg-surface/90 px-3 py-1.5 text-xs shadow-sm backdrop-blur" aria-label={`화질 바꾸기 (지금 ${quality === "high" ? "고화질" : "가볍게"})`}>{quality === "high" ? "고화질 ✓" : "가볍게 ✓"}</button>
+            </div>}
             <div className="absolute inset-x-2 bottom-2 flex flex-wrap gap-1.5" role="group" aria-label="어디에서 볼까요">
               {ORDER.map((id) => (
                 <button
@@ -157,7 +151,7 @@ export default function Home() {
           </div>
           {!mapExpanded && <div className="grid gap-2">
           {data && !no3d && (
-            <SceneControls data={data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} place={place} onPlace={setPlace} cloudsVisible={cloudsVisible} onCloudsVisible={setCloudsVisible} />
+            <SceneControls data={data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} place={place} onPlace={setPlace} />
           )}
           {data && (
             <details className="text-xs text-muted">
@@ -175,6 +169,7 @@ export default function Home() {
             </ul>
             </details>
           )}
+          {data && <div className="grid gap-1 rounded-2xl border border-line bg-mist p-3 text-xs"><b>오늘의 관측 힌트</b><span>바람 {num(data.layers.coast?.wind, " m/s")} · 기온 {num(data.layers.coast?.temp, "℃")} · 물 높이 {num(data.layers.sea?.tide_cm, " cm", 0)}</span><span className="text-muted">원하는 데이터 겹을 고르고 3D 땅을 눌러 값을 비교해 보세요.</span></div>}
           </div>}
         </section>
             ),
