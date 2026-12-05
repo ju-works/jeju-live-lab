@@ -528,6 +528,8 @@ type Props = {
   time?: Date | null;
   /** 데이터 겹 */
   layer?: LayerId;
+  /** 구름 레이어 표시 여부 */
+  cloudsVisible?: boolean;
   /** 누른 곳: 높이(m) · 어림 기온 · 구역(바다 · 땅 · 한라산 꼭대기). 하늘처럼 아무것도 안 누르면 null.
    *  누르면 장면이 그 구역 시점으로 부드럽게 날아가요(바다 · 한라산은 그 시점, 땅은 누른 자리). */
   onPick?: (info: { meters: number; temp: number | null; zone: Zone } | null) => void;
@@ -537,13 +539,14 @@ type Props = {
   place?: string | null;
 };
 
-export default function JejuScene({ data, viewpoint, quality, className = "", onUnsupported, time = null, layer = "base", onPick, place = null, viewKey = 0 }: Props) {
+export default function JejuScene({ data, viewpoint, quality, className = "", onUnsupported, time = null, layer = "base", cloudsVisible = true, onPick, place = null, viewKey = 0 }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const dataRef = useRef<JejuNow | null>(data);
   const viewRef = useRef<ViewpointId>(viewpoint);
   const placeRef = useRef<string | null>(place);
   const timeRef = useRef<Date | null>(time);
   const layerRef = useRef<LayerId>(layer);
+  const cloudsVisibleRef = useRef(cloudsVisible);
   const pickRef = useRef(onPick);
   const viewKeyRef = useRef(viewKey);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
@@ -566,6 +569,9 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
   useEffect(() => {
     layerRef.current = layer;
   }, [layer]);
+  useEffect(() => {
+    cloudsVisibleRef.current = cloudsVisible;
+  }, [cloudsVisible]);
   useEffect(() => {
     pickRef.current = onPick;
   }, [onPick]);
@@ -1158,7 +1164,7 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
         }
 
         // 구름 양과 흐름
-        cloudGoal = cloudAmount(state.sky_code);
+        cloudGoal = cloudsVisibleRef.current ? cloudAmount(state.sky_code) : 0;
         drift = cloudDrift(state.wind_dir, state.wind);
 
         // 한라산 눈이나 데이터 겹이 바뀌면 땅을 다시 칠합니다.

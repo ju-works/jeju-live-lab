@@ -48,6 +48,8 @@ export default function Home() {
   const [zone, setZone] = useState<Zone | null>(null);
   const [engine, setEngine] = useState<Engine | null>(null);
   const [viewKey, setViewKey] = useState(0);
+  const [cloudsVisible, setCloudsVisible] = useState(true);
+  const [mapExpanded, setMapExpanded] = useState(false);
   const goView = (id: ViewpointId) => {
     setViewpoint(id);
     setViewKey((k) => k + 1); // 같은 시점 단추를 다시 눌러도 돌아오게
@@ -100,7 +102,7 @@ export default function Home() {
             emoji: "🗺️",
             label: "3D 지도",
             panel: (
-        <section className="grid gap-3 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
+        <section className={`grid gap-3 ${mapExpanded ? "" : "lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]"} lg:items-start`}>
           <div className="grid gap-2">
           <div className="relative h-[340px] overflow-hidden rounded-card border border-line bg-surface md:h-[420px]">
             {no3d ? (
@@ -115,12 +117,16 @@ export default function Home() {
                 onUnsupported={onUnsupported}
                 time={data ? timeOf(data, minutes) : null}
                 layer={layer}
+                cloudsVisible={cloudsVisible}
                 onPick={onScenePick}
                 place={place}
                 viewKey={viewKey}
                 className="h-full"
               />
             )}
+            <button type="button" onClick={() => setMapExpanded((v) => !v)} className="absolute left-2 top-2 rounded-pill border border-line bg-surface/85 px-3 py-1 text-xs font-bold backdrop-blur">
+              {mapExpanded ? "지도 전체보기 닫기" : "지도 전체보기"}
+            </button>
             {!no3d && (
               <button
                 type="button"
@@ -149,9 +155,9 @@ export default function Home() {
           </div>
           {!no3d && <ZoneLink zone={zone} engine={engine} onEngine={goEngine} />}
           </div>
-          <div className="grid gap-2">
+          {!mapExpanded && <div className="grid gap-2">
           {data && !no3d && (
-            <SceneControls data={data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} place={place} onPlace={setPlace} />
+            <SceneControls data={data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} place={place} onPlace={setPlace} cloudsVisible={cloudsVisible} onCloudsVisible={setCloudsVisible} />
           )}
           {data && (
             <details className="text-xs text-muted">
@@ -169,7 +175,7 @@ export default function Home() {
             </ul>
             </details>
           )}
-          </div>
+          </div>}
         </section>
             ),
           },
