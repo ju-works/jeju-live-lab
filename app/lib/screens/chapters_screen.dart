@@ -13,13 +13,13 @@ import '../widgets/wonder_box.dart';
 
 String activityArtFor(String text) {
   const mappings = <String, String>{
-    '바람': 'step-feel-wind', '물': 'step-water-experiment', '비교': 'step-compare', '예측': 'step-predict',
+    '준비': 'step-assemble', '세워': 'step-build', '부채질': 'step-feel-wind', '바람': 'step-feel-wind', '물': 'step-water-experiment', '비교': 'step-compare', '예측': 'step-predict',
     '적어': 'step-record', '기록': 'step-draw-record', '그림': 'step-draw-record', '사진': 'step-photograph',
-    '찾': 'step-locate', '관찰': 'step-observe', '별': 'step-stargaze', '우주': 'step-stargaze',
+    '찾': 'step-locate', '표시': 'step-locate', '관찰': 'step-observe', '하늘 상태': 'step-observe', '별': 'step-stargaze', '우주': 'step-stargaze',
     '부어': 'step-water-experiment', '실험': 'step-experiment', '측정': 'step-measure', '길이': 'step-measure-leaf',
     '곤충': 'step-observe-insect', '소리': 'step-listen-nature', '모아': 'step-collect-rocks', '쌓': 'step-build',
     '분류': 'step-sort', '조사': 'step-research', '검색': 'step-search-online', '설명': 'step-explain-chart',
-    '발표': 'step-present', '이야기': 'step-share',
+    '발표': 'step-present', '가족': 'step-share', '이야기': 'step-share',
   };
   for (final entry in mappings.entries) {
     if (text.contains(entry.key)) return entry.value;
