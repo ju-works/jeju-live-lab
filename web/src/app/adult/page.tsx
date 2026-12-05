@@ -11,6 +11,9 @@ import { KidCard, KidPage, KidTabs, PageHead, WhereBar } from "@/components/kid/
 import { loadFamily, loadRole, loadTeacherClasses, saveRole, type AdultRole } from "@/lib/classroom";
 import { askAi, type AiAskResult } from "@/lib/api";
 import { useNow } from "@/hooks/useNow";
+import { loadDiary } from "@/lib/diary";
+import { loadPlayLog, stampCount } from "@/lib/progress";
+import { useProgress } from "@/hooks/useProgress";
 
 const ROLES: { id: AdultRole; title: string; icon: typeof School; color: string; bg: string; lines: string[]; href: string }[] = [
   {
@@ -44,7 +47,9 @@ export default function AdultPage() {
   const [place, setPlace] = useState("제주 전체");
   const [ai, setAi] = useState<AiAskResult | null>(null);
   const [asking, setAsking] = useState(false);
+  const [notice, setNotice] = useState("");
   const liveNow = useNow();
+  const progress = useProgress();
 
   useEffect(() => {
     // 이 기기에 저장된 역할이라 화면이 뜬 뒤에 읽어요.
@@ -82,10 +87,28 @@ export default function AdultPage() {
     finally { setAsking(false); }
   };
 
+  const diary = typeof window === "undefined" ? [] : loadDiary();
+  const playLog = typeof window === "undefined" ? [] : loadPlayLog();
+  const latest = diary[0];
+  const activitySummary = latest
+    ? `오늘 아이는 데이터 일기에 ${latest.sky ? "하늘 관찰" : "제주 데이터 관찰"}을 기록하고${latest.note ? `, “${latest.note}”라는 생각을 남겼어요` : " 있어요"}. 바람 예측은 ${latest.predict_wind ? "남겨 두었고" : "아직 없으며"}, 자연 도감 ${stampCount(progress, "chapter")}개와 도전 ${stampCount(progress, "mission")}개, 놀이 ${stampCount(progress, "play")}개를 진행했습니다. ${latest.values.wind != null ? `기록 당시 바람은 ${latest.values.wind} m/s였어요.` : "관측값이 없는 항목은 비워 두었어요."}`
+    : `오늘 아이의 데이터 일기 기록은 아직 없어요. 자연 도감 ${stampCount(progress, "chapter")}개, 도전 ${stampCount(progress, "mission")}개, 놀이 ${stampCount(progress, "play")}개를 진행했고, 놀이터 기록은 ${playLog.length}건이에요. 오늘 관찰한 값과 생각을 한 줄 남겨 보면 좋아요.`;
+
+  const copyNotice = async () => {
+    try { await navigator.clipboard.writeText(activitySummary); setNotice("클립보드에 복사했어요."); }
+    catch { setNotice("복사하지 못했어요. 문장을 길게 눌러 복사해 주세요."); }
+  };
+
   return (
     <KidPage me={false}>
       <WhereBar trail={[{ label: "어른 메뉴", icon: Lock }]} back="/" />
       <PageHead icon={Lock} title="어른 메뉴" sub="역할을 고르면 이 기기에만 저장돼요." say="선생님이세요, 보호자세요?" mood="think" />
+
+      <KidCard className="grid gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-extrabold">알림장·활동 요약</h2><button type="button" onClick={() => void copyNotice()} className="min-h-10 rounded-full bg-[#fff3e6] px-4 py-2 text-sm font-bold text-[#a94e16]">클립보드 복사</button></div>
+        <p className="text-sm leading-relaxed">{activitySummary}</p>
+        {notice && <p role="status" className="text-xs text-muted">{notice}</p>}
+      </KidCard>
 
       {activeRole && (
         <KidCard className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 sm:flex">
