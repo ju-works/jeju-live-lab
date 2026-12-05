@@ -31,8 +31,16 @@ export const ART_READY: readonly string[] = manifest.ready;
 
 /** 1차 승인 이미지 중 자연 도감·궁금증·오늘의 한 장에서 주제가 맞는 경우만 재사용합니다. */
 export const APPROVED_TOPIC_ART: Record<string, string> = {
+  "haenyeo-tide": "chapter-haenyeo-tide",
   gotjawal: "forest-humidity",
   "offshore-wind": "lab-energy",
+  "basalt-holes": "chapter-basalt-holes",
+  "stone-wall": "chapter-stone-wall",
+  "spring-water": "chapter-spring-water",
+  oreum: "chapter-oreum",
+  "solar-island": "chapter-solar-island",
+  "korean-fir": "chapter-korean-fir",
   canopus: "night-harbor",
+  "iss-over-jeju": "chapter-iss-over-jeju",
   "small-satellite": "moon-observation",
 };
