@@ -64,3 +64,12 @@
 - 웹 ESLint 통과
 - 관련 Vitest 20개 통과
 - Flutter 실행·화면 검증은 미실행
+
+## 2차 해 보기 행동 일러스트
+
+`jeju_try_activity_cards_32.zip`의 기본 16종·자연 응용 16종을 웹과 Flutter 공용 경로에 추가하고, 실제 단계 문장 키워드에 따라 재사용 매핑했다. review 후보나 기존 마스코트 프로필은 변경하지 않았다.
+
+- 웹: `web/public/cards/activity/*.webp`
+- Flutter: `app/assets/images/cards/activity/*.webp`
+- 매핑: `web/src/components/ChapterView.tsx`, `app/lib/screens/chapters_screen.dart`
+- Flutter 자산 등록: `app/pubspec.yaml`

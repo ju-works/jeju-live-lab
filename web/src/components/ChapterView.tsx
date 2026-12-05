@@ -41,7 +41,8 @@ const CHEERS = [
   "이제 직접 해 볼 차례! 거의 다 왔어.",
   "한 장 끝! 오늘 배운 것이 제주의 미래와 이어져.",
 ];
-const STEP_ART = ["observe", "predict", "wow", "name"] as const;
+const ACTIVITY_ART: [string, string][] = [["바람", "step-feel-wind"], ["물", "step-water-experiment"], ["비교", "step-compare"], ["예측", "step-predict"], ["적어", "step-record"], ["기록", "step-draw-record"], ["그림", "step-draw-record"], ["사진", "step-photograph"], ["찾", "step-locate"], ["관찰", "step-observe"], ["살펴", "step-observe"], ["별", "step-stargaze"], ["우주", "step-stargaze"], ["물", "step-water-plant"], ["부어", "step-water-experiment"], ["실험", "step-experiment"], ["측정", "step-measure"], ["길이", "step-measure-leaf"], ["곤충", "step-observe-insect"], ["소리", "step-listen-nature"], ["모아", "step-collect-rocks"], ["쌓", "step-build"], ["분류", "step-sort"], ["조사", "step-research"], ["검색", "step-search-online"], ["설명", "step-explain-chart"], ["발표", "step-present"], ["이야기", "step-share"]];
+const activityArtFor = (text: string) => ACTIVITY_ART.find(([word]) => text.includes(word))?.[1] ?? "step-observe";
 
 export default function ChapterView({ id }: { id: string }) {
   const idx = CHAPTERS.findIndex((c) => c.id === id);
@@ -198,7 +199,7 @@ export default function ChapterView({ id }: { id: string }) {
               </h2>
               <ol className={`grid gap-3 ${c.activity.steps.length === 1 ? "grid-cols-1" : c.activity.steps.length === 2 ? "grid-cols-2" : c.activity.steps.length === 3 ? "grid-cols-3" : c.activity.steps.length === 4 ? "grid-cols-2" : "grid-cols-3"}`}>
                 {c.activity.steps.map((s, i) => (
-                  <li key={s} className="grid min-h-[210px] content-start gap-2 rounded-3xl bg-[#fff8ee] p-3 text-xs leading-relaxed shadow-[0_5px_16px_rgba(28,35,39,0.06)] sm:min-h-[230px] sm:p-4 sm:text-sm"><span className="grid h-8 w-8 place-items-center rounded-full bg-[#ff8a3d] font-bold text-white">{i + 1}</span><span className="grid h-24 place-items-center rounded-2xl bg-[#fff3e6] p-1 sm:h-28"><img src={`/cards/step-${STEP_ART[i % STEP_ART.length]}.svg`} alt="" className="h-full w-full object-contain" /></span><span>{s}</span>
+                  <li key={s} className="grid min-h-[210px] content-start gap-2 rounded-3xl bg-[#fff8ee] p-3 text-xs leading-relaxed shadow-[0_5px_16px_rgba(28,35,39,0.06)] sm:min-h-[230px] sm:p-4 sm:text-sm"><span className="grid h-8 w-8 place-items-center rounded-full bg-[#ff8a3d] font-bold text-white">{i + 1}</span><span className="grid h-24 place-items-center rounded-2xl bg-[#fff3e6] p-1 sm:h-28"><img src={`/cards/activity/${activityArtFor(s)}.webp`} alt="" className="h-full w-full object-contain" /></span><span>{s}</span>
                   </li>
                 ))}
               </ol>

@@ -11,6 +11,22 @@ import '../widgets/crew_card.dart';
 import '../widgets/helper_card.dart';
 import '../widgets/wonder_box.dart';
 
+String activityArtFor(String text) {
+  const mappings = <String, String>{
+    '바람': 'step-feel-wind', '물': 'step-water-experiment', '비교': 'step-compare', '예측': 'step-predict',
+    '적어': 'step-record', '기록': 'step-draw-record', '그림': 'step-draw-record', '사진': 'step-photograph',
+    '찾': 'step-locate', '관찰': 'step-observe', '별': 'step-stargaze', '우주': 'step-stargaze',
+    '부어': 'step-water-experiment', '실험': 'step-experiment', '측정': 'step-measure', '길이': 'step-measure-leaf',
+    '곤충': 'step-observe-insect', '소리': 'step-listen-nature', '모아': 'step-collect-rocks', '쌓': 'step-build',
+    '분류': 'step-sort', '조사': 'step-research', '검색': 'step-search-online', '설명': 'step-explain-chart',
+    '발표': 'step-present', '이야기': 'step-share',
+  };
+  for (final entry in mappings.entries) {
+    if (text.contains(entry.key)) return entry.value;
+  }
+  return 'step-observe';
+}
+
 /// 제주 자연 도감 12장 — 장별 그림과 장 번호 · 제목 · 큰 질문.
 class ChaptersScreen extends StatelessWidget {
   const ChaptersScreen({super.key});
@@ -257,14 +273,14 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
               ),
               itemCount: c.activitySteps.length,
               itemBuilder: (context, i) {
-                final art = ['observe', 'predict', 'wow', 'name'][i % 4];
+                final art = activityArtFor(c.activitySteps[i]);
                 return Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(color: [AppColors.cream, const Color(0xFFFFF3E6), const Color(0xFFF0F5FF)][i % 3], borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Color(0x0F1C2327), blurRadius: 10, offset: Offset(0, 4))]),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     CircleAvatar(radius: 14, backgroundColor: AppColors.orange, child: Text('${i + 1}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
                     const SizedBox(height: 6),
-                    Expanded(child: ArtSlot(slot: 'step-$art', fallbackSvg: 'assets/images/cards/step-$art.svg')),
+                    Expanded(child: Image.asset('assets/images/cards/activity/step-$art.webp', fit: BoxFit.contain)),
                     const SizedBox(height: 6),
                     Text(c.activitySteps[i], style: const TextStyle(height: 1.35)),
                   ]),

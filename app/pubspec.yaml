@@ -41,6 +41,7 @@ flutter:
   assets:
     - assets/data/
     - assets/images/
+    - assets/images/cards/activity/
     - assets/jeju/
     - assets/play/
     - assets/art/
