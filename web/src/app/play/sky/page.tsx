@@ -3,10 +3,11 @@
 // 오늘 밤 제주 하늘: 지금 시각으로 계산한 별 · 별자리 · 달(키 · 새 패키지 없음). 장소 추천 없이 "창밖 · 마당에서".
 import { Moon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import ArtCard from "@/components/ArtCard";
 import { KidCard, KidPage, KidTabs, PageHead } from "@/components/kid/KidUI";
 import { domeXY } from "@/lib/passes";
 import { useNow } from "@/hooks/useNow";
-import { CONSTELLATIONS, constellationLiveStatus, direction, IAU_CONSTELLATIONS, IAU_COUNTS, isDark, jejuSpecial, moonNow, skyStars, starWatch, tonightAt, visibleConstellations } from "@/lib/nightsky";
+import { CONSTELLATIONS, constellationLiveStatus, constellationMatchesMonth, direction, IAU_CONSTELLATIONS, IAU_COUNTS, isDark, jejuSpecial, kstMonth, moonNow, skyStars, starWatch, tonightAt, visibleConstellations, type JejuConstellation } from "@/lib/nightsky";
 
 const R = 140;
 const HOURS = [19, 20, 21, 22, 23];
@@ -18,7 +19,9 @@ export default function SkyPage() {
   const [shown, setShown] = useState<Record<string, boolean>>({});
   const [pick, setPick] = useState<string | null>(null);
   const [seasonFilter, setSeasonFilter] = useState<"전체" | "봄" | "여름" | "가을" | "겨울" | "연중">("전체");
+  const [monthFilter, setMonthFilter] = useState<number | "all">(() => kstMonth(new Date()));
   const [visFilter, setVisFilter] = useState<"all" | "full" | "partial">("all");
+  const [selectedIau, setSelectedIau] = useState<JejuConstellation | null>(null);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setNow(new Date());
@@ -171,14 +174,35 @@ export default function SkyPage() {
       </KidCard>
 
       <KidCard className="grid gap-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-bold">📚 제주시에서 볼 수 있는 공식 별자리 ({IAU_COUNTS.observableTotal}/{IAU_COUNTS.iauTotal})</h2>
-          <span className="text-xs text-muted">제주시 도심(33.5°N · KST) 기준 · 전부 {IAU_COUNTS.full} · 일부 {IAU_COUNTS.partial}</span>
+        <div className="grid items-center gap-3 sm:grid-cols-[180px_minmax(0,1fr)]">
+          <ArtCard slot="catalog-play-sky" className="aspect-[8/5] w-full rounded-2xl" />
+          <div className="grid gap-1">
+            <h2 className="font-bold">📚 제주시에서 볼 수 있는 공식 별자리 ({IAU_COUNTS.observableTotal}/{IAU_COUNTS.iauTotal})</h2>
+            <p className="text-xs text-muted">제주시 도심(33.5°N · KST) 이론적 수평선 기준: 전부 {IAU_COUNTS.full} · 일부 {IAU_COUNTS.partial} (지평선 아래 {IAU_COUNTS.none}종 제외)</p>
+            <p className="text-xs text-muted">※ 실제 관측은 한라산·건물·도심 불빛(광공해)·구름 상태에 따라 달라져요.</p>
+          </div>
         </div>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="계절 고르기">
-          {(["전체", "봄", "여름", "가을", "겨울", "연중"] as const).map((s) => (
-            <button key={s} type="button" onClick={() => setSeasonFilter(s)} aria-pressed={seasonFilter === s} className={`rounded-full px-3 py-1 text-xs font-bold ${seasonFilter === s ? "bg-[#3b4bc8] text-white" : "bg-[#eef0fb] text-ink"}`}>
-              {s}
+          {([
+            ["전체", "전체"],
+            ["봄", "봄(3~5월)"],
+            ["여름", "여름(6~8월)"],
+            ["가을", "가을(9~11월)"],
+            ["겨울", "겨울(12~2월)"],
+            ["연중", "사계절"],
+          ] as const).map(([id, label]) => (
+            <button key={id} type="button" onClick={() => setSeasonFilter(id)} aria-pressed={seasonFilter === id} className={`rounded-full px-3 py-1 text-xs font-bold ${seasonFilter === id ? "bg-[#3b4bc8] text-white" : "bg-[#eef0fb] text-ink"}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-1" role="group" aria-label="월 고르기">
+          <button type="button" onClick={() => setMonthFilter("all")} aria-pressed={monthFilter === "all"} className={`rounded-full px-2.5 py-1 text-xs font-bold ${monthFilter === "all" ? "bg-[#3b4bc8] text-white" : "bg-[#f4f6ff] text-ink"}`}>
+            전체 월
+          </button>
+          {Array.from({ length: 12 }, (_, idx) => idx + 1).map((m) => (
+            <button key={m} type="button" onClick={() => setMonthFilter(m)} aria-pressed={monthFilter === m} className={`rounded-full px-2.5 py-1 text-xs font-bold ${monthFilter === m ? "bg-[#3b4bc8] text-white" : "bg-[#f4f6ff] text-ink"}`}>
+              {m}월
             </button>
           ))}
         </div>
@@ -189,27 +213,55 @@ export default function SkyPage() {
             </button>
           ))}
         </div>
+        {selectedIau && (() => {
+          const live = at ? constellationLiveStatus(selectedIau, at) : null;
+          return (
+            <div className="grid gap-1.5 rounded-2xl border border-[#3b4bc8]/30 bg-[#f4f6ff] p-3.5 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <b>✨ {selectedIau.name} ({selectedIau.abbr} · {selectedIau.en})</b>
+                <button type="button" onClick={() => setSelectedIau(null)} className="text-xs font-bold text-[#3b4bc8] underline">닫기</button>
+              </div>
+              <p className="text-xs text-muted">{selectedIau.summary}</p>
+              <p className="text-xs"><b>추천 관측 정보:</b> {selectedIau.season === "연중" ? "사계절" : selectedIau.season} · {selectedIau.bestMonths} · {selectedIau.bestTime} · {selectedIau.direction}</p>
+              <p className="text-xs"><b>주요 별:</b> {selectedIau.majorStars.join(", ")}</p>
+              {live && (
+                <p className="text-xs font-bold text-[#3b4bc8]">
+                  지금 시각({fmt(at!)}) 실제 관측: {live.visibleNow ? `${live.direction} · 고도 ${Math.round(live.elevation)}°${live.dark ? "" : " (해가 덜 져 밝음)"}` : "수평선 아래 또는 너무 낮음"}
+                </p>
+              )}
+              <p className="text-[11px] text-muted">이론상 제주시(33.5°N) {selectedIau.visibility === "full" ? "전부" : "일부"} 관측 가능 범위이며, 실제 관측은 광공해·구름·지형 영향을 받아요.</p>
+            </div>
+          );
+        })()}
         <ul className="grid gap-2 sm:grid-cols-2">
-          {IAU_CONSTELLATIONS.filter((c) => (seasonFilter === "전체" || c.season === seasonFilter) && (visFilter === "all" || c.visibility === visFilter)).map((c) => {
+          {IAU_CONSTELLATIONS
+            .filter((c) => (seasonFilter === "전체" || c.season === seasonFilter) && (monthFilter === "all" || constellationMatchesMonth(c, monthFilter)) && (visFilter === "all" || c.visibility === visFilter))
+            .sort((a, b) => Number(b.leadStar.mag <= 2.5) - Number(a.leadStar.mag <= 2.5) || a.leadStar.mag - b.leadStar.mag)
+            .map((c) => {
             const live = at ? constellationLiveStatus(c, at) : null;
+            const isRep = monthFilter !== "all" && c.leadStar.mag <= 2.5 && c.season !== "연중";
             return (
-              <li key={c.id} className="grid gap-1.5 rounded-2xl bg-[#fffaf3] p-3 text-sm">
-                <div className="flex flex-wrap items-center justify-between gap-1">
-                  <b>{c.name} <span className="text-xs font-normal text-muted">({c.abbr})</span></b>
-                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${c.visibility === "full" ? "bg-[#e8f6e3] text-[#2f6f2b]" : "bg-[#fff4e2] text-[#b45309]"}`}>
-                    {c.visibility === "full" ? "전부 관측" : "일부 관측"}
-                  </span>
-                </div>
-                <p className="text-xs text-muted">{c.summary}</p>
-                <p className="text-xs"><b>추천 관측:</b> {c.season} · {c.bestMonths} · {c.bestTime} · {c.direction}</p>
-                <p className="text-xs text-muted"><b>주요 별:</b> {c.majorStars.join(", ")}</p>
-                {live && (
-                  <p className={`text-xs font-bold ${live.visibleNow ? "text-[#3b4bc8]" : "text-muted"}`}>
-                    {live.visibleNow
-                      ? `지금 시각(${fmt(at!)}) 실제 관측: ${live.direction} · 고도 ${Math.round(live.elevation)}°${live.dark ? "" : " (해가 덜 져 밝음)"}`
-                      : `지금 시각(${fmt(at!)}) 실제 관측: 수평선 아래/너무 낮음`}
-                  </p>
-                )}
+              <li key={c.id}>
+                <button type="button" onClick={() => setSelectedIau(c)} className={`grid w-full gap-1.5 rounded-2xl p-3 text-left text-sm transition hover:bg-[#fff3e6] ${selectedIau?.id === c.id ? "bg-[#fff3e6] ring-2 ring-[#ff8a3d]" : "bg-[#fffaf3]"}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <span className="flex items-center gap-1.5">
+                      <b>{c.name} <span className="text-xs font-normal text-muted">({c.abbr})</span></b>
+                      {isRep && <span className="rounded-full bg-[#eef0fb] px-2 py-0.5 text-[10px] font-bold text-[#3b4bc8]">이달 대표</span>}
+                    </span>
+                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${c.visibility === "full" ? "bg-[#e8f6e3] text-[#2f6f2b]" : "bg-[#fff4e2] text-[#b45309]"}`}>
+                      {c.visibility === "full" ? "전부 관측" : "일부 관측"}
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted">{c.summary}</p>
+                  <p className="text-xs"><b>추천:</b> {c.bestMonths} · {c.bestTime} · {c.direction}</p>
+                  {live && (
+                    <p className={`text-xs font-bold ${live.visibleNow ? "text-[#3b4bc8]" : "text-muted"}`}>
+                      {live.visibleNow
+                        ? `지금 실제 관측: ${live.direction} · ${Math.round(live.elevation)}°`
+                        : "지금 실제 관측: 수평선 아래/낮음"}
+                    </p>
+                  )}
+                </button>
               </li>
             );
           })}

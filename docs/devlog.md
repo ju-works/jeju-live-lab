@@ -804,3 +804,9 @@
 - **노인성 분리 및 실시간/추천 구분**: 노인성(`Canopus`)은 `seogwipoSpecial` 및 기존 `제주만` 탭의 서귀포 특별 천문 이야기로 분리 유지. `nightsky.ts`에 `constellationLiveStatus()`(기존 `starAltAz`·`isDark` 재사용)를 추가해 추천 관측 정보와 지금 시각(KST) 실제 관측 여부를 구분하고 `/play/sky` 별자리 탭에 필터·표시 연결.
 - **Flutter 모델 반영**: `app/lib/models/constellation.dart` 추가(`assets/data/constellations.json` 로더).
 - **검증·미확인**: 웹 `tsc --noEmit`, 수정 파일 `eslint`, `vitest run` 36파일 180개 통과(`nightsky.test.ts` 10개 포함). Flutter SDK 미설치로 Flutter 실행 검증 생략.
+
+## 2026-12-05 — `/play/sky` 계절·월별 필터, 대표 별자리 선택·연결선 보완
+- **필터 및 선택 UI**: `web/src/app/play/sky/page.tsx` 별자리 탭에 `전체·봄(3~5월)·여름(6~8월)·가을(9~11월)·겨울(12~2월)·사계절` 필터와 `1~12월` 선택(KST 현재 월 기본)을 추가하고 월별 대표 별자리를 우선 정렬·표시.
+- **상세·승인 그림·구분 안내**: 별자리 선택 시 추천 월·시간(KST)·방향·주요 별·설명과 지금 시각 실제 관측 여부를 함께 표시하고, 이론적 수평선 기준(33.5°N)과 실제 제주시 지형·광공해·기상 조건을 구분 안내. 승인 이미지 `catalog-play-sky` 재사용.
+- **검증된 연결선 보완**: `web/src/lib/nightsky.ts`에 사자·백조·작은곰·마차부·큰개·페르세우스·세페우스자리 J2000 좌표 및 연결선 추가(연결선 보유 별자리·별무리 15종).
+- **검증·미확인**: 웹 `tsc --noEmit`, 수정 3파일 `eslint`, `vitest run` 36파일 181개 통과. Flutter는 기존 WebView 구조 유지 및 실행 검증 생략.

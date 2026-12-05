@@ -58,6 +58,20 @@ export const STARS: Star[] = [
   { id: "scheat", name: "셰아트", ra: 345.94, dec: 28.08, mag: 2.4 },
   { id: "markab", name: "마르카브", ra: 346.19, dec: 15.21, mag: 2.5 },
   { id: "algenib", name: "알게니브", ra: 3.31, dec: 15.18, mag: 2.8 },
+  // 추가 검증 별(J2000 SIMBAD)
+  { id: "denebola", name: "데네볼라", ra: 177.26, dec: 14.57, mag: 2.1 },
+  { id: "algieba", name: "알기에바", ra: 154.99, dec: 19.84, mag: 2.0 },
+  { id: "sadr", name: "사드르", ra: 305.56, dec: 40.26, mag: 2.2 },
+  { id: "albireo", name: "알비레오", ra: 292.68, dec: 27.96, mag: 3.1 },
+  { id: "alderamin", name: "알데라민", ra: 319.64, dec: 62.59, mag: 2.5 },
+  { id: "alphirk", name: "알피르크", ra: 322.16, dec: 70.56, mag: 3.2 },
+  { id: "kochab", name: "코카브", ra: 222.68, dec: 74.16, mag: 2.1 },
+  { id: "pherkad", name: "페르카드", ra: 230.18, dec: 71.83, mag: 3.0 },
+  { id: "adhara", name: "아다라", ra: 104.66, dec: -28.97, mag: 1.5 },
+  { id: "mirfak", name: "미르파크", ra: 51.08, dec: 49.86, mag: 1.8 },
+  { id: "algol", name: "알골", ra: 47.04, dec: 40.96, mag: 2.1 },
+  { id: "menkalinan", name: "멘칼리난", ra: 89.88, dec: 44.95, mag: 1.9 },
+  { id: "alphecca", name: "알페카", ra: 233.67, dec: 26.71, mag: 2.2 },
 ];
 
 export const CONSTELLATIONS: Constellation[] = [
@@ -66,13 +80,19 @@ export const CONSTELLATIONS: Constellation[] = [
   { id: "gemini", name: "쌍둥이자리", season: "겨울", hint: "나란한 밝은 별 두 개", stars: ["castor", "pollux"], lines: [["castor", "pollux"]] },
   { id: "taurus", name: "황소자리 · 좀생이별", season: "겨울", hint: "붉은 눈 알데바란, 옆에 작은 별 무리", stars: ["aldebaran", "pleiades"], lines: [["aldebaran", "pleiades"]] },
   { id: "canopus", name: "노인성", season: "겨울", hint: "남쪽 수평선 바로 위, 제주라서 보여요", stars: ["canopus"], lines: [] },
-  { id: "leo", name: "사자자리 레굴루스", season: "봄", hint: "사자의 심장 별", stars: ["regulus"], lines: [] },
+  { id: "leo", name: "사자자리", season: "봄", hint: "사자의 심장 레굴루스와 꼬리 데네볼라", stars: ["regulus", "algieba", "denebola"], lines: [["regulus", "algieba"], ["algieba", "denebola"]] },
   { id: "spring-curve", name: "봄의 큰 곡선", season: "봄", hint: "북두칠성 손잡이 → 아크투루스 → 스피카", stars: ["alkaid", "arcturus", "spica"], lines: [["alkaid", "arcturus"], ["arcturus", "spica"]] },
   { id: "summer-triangle", name: "여름 대삼각형", season: "여름", hint: "직녀성 · 견우성 · 데네브", stars: ["vega", "altair", "deneb"], lines: [["vega", "altair"], ["altair", "deneb"], ["deneb", "vega"]] },
+  { id: "cygnus", name: "백조자리", season: "여름", hint: "은하수 위 큰 십자가 모양", stars: ["deneb", "sadr", "albireo"], lines: [["deneb", "sadr"], ["sadr", "albireo"]] },
   { id: "scorpius", name: "전갈자리", season: "여름", hint: "붉은 안타레스, 남쪽 낮게 꼬리까지", stars: ["antares", "shaula"], lines: [["antares", "shaula"]] },
   { id: "pegasus", name: "페가수스 사각형", season: "가을", hint: "큰 네모를 찾아봐", stars: ["alpheratz", "scheat", "markab", "algenib"], lines: [["alpheratz", "scheat"], ["scheat", "markab"], ["markab", "algenib"], ["algenib", "alpheratz"]] },
   { id: "cassiopeia", name: "카시오페이아자리", season: "1년 내내", hint: "W 모양 별 다섯 개", stars: ["caph", "schedar", "gcas", "ruchbah", "segin"], lines: [["caph", "schedar"], ["schedar", "gcas"], ["gcas", "ruchbah"], ["ruchbah", "segin"]] },
   { id: "dipper", name: "북두칠성", season: "1년 내내", hint: "국자 모양, 끝 두 별로 북극성 찾기", stars: ["dubhe", "merak", "phecda", "megrez", "alioth", "mizar", "alkaid", "polaris"], lines: [["dubhe", "merak"], ["merak", "phecda"], ["phecda", "megrez"], ["megrez", "dubhe"], ["megrez", "alioth"], ["alioth", "mizar"], ["mizar", "alkaid"]] },
+  { id: "ursa-minor", name: "작은곰자리", season: "1년 내내", hint: "북극성과 코카브를 잇는 작은 국자", stars: ["polaris", "kochab", "pherkad"], lines: [["polaris", "kochab"], ["kochab", "pherkad"]] },
+  { id: "auriga", name: "마차부자리", season: "겨울", hint: "밝은 카펠라와 멘칼리난", stars: ["capella", "menkalinan"], lines: [["capella", "menkalinan"]] },
+  { id: "canis-major", name: "큰개자리", season: "겨울", hint: "시리우스와 아다라가 남쪽에서 빛나요", stars: ["sirius", "adhara"], lines: [["sirius", "adhara"]] },
+  { id: "perseus", name: "페르세우스자리", season: "가을", hint: "미르파크와 알골이 은하수를 따라 이어져요", stars: ["mirfak", "algol"], lines: [["mirfak", "algol"]] },
+  { id: "cepheus", name: "세페우스자리", season: "1년 내내", hint: "알데라민과 알피르크", stars: ["alderamin", "alphirk"], lines: [["alderamin", "alphirk"]] },
 ];
 
 const byId = new Map(STARS.map((s) => [s.id, s]));
@@ -183,4 +203,19 @@ export function constellationLiveStatus(c: JejuConstellation, at: Date, place = 
     dark: isDark(at, place),
     visibleNow: pos.elevation > minEl,
   };
+}
+
+/** 추천 월 문자열("11~1월", "1~12월 (연중)")에 month(1~12)가 포함되는지 확인. */
+export function constellationMatchesMonth(c: JejuConstellation, month: number): boolean {
+  if (c.season === "연중") return true;
+  const m = c.bestMonths.match(/^(\d+)~(\d+)월/);
+  if (!m) return false;
+  const start = Number(m[1]);
+  const end = Number(m[2]);
+  return start <= end ? month >= start && month <= end : month >= start || month <= end;
+}
+
+/** 현재 월(KST) 번호(1~12). */
+export function kstMonth(at: Date): number {
+  return new Date(at.getTime() + 9 * 3600000).getUTCMonth() + 1;
 }
