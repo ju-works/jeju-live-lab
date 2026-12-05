@@ -11,6 +11,8 @@ from dotenv import load_dotenv
 
 # 어디서 실행하든 api/.env 를 읽도록 이 파일 위치를 기준으로 찾습니다.
 load_dotenv(Path(__file__).parent / ".env")
+# 개인 PC에서는 로컬 전용 키를 .env.local에 둘 수 있어요(.env가 우선).
+load_dotenv(Path(__file__).parent / ".env.local")
 
 
 def _env(name: str, default: str = "") -> str:
