@@ -253,14 +253,14 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
                 crossAxisCount: c.activitySteps.length == 1 ? 1 : c.activitySteps.length == 2 ? 2 : c.activitySteps.length == 4 ? 2 : 3,
                 crossAxisSpacing: 8,
                 mainAxisSpacing: 8,
-                childAspectRatio: 0.9,
+                childAspectRatio: 0.72,
               ),
               itemCount: c.activitySteps.length,
               itemBuilder: (context, i) {
                 final art = ['observe', 'predict', 'wow', 'name'][i % 4];
                 return Container(
                   padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(16)),
+                  decoration: BoxDecoration(color: [AppColors.cream, const Color(0xFFFFF3E6), const Color(0xFFF0F5FF)][i % 3], borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Color(0x0F1C2327), blurRadius: 10, offset: Offset(0, 4))]),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     CircleAvatar(radius: 14, backgroundColor: AppColors.orange, child: Text('${i + 1}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
                     const SizedBox(height: 6),

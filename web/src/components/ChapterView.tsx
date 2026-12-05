@@ -41,6 +41,7 @@ const CHEERS = [
   "이제 직접 해 볼 차례! 거의 다 왔어.",
   "한 장 끝! 오늘 배운 것이 제주의 미래와 이어져.",
 ];
+const STEP_ART = ["observe", "predict", "wow", "name"] as const;
 
 export default function ChapterView({ id }: { id: string }) {
   const idx = CHAPTERS.findIndex((c) => c.id === id);
@@ -195,9 +196,9 @@ export default function ChapterView({ id }: { id: string }) {
               <h2 className="text-lg font-extrabold">
                 {c.activity.title} <span className="text-sm font-normal text-muted">({c.activity.minutes}분)</span>
               </h2>
-              <ol className={`grid gap-3 ${c.activity.steps.length === 1 ? "grid-cols-1" : c.activity.steps.length === 2 ? "grid-cols-1 sm:grid-cols-2" : c.activity.steps.length === 3 ? "grid-cols-1 sm:grid-cols-3" : c.activity.steps.length === 4 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-3"}`}>
+              <ol className={`grid gap-3 ${c.activity.steps.length === 1 ? "grid-cols-1" : c.activity.steps.length === 2 ? "grid-cols-2" : c.activity.steps.length === 3 ? "grid-cols-3" : c.activity.steps.length === 4 ? "grid-cols-2" : "grid-cols-3"}`}>
                 {c.activity.steps.map((s, i) => (
-                  <li key={s} className="grid content-start gap-2 rounded-2xl bg-[#fffaf3] p-3 text-sm leading-relaxed"><span className="grid h-8 w-8 place-items-center rounded-full bg-[#ff8a3d] font-bold text-white">{i + 1}</span><img src={`/cards/step-${["observe", "predict", "wow", "name"][i % 4]}.svg`} alt="" className="aspect-[8/5] w-full object-contain" /><span>{s}</span>
+                  <li key={s} className="grid min-h-[210px] content-start gap-2 rounded-3xl bg-[#fff8ee] p-3 text-xs leading-relaxed shadow-[0_5px_16px_rgba(28,35,39,0.06)] sm:min-h-[230px] sm:p-4 sm:text-sm"><span className="grid h-8 w-8 place-items-center rounded-full bg-[#ff8a3d] font-bold text-white">{i + 1}</span><span className="grid h-24 place-items-center rounded-2xl bg-[#fff3e6] p-1 sm:h-28"><img src={`/cards/step-${STEP_ART[i % STEP_ART.length]}.svg`} alt="" className="h-full w-full object-contain" /></span><span>{s}</span>
                   </li>
                 ))}
               </ol>
