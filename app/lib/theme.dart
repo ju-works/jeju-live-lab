@@ -65,8 +65,42 @@ ThemeData buildTheme() {
       style: FilledButton.styleFrom(
         backgroundColor: AppColors.orange,
         foregroundColor: Colors.white,
+        disabledBackgroundColor: AppColors.line,
+        disabledForegroundColor: AppColors.muted,
+        minimumSize: const Size(0, 44),
         shape: const StadiumBorder(),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        textStyle: const TextStyle(fontFamily: 'GmarketSans', fontWeight: FontWeight.w800),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppColors.ink,
+        disabledForegroundColor: AppColors.muted,
+        minimumSize: const Size(0, 44),
+        side: const BorderSide(color: AppColors.line),
+        shape: const StadiumBorder(),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+        textStyle: const TextStyle(fontFamily: 'GmarketSans', fontWeight: FontWeight.w700),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: AppColors.orangeDeep,
+        disabledForegroundColor: AppColors.muted,
+        minimumSize: const Size(0, 40),
+        shape: const StadiumBorder(),
+        textStyle: const TextStyle(fontFamily: 'GmarketSans', fontWeight: FontWeight.w700),
+      ),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: AppColors.orange,
+        foregroundColor: Colors.white,
+        disabledBackgroundColor: AppColors.line,
+        disabledForegroundColor: AppColors.muted,
+        minimumSize: const Size(0, 44),
+        shape: const StadiumBorder(),
         textStyle: const TextStyle(fontFamily: 'GmarketSans', fontWeight: FontWeight.w800),
       ),
     ),

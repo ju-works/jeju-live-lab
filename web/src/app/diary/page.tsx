@@ -12,7 +12,7 @@ import { CalendarDays, ChartColumn, List, NotebookPen, Pencil, Printer, Satellit
 import { useEffect, useState } from "react";
 import ClassBox from "@/components/ClassBox";
 import DemoBanner from "@/components/DemoBanner";
-import { AgeSwitch, Cheer, InlineIcon, KidCard, KidPage, KidTabs, PageHead, useAge, WhereBar } from "@/components/kid/KidUI";
+import { AgeSwitch, Cheer, InlineIcon, KidCard, KidPage, KidTabs, PageHead, StateBox, useAge, WhereBar } from "@/components/kid/KidUI";
 import ArtCard from "@/components/ArtCard";
 import HelperCard from "@/components/HelperCard";
 import { artSlot } from "@/lib/art";
@@ -222,8 +222,8 @@ export default function DiaryPage() {
             <h2 id="today-h" className="text-base font-bold sm:text-lg">
               <InlineIcon icon={Pencil} />오늘 일기 {today && <span className="text-sm font-normal text-muted sm:text-base">· {shortDate(today)}</span>}
             </h2>
-            {now.status === "loading" && <p className="text-muted">오늘의 제주를 불러오는 중이에요…</p>}
-            {now.status === "error" && <p>오늘 값을 받지 못했어요. 잠시 뒤에 다시 열어 주세요.</p>}
+            {now.status === "loading" && <StateBox kind="loading" title="오늘의 제주를 불러오는 중이에요…" />}
+            {now.status === "error" && <StateBox kind="error" title="오늘 값을 받지 못했어요" detail="잠시 뒤에 다시 열어 주세요." />}
             {values && (
               <div className="grid min-w-0 gap-3 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:items-start">
                 <div className="min-w-0">

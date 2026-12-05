@@ -18,6 +18,7 @@ class SoftCard extends StatelessWidget {
     decoration: BoxDecoration(
       color: color,
       borderRadius: BorderRadius.circular(AppRadius.card),
+      border: Border.all(color: const Color(0x80F3E4CF)),
       boxShadow: const [BoxShadow(color: Color(0x14E8621A), offset: Offset(0, 6))],
     ),
     child: child,
@@ -144,9 +145,15 @@ class DemoBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = data;
     if (d == null || !d.isDemo) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text('※ 데모 화면: ${d.demoRecorded} 에 실제로 받은 공공데이터를 다시 보여 주고 있어요. 지금 제주의 값이 아니에요.', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.butter,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0x66E8621A)),
+      ),
+      child: Text('※ 데모 화면: ${d.demoRecorded} 에 실제로 받은 공공데이터를 다시 보여 주고 있어요. 지금 제주의 값이 아니에요.', style: const TextStyle(fontSize: 12, color: AppColors.brown, fontWeight: FontWeight.w600)),
     );
   }
 }

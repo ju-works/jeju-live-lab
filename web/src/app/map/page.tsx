@@ -20,7 +20,7 @@ import { chapterOfDay } from "@/lib/jeju";
 import { VIEWPOINTS, type ViewpointId } from "@/lib/scene";
 import { sunAltitudeAt } from "@/lib/sun";
 import ZoneLink from "@/components/ZoneLink";
-import { KidTabs } from "@/components/kid/KidUI";
+import { KidTabs, StateBox } from "@/components/kid/KidUI";
 import { ENGINES, zoneView, type Engine, type Zone } from "@/lib/zones";
 
 const ORDER: ViewpointId[] = ["sea", "oreum", "hallasan", "space"];
@@ -181,17 +181,15 @@ export default function Home() {
             panel: (
         <aside className="rounded-card border border-line bg-surface p-4">
           <h2 className="mb-3 font-bold">바다에서 우주까지, 지금 값</h2>
-          {now.status === "loading" && <p role="status" className="text-sm text-muted">제주 데이터를 불러오는 중이에요...</p>}
+          {now.status === "loading" && <StateBox kind="loading" title="제주 데이터를 불러오는 중이에요..." />}
           {now.status === "error" && (
-            <p role="alert" className="text-sm text-muted">
-              서버에서 데이터를 받지 못했어요. 서버(api)가 켜져 있는지 확인해 주세요.
-            </p>
+            <StateBox kind="error" title="서버에서 데이터를 받지 못했어요" detail="서버(api)가 켜져 있는지 확인해 주세요." />
           )}
           {data && <LadderPanel data={data} />}
         </aside>
             ),
           },
-          { id: "story", emoji: "📖", label: "이야기", panel: data ? <EyeLevelPanel data={data} sunAltitude={sunAltitude} /> : <p className="text-sm text-muted">제주 데이터를 불러오는 중이에요...</p> },
+          { id: "story", emoji: "📖", label: "이야기", panel: data ? <EyeLevelPanel data={data} sunAltitude={sunAltitude} /> : now.status === "error" ? <StateBox kind="error" title="이야기용 오늘 값을 받지 못했어요" detail="잠시 뒤에 다시 확인해 주세요." /> : <StateBox kind="loading" title="제주 데이터를 불러오는 중이에요..." /> },
           {
             id: "mate",
             emoji: "🍊",

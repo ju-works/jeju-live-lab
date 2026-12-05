@@ -34,7 +34,7 @@ export function KidPage({ children, me = true, wide = false }: { children: React
 
 export function KidCard({ children, className = "", as: Tag = "section", ...rest }: { children: React.ReactNode; className?: string; as?: "section" | "div" | "article" | "li" } & React.HTMLAttributes<HTMLElement>) {
   return (
-    <Tag className={`rounded-[28px] bg-white/95 p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)] ${className}`} {...rest}>
+    <Tag className={`rounded-[28px] border border-[#f3e4cf]/60 bg-white/95 p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)] sm:p-5 ${className}`} {...rest}>
       {children}
     </Tag>
   );
@@ -52,9 +52,9 @@ export function KidTabs({ tabs, label, value, onChange, initial = 0 }: { tabs: K
   const pick = (i: number) => (onChange ? onChange(i) : setOwn(i));
   return (
     <>
-      <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto rounded-full bg-white p-1 shadow-sm print:hidden">
+      <div role="tablist" aria-label={label} className="no-scrollbar flex gap-1 overflow-x-auto rounded-full border border-[#f3e4cf]/70 bg-white p-1 shadow-sm print:hidden">
         {tabs.map((t, i) => (
-          <button key={t.id} type="button" role="tab" aria-selected={tab === i} onClick={() => pick(i)} className={`flex min-h-11 min-w-[4.25rem] flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-2 py-2 text-sm font-bold ${tab === i ? "bg-[#ff8a3d] text-white" : "text-muted"}`}>
+          <button key={t.id} type="button" role="tab" aria-selected={tab === i} onClick={() => pick(i)} className={`flex min-h-11 min-w-[4.25rem] flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-bold transition ${tab === i ? "bg-[#ff8a3d] text-white shadow-sm" : "text-muted hover:bg-[#fff8ee] hover:text-ink"}`}>
             {t.emoji && <span aria-hidden="true">{t.emoji}</span>} {t.label}
           </button>
         ))}
@@ -118,7 +118,7 @@ export function Pill({ on, onClick, children, color = KID.tangerine, role, ...re
       aria-pressed={role ? undefined : on}
       aria-checked={role === "radio" ? on : undefined}
       onClick={onClick}
-      className={`min-h-11 rounded-full px-4 py-1.5 text-sm font-bold shadow-sm transition ${on ? "text-white" : "bg-white text-ink hover:-translate-y-0.5"}`}
+      className={`min-h-11 rounded-full px-4 py-1.5 text-sm font-bold shadow-sm transition disabled:pointer-events-none disabled:opacity-40 ${on ? "text-white" : "border border-[#ece2d4] bg-white text-ink hover:-translate-y-0.5 hover:bg-[#fff8ee]"}`}
       style={on ? { background: color } : undefined}
       {...rest}
     >
@@ -130,7 +130,7 @@ export function Pill({ on, onClick, children, color = KID.tangerine, role, ...re
 /** 감귤색 주 단추(링크) */
 export function MainLink({ href, children, dark = false }: { href: string; children: React.ReactNode; dark?: boolean }) {
   return (
-    <Link href={href} className={`w-fit rounded-full px-4 py-1.5 text-sm font-bold text-white ${dark ? "bg-[#5a2a10]" : "bg-[#ff8a3d] hover:bg-[#f57a2a]"}`}>
+    <Link href={href} className={`inline-flex min-h-11 w-fit items-center justify-center gap-1.5 rounded-full px-5 py-2 text-sm font-bold text-white shadow-sm transition active:scale-[0.98] ${dark ? "bg-[#5a2a10] hover:bg-[#46200c]" : "bg-[#ff8a3d] hover:bg-[#e8621a]"}`}>
       {children}
     </Link>
   );
@@ -161,15 +161,15 @@ export function WhereBar({ trail, back, big = false }: { trail: { label: string;
   const btn = big ? "min-h-12 px-3.5 text-base" : "min-h-11 px-3.5"; // 한 줄에 들어가게(세로로 길어지지 않게)
   return (
     <nav aria-label="지금 여기" className={`flex min-w-0 flex-wrap items-center gap-2 print:hidden ${big ? "text-base" : "text-sm"}`}>
-      <Link href={parent} className={`flex items-center gap-1 rounded-full bg-white font-bold shadow-sm hover:bg-[#fff3e6] ${btn}`}>
+      <Link href={parent} className={`flex items-center gap-1 rounded-full border border-[#f1e6d8] bg-white font-bold text-ink shadow-sm transition hover:bg-[#fff3e6] ${btn}`}>
         <ChevronLeft size={big ? 22 : 18} className="text-[#ff8a3d]" aria-hidden="true" /> 뒤로
       </Link>
       {big ? (
-        <Link href="/" className={`flex items-center gap-1.5 rounded-full bg-[#ff8a3d] font-bold text-white shadow-sm hover:bg-[#f57a2a] ${btn}`}>
+        <Link href="/" className={`flex items-center gap-1.5 rounded-full bg-[#ff8a3d] font-bold text-white shadow-sm transition hover:bg-[#e8621a] ${btn}`}>
           <House size={20} aria-hidden="true" /> 처음으로
         </Link>
       ) : (
-        <Link href="/" aria-label="처음 화면(오늘의 제주)" className="grid h-11 w-11 place-items-center rounded-full bg-white shadow-sm hover:bg-[#fff3e6]">
+        <Link href="/" aria-label="처음 화면(오늘의 제주)" className="grid h-11 w-11 place-items-center rounded-full border border-[#f1e6d8] bg-white shadow-sm transition hover:bg-[#fff3e6]">
           <House size={18} className="text-[#ff8a3d]" aria-hidden="true" />
         </Link>
       )}
@@ -283,5 +283,25 @@ export function Cheer({ children, crew }: { children: React.ReactNode; crew?: Cr
       <CrewAvatar id={crew ?? "cosmos"} size={36} />
       <span className="rounded-2xl rounded-bl-sm bg-[#fff3e6] px-3 py-1.5">{children}</span>
     </p>
+  );
+}
+
+/** 로딩 · 오류 · 빈 상태 공통 안내 칸 */
+export function StateBox({ kind, title, detail }: { kind: "loading" | "error" | "empty"; title: string; detail?: string }) {
+  const tone =
+    kind === "error"
+      ? "border-[#f3c6b6] bg-[#fff5f2] text-[#7a2e1d]"
+      : kind === "empty"
+        ? "border-[#ece2d4] bg-[#fffaf2] text-ink"
+        : "border-[#f3e4cf] bg-[#fffaf3] text-muted";
+  const emoji = kind === "error" ? "⚠️" : kind === "empty" ? "🌱" : "⏳";
+  return (
+    <div role={kind === "error" ? "alert" : "status"} className={`flex items-start gap-2.5 rounded-2xl border px-3.5 py-3 text-sm ${tone}`}>
+      <span aria-hidden="true" className="text-base leading-snug">{emoji}</span>
+      <div className="grid gap-0.5">
+        <b className="font-bold leading-snug">{title}</b>
+        {detail && <span className="text-xs opacity-85">{detail}</span>}
+      </div>
+    </div>
   );
 }

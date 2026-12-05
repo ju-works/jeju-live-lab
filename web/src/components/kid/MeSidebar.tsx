@@ -48,26 +48,26 @@ export default function MeSidebar() {
   return (
     <>
       {/* 휴대폰: 얇은 띠 */}
-      <div className="flex items-center gap-3 rounded-[24px] bg-white/95 px-3 py-2 shadow-[0_8px_30px_rgba(28,35,39,0.08)] lg:hidden print:hidden">
-        <button type="button" onClick={() => setProfileOpen(true)} aria-label="캐릭터 설정"><CrewAvatar id={mate} size={44} /></button>
+      <div className="flex items-center gap-3 rounded-[24px] border border-[#f3e4cf]/60 bg-white/95 px-3.5 py-2.5 shadow-[0_8px_30px_rgba(28,35,39,0.08)] lg:hidden print:hidden">
+        <button type="button" onClick={() => setProfileOpen(true)} aria-label="캐릭터 설정" className="shrink-0 rounded-full transition active:scale-95"><CrewAvatar id={mate} size={44} /></button>
         <div className="min-w-0 flex-1 text-sm">
           {student ? <b>{student.nickname}</b> : <MateName />}
           <span className="block truncate text-xs text-muted">
             일기 {diary.length}일 · 조각 {n}/{PIECES}
           </span>
         </div>
-        <Link href="/treasure" aria-label="내 보물 상자" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#fff3e6] text-base">
+        <Link href="/treasure" aria-label="내 보물 상자" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#fff3e6] text-base transition hover:bg-[#ffe2cc]">
           🍊
         </Link>
-        <Link href="/diary" className="shrink-0 rounded-full bg-[#ff8a3d] px-3 py-1.5 text-xs font-bold text-white">
+        <Link href="/diary" className="inline-flex min-h-10 shrink-0 items-center rounded-full bg-[#ff8a3d] px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#e8621a]">
           탐구 노트
         </Link>
       </div>
 
       {/* 넓은 화면: 왼쪽 칸 */}
       <aside className="hidden content-start gap-4 lg:grid print:hidden" aria-label="나의 탐구">
-        <section className="grid justify-items-center gap-2 rounded-[28px] bg-white/95 p-4 text-center shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
-          <button type="button" onClick={() => setProfileOpen(true)} aria-label="캐릭터 설정"><CrewAvatar id={mate} size={96} /></button>
+        <section className="grid justify-items-center gap-2 rounded-[28px] border border-[#f3e4cf]/60 bg-white/95 p-4 text-center shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
+          <button type="button" onClick={() => setProfileOpen(true)} aria-label="캐릭터 설정" className="rounded-full transition hover:scale-105 active:scale-95"><CrewAvatar id={mate} size={96} /></button>
           {student ? (
             <p className="text-sm">
               <b className="text-base">{student.nickname}</b>
@@ -76,7 +76,7 @@ export default function MeSidebar() {
           ) : (
             <>
             <MateName className="text-base" />
-            <Link href="/diary" className="rounded-full bg-[#ff9f2e] px-4 py-1.5 text-sm font-bold text-white">
+            <Link href="/diary" className="inline-flex min-h-10 items-center rounded-full bg-[#ff9f2e] px-4 py-1.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#e8621a]">
               학급 코드로 들어가기
             </Link>
             </>
@@ -84,7 +84,7 @@ export default function MeSidebar() {
           {today && <p className="text-xs text-muted">오늘은 {today}</p>}
         </section>
 
-        <section className="grid gap-2 rounded-[28px] bg-white/95 p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
+        <section className="grid gap-2 rounded-[28px] border border-[#f3e4cf]/60 bg-white/95 p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
           <h2 className="text-sm font-bold">이번 달 나의 탐구</h2>
           <div className="grid gap-1.5 rounded-2xl bg-[#ffe9e0] p-3 text-sm">
             <p className="flex justify-between">
@@ -122,7 +122,7 @@ export default function MeSidebar() {
           </div>
         </section>
 
-        <Link href="/diary" className="flex items-center justify-between rounded-[28px] bg-white/95 p-4 font-bold shadow-[0_8px_30px_rgba(28,35,39,0.08)] hover:bg-[#fff8ee]">
+        <Link href="/diary" className="flex min-h-12 items-center justify-between rounded-[28px] border border-[#f3e4cf]/60 bg-white/95 p-4 font-bold shadow-[0_8px_30px_rgba(28,35,39,0.08)] transition hover:-translate-y-0.5 hover:bg-[#fff8ee]">
           <span className="flex items-center gap-2">
             <NotebookPen size={18} className="text-[#ff8a3d]" aria-hidden="true" /> 나의 탐구 노트
           </span>
@@ -130,7 +130,7 @@ export default function MeSidebar() {
             <ChevronRight size={18} />
           </span>
         </Link>
-        <Link href="/treasure" className="flex items-center justify-between rounded-[28px] bg-white/95 p-4 font-bold shadow-[0_8px_30px_rgba(28,35,39,0.08)] hover:bg-[#fff8ee]">
+        <Link href="/treasure" className="flex min-h-12 items-center justify-between rounded-[28px] border border-[#f3e4cf]/60 bg-white/95 p-4 font-bold shadow-[0_8px_30px_rgba(28,35,39,0.08)] transition hover:-translate-y-0.5 hover:bg-[#fff8ee]">
           <span className="flex items-center gap-2">🍊 내 보물 상자</span>
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#ff8a3d] text-white" aria-hidden="true">
             <ChevronRight size={18} />

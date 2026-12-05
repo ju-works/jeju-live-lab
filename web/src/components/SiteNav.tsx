@@ -42,7 +42,7 @@ export default function SiteNav() {
                     <Link
                       href={item.href}
                       aria-current={on ? "page" : undefined}
-                      className={`flex items-center gap-1.5 whitespace-nowrap rounded-pill px-3 py-1.5 text-sm ${on ? "bg-[#ff8a3d] font-bold text-white" : "text-ink hover:bg-[#fff1e4]"}`}
+                      className={`flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-pill px-3.5 py-1.5 text-sm transition ${on ? "bg-[#ff8a3d] font-bold text-white shadow-sm" : "font-medium text-ink hover:bg-[#fff1e4]"}`}
                     >
                       <item.icon size={16} aria-hidden="true" className={on ? "" : "text-[#ff8a3d]"} /> {item.label}
                     </Link>
@@ -54,7 +54,7 @@ export default function SiteNav() {
           <Link
             href={ADULT.href}
             aria-current={isActive(pathname, ADULT.href) || isActive(pathname, "/teacher") ? "page" : undefined}
-            className="ml-2 flex shrink-0 items-center gap-1 rounded-full border border-[#d8dcf0] bg-white px-2.5 py-1 text-xs font-bold text-[#2f3a8f] hover:bg-[#eef0f8]"
+            className="ml-2 flex min-h-9 shrink-0 items-center gap-1 rounded-full border border-[#d8dcf0] bg-white px-3 py-1 text-xs font-bold text-[#2f3a8f] transition hover:bg-[#eef0f8]"
           >
             <Lock size={12} aria-hidden="true" /> {ADULT.label}
           </Link>
@@ -70,9 +70,11 @@ export default function SiteNav() {
                 <Link
                   href={item.href}
                   aria-current={on ? "page" : undefined}
-                  className={`flex flex-col items-center gap-0.5 py-2 text-[11px] ${on ? "font-bold text-[#e0661a]" : "text-muted"}`}
+                  className={`flex min-h-12 flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] transition ${on ? "font-bold text-[#e0661a]" : "font-medium text-muted hover:text-ink"}`}
                 >
-                  <item.icon size={20} aria-hidden="true" strokeWidth={on ? 2.6 : 2} />
+                  <span className={`rounded-full px-2.5 py-0.5 transition ${on ? "bg-[#fff1e4]" : ""}`}>
+                    <item.icon size={19} aria-hidden="true" strokeWidth={on ? 2.5 : 2} />
+                  </span>
                   {item.short}
                 </Link>
               </li>

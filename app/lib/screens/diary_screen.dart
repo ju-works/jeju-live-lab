@@ -39,7 +39,15 @@ class DiaryScreen extends StatelessWidget {
                 const SizedBox(height: 10),
               ],
               if (data == null)
-                const SoftCard(child: Text('오늘의 제주를 불러오는 중이에요…'))
+                const SoftCard(
+                  child: Row(
+                    children: [
+                      SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.2, color: AppColors.orange)),
+                      SizedBox(width: 10),
+                      Expanded(child: Text('오늘의 제주를 불러오는 중이에요…', style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600))),
+                    ],
+                  ),
+                )
               else
                 _TodayForm(key: ValueKey(today?.date ?? 'new'), data: data, initial: today),
               if (today != null) ...[

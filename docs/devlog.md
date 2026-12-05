@@ -786,3 +786,9 @@
   - `wind-curiosity.webp` → `catalog-challenge-energy.webp`(웹 `/missions` 에너지 예측)
 - 미매핑 3종(`citrus-orchard.webp`, `market-food.webp`, `airport-weather.webp`)은 적합한 슬롯이 없거나(귤밭 궁금증·동문시장·제주공항) 1차 승인 이미지(`trip-weather`, `weather-alert`) 유지·비관광 원칙에 따라 미적용.
 - 웹 TypeScript·수정 파일 ESLint·Vitest 36파일 178개 통과. 이 PC에 Flutter SDK가 없어 Flutter 테스트·화면 확인은 하지 못함.
+
+## 2026-12-05 — 웹·Flutter UI·UX 디자인 통일 및 반응형·상태 표시 고도화
+- **웹 디자인 토큰·공통 UI 통일**: `web/src/app/globals.css`의 배경·잉크·보조색·테두리·카드 반경을 아이보리·감귤 톤(`#f7f2ea`, `#3b2b24`, `#ece2d4`, `24px`)으로 맞추고 `disabled` 커서 규칙 추가. `KidUI.tsx`(`KidCard`, `KidTabs`, `Pill`, `MainLink`, `WhereBar`, `StateBox`), `SiteNav.tsx`, `MeSidebar.tsx`, `TopicCardCatalog.tsx`의 여백·테두리·버튼 높이·선택/비활성화 상태를 통일.
+- **홈·탐구 노트·지도 화면 개선**: `web/src/app/page.tsx`에 `DemoBanner`·오류 상태 배지·`StateBox`를 적용하고, 모바일 `지금 제주는`(2열)·`골라서 탐구`(2열)·3D 주제 탭 가로 스크롤(`no-scrollbar`) 및 `오늘 탐구` 마스코트 겹침 방지 여백(`pr-20`) 보완. `/diary`, `/map` 로딩·오류 안내를 `StateBox`로 통일.
+- **Flutter 디자인·상태 반영**: `app/lib/theme.dart`에 `OutlinedButton`·`TextButton`·`ElevatedButton` 및 비활성화 색상을 `GmarketSans`·둥근 캡슐 형태로 통일. `common.dart`(`SoftCard` 테두리, `DemoBanner` 강조 띠), `diary_screen.dart`(로딩 스피너 카드), `home_screen.dart`(상단 알약 버튼 테두리) 보완.
+- **검증·미확인**: 웹 `tsc --noEmit`, 수정 파일 `eslint`, `vitest run` 36파일 178개 통과. 웹 브라우저 실화면 캡처와 Flutter SDK 테스트·실행은 이 PC 환경상 미확인.

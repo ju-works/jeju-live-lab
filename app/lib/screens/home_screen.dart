@@ -170,7 +170,7 @@ class _TopBar extends StatelessWidget {
       padding: const EdgeInsets.only(right: 6),
       child: Material(
         color: Colors.white,
-        shape: const StadiumBorder(),
+        shape: const StadiumBorder(side: BorderSide(color: AppColors.line)),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: () => tab.value = to,

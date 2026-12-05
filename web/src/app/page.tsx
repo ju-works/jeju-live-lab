@@ -5,7 +5,8 @@
 //   가운데 큰 판: 3D 제주(시그니처) + 주제 단추 + 지도 위 말풍선 / 오른쪽: 지금 제주 썸네일 카드
 //   아래: 오늘의 탐구(어제 · 오늘 · 내일, 진행 막대) · 골라서 탐구(둥근 단추) · 이벤트 · 바람귤 말풍선
 // 첫 화면(/)은 그대로 두고 이 주소에서만 봅니다.
-import { KidPage, KidTabs } from "@/components/kid/KidUI";
+import { KidPage, KidTabs, StateBox } from "@/components/kid/KidUI";
+import DemoBanner from "@/components/DemoBanner";
 import {
   ChevronRight,
   Cloud,
@@ -90,7 +91,7 @@ function IconDot({ icon: Icon, color, size = 40 }: { icon: LucideIcon; color: st
 
 function Panel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <section className={`rounded-[28px] bg-white/95 p-5 shadow-[0_8px_30px_rgba(28,35,39,0.08)] ${className}`} >
+    <section className={`rounded-[28px] border border-[#f3e4cf]/60 bg-white/95 p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)] sm:p-5 ${className}`} >
       {children}
     </section>
   );
@@ -139,7 +140,10 @@ export default function PreviewHome() {
 
   return (
     <KidPage wide>
-      {data?.demo && <p className="text-xs text-muted">※ 데모 화면: {data.demo.recorded} 에 실제로 받은 공공데이터를 다시 보여 주고 있어요.</p>}
+      <DemoBanner data={data} />
+      {now.status === "error" && (
+        <StateBox kind="error" title="오늘 제주 값을 불러오지 못했어요" detail="잠시 뒤에 다시 열어 주시거나 아래 3D 제주에서 다른 메뉴로 이동해 보세요." />
+      )}
       {/* 세로로 길게 내리지 않게: 큰 칸 3개를 탭으로(3D 는 첫 탭) */}
       <KidTabs
         label="오늘 화면 고르기"
@@ -155,16 +159,16 @@ export default function PreviewHome() {
               sub="오늘의 실제 데이터로 움직이는 3D 제주"
               right={
                 <span className="rounded-full px-2.5 py-1 text-xs font-bold" style={{ background: C.cream, color: C.orangeDeep }}>
-                  {data ? `${data.demo ? "데모" : "실제 관측"} · ${data.updated_at.slice(11, 16)}` : "불러오는 중…"}
+                  {data ? `${data.demo ? "데모" : "실제 관측"} · ${data.updated_at.slice(11, 16)}` : now.status === "error" ? "연결 확인 필요" : "불러오는 중…"}
                 </span>
               }
             />
             <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_220px]">
               <div className="grid gap-3">
-                <div className="relative h-[340px] overflow-hidden rounded-[20px] md:h-[500px]">
+                <div className="relative h-[340px] overflow-hidden rounded-[22px] md:h-[500px]">
                   <JejuSceneView data={data} viewpoint={t.view} quality="high" layer={t.layer} onUnsupported={onUnsupported} className="h-full" />
                   {/* 주제 고르기: 지도 안쪽 위, 차분한 반투명 단추 묶음 */}
-                  <div className="absolute left-1/2 top-3 flex -translate-x-1/2 gap-0.5 rounded-full bg-black/35 p-1 backdrop-blur-md" role="group" aria-label="무엇을 볼까요">
+                  <div className="no-scrollbar absolute left-1/2 top-3 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 gap-0.5 overflow-x-auto rounded-full bg-black/35 p-1 backdrop-blur-md" role="group" aria-label="무엇을 볼까요">
                     {TOPICS.map((x) => {
                       const on = topic === x.id;
                       return (
@@ -173,7 +177,7 @@ export default function PreviewHome() {
                           type="button"
                           aria-pressed={on}
                           onClick={() => setTopic(x.id)}
-                          className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition sm:px-3 sm:text-[13px] ${on ? "bg-white text-[#3b2b24] shadow" : "text-white/85 hover:text-white"}`}
+                          className={`flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold transition sm:px-3 sm:text-[13px] ${on ? "bg-white text-[#3b2b24] shadow" : "text-white/85 hover:text-white"}`}
                         >
                           <x.icon size={14} strokeWidth={2.2} /> {x.label}
                         </button>
@@ -193,23 +197,23 @@ export default function PreviewHome() {
                   </Link>
                 </div>
               </div>
-              <div className="grid grid-cols-5 content-start gap-1.5 xl:grid-cols-1 xl:gap-2">
-                <h3 className="col-span-5 text-sm font-extrabold xl:col-span-1">지금 제주는</h3>
+              <div className="grid grid-cols-2 content-start gap-2 sm:grid-cols-3 xl:grid-cols-1">
+                <h3 className="col-span-2 text-sm font-extrabold sm:col-span-3 xl:col-span-1">지금 제주는</h3>
                 {nowCards.map((c) => (
-                  <div key={c.label} className="flex items-center gap-2 rounded-xl px-1.5 py-1.5 xl:gap-3 xl:rounded-2xl xl:p-2.5" style={{ background: "#faf6f0" }}>
-                    <span className="hidden xl:block"><IconDot icon={c.icon} color={c.color} /></span>
-                    <div className="grid">
+                  <div key={c.label} className="flex items-center gap-2 rounded-2xl px-2.5 py-2 xl:gap-3 xl:p-2.5" style={{ background: "#faf6f0" }}>
+                    <span className="hidden sm:block"><IconDot icon={c.icon} color={c.color} size={34} /></span>
+                    <div className="grid min-w-0">
                       <span className="text-xs" style={{ color: C.muted }}>
                         {c.label}
                       </span>
-                      <b className="text-xs leading-tight sm:text-base">{c.value}</b>
+                      <b className="truncate text-sm leading-tight sm:text-base">{c.value}</b>
                     </div>
                   </div>
                 ))}
-                <Link href="/map" className="col-span-5 mt-2 flex items-center justify-between rounded-xl bg-[#fff0df] px-3 py-2.5 text-sm font-extrabold text-[#a94e16] transition hover:-translate-y-0.5 xl:col-span-1 xl:rounded-2xl">
+                <Link href="/map" className="col-span-2 mt-1 flex min-h-11 items-center justify-between rounded-2xl bg-[#fff0df] px-3.5 py-2.5 text-sm font-extrabold text-[#a94e16] transition hover:-translate-y-0.5 hover:bg-[#ffe4c7] sm:col-span-3 xl:col-span-1">
                   <span>3D 탐험 · 제주 펼치기</span><span aria-hidden="true">→</span>
                 </Link>
-                <p className="col-span-5 text-[11px] xl:col-span-1" style={{ color: C.muted }}>
+                <p className="col-span-2 text-[11px] sm:col-span-3 xl:col-span-1" style={{ color: C.muted }}>
                   기상청 · 국립해양조사원 · 한국천문연구원
                 </p>
               </div>
@@ -254,13 +258,13 @@ export default function PreviewHome() {
                         제{ch.no}장
                       </span>
                     </span>
-                    <span className={`text-sm ${main ? "opacity-90" : ""}`} style={main ? undefined : { color: C.muted }}>
+                    <span className={main ? "pr-20 text-sm opacity-90" : "text-sm"} style={main ? undefined : { color: C.muted }}>
                       {ch.question}
                     </span>
-                    <b className={main ? "text-2xl leading-snug" : "text-lg leading-snug"}>{ch.title}</b>
+                    <b className={main ? "pr-20 text-2xl leading-snug" : "text-lg leading-snug"}>{ch.title}</b>
                     {main ? (
                       <>
-                        <span className="mt-auto w-fit rounded-full px-5 py-2 text-sm font-extrabold" style={{ background: C.brown }}>
+                        <span className="mt-auto inline-flex min-h-10 w-fit items-center rounded-full px-5 py-2 text-sm font-extrabold shadow-sm" style={{ background: C.brown }}>
                           탐구하기
                         </span>
                         <span className="absolute bottom-2 right-2">
@@ -287,7 +291,7 @@ export default function PreviewHome() {
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,0.9fr)]">
             <Panel>
               <SectionTitle title="골라서 탐구" sub="더 해 보고 싶다면!" />
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                 {[
                   { href: "/diary", img: artSrc("diary-write") ?? "/play/diary.svg", label: "탐구 노트" },
                   { href: "/play/iss", img: "/play/iss.svg", label: "우주 집 잡기" },
@@ -296,7 +300,7 @@ export default function PreviewHome() {
                   { href: "/labs", img: artSrc("banner-energy") ?? "/play/labs.svg", label: "미래 연구소" },
                   { href: "/jeju", img: artSrc(`chapter-${today.id}`) ?? `/jeju/${today.id}.svg`, label: "자연 도감" },
                 ].map((a) => (
-                  <Link key={a.href} href={a.href} className="grid justify-items-center gap-1.5 rounded-[20px] p-1.5 pb-2.5 text-center text-sm font-extrabold hover:brightness-95" style={{ background: "#fff4d6" }}>
+                  <Link key={a.href} href={a.href} className="art-card grid justify-items-center gap-1.5 rounded-[20px] p-2 pb-2.5 text-center text-sm font-extrabold hover:brightness-95" style={{ background: "#fff4d6" }}>
                     <img src={a.img} alt="" width={160} height={100} className="aspect-[8/5] w-full rounded-[14px] object-contain" />
                     {a.label}
                   </Link>
@@ -326,8 +330,8 @@ export default function PreviewHome() {
                 <span style={{ color: C.orangeDeep }}>내일 바람 예측</span>은
                 <br />
                 탐구 노트에서 할 수 있어!
-                <Link href="/diary" className="ml-1 inline-grid h-6 w-6 place-items-center rounded-full align-middle text-white" style={{ background: C.orange }}>
-                  <ChevronRight size={16} />
+                <Link href="/diary" aria-label="탐구 노트로 가기" className="ml-1 inline-grid h-8 w-8 place-items-center rounded-full align-middle text-white transition hover:scale-105" style={{ background: C.orange }}>
+                  <ChevronRight size={18} />
                 </Link>
                 <span className="absolute -bottom-2 right-10 h-4 w-4 rotate-45 border-b-2 border-r-2 bg-white" style={{ borderColor: "#f0c9ad" }} />
               </div>
@@ -340,8 +344,8 @@ export default function PreviewHome() {
           },
         ]}
       />
-      <footer className="mt-2 border-t py-4" style={{ borderColor: "#e9e1d5", background: "#f1ebe2" }}>
-        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-4 gap-y-1 px-4 text-xs" style={{ color: C.muted }}>
+      <footer className="mt-2 rounded-[24px] border px-4 py-4" style={{ borderColor: "#e9e1d5", background: "#f1ebe2" }}>
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-1 text-xs" style={{ color: C.muted }}>
           <b style={{ color: C.orange }}>JEJU LIVE LAB</b>
           <span>오늘의 제주가 오늘의 교과서가 된다</span>
           <span>데이터: 기상청 · 국립해양조사원 · 한국천문연구원(공공데이터포털) · Where the ISS at</span>
