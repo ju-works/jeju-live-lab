@@ -810,3 +810,8 @@
 - **상세·승인 그림·구분 안내**: 별자리 선택 시 추천 월·시간(KST)·방향·주요 별·설명과 지금 시각 실제 관측 여부를 함께 표시하고, 이론적 수평선 기준(33.5°N)과 실제 제주시 지형·광공해·기상 조건을 구분 안내. 승인 이미지 `catalog-play-sky` 재사용.
 - **검증된 연결선 보완**: `web/src/lib/nightsky.ts`에 사자·백조·작은곰·마차부·큰개·페르세우스·세페우스자리 J2000 좌표 및 연결선 추가(연결선 보유 별자리·별무리 15종).
 - **검증·미확인**: 웹 `tsc --noEmit`, 수정 3파일 `eslint`, `vitest run` 36파일 181개 통과. Flutter는 기존 WebView 구조 유지 및 실행 검증 생략.
+
+## 2026-12-05 — 별자리 마무리 및 옛 마스코트 SVG 승인 이미지 대체
+- **별자리 연결선**: 공개 라이선스 천문 연결선 패키지 미설치(전역 규칙상 임의 패키지·임의 도형 생성 금지)로 기존 검증된 **15종** 유지.
+- **옛 마스코트 SVG 대체**: 옛 바람귤 SVG를 쓰던 홈(`web/src/app/page.tsx`), 놀이터(`web/src/app/play/page.tsx`), Flutter `PlayScreen` 카드에 이미 승인된 `catalog-play-windmill`, `catalog-play-iss`, `catalog-play-pair`, `catalog-play-water`, `catalog-play-sky` WebP 재사용 연결(미사용 구버전 파일 삭제 없음, 신규 이미지 생성 없음).
+- **검증·미확인**: 웹 `tsc --noEmit`, 수정 파일 `eslint`, `vitest run` (`play.test.ts`, `wonder.test.ts`) 통과. Flutter SDK 미설치로 실행 검증 생략.

@@ -294,8 +294,8 @@ export default function PreviewHome() {
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                 {[
                   { href: "/diary", img: artSrc("diary-write") ?? "/play/diary.svg", label: "탐구 노트" },
-                  { href: "/play/iss", img: "/play/iss.svg", label: "우주 집 잡기" },
-                  { href: "/play/windmill", img: "/play/windmill.svg", label: "풍차 돌리기" },
+                  { href: "/play/iss", img: artSrc("catalog-play-iss") ?? "/play/iss.svg", label: "우주 집 잡기" },
+                  { href: "/play/windmill", img: artSrc("catalog-play-windmill") ?? "/play/windmill.svg", label: "풍차 돌리기" },
                   { href: "/missions", img: artSrc("challenge-start") ?? "/play/missions.svg", label: "오늘의 도전" },
                   { href: "/labs", img: artSrc("banner-energy") ?? "/play/labs.svg", label: "미래 연구소" },
                   { href: "/jeju", img: artSrc(`chapter-${today.id}`) ?? `/jeju/${today.id}.svg`, label: "자연 도감" },

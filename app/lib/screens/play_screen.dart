@@ -14,10 +14,13 @@ class PlayScreen extends StatelessWidget {
 
   static const _artOfGame = {
     'windmill': 'banner-energy',
+    'iss': 'catalog-play-iss',
     'sky': 'catalog-play-sky',
     'sat': 'banner-space',
     'diary': 'diary-write',
     'missions': 'challenge-start',
+    'pair': 'catalog-play-pair',
+    'water': 'catalog-play-water',
     'bio': 'banner-bio',
   };
 
