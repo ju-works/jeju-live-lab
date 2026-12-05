@@ -10,7 +10,7 @@ import { loadMateName } from "@/components/kid/MateName";
 import { useMate } from "@/hooks/useMate";
 import { useProgress } from "@/hooks/useProgress";
 import { checkPredictions, loadDiary, type DiaryEntry } from "@/lib/diary";
-import { nextReward, orangeCount, REWARDS } from "@/lib/oranges";
+import { nextReward, opened, orangeCount, REWARDS } from "@/lib/oranges";
 import { stampCount } from "@/lib/progress";
 
 const TREASURE_CATALOG = [
@@ -44,12 +44,17 @@ export default function TreasurePage() {
         tabs={[
           { id: "count", emoji: "🍊", label: "내 귤", panel: (
       <KidCard className="grid gap-3 print:hidden">
-        <div className="flex items-center gap-3">
-          <span className="text-5xl" aria-hidden="true">🍊</span>
-          <p>
-            <span className="text-sm text-muted">내가 모은 귤</span>
-            <b className="block text-3xl">{n}개</b>
-          </p>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="text-5xl" aria-hidden="true">🍊</span>
+            <p>
+              <span className="text-sm text-muted">내가 모은 귤</span>
+              <b className="block text-3xl">{n}개</b>
+            </p>
+          </div>
+          <span className="rounded-full bg-[#fff3e6] px-3 py-1 text-xs font-bold text-[#e8621a]">
+            열린 선물 {opened(n).length}/{REWARDS.length}개
+          </span>
         </div>
         <div className="h-3 overflow-hidden rounded-full bg-[#f1e6d8]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
           <div className="h-full rounded-full bg-[#ff8a3d] transition-all" style={{ width: `${pct}%` }} />
@@ -69,7 +74,12 @@ export default function TreasurePage() {
                   {on ? r.emoji : "🔒"}
                 </span>
                 <span className="grid min-w-0 gap-0.5">
-                  <b>{r.title}</b>
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    <b>{r.title}</b>
+                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${on ? "bg-[#fff3e6] text-[#e8621a]" : "bg-[#f1e6d8] text-muted"}`}>
+                      {on ? "달성!" : `앞으로 ${r.at - n}개`}
+                    </span>
+                  </span>
                   <span className="text-sm text-muted">{on ? r.text : `귤 ${r.at}개가 모이면 열려요`}</span>
                   {on && r.href && (
                     <Link href={r.href} className="text-sm font-bold text-[#e0661a]">

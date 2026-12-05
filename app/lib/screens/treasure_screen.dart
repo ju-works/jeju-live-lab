@@ -87,7 +87,13 @@ class TreasureScreen extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(r.title, style: const TextStyle(fontWeight: FontWeight.w900)),
+                              Row(
+                                children: [
+                                  Expanded(child: Text(r.title, style: const TextStyle(fontWeight: FontWeight.w900))),
+                                  Tag(n >= r.at ? '달성!' : '앞으로 ${r.at - n}개', bg: n >= r.at ? AppColors.peach : AppColors.tile, fg: n >= r.at ? AppColors.orangeDeep : AppColors.muted),
+                                ],
+                              ),
+                              const SizedBox(height: 2),
                               Text(n >= r.at ? r.text : '귤 ${r.at}개가 모이면 열려요', style: const TextStyle(fontSize: 13, color: AppColors.muted)),
                               if (n >= r.at && r.path != null)
                                 TextButton(

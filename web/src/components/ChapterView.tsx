@@ -131,10 +131,16 @@ export default function ChapterView({ id }: { id: string }) {
           {step === 0 && (
             <>
               <h2 className="text-lg font-extrabold">먼저 내 생각</h2>
+              <p className="text-sm text-muted">아래 오늘 제주 값을 보고 내 생각을 먼저 적어 보세요. 틀려도 괜찮아요.</p>
               <input value={guess} onChange={(e) => setGuess(e.target.value)} maxLength={60} placeholder="내 생각을 짧게 적어 봐요 (안 적어도 돼요)" aria-label="내 생각" className="rounded-2xl border border-[#f0d9c8] px-3 py-2" />
               {live && (
                 <div className="grid gap-1 rounded-2xl bg-[#fff3e6] p-3">
-                  <p className="text-sm text-muted">오늘 제주에서는 · {live.label}</p>
+                  <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted">
+                    <span>오늘 제주에서는 · {live.label}</span>
+                    <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-[#e8621a]">
+                      {data?.demo ? "데모(지난 실제 값)" : "실제 관측"}
+                    </span>
+                  </p>
                   <p className="text-xl font-bold" style={{ color }}>
                     {live.value}
                   </p>
@@ -155,15 +161,16 @@ export default function ChapterView({ id }: { id: string }) {
                   </button>
                 ))}
               </div>
+              <p className="text-xs font-bold text-[#e8621a]">탐구 질문 · {c.question}</p>
               <p className={age === "k" ? "text-xl leading-relaxed" : "text-lg leading-relaxed"}>{c.story[age]}</p>
               <button type="button" onClick={() => speak(c.story[age])} className="flex w-fit items-center gap-1.5 rounded-full bg-[#fff3e6] px-3 py-1 text-xs font-bold">
                 <Volume2 size={14} aria-hidden="true" /> 읽어 주기
               </button>
               {age !== "k" && (
-                <p className="rounded-2xl bg-[#fff3e6] p-3 text-sm">
-                  <span className="text-muted">이름 붙이기 · </span>
+                <div className="grid gap-0.5 rounded-2xl bg-[#fff3e6] p-3 text-sm">
+                  <span className="text-xs font-bold text-[#e8621a]">핵심 요약 · 과학 이름 붙이기</span>
                   <b>{c.science}</b>
-                </p>
+                </div>
               )}
               {age !== "k" && <HelperCard kind="book" mascot={CREW_OF_CHAPTER[c.id] ?? "sprout"} topic={c.title} facts={[c.story[age], `이름 붙이기: ${c.science}`, c.jejuFacts[0]].filter(Boolean)} />}
             </>
@@ -171,12 +178,18 @@ export default function ChapterView({ id }: { id: string }) {
 
           {step === 2 && (
             <>
-              <h2 className="text-lg font-extrabold">제주 이야기</h2>
-              <ul className="grid list-disc gap-1 pl-5">
+              <h2 className="text-lg font-extrabold">제주 자연 특징 · 연관성</h2>
+              <ul className="grid list-disc gap-1.5 pl-5 text-sm sm:text-base">
                 {c.jejuFacts.map((f) => (
                   <li key={f}>{f}</li>
                 ))}
               </ul>
+              <div className="grid gap-1 rounded-2xl bg-[#fff3e6] p-3 text-sm">
+                <span className="text-xs font-bold text-[#e8621a]">오늘의 관찰 포인트</span>
+                <p><b>핵심 질문:</b> {c.question}</p>
+                <p><b>과학 개념:</b> {c.science}</p>
+                <p className="text-xs text-muted">이어지는 해 보기 활동: {c.activity.title} ({c.activity.minutes}분)</p>
+              </div>
               <details className="text-xs text-muted">
                 <summary className="cursor-pointer">출처 보기</summary>
                 <ul className="grid gap-1 pt-1">

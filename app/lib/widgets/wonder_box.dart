@@ -217,6 +217,13 @@ class _WonderBoxState extends State<WonderBox> {
                                 children: [
                                   Text('${crewById(crew).name}${c != null ? ' · 제${c.no}장 ${c.title}' : ''}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.orange)),
                                   for (final l in lines) Text(l, style: TextStyle(fontSize: band == 'kid' ? 18 : 15, height: 1.45)),
+                                  if (c != null && band != 'kid')
+                                    Container(
+                                      margin: const EdgeInsets.only(top: 6),
+                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+                                      child: Text('핵심 요약 · ${c.science}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.brown)),
+                                    ),
                                 ],
                               ),
                             ),

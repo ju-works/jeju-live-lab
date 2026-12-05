@@ -45,6 +45,7 @@ export default function MissionCard({ mission, answer, loading, compact = false 
       <div className="grid gap-2 p-4">
         <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
           <span className="rounded-pill border border-line px-2 py-0.5">{mission.kind}</span>
+          {mission.sample && <span className="rounded-pill bg-[#fff4e2] px-2 py-0.5 font-bold text-[#e8621a]">샘플 도전</span>}
           <span>{bandText(mission.ages)}</span>
           <span>· {mission.minutes}분</span>
         </div>
@@ -54,6 +55,7 @@ export default function MissionCard({ mission, answer, loading, compact = false 
         {!revealed ? (
           <div className="grid gap-2 rounded-2xl bg-[#fff4e2] p-3">
             <p className="text-sm font-bold">1. 먼저 예측해요</p>
+            <p className="text-xs text-muted">활동 방법: ① 내 생각 고르기 → ② 오늘 실제 데이터 확인 → ③ 과학 이름 붙이기</p>
             {!young && (
               <input
                 value={note}
@@ -94,8 +96,11 @@ export default function MissionCard({ mission, answer, loading, compact = false 
               </span>
             </div>
             <p className="text-sm text-muted">
-              내 예측: {guess}
+              내 예측: <b className="text-ink">{guess}</b>
               {note && ` · “${note}”`}
+            </p>
+            <p className="rounded-xl bg-[#fffaf2] px-3 py-2 text-xs leading-relaxed text-[#5a2e14]">
+              학습 피드백: 내 생각과 오늘의 실제 값이 같았나요? 기준(원리)과 오늘 데이터를 나란히 보며 차이를 찾아보세요.
             </p>
             {young ? (
               <div className="rounded-2xl bg-[#f2f7f9] p-4 text-center">

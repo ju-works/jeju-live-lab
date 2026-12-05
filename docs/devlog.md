@@ -792,3 +792,9 @@
 - **홈·탐구 노트·지도 화면 개선**: `web/src/app/page.tsx`에 `DemoBanner`·오류 상태 배지·`StateBox`를 적용하고, 모바일 `지금 제주는`(2열)·`골라서 탐구`(2열)·3D 주제 탭 가로 스크롤(`no-scrollbar`) 및 `오늘 탐구` 마스코트 겹침 방지 여백(`pr-20`) 보완. `/diary`, `/map` 로딩·오류 안내를 `StateBox`로 통일.
 - **Flutter 디자인·상태 반영**: `app/lib/theme.dart`에 `OutlinedButton`·`TextButton`·`ElevatedButton` 및 비활성화 색상을 `GmarketSans`·둥근 캡슐 형태로 통일. `common.dart`(`SoftCard` 테두리, `DemoBanner` 강조 띠), `diary_screen.dart`(로딩 스피너 카드), `home_screen.dart`(상단 알약 버튼 테두리) 보완.
 - **검증·미확인**: 웹 `tsc --noEmit`, 수정 파일 `eslint`, `vitest run` 36파일 178개 통과. 웹 브라우저 실화면 캡처와 Flutter SDK 테스트·실행은 이 PC 환경상 미확인.
+
+## 2026-12-05 — 기존 콘텐츠 교육적 완성도 고도화
+- **오늘 한 장·궁금증·자연 도감**: `ChapterView.tsx`에 질문 연결 문구, `실제 관측`/`데모(지난 실제 값)` 구분 배지, 핵심 요약·과학 이름 강조, `제주 자연 특징·연관성` 및 `오늘의 관찰 포인트` 추가. `WonderBox.tsx` 및 Flutter `wonder_box.dart` 답변에 `핵심 요약 · 과학 이름` 배지 추가.
+- **연구소**: `web/src/lib/labs.ts` 계기판 설명에 풍력 기준·일사량(`MJ/㎡`)·ISS 고도/속력·달 주기·물때 인력·고도별 기온차(`100m ≈ 0.6℃`)·자외선 의미를 어린이 눈높이로 보강하고 `LabView.tsx`에 관측/데모 구분 표시 추가.
+- **도전·놀이터·체험학습·노트·보물 상자**: `MissionCard.tsx`에 `샘플 도전` 배지·활동 순서 안내·학습 피드백 추가, `play/page.tsx`에 활동 안내 추가, `teacher/trip/page.tsx`에 `준비물·활동 순서·안전 수칙` 안내 추가, `diary/page.tsx`·`treasure/page.tsx`·Flutter `treasure_screen.dart`에 예측 맞힘·달성 현황 배지 추가.
+- **검증·미확인**: 웹 `tsc --noEmit`, 수정 9파일 `eslint`, `vitest run` 36파일 178개 통과. 이 PC에 Flutter SDK가 없어 Flutter 테스트·실화면 확인은 미실행.

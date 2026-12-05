@@ -115,6 +115,11 @@ export default function WonderBox({ first }: { first?: string }) {
                   {l}
                 </span>
               ))}
+              {ch && age !== "kid" && (
+                <span className="mt-1 w-fit rounded-xl bg-white px-2.5 py-1 text-xs font-bold text-[#5a2e14]">
+                  핵심 요약 · {ch.science}
+                </span>
+              )}
             </p>
           </div>
           {card && ch && (

@@ -286,7 +286,9 @@ const PLAY_CREW: Record<Game["id"], CrewId> = {
 function GameList({ band, games, done }: { band: "low" | "high"; games: readonly Game[]; done: Record<string, unknown> }) {
   return band === "low" ? (
         /* 저학년: 그림 카드 · 말 한 줄 · 시작 단추(2~3열, 한 화면에) */
-        <ul className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3">
+          <p className="text-xs font-bold text-muted">활동 방법: 카드를 골라 직접 해 본 뒤, 오늘의 실제 제주 값과 비교해 봐요.</p>
+          <ul className="grid gap-3 sm:grid-cols-3">
           {games.filter((g) => g.low).map((g) => (
             <li key={g.id}>
               <Link href={g.href} className="flex h-full overflow-hidden rounded-[28px] bg-white sm:grid shadow-[0_8px_30px_rgba(28,35,39,0.08)] transition hover:-translate-y-1">
@@ -308,7 +310,8 @@ function GameList({ band, games, done }: { band: "low" | "high"; games: readonly
               </Link>
             </li>
           ))}
-        </ul>
+          </ul>
+        </div>
       ) : (
         /* 고학년: 놀이 흐름 띠 + 한 줄 목록(대상 · 시간 · 하는 일) */
         <KidCard className="grid gap-4">

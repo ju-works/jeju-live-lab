@@ -37,10 +37,10 @@ export const LABS: Record<Lab, LabInfo> = {
       const s = d?.layers.sky;
       const solar = d?.observations?.jeju_solar;
       return [
-        { label: "제주시 바람", value: num(c?.wind, " m/s"), hint: c?.wind != null ? windFriend(c.wind) : undefined },
-        { label: "하늘", value: c?.sky_label ?? "—", hint: "구름이 적을수록 햇빛 전기가 많아요" },
-        { label: "낮 길이", value: s?.sunrise && s?.sunset ? `약 ${daylightHours(s.sunrise, s.sunset)}시간` : "—", hint: s?.sunrise && s?.sunset ? `${s.sunrise} ~ ${s.sunset}` : undefined },
-        { label: "제주 일사량", value: num(solar?.mj_m2, " MJ/㎡", 2), hint: solar?.observed_at ? `제주 관측소 · ${solar.observed_at} · 기상청 API허브` : "제주 관측소의 최근 1시간 값" },
+        { label: "제주시 바람", value: num(c?.wind, " m/s"), hint: c?.wind != null ? `${windFriend(c.wind)} (보통 4 m/s 이상부터 풍력발전기가 활발히 돌아요)` : "공기가 움직이는 빠르기(m/s = 1초에 가는 미터)" },
+        { label: "하늘", value: c?.sky_label ?? "—", hint: "구름이 적을수록 햇빛이 태양광 패널에 많이 닿아요" },
+        { label: "낮 길이", value: s?.sunrise && s?.sunset ? `약 ${daylightHours(s.sunrise, s.sunset)}시간` : "—", hint: s?.sunrise && s?.sunset ? `${s.sunrise} ~ ${s.sunset} · 낮이 길수록 햇빛을 오래 모아요` : undefined },
+        { label: "제주 일사량", value: num(solar?.mj_m2, " MJ/㎡", 2), hint: solar?.observed_at ? `1㎡ 땅에 1시간 동안 닿은 햇빛 에너지 (${solar.observed_at} · 기상청 API허브)` : "1㎡ 땅에 1시간 동안 닿은 햇빛 에너지 양" },
       ];
     },
   },
@@ -59,10 +59,10 @@ export const LABS: Record<Lab, LabInfo> = {
         {
           label: "우주 집(ISS)",
           value: iss ? (issAboveJeju(iss) ? "제주 하늘 위!" : kmLabel(distanceKm(JEJU, { lat: iss.lat, lng: iss.lon }))) : "—",
-          hint: iss ? `높이 약 ${Math.round(iss.altitude_km)}km` : undefined,
+          hint: iss ? `높이 약 ${Math.round(iss.altitude_km)}km · 1시간에 약 27,600km를 날아요` : "고도 약 400km를 도는 국제우주정거장",
         },
-        { label: "달 모양", value: s?.moon_age != null ? moonShapeName(s.moon_age) : "—", hint: s?.moon_age != null ? `달 나이 ${s.moon_age}일` : undefined },
-        { label: "해 지는 시각", value: s?.sunset ?? "—", hint: "해가 지면 별과 우주 집을 볼 수 있어요" },
+        { label: "달 모양", value: s?.moon_age != null ? moonShapeName(s.moon_age) : "—", hint: s?.moon_age != null ? `달 나이 ${s.moon_age}일 (약 29.5일 주기로 차고 기울어요)` : undefined },
+        { label: "해 지는 시각", value: s?.sunset ?? "—", hint: "해가 지고 하늘이 어두워지면 별과 우주 집을 찾기 쉬워요" },
       ];
     },
   },
@@ -80,13 +80,13 @@ export const LABS: Record<Lab, LabInfo> = {
       const h = d?.layers.hallasan;
       const aws = d?.observations?.mountain_aws;
       return [
-        { label: "제주항 물 높이", value: num(sea?.tide_cm, " cm", 0), hint: sea?.tide_trend ? tideTrendLabel(sea.tide_trend) : undefined },
-        { label: "바닷물 온도", value: num(sea?.water_temp, "℃") },
-        { label: "윗세오름 실측 기온", value: num(aws?.temp, "℃"), hint: aws?.observed_at ? `${aws.observed_at} · 기상청 AWS` : "관측값을 받지 못했어요" },
+        { label: "제주항 물 높이", value: num(sea?.tide_cm, " cm", 0), hint: sea?.tide_trend ? `${tideTrendLabel(sea.tide_trend)} · 달과 해의 당기는 힘으로 하루 두 번 오르내려요` : undefined },
+        { label: "바닷물 온도", value: num(sea?.water_temp, "℃"), hint: "물은 땅보다 천천히 데워지고 천천히 식어요" },
+        { label: "윗세오름 실측 기온", value: num(aws?.temp, "℃"), hint: aws?.observed_at ? `높이 약 1,700m 실제 온도 (${aws.observed_at} · 기상청 AWS)` : "윗세오름 관측값을 받지 못했어요" },
         {
           label: "한라산 쪽 기온",
           value: num(h?.temp, "℃"),
-          hint: c?.temp != null && h?.temp != null ? `제주시보다 ${(c.temp - h.temp).toFixed(1)}℃ 낮아요 (5km 칸 값)` : undefined,
+          hint: c?.temp != null && h?.temp != null ? `제주시보다 ${(c.temp - h.temp).toFixed(1)}℃ 낮아요 (보통 100m 오를 때마다 약 0.6℃ 내려가요)` : undefined,
         },
       ];
     },
@@ -103,9 +103,9 @@ export const LABS: Record<Lab, LabInfo> = {
       const c = d?.layers.coast;
       const uv = d?.observations?.gosan_uv;
       return [
-        { label: "해 높이", value: sunAltitude != null ? (sunAltitude > 0 ? `약 ${Math.round(sunAltitude)}도` : "해가 졌어요") : "—", hint: "지금 시각으로 계산" },
-        { label: "제주시 기온", value: num(c?.temp, "℃") },
-        { label: "고산 자외선지수", value: num(uv?.index, "", 1), hint: uv?.observed_at ? `고산 관측소 · ${uv.observed_at} · 기상청 API허브` : "고산 관측값을 받지 못했어요" },
+        { label: "해 높이", value: sunAltitude != null ? (sunAltitude > 0 ? `약 ${Math.round(sunAltitude)}도` : "해가 졌어요") : "—", hint: "지금 시각으로 계산 · 해가 높을수록 햇빛이 곧게 닿아요" },
+        { label: "제주시 기온", value: num(c?.temp, "℃"), hint: "식물과 사람은 기온·햇빛에 맞춰 스스로를 보호해요" },
+        { label: "고산 자외선지수", value: num(uv?.index, "", 1), hint: uv?.observed_at ? `숫자가 클수록 햇빛 속 자외선이 강해요 (${uv.observed_at} · 기상청 API허브)` : "고산 관측값을 받지 못했어요" },
       ];
     },
   },

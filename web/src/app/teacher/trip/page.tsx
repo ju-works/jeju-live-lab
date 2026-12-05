@@ -38,6 +38,21 @@ export default function TripPage() {
       </header>
       <ArtCard slot="trip-weather" className="h-28 w-full rounded-2xl sm:h-36" />
 
+      <section className="grid gap-2 rounded-card border border-line bg-surface p-4 sm:grid-cols-3" aria-label="체험학습 안내">
+        <div className="grid content-start gap-1 rounded-2xl bg-[#fffaf2] p-3 text-xs leading-relaxed">
+          <b className="text-sm text-[#e8621a]">🎒 준비물</b>
+          <p className="text-muted">마실 물, 모자·겉옷(바람 대비), 미끄럽지 않은 운동화, 모둠별 필기도구(또는 태블릿 1대).</p>
+        </div>
+        <div className="grid content-start gap-1 rounded-2xl bg-[#fffaf2] p-3 text-xs leading-relaxed">
+          <b className="text-sm text-[#2f3a8f]">🧭 활동 순서</b>
+          <p className="text-muted">① 출발 전 모둠별 예측 고르기 → ② 현장에서 오감으로 관찰하기 → ③ 돌아와서 실제 관측값과 비교해 발표하기.</p>
+        </div>
+        <div className="grid content-start gap-1 rounded-2xl bg-[#fffaf2] p-3 text-xs leading-relaxed">
+          <b className="text-sm text-[#2f9a57]">🛟 안전 수칙</b>
+          <p className="text-muted">당일 야외 활동 여부는 선생님·보호자가 기상특보와 현장 상황을 보고 판단해요. 돌담·바닷가에서는 뛰지 않고 짝과 함께 움직여요.</p>
+        </div>
+      </section>
+
       {!trip ? (
         <section className="grid gap-3 rounded-card border border-line bg-surface p-4">
           <b>체험 주제 고르기</b>

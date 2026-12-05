@@ -389,9 +389,14 @@ export default function DiaryPage() {
           </KidCard>
       {list.length > 0 && (
         <KidCard className="grid gap-2" aria-labelledby="list-h">
-          <h2 id="list-h" className="text-lg font-bold">
-            <InlineIcon icon={List} />내 일기 ({list.length}일)
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="list-h" className="text-lg font-bold">
+              <InlineIcon icon={List} />내 일기 ({list.length}일)
+            </h2>
+            <span className="rounded-full bg-[#fff4e2] px-3 py-1 text-xs font-bold text-[#e8621a]">
+              예측 맞힘 {checks.filter((c) => c.hit).length}/{checks.length}회
+            </span>
+          </div>
           <ul className="grid gap-2">
             {[...list].reverse().map((e, i) => {
               const s = SKY_CHOICES.find((x) => x.key === e.sky);

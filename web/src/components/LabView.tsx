@@ -76,12 +76,17 @@ export default function LabView({ lab }: { lab: Lab }) {
             panel: (
               <>
             {hubGauge && (
-              <KidCard>
+              <KidCard className="grid gap-1">
                 <dl className="flex flex-wrap items-center justify-between gap-2">
-                  <dt className="font-bold">{hubGauge.label}</dt>
+                  <dt className="flex items-center gap-2 font-bold">
+                    {hubGauge.label}
+                    <span className="rounded-full bg-[#fff4e2] px-2 py-0.5 text-[11px] font-bold text-[#e8621a]">
+                      {data?.demo ? "데모(지난 실제 값)" : "실제 관측"}
+                    </span>
+                  </dt>
                   <dd className="text-xl font-bold" style={{ color: info.color }}>{hubGauge.value}</dd>
                 </dl>
-                {hubGauge.hint && <p className="mt-1 text-xs text-muted">{hubGauge.hint}</p>}
+                {hubGauge.hint && <p className="text-xs leading-relaxed text-muted">{hubGauge.hint}</p>}
               </KidCard>
             )}
             {(lab === "space" || lab === "energy") && (
