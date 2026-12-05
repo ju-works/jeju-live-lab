@@ -41,11 +41,10 @@ void main() {
     final api = ApiClient(client: MockClient((_) async => throw Exception('꺼짐')), baseUrl: 'http://x', loadAsset: (_) async => demoJson);
     await tester.pumpWidget(LiveLabApp(api: api, chapters: chapters()));
     await tester.pumpAndSettle();
-    final flower = find.byKey(const ValueKey('crew-camellia'));
-    await tester.tap(flower);
+    pickCrew('camellia');
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('crew-role')), findsOneWidget);
-    expect(find.textContaining('동백꽃 · 계절'), findsOneWidget);
+    expect(find.textContaining(crewById('camellia').role), findsOneWidget);
     await tester.tap(find.text('탐구 노트').last);
     await tester.pumpAndSettle();
     final header = find.byWidgetPredicate((widget) => widget is PageHeader && widget.title == '탐구 노트');
