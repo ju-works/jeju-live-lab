@@ -119,3 +119,18 @@
 ## 원본 추출 범위
 
 `image_replacement_reference.zip`에는 위 목록의 웹 `public/art`, `public/cards`, `public/play`, `public/missions`, `public/jeju`와 Flutter `app/assets/art`, `app/assets/images/cards`, `app/assets/play`, `app/assets/jeju`를 웹·앱 폴더로 분리해 담았다. `crew` 및 `crew_face_*`는 제외했다.
+
+## 최신 그림카드 슬롯(2026-12-05)
+
+최근 추가된 `TopicCardCatalog` 슬롯은 이미지 파일이 아직 없는 신규 제작 대상이다. 모두 기존 카드 컨테이너 비율 `8:5`로 표시되며, 웹·Flutter 공용 원본을 만들 때 동일한 슬롯명을 유지한다.
+
+| 메뉴 | 슬롯 수 | 슬롯명 | 권장 비율 | 상태 |
+|---|---:|---|---|---|
+| 자연 도감 | 6 | `catalog-jeju-sea`, `gotjawal`, `oreum`, `hallasan`, `sky`, `spring` | 8:5 | 신규 |
+| 미래 연구소 | 8 | `catalog-energy-*`, `space-*`, `earth-*`, `bio-*` | 8:5 | 신규 |
+| 오늘의 도전 | 4 | `catalog-challenge-energy`, `space`, `earth`, `bio` | 8:5 | 신규 |
+| 놀이터 | 6 | `catalog-play-windmill`, `iss`, `sky`, `water`, `bio`, `pair` | 8:5 | 신규 |
+| 보물 상자 | 4 | `catalog-treasure-challenge`, `note`, `prediction`, `streak` | 8:5 | 신규 |
+| 교사·보호자 | 4 | `catalog-teacher-observe`, `predict`, `outdoor`, `family` | 8:5 | 신규 |
+
+신규 슬롯 합계는 **32개**이며, 현재는 `ArtCard` 공란 영역만 표시한다. 공식 마스코트 프로필과 이미 공식 캐릭터 매핑이 적용된 활동 일러스트는 신규 제작 수량에서 제외한다.
