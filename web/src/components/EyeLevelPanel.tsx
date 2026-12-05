@@ -20,11 +20,14 @@ const ENGINE: Record<Story["engine"], { label: string; color: string }> = {
 
 const IMG: Record<string, string> = {
   wind: "/missions/e01-wind-friend.svg",
+  windDirection: "/art/catalog-energy-wind.webp",
+  windForecast: "/art/catalog-energy-wind.webp",
   sky: "/missions/e08-cloud-solar.svg",
   rain: "/missions/e04-wind-direction.svg",
   temp: "/missions/b01-sun-hat.svg",
   sun: "/missions/b02-plant-shield.svg",
   daylight: "/missions/e07-daylight-hours.svg",
+  solarPower: "/art/catalog-energy-wind.webp",
   mountain: "/missions/l01-hallasan-colder.svg",
   tide: "/missions/l02-tide-in-out.svg",
   seaTemp: "/jeju/haenyeo-tide.svg",
