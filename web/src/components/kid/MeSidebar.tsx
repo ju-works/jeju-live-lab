@@ -55,7 +55,6 @@ export default function MeSidebar() {
           <span className="block truncate text-xs text-muted">
             일기 {diary.length}일 · 조각 {n}/{PIECES}
           </span>
-          <button type="button" onClick={() => setProfileOpen(true)} className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-2.5 py-1 text-xs font-bold text-[#c0531a]">편집</button>
         </div>
         <Link href="/treasure" aria-label="내 보물 상자" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#fff3e6] text-base">
           🍊
@@ -69,7 +68,6 @@ export default function MeSidebar() {
       <aside className="hidden content-start gap-4 lg:grid print:hidden" aria-label="나의 탐구">
         <section className="grid justify-items-center gap-2 rounded-[28px] bg-white/95 p-4 text-center shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
           <button type="button" onClick={() => setProfileOpen(true)} aria-label="캐릭터 설정"><CrewAvatar id={mate} size={96} /></button>
-          <button type="button" onClick={() => setProfileOpen(true)} className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-2.5 py-1 text-xs font-bold text-[#c0531a]">편집</button>
           {student ? (
             <p className="text-sm">
               <b className="text-base">{student.nickname}</b>
