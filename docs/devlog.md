@@ -815,3 +815,8 @@
 - **별자리 연결선**: 공개 라이선스 천문 연결선 패키지 미설치(전역 규칙상 임의 패키지·임의 도형 생성 금지)로 기존 검증된 **15종** 유지.
 - **옛 마스코트 SVG 대체**: 옛 바람귤 SVG를 쓰던 홈(`web/src/app/page.tsx`), 놀이터(`web/src/app/play/page.tsx`), Flutter `PlayScreen` 카드에 이미 승인된 `catalog-play-windmill`, `catalog-play-iss`, `catalog-play-pair`, `catalog-play-water`, `catalog-play-sky` WebP 재사용 연결(미사용 구버전 파일 삭제 없음, 신규 이미지 생성 없음).
 - **검증·미확인**: 웹 `tsc --noEmit`, 수정 파일 `eslint`, `vitest run` (`play.test.ts`, `wonder.test.ts`) 통과. Flutter SDK 미설치로 실행 검증 생략.
+
+## 2026-12-05 — 공개 천문 연결선 데이터로 79종 별자리 연결선 일괄 보완
+- **정적 연결선 데이터**: `ofrohn/d3-celestial` (`BSD-3-Clause`, `IAU / Hipparcos J2000`)의 `constellations.lines.json`에서 제주시 관측 가능 **79종** 전체 연결선 좌표를 `web/src/data/constellation_lines.json`에 정적 반영(패키지 추가 없음).
+- **하늘 지도 연동**: `nightsky.ts`에 `IAU_LINES_META`, `iauLineSegments()`를 추가하고 `/play/sky`에서 별자리 선택 시 기존 하늘 지도 SVG에 연결선 표시 및 출처·라이선스 명시.
+- **검증·미확인**: 웹 `tsc --noEmit`, 수정 3파일 `eslint`, `vitest run src/lib/nightsky.test.ts` 11개 통과. Flutter 실행 검증 생략.

@@ -2,6 +2,7 @@
 // 별 좌표: J2000 적경 · 적위(도), SIMBAD 값을 소수 둘째 자리로 반올림. 세차 · 대기 굴절은 뺐어요(아이 하늘 지도에는 충분).
 import SunCalc from "suncalc";
 import constellationData from "@/data/constellations.json";
+import constellationLinesData from "@/data/constellation_lines.json";
 import { canopusNight, maxAltitude, SEOGWIPO, starAltAz } from "@/lib/canopus";
 import type { Weather } from "@/lib/now";
 
@@ -218,4 +219,25 @@ export function constellationMatchesMonth(c: JejuConstellation, month: number): 
 /** 현재 월(KST) 번호(1~12). */
 export function kstMonth(at: Date): number {
   return new Date(at.getTime() + 9 * 3600000).getUTCMonth() + 1;
+}
+
+export const IAU_LINES_META = {
+  source: constellationLinesData.source,
+  license: constellationLinesData.license,
+  url: constellationLinesData.url,
+  count: constellationLinesData.count,
+};
+
+const linesMap = constellationLinesData.lines as Record<string, number[][][]>;
+
+/** 선택한 IAU 별자리의 현재 시각(KST) 수평선 위 연결선 좌표(고도·방위각). */
+export function iauLineSegments(abbr: string, at: Date, place = JEJU_CITY) {
+  const segs = linesMap[abbr] ?? [];
+  const out: { a: { elevation: number; azimuth: number }; b: { elevation: number; azimuth: number } }[] = [];
+  for (const [[ra1, dec1], [ra2, dec2]] of segs) {
+    const a = starAltAz({ ra: ra1, dec: dec1 }, place.lat, place.lon, at);
+    const b = starAltAz({ ra: ra2, dec: dec2 }, place.lat, place.lon, at);
+    if (a.elevation > 0 && b.elevation > 0) out.push({ a, b });
+  }
+  return out;
 }

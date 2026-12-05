@@ -7,7 +7,7 @@ import ArtCard from "@/components/ArtCard";
 import { KidCard, KidPage, KidTabs, PageHead } from "@/components/kid/KidUI";
 import { domeXY } from "@/lib/passes";
 import { useNow } from "@/hooks/useNow";
-import { CONSTELLATIONS, constellationLiveStatus, constellationMatchesMonth, direction, IAU_CONSTELLATIONS, IAU_COUNTS, isDark, jejuSpecial, kstMonth, moonNow, skyStars, starWatch, tonightAt, visibleConstellations, type JejuConstellation } from "@/lib/nightsky";
+import { CONSTELLATIONS, constellationLiveStatus, constellationMatchesMonth, direction, IAU_CONSTELLATIONS, IAU_COUNTS, IAU_LINES_META, iauLineSegments, isDark, jejuSpecial, kstMonth, moonNow, skyStars, starWatch, tonightAt, visibleConstellations, type JejuConstellation } from "@/lib/nightsky";
 
 const R = 140;
 const HOURS = [19, 20, 21, 22, 23];
@@ -90,6 +90,11 @@ export default function SkyPage() {
               return <line key={`${c.id}-${a}-${b}`} x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke={on ? "#ffd36b" : "#9fb4ff"} strokeOpacity={on ? 1 : 0.55} strokeWidth={on ? 2 : 1.2} />;
             }),
           )}
+          {selectedIau && at && iauLineSegments(selectedIau.abbr, at).map((seg, idx) => {
+            const p1 = domeXY(seg.a.elevation, seg.a.azimuth, R);
+            const p2 = domeXY(seg.b.elevation, seg.b.azimuth, R);
+            return <line key={`iau-${selectedIau.abbr}-${idx}`} x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke="#ffd36b" strokeWidth={2} strokeOpacity={0.95} />;
+          })}
           {stars
             .filter((s) => s.elevation > 0)
             .map((s) => {
@@ -129,6 +134,7 @@ export default function SkyPage() {
           🌙 달: {moon ? (moon.elevation > 0 ? `${direction(moon.azimuth)} 하늘, 밝은 부분 ${Math.round(moon.fraction * 100)}% (${moon.waxing ? "차오르는 중" : "줄어드는 중"})` : `아직 수평선 아래 (밝은 부분 ${Math.round(moon.fraction * 100)}%)`) : "—"}
         </p>
         <p className="text-xs text-muted">가운데가 머리 위, 가장자리가 수평선이에요. 별 위치는 계산값이라 실제 하늘과 조금 다를 수 있어요. 구름이 있으면 안 보여요.</p>
+        <p className="text-[11px] text-muted">연결선 데이터 출처: {IAU_LINES_META.source} ({IAU_LINES_META.license})</p>
       </KidCard>
 
               </>
@@ -171,6 +177,7 @@ export default function SkyPage() {
           })}
         </ul>
         <p className="text-xs text-muted">미래 연결 · 별을 보고 방향을 찾는 방법은 지금도 인공위성이 자세를 잡을 때 써요(별 추적기).</p>
+        <p className="text-[11px] text-muted">연결선 데이터 출처: {IAU_LINES_META.source} ({IAU_LINES_META.license})</p>
       </KidCard>
 
       <KidCard className="grid gap-3">
@@ -266,6 +273,7 @@ export default function SkyPage() {
             );
           })}
         </ul>
+        <p className="text-[11px] text-muted">연결선 데이터 출처: {IAU_LINES_META.source} ({IAU_LINES_META.license})</p>
       </KidCard>
 
               </>
@@ -299,7 +307,8 @@ export default function SkyPage() {
             </li>
           </ul>
           <p className="text-xs text-muted">위도로 계산한 값이에요(대기 굴절 빼고). 창밖 · 마당에서 남쪽 하늘이 트인 쪽을 봐요.</p>
-        </KidCard>
+          <p className="text-[11px] text-muted">연결선 데이터 출처: {IAU_LINES_META.source} ({IAU_LINES_META.license})</p>
+      </KidCard>
                     </>
                   ),
                 },

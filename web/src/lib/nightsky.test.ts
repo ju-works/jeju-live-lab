@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { constellationLiveStatus, constellationMatchesMonth, CONSTELLATIONS, direction, IAU_CONSTELLATIONS, IAU_COUNTS, isDark, jejuSpecial, kstMonth, moonNow, SEOGWIPO_SPECIAL, skyStars, starWatch, tonightAt, visibleConstellations } from "@/lib/nightsky";
+import { constellationLiveStatus, constellationMatchesMonth, CONSTELLATIONS, direction, IAU_CONSTELLATIONS, IAU_COUNTS, IAU_LINES_META, iauLineSegments, isDark, jejuSpecial, kstMonth, moonNow, SEOGWIPO_SPECIAL, skyStars, starWatch, tonightAt, visibleConstellations } from "@/lib/nightsky";
 import type { Weather } from "@/lib/now";
 
 describe("오늘 밤 제주 하늘", () => {
@@ -80,5 +80,8 @@ describe("공식 88개 별자리 제주시(KST) 기준 데이터", () => {
     expect(constellationMatchesMonth(ori, 2)).toBe(true);
     expect(kstMonth(new Date("2026-12-05T20:00:00+09:00"))).toBe(12);
     expect(CONSTELLATIONS.filter((c) => c.lines.length > 0).length).toBeGreaterThanOrEqual(15);
+    expect(IAU_LINES_META.count).toBe(79);
+    expect(IAU_LINES_META.license).toBe("BSD-3-Clause");
+    expect(iauLineSegments("Ori", new Date("2026-12-04T23:00:00+09:00")).length).toBeGreaterThan(0);
   });
 });
