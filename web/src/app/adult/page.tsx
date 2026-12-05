@@ -89,9 +89,9 @@ export default function AdultPage() {
 
   const diary = typeof window === "undefined" ? [] : loadDiary();
   const playLog = typeof window === "undefined" ? [] : loadPlayLog();
-  const latest = diary[0];
+  const latest = diary[diary.length - 1];
   const activitySummary = latest
-    ? `오늘 아이는 데이터 일기에 ${latest.sky ? "하늘 관찰" : "제주 데이터 관찰"}을 기록하고${latest.note ? `, “${latest.note}”라는 생각을 남겼어요` : " 있어요"}. 바람 예측은 ${latest.predict_wind ? "남겨 두었고" : "아직 없으며"}, 자연 도감 ${stampCount(progress, "chapter")}개와 도전 ${stampCount(progress, "mission")}개, 놀이 ${stampCount(progress, "play")}개를 진행했습니다. ${latest.values.wind != null ? `기록 당시 바람은 ${latest.values.wind} m/s였어요.` : "관측값이 없는 항목은 비워 두었어요."}`
+    ? `${latest.date} 기록에서 아이는 데이터 일기에 ${latest.sky ? "하늘 관찰" : "제주 데이터 관찰"}을 남겼고${latest.note ? `, “${latest.note}”라는 생각을 적었어요` : " 있어요"}. 바람 예측은 ${latest.predict_wind ? "남겨 두었고" : "아직 없으며"}, 자연 도감 ${stampCount(progress, "chapter")}개와 도전 ${stampCount(progress, "mission")}개, 놀이 ${stampCount(progress, "play")}개를 진행했습니다. ${latest.values.wind != null ? `기록 당시 바람은 ${latest.values.wind} m/s였어요.` : "관측값이 없는 항목은 비워 두었어요."}`
     : `오늘 아이의 데이터 일기 기록은 아직 없어요. 자연 도감 ${stampCount(progress, "chapter")}개, 도전 ${stampCount(progress, "mission")}개, 놀이 ${stampCount(progress, "play")}개를 진행했고, 놀이터 기록은 ${playLog.length}건이에요. 오늘 관찰한 값과 생각을 한 줄 남겨 보면 좋아요.`;
 
   const copyNotice = async () => {
