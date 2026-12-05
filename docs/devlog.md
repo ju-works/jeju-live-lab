@@ -820,3 +820,5 @@
 - **정적 연결선 데이터**: `ofrohn/d3-celestial` (`BSD-3-Clause`, `IAU / Hipparcos J2000`)의 `constellations.lines.json`에서 제주시 관측 가능 **79종** 전체 연결선 좌표를 `web/src/data/constellation_lines.json`에 정적 반영(패키지 추가 없음).
 - **하늘 지도 연동**: `nightsky.ts`에 `IAU_LINES_META`, `iauLineSegments()`를 추가하고 `/play/sky`에서 별자리 선택 시 기존 하늘 지도 SVG에 연결선 표시 및 출처·라이선스 명시.
 - **검증·미확인**: 웹 `tsc --noEmit`, 수정 3파일 `eslint`, `vitest run src/lib/nightsky.test.ts` 11개 통과. Flutter 실행 검증 생략.
+\n+## 2026-12-05 해보기 행동 이미지 매핑 보완 및 Flutter 검증
+- 웹 매핑의 바람 문장 누락을 보완하고 오타를 수정함. Flutter 분석 통과, 전체 테스트는 기존 마스코트 기대값 3건 실패.

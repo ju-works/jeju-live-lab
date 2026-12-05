@@ -996,10 +996,10 @@ class _CrewHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<String>(
     valueListenable: crewPick,
-    builder: (context, id, _) => _buildHero(crewById(id)),
+    builder: (context, id, _) => _buildHero(context, crewById(id)),
   );
 
-  Widget _buildHero(Crew c) {
+  Widget _buildHero(BuildContext context, Crew c) {
     final (id, color, line1, line2) = (c.id, c.color, c.line1, c.line2);
     return Container(
       padding: const EdgeInsets.all(12),
