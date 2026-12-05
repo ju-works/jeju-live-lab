@@ -4,24 +4,25 @@
 import { Pencil } from "lucide-react";
 import { useEffect, useState } from "react";
 import { nicknameProblem } from "@/lib/classroom";
-import { PROFILE_KEY } from "@/data/crew";
+import { CREW, DEFAULT_MATE, loadMate, PROFILE_KEY } from "@/data/crew";
 
 export const MATE_NAME_KEY = "jejulivelab.mateName.v1";
-export const MATE_NAME_DEFAULT = "탐험가";
+export const MATE_NAME_DEFAULT = "뀰";
 export const PROFILE_NICK_MIN = 2;
 export const PROFILE_NICK_MAX = 6;
 
 export function loadMateName(): string {
   try {
     const profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null") as { nickname?: string } | null;
-    return profile?.nickname || localStorage.getItem(MATE_NAME_KEY) || MATE_NAME_DEFAULT;
+    const saved = profile?.nickname || localStorage.getItem(MATE_NAME_KEY);
+    return saved && saved !== "탐험가" ? saved : CREW[loadMate()].name;
   } catch {
-    return MATE_NAME_DEFAULT;
+    return CREW[DEFAULT_MATE].name;
   }
 }
 
 export function saveMateName(value: string) {
-  const next = value.trim() || MATE_NAME_DEFAULT;
+  const next = value.trim() || loadMateName();
   try {
     localStorage.setItem(MATE_NAME_KEY, next);
     const profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}") as Record<string, unknown>;
@@ -46,7 +47,7 @@ export default function MateName({ className = "" }: { className?: string }) {
     const v = (draft ?? "").trim();
     const problem = v.length < PROFILE_NICK_MIN || v.length > PROFILE_NICK_MAX ? "닉네임은 2자 이상 6자 이하로 입력해 주세요." : nicknameProblem(v);
     if (problem) return setErr(problem);
-    const next = v || MATE_NAME_DEFAULT;
+    const next = v || loadMateName();
     saveMateName(next);
     setName(next);
     setDraft(null);
@@ -57,7 +58,7 @@ export default function MateName({ className = "" }: { className?: string }) {
     return (
       <span className={`inline-flex items-center gap-1 ${className}`}>
         <b>{name}</b>
-        <button type="button" onClick={() => setDraft(name === MATE_NAME_DEFAULT ? "" : name)} aria-label="닉네임 바꾸기" className="squishy grid h-6 w-6 place-items-center rounded-full bg-[#fff3e6] text-[#c0531a]">
+        <button type="button" onClick={() => setDraft(name === loadMateName() ? "" : name)} aria-label="닉네임 바꾸기" className="squishy grid h-6 w-6 place-items-center rounded-full bg-[#fff3e6] text-[#c0531a]">
           <Pencil size={12} />
         </button>
       </span>
