@@ -3,7 +3,7 @@
 // "나" 칸 — 어느 메뉴에서나 왼쪽에 붙어 있는 내 자리(초등 학습 서비스의 공통 구성).
 // 바람귤 · 내 별명(학급 코드로 들어왔을 때만) · 오늘 날짜 · 이번 달 나의 탐구 · 나의 탐구 노트.
 // 모든 값은 이 기기(브라우저)에만 있는 기록이에요. 서버로 보내지 않아요.
-import { BookOpen, ChevronRight, NotebookPen, Pencil, Puzzle, Sparkles, Target, type LucideIcon } from "lucide-react";
+import { BookOpen, CalendarDays, ChevronRight, Compass, Leaf, Mountain, NotebookPen, Orbit, Pencil, Puzzle, Sparkles, Sun, Target, Waves, Wind, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import MateName, { loadMateName } from "@/components/kid/MateName";
 import { useEffect, useState } from "react";
@@ -66,7 +66,7 @@ export default function MeSidebar() {
 
       {/* 넓은 화면: 왼쪽 칸 */}
       <aside className="hidden content-start gap-4 lg:grid print:hidden" aria-label="나의 탐구">
-        <section className="grid justify-items-center gap-2 rounded-[28px] border border-[#f3e4cf]/60 bg-white/95 p-4 text-center shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
+        <section className="grid justify-items-center gap-2 rounded-[28px] border border-[#f3e4cf]/60 bg-white/95 p-4 text-center shadow-[0_8px_30px_rgba(28,35,39,0.08)]" style={{ background: `linear-gradient(180deg, ${CREW[mate].color}20 0%, rgba(255,255,255,.96) 62%)` }}>
           <button type="button" onClick={() => setProfileOpen(true)} aria-label="캐릭터 설정" className="rounded-full transition hover:scale-105 active:scale-95"><CrewAvatar id={mate} size={96} /></button>
           {student ? (
             <p className="text-sm">
@@ -81,29 +81,23 @@ export default function MeSidebar() {
             </Link>
             </>
           )}
-          {today && <p className="text-xs text-muted">오늘은 {today}</p>}
+          {today && <p className="flex items-center gap-1 text-xs text-muted"><CalendarDays size={14} aria-hidden="true" />오늘은 {today}</p>}
         </section>
 
         <section className="grid gap-2 rounded-[28px] border border-[#f3e4cf]/60 bg-white/95 p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
           <h2 className="text-sm font-bold">이번 달 나의 탐구</h2>
-          <div className="grid gap-1.5 rounded-2xl bg-[#ffe9e0] p-3 text-sm">
-            <p className="flex justify-between">
-              데이터 일기 <b>{diary.length}일</b>
-            </p>
-            <p className="flex justify-between">
-              바람 예측 맞힘{" "}
-              <b>
-                {hits}/{checks.length}
-              </b>
-            </p>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="grid gap-1 rounded-2xl bg-[#fff0dc] p-3 text-sm"><NotebookPen size={21} className="text-[#e8621a]" aria-hidden="true" /><span>데이터 일기</span><b className="text-xl text-[#e8621a]">{diary.length}일</b></div>
+            <div className="grid gap-1 rounded-2xl bg-[#e5f5fa] p-3 text-sm"><Wind size={21} className="text-[#1f8aa6]" aria-hidden="true" /><span>바람 예측 맞힘</span><b className="text-xl text-[#1f8aa6]">{hits}/{checks.length}</b></div>
           </div>
           {rows.map(([Icon, k, v]) => (
-            <p key={k} className="flex justify-between px-1 text-sm">
+            <div key={k} className="grid gap-1 px-1 text-sm">
+            <p className="flex justify-between">
               <span className="flex items-center gap-1.5">
                 <Icon size={15} className="text-[#ff8a3d]" aria-hidden="true" /> {k}
               </span>
               <b>{v}</b>
-            </p>
+            </p><span className="h-2 overflow-hidden rounded-full bg-[#eee5d9]"><span className="block h-full rounded-full" style={{ width: `${Math.min(100, (parseInt(v.split("/")[0], 10) / Math.max(1, parseInt(v.split("/")[1], 10))) * 100)}%`, background: k === "놀이터" ? "#9b77d4" : k === "자연 도감" ? "#71b84a" : "#ff8a3d" }} /></span></div>
           ))}
           <div className="grid gap-1 px-1 pt-1">
             <p className="flex justify-between text-sm">
@@ -114,13 +108,15 @@ export default function MeSidebar() {
                 {n}/{PIECES}
               </b>
             </p>
-            <div className="grid grid-cols-6 gap-1" aria-hidden="true">
+            <div className="grid grid-cols-6 gap-1" aria-label={`제주 미래 조각 ${n}/${PIECES}`}>
               {Array.from({ length: PIECES }, (_, i) => (
-                <span key={i} className={`h-3 rounded ${i < n ? "bg-[#ff8a3d]" : "bg-[#f1e6d8]"}`} />
+                <Puzzle key={i} size={22} className={`rounded-lg p-1 ${i < n ? "bg-[#ffe1ad] text-[#e8621a]" : "bg-[#f1e6d8] text-[#b9ad9f]"}`} aria-hidden="true" />
               ))}
             </div>
           </div>
         </section>
+
+        <InterestRadar />
 
         <Link href="/diary" className="flex min-h-12 items-center justify-between rounded-[28px] border border-[#f3e4cf]/60 bg-white/95 p-4 font-bold shadow-[0_8px_30px_rgba(28,35,39,0.08)] transition hover:-translate-y-0.5 hover:bg-[#fff8ee]">
           <span className="flex items-center gap-2">
@@ -141,6 +137,24 @@ export default function MeSidebar() {
       <ProfileEditModal open={profileOpen} onClose={() => setProfileOpen(false)} />
     </>
   );
+}
+
+function InterestRadar() {
+  const fields = [[Wind, "바람"], [Sun, "햇빛"], [Waves, "바다·물"], [Leaf, "생명"], [Mountain, "제주 자연"], [Orbit, "우주"]] as const;
+  const points = "110,22 186,66 186,154 110,198 34,154 34,66";
+  return <section className="grid gap-2 rounded-[28px] border border-[#f3e4cf]/60 bg-white/95 p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
+    <h2 className="flex items-center gap-2 text-base font-extrabold"><Compass size={20} className="text-[#ff8a3d]" aria-hidden="true" />나의 탐구 성향</h2>
+    <p className="text-sm text-muted">나는 무엇을 탐구하는 걸 좋아할까요?</p>
+    <div className="relative mx-auto h-64 w-full max-w-[250px]">
+      <svg viewBox="0 0 220 220" className="h-full w-full" role="img" aria-label="빈 육각형 탐구 성향 차트">
+        <polygon points={points} fill="none" stroke="#d9cdbd" strokeWidth="1.2" />
+        <polygon points="110,52 160,81 160,139 110,168 60,139 60,81" fill="none" stroke="#d9cdbd" strokeDasharray="3 3" />
+        <polygon points="110,82 134,96 134,124 110,138 86,124 86,96" fill="none" stroke="#d9cdbd" strokeDasharray="2 3" />
+      </svg>
+      {fields.map(([Icon, label], i) => <span key={label} className={`absolute flex items-center gap-1 text-xs font-bold ${i === 0 ? "left-1/2 top-0 -translate-x-1/2" : i === 1 ? "right-0 top-12" : i === 2 ? "right-0 bottom-14" : i === 3 ? "left-1/2 bottom-0 -translate-x-1/2" : i === 4 ? "left-0 bottom-14" : "left-0 top-12"}`}><Icon size={17} className="text-[#55a7bd]" aria-hidden="true" />{label}</span>)}
+    </div>
+    <div className="rounded-2xl bg-[#fff6e9] p-3 text-center"><b>나의 관심 분야를 발견해 봐요!</b><p className="mt-1 text-xs text-muted">탐구할수록 나만의 관심 지도가 만들어져요.</p></div>
+  </section>;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
