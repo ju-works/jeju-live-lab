@@ -254,7 +254,7 @@ export default function PlayPage() {
         </Link>
       )}
 
-      <ArtCard slot="banner-playground" className="order-last h-[clamp(90px,17dvh,150px)] w-full rounded-2xl sm:order-none" />
+      <ArtCard slot="banner-playground" fit="cover" className="order-last h-[clamp(90px,17dvh,150px)] w-full rounded-2xl sm:order-none" />
       <KidTabs
         label="놀이 고르기"
         tabs={[
@@ -293,7 +293,7 @@ function GameList({ band, games, done }: { band: "low" | "high"; games: readonly
             <li key={g.id}>
               <Link href={g.href} className="flex h-full overflow-hidden rounded-[28px] bg-white sm:grid shadow-[0_8px_30px_rgba(28,35,39,0.08)] transition hover:-translate-y-1">
                 <span className="relative block w-24 shrink-0 sm:w-auto" style={{ background: g.bg }}>
-                  <img src={g.img} alt="" width={480} height={300} className="h-full w-full object-contain sm:aspect-[8/5] sm:h-auto" />
+                  <img src={g.img} alt="" width={480} height={300} className="h-full w-full object-cover sm:aspect-[8/5] sm:h-auto" />
                   {g.stamp && (
                     <span className="absolute right-2 top-2">
                       <Stamp done={!!done[g.id]} small />
@@ -320,7 +320,7 @@ function GameList({ band, games, done }: { band: "low" | "high"; games: readonly
             {games.map((g) => (
               <li key={g.id}>
                 <Link href={g.href} className="group flex items-center gap-3 rounded-[18px] bg-[#fffaf3] p-2 pr-3 transition hover:bg-[#fff3e6]">
-                  <img src={g.img} alt="" width={128} height={80} className="aspect-[8/5] w-20 shrink-0 rounded-xl sm:w-32 object-contain" style={{ background: g.bg }} />
+                  <img src={g.img} alt="" width={128} height={80} className="aspect-[8/5] w-20 shrink-0 rounded-xl object-cover sm:w-32" style={{ background: g.bg }} />
                   <span className="grid min-w-0 flex-1 gap-1">
                     <span className="flex flex-wrap items-center gap-1.5 text-xs font-bold">
                       <CrewAvatar id={PLAY_CREW[g.id]} size={28} alt="" />
