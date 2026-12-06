@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { DEMO_ONLY, fetchDemo, fetchNow } from "@/lib/api";
 import type { JejuNow } from "@/lib/now";
+import { fillMissingWithDemo } from "@/lib/demoMerge";
 
 const REFRESH_MS = 10 * 60 * 1000;
 
@@ -21,7 +22,13 @@ export function useNow(): NowState {
     const load = async () => {
       try {
         const data = DEMO_ONLY ? await fetchDemo(controller.signal) : await fetchNow(controller.signal);
-        if (alive) setState({ status: "ready", data });
+        if (DEMO_ONLY) {
+          if (alive) setState({ status: "ready", data });
+        } else {
+          // HTTP 200이어도 일부 레이어가 null일 수 있어, 비어 있는 항목만 과거 데모 응답으로 보완합니다.
+          const demo = await fetchDemo(controller.signal);
+          if (alive) setState({ status: "ready", data: fillMissingWithDemo(data, demo) });
+        }
       } catch (error) {
         if (!alive) return;
         // 이미 진짜 데이터가 있으면 그대로 둡니다(화면이 비지 않게).

@@ -808,6 +808,8 @@
 - ZIP 파일명·폴더 구조·나머지 항목은 유지했으며, 두 항목의 SHA-256이 현재 art 파일과 일치함을 확인했습니다.
 
 ## 2026-12-06 Production 배포 시도
+- 2026-12-07 부분 API 실패 시 `public/demo/now.json`의 2026-12-01 자료로 null 레이어만 보완하도록 `fillMissingWithDemo`를 추가했습니다. 정상 실시간 레이어(ISS 포함)는 유지합니다.
+- TypeScript·ESLint 통과, Vitest 37개 파일·183개 테스트 통과.
 - `/map` 데이터 수신 전에도 장소·데이터 탐구·시간 이동·관측값 카드가 유지되도록 조건부 렌더링을 분리했습니다. API 실패 항목은 자료 없음/불러오는 중으로 표시합니다.
 - 웹 TypeScript 검사와 Vitest 181개가 통과했습니다.
 - 웹 `npm.cmd run build`는 정상 완료했습니다.
