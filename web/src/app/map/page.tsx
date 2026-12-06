@@ -177,11 +177,11 @@ export default function Home() {
             <span className="text-xs text-muted">선택 가능 기간: {shiftDate(kstDate(), -29)} ~ {kstDate()} · {historyStatus === "loading" ? "불러오는 중" : historyStatus === "error" ? "자료 오류" : historyStatus === "empty" ? "자료 없음" : historyActive ? `${historyRecords.length}건 과거 관측` : "오늘 관측"}</span>
           </div>
           </div>}
-          </div>
           {data && <details className="text-xs text-muted">
             <summary className="cursor-pointer font-medium">3D 지도는 이렇게 만들었어요</summary>
             <p className="pt-1">제주의 바다·땅·하늘 데이터를 겹쳐 보고, 누른 장소의 높이와 관측값을 비교하도록 만들었어요.</p>
           </details>}
+          </div>
           {!mapExpanded && <div className="grid gap-2">
           {data && !no3d && (
             <>
