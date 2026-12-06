@@ -916,3 +916,7 @@
 - **원인 확인**: `catalog-play-windmill.webp`, `catalog-play-iss.webp`, `catalog-play-pair.webp` 원본(`752×496`, 비율 `1.516`)에는 여백이 없으며, `TopicCardCatalog.tsx`의 `aspect-[8/5]`(`1.600`) 안에서 `ArtCard` 기본 `object-contain` 때문에 좌우 여백이 노출된 CSS 문제였음.
 - **수정**: `web/src/components/TopicCardCatalog.tsx`의 `ArtCard`에 `fit="cover"`를 적용해 둥근 모서리까지 카드 영역 전체를 채우도록 수정(원본 이미지 변경 없음).
 - **검증·미확인**: 웹 `tsc --noEmit`, `eslint src/components/TopicCardCatalog.tsx`, `vitest run src/lib/play.test.ts` 통과. 실화면 캡처 확인은 미실행.
+
+## 2026-12-07 — 가로형 놀이터 배너(`banner-playground.webp`) 교체
+- 사용자가 전달한 가로형 배너 원본을 비율 왜곡·크롭 없이 WebP로 변환해 `web/public/art/banner-playground.webp`, `app/assets/art/banner-playground.webp`, `image_replacement_reference.zip`에 동기화(`play/page.tsx`의 기존 배너 높이 및 `fit="cover"` 유지).
+- **미확인**: 실화면 프리뷰 캡처 및 Flutter SDK 실행 검증은 미실행.
