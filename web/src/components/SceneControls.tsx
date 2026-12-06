@@ -55,10 +55,11 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
 
   return (
     <div className="grid gap-2 rounded-card border border-line bg-surface p-3 text-sm">
-      {onPlace && (
+      {onPlace && <>
         <div className="grid gap-1.5">
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="장소로 날아가기">
             <span className="mr-1 font-bold">장소로 날아가기</span>
+            <p className="w-full text-xs font-normal text-muted">탐구하고 싶은 장소를 선택해 보세요.</p>
             {PLACES.map((p) => (
               <button
                 key={p.id}
@@ -82,7 +83,8 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
             </p>
           )}
         </div>
-      )}
+      </>}
+      <div className="grid gap-2 rounded-2xl border border-line bg-surface p-3">
       <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="데이터 겹 고르기">
         <span className="mr-1 font-bold">데이터 겹</span>
         {LAYERS.map((l) => (
@@ -125,6 +127,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
       {layer === "water" && <WaterPanel data={data} />}
       {layer === "wind" && st.wind == null && <p className="text-xs">이 시각에는 바람 자료가 없어서 화살표를 띄우지 않았어요.</p>}
 
+      </div>
       <div className="mt-1 flex flex-wrap items-center gap-2">
         <span className="font-bold">시간 이동</span>
         <button type="button" onClick={() => onPlaying(!playing)} className="rounded-pill border border-line px-3 py-1 hover:bg-mist" aria-label={playing ? "멈추기" : "오늘 하루 재생"}>
