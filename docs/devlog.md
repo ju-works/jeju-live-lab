@@ -822,3 +822,4 @@
 - **검증·미확인**: 웹 `tsc --noEmit`, 수정 3파일 `eslint`, `vitest run src/lib/nightsky.test.ts` 11개 통과. Flutter 실행 검증 생략.
 \n+## 2026-12-05 해보기 행동 이미지 매핑 보완 및 Flutter 검증
 - 웹 매핑의 바람 문장 누락을 보완하고 오타를 수정함. Flutter 분석 통과, 전체 테스트는 기존 마스코트 기대값 3건 실패.
+- 13종 최종 카탈로그 WebP를 웹·Flutter art 폴더에 적용하고 양쪽 매니페스트 및 슬롯 목록을 갱신함. 웹 tsc·wonder 테스트 통과, Flutter 실행 검증 생략.
