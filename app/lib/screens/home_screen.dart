@@ -232,7 +232,7 @@ class _TopBar extends StatelessWidget {
             children: [
               pill(Icons.edit_note, '탐구 노트', 2),
               pill(Icons.menu_book_outlined, '제주 자연 도감', 1),
-              pill(Icons.celebration_outlined, '바람귤 놀이터', 3),
+              pill(Icons.celebration_outlined, '제주 놀이터', 3),
             ],
           ),
         ),

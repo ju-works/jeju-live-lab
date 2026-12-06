@@ -221,7 +221,7 @@ export default function IssGamePage() {
 
   return (
     <main className="mx-auto grid max-w-5xl gap-2.5 px-4 py-3 sm:gap-3 sm:py-4">
-      <WhereBar trail={[{ label: "바람귤 놀이터", href: "/play" }, { label: "우주 집 잡기", icon: Satellite }]} />
+      <WhereBar trail={[{ label: "제주 놀이터", href: "/play" }, { label: "우주 집 잡기", icon: Satellite }]} />
       <header className="flex items-center gap-3 overflow-hidden rounded-card bg-gradient-to-r from-[#1a2350] to-[#3b3f86] p-3 text-white shadow-sm sm:gap-4 sm:p-4">
         <img src="/play/iss.svg" alt="" className="hidden w-24 shrink-0 rounded-2xl sm:block md:w-36" />
         <div className="min-w-0">

@@ -228,13 +228,13 @@ export default function PlayPage() {
   return (
     <KidPage>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <WhereBar trail={[{ label: "바람귤 놀이터", icon: Sparkles }]} back="/" big={band === "low"} />
+        <WhereBar trail={[{ label: "제주 놀이터", icon: Sparkles }]} back="/" big={band === "low"} />
         <AgeSwitch />
       </div>
       {band === "low" ? (
         null /* 저학년: 제목은 위 "지금 여기" 띠에 있고, 바람귤은 추천 칸에 있어서 한 화면에 들어가게 뺐어요 */
       ) : (
-        <PageHead icon={Sparkles} crew="gyul" title="바람귤 놀이터" sub="오늘의 실제 제주 데이터로 하는 짧은 놀이예요. 선생님이 큰 화면에 띄우고 함께 해요." say="예측하고, 놀고, 오늘 값과 비교해 보자!" mood="think" />
+        <PageHead icon={Sparkles} crew="gyul" title="제주 놀이터" sub="오늘의 실제 제주 데이터로 하는 짧은 놀이예요. 선생님이 큰 화면에 띄우고 함께 해요." say="예측하고, 놀고, 오늘 값과 비교해 보자!" mood="think" />
       )}
 
       {pick && (
