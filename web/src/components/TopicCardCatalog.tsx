@@ -10,7 +10,7 @@ export default function TopicCardCatalog({ items, title = "주제별 그림카�
       <div><h2 id="topic-catalog-title" className="text-lg font-extrabold">{title}</h2><p className="text-sm text-muted">그림을 넣을 자리와 오늘의 관찰 흐름을 먼저 준비했어요.</p></div>
       <div className="grid gap-3 sm:grid-cols-2">
         {items.map((item) => <article key={item.slot} className="grid overflow-hidden rounded-[22px] border border-[#f1e6d8] bg-[#fff8ee]">
-          <ArtCard slot={item.slot} className={`${ratioClass[item.ratio]} w-full`} />
+          <ArtCard slot={item.slot} fit="cover" className={`${ratioClass[item.ratio]} w-full`} />
           <div className="grid gap-1 p-3.5"><h3 className="font-bold">{item.title}</h3><p className="text-sm leading-relaxed text-muted">{item.description}</p></div>
         </article>)}
       </div>

@@ -911,3 +911,8 @@
 - `ArtCard.tsx`에 `fit` 옵션(`contain` | `cover`)을 추가하고 `play/page.tsx`의 `banner-playground`에 `fit="cover"`를 적용해 가로 전체를 채우도록 수정.
 - `play/page.tsx` `GameList`의 `object-contain`을 `object-cover`로 변경하고, 원본 이미지 자체에 흰 모서리·검은 테두리가 있던 `diary-write.webp`, `challenge-start.webp` 외곽 3%를 잘라 `web/public/art/`, `app/assets/art/`, `image_replacement_reference.zip`에 동기화.
 - **검증·미확인**: 웹 `tsc --noEmit`, 수정 2파일 `eslint`, `vitest run` (`play.test.ts`, `wonder.test.ts` 9개) 통과. 실화면 캡처 확인 및 Flutter SDK 실행 검증은 미실행.
+
+## 2026-12-07 — `놀이터 그림카드` 좌우 여백 수정 (`TopicCardCatalog`)
+- **원인 확인**: `catalog-play-windmill.webp`, `catalog-play-iss.webp`, `catalog-play-pair.webp` 원본(`752×496`, 비율 `1.516`)에는 여백이 없으며, `TopicCardCatalog.tsx`의 `aspect-[8/5]`(`1.600`) 안에서 `ArtCard` 기본 `object-contain` 때문에 좌우 여백이 노출된 CSS 문제였음.
+- **수정**: `web/src/components/TopicCardCatalog.tsx`의 `ArtCard`에 `fit="cover"`를 적용해 둥근 모서리까지 카드 영역 전체를 채우도록 수정(원본 이미지 변경 없음).
+- **검증·미확인**: 웹 `tsc --noEmit`, `eslint src/components/TopicCardCatalog.tsx`, `vitest run src/lib/play.test.ts` 통과. 실화면 캡처 확인은 미실행.
