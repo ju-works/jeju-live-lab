@@ -13,7 +13,7 @@ import CrewPicker from "@/components/CrewPicker";
 import EyeLevelPanel from "@/components/EyeLevelPanel";
 import SceneControls, { timeOf, type Pick } from "@/components/SceneControls";
 import type { LayerId } from "@/lib/timeline";
-import LadderPanel from "@/components/LadderPanel";
+import ObservationCards from "@/components/ObservationCards";
 import { useNow } from "@/hooks/useNow";
 import { num, tideTrendLabel } from "@/lib/format";
 import { chapterOfDay } from "@/lib/jeju";
@@ -266,7 +266,7 @@ export default function Home() {
               서버에서 데이터를 받지 못했어요. 서버(api)가 켜져 있는지 확인해 주세요.
             </p>
           )}
-          {data && <LadderPanel data={data} />}
+          {data && <ObservationCards data={data} />}
         </aside>
             ),
           },
