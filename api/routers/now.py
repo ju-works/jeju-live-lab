@@ -4,7 +4,7 @@ import time
 from datetime import datetime, timedelta
 
 import httpx
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Query, Response
 
 from config import settings
 from services import hub, khoa
@@ -21,6 +21,32 @@ def get_now(response: Response):
 
 
 _week: dict = {"at": 0.0, "day": "", "value": None}
+_history_cache: dict[str, dict] = {}
+
+
+@router.get("/now/history")
+def get_history(day: str = Query(..., pattern=r"^\d{4}-\d{2}-\d{2}$")):
+    """제주 ASOS 과거 시간 관측(오늘 포함 최근 30일). 현재 /now 값으로 대체하지 않습니다."""
+    kst = hub.KST
+    today = datetime.now(kst).date()
+    try:
+        selected = datetime.strptime(day, "%Y-%m-%d").date()
+    except ValueError:
+        return {"date": day, "status": "invalid", "records": [], "error": "날짜 형식이 올바르지 않아요."}
+    if selected > today or selected < today - timedelta(days=29):
+        return {"date": day, "status": "out_of_range", "records": [], "error": "최근 30일만 조회할 수 있어요."}
+    if day in _history_cache:
+        return _history_cache[day]
+    if not settings.kma_hub_key:
+        return {"date": day, "status": "unavailable", "records": [], "error": "기상청 API Hub 키가 없어요."}
+    try:
+        with httpx.Client(timeout=10) as http:
+            records = kma_hub.fetch_asos_history(http, settings.kma_hub_key, selected.strftime("%Y%m%d"))
+        value = {"date": day, "status": "ok" if records else "empty", "records": records, "source": "기상청 ASOS 제주시(184)", "unsupported": ["AWS", "조위", "수온", "위성", "ISS"]}
+    except Exception as exc:
+        value = {"date": day, "status": "error", "records": [], "error": str(exc)[:160]}
+    _history_cache[day] = value
+    return value
 
 
 @router.get("/sea/tide-week")
