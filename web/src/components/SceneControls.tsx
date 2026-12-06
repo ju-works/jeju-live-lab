@@ -2,7 +2,7 @@
 
 // 3D 제주 아래 조작판: 데이터 겹 고르기 + 오늘 하루 시간 이동(막대 · 재생). 값의 출처를 함께 보여 줍니다.
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { rainLine, waterFlow } from "@/lib/water";
 import type { JejuNow } from "@/lib/now";
 import { num } from "@/lib/format";
@@ -10,9 +10,6 @@ import { PLACES, placeById } from "@/lib/places";
 import { northSouth, seaStations, seaTempColor } from "@/lib/seatemp";
 import { ENERGY_SOURCE, solarState, turbineState, windPowerRatio } from "@/lib/energy";
 import { dayStart, kstHHMM, LAYERS, sceneStateAt, sourceLabel, tempColor, type LayerId } from "@/lib/timeline";
-
-const REPRESENTATIVE_PLACE_IDS = ["hallasan", "haenyeo", "gotjawal", "space"] as const;
-const LAYER_SHORT: Record<LayerId, string> = { base: "장면", wind: "바람길", temp: "높이 차이", seatemp: "바닷물", energy: "풍력·햇빛", water: "빗물 흐름" };
 
 const STEP = 15; // 분
 
@@ -29,7 +26,7 @@ type Props = {
   pick: Pick;
   place?: string | null;
   onPlace?: (id: string | null) => void;
-  section?: "all" | "places" | "data" | "time";
+  section?: "all" | "time" | "places" | "data";
 };
 
 /** 막대 값 → 장면 시각. */
@@ -38,7 +35,6 @@ export function timeOf(data: JejuNow, minutes: number | null): Date | null {
 }
 
 export default function SceneControls({ data, layer, onLayer, minutes, onMinutes, playing, onPlaying, pick, place = null, onPlace, section = "all" }: Props) {
-  const [placePickerOpen, setPlacePickerOpen] = useState(false);
   // 재생: 0.25초마다 15분씩(하루를 약 24초에). 끝나면 멈춤.
   useEffect(() => {
     if (!playing) return;
@@ -57,24 +53,29 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
   const hint = LAYERS.find((l) => l.id === layer)!.hint;
   const coastT = data.layers.coast?.temp ?? null;
   const hallT = data.layers.hallasan?.temp ?? null;
-  const showPlaces = section === "all" || section === "places";
-  const showData = section === "all" || section === "data";
-  const showTime = section === "all" || section === "time";
 
   return (
-    <div className="grid gap-3 text-sm">
-      {showPlaces && onPlace && (
-        <div className="grid gap-2 rounded-card border border-line bg-surface p-4">
-          <div className="grid gap-2" role="group" aria-label="장소로 날아가기">
-            <div className="flex items-center justify-between gap-2"><span className="font-bold">장소로 날아가기</span><button type="button" onClick={() => setPlacePickerOpen(true)} className="rounded-pill border border-line px-3 py-1 font-bold hover:bg-mist">전체보기</button></div>
-            <p className="text-xs font-normal text-muted">어디로 날아갈까요?</p>
-            <div className="grid grid-cols-2 gap-2">
-              {REPRESENTATIVE_PLACE_IDS.map((id) => { const p = placeById(id)!; return <button key={id} type="button" aria-pressed={place === id} onClick={() => onPlace(id)} className={`rounded-2xl border px-3 py-2 text-left ${place === id ? "border-[#ff8a3d] bg-[#fff1e4] ring-2 ring-[#ff8a3d]/30" : "border-line hover:bg-mist"}`}><b className="block truncate">{p.name}</b><span className="block truncate text-xs text-muted">{p.feature}</span></button>; })}
-            </div>
+    <div className="grid gap-2 rounded-card border border-line bg-surface p-3 text-sm">
+      {onPlace && (section === "all" || section === "places") && <>
+        <div className="grid gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="장소로 날아가기">
+            <span className="mr-1 font-bold">장소로 날아가기</span>
+            <p className="w-full text-xs font-normal text-muted">탐구하고 싶은 장소를 선택해 보세요.</p>
+            {PLACES.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                aria-pressed={place === p.id}
+                onClick={() => onPlace(place === p.id ? null : p.id)}
+                className={`rounded-pill border px-3 py-1 ${place === p.id ? "border-ink bg-ink text-white" : "border-line hover:bg-mist"}`}
+              >
+                {p.name}
+              </button>
+            ))}
           </div>
           {placeById(place) && (
             <p role="status" className="rounded-xl bg-mist px-3 py-2">
-              <b>{placeById(place)!.name}</b> · {placeById(place)!.feature} · 지금 {placeById(place)!.fact(data)}
+              <b>{placeById(place)!.name}</b> · 지금 {placeById(place)!.fact(data)}
               {placeById(place)!.chapter && (
                 <a href={`/jeju/${placeById(place)!.chapter}`} className="ml-2 font-bold underline">
                   도감에서 보기 →
@@ -82,34 +83,24 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
               )}
             </p>
           )}
-          {placePickerOpen && (
-            <div className="fixed inset-0 z-50 grid place-items-center bg-black/35 p-4" role="presentation" onClick={() => setPlacePickerOpen(false)}>
-              <section role="dialog" aria-modal="true" aria-labelledby="place-picker-title" className="max-h-[80vh] w-full max-w-lg overflow-y-auto rounded-[28px] bg-surface p-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
-                <div className="mb-3 flex items-center justify-between gap-3"><h2 id="place-picker-title" className="text-lg font-extrabold">어디로 날아갈까요?</h2><button type="button" onClick={() => setPlacePickerOpen(false)} className="rounded-pill border border-line px-3 py-1 text-sm">닫기</button></div>
-                {(["산·오름", "바다·섬", "숲·생태", "하늘·우주"] as const).map((category) => (
-                  <div key={category} className="mb-3 grid gap-1.5"><h3 className="font-bold">{category}</h3><div className="grid gap-1.5 sm:grid-cols-2">{PLACES.filter((p) => p.category === category).map((p) => <button key={p.id} type="button" onClick={() => { onPlace(p.id); setPlacePickerOpen(false); }} className={`rounded-2xl border px-3 py-2 text-left ${place === p.id ? "border-ink bg-ink text-white" : "border-line hover:bg-mist"}`}><b className="block">{p.name}</b><span className="text-xs opacity-75">{p.feature}</span></button>)}</div></div>
-                ))}
-              </section>
-            </div>
-          )}
         </div>
-      )}
-      {showData && <>
-      <div className="grid gap-2 rounded-card border border-line bg-surface p-4" role="group" aria-label="데이터 겹 고르기">
-        <span className="font-bold">데이터 겹</span>
-        <p className="text-xs font-normal text-muted" role="status">{LAYERS.find((item) => item.id === layer)?.label} · {hint}</p>
-        <div className="grid grid-cols-3 gap-2">{LAYERS.map((l) => (
+      </>}
+      {(section === "all" || section === "data") && <div className="grid gap-2 rounded-2xl border border-line bg-surface p-3">
+      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="데이터 겹 고르기">
+        <span className="mr-1 font-bold">데이터 겹</span>
+        {LAYERS.map((l) => (
           <button
             key={l.id}
             type="button"
             aria-pressed={layer === l.id}
             onClick={() => onLayer(l.id)}
-            className={`flex min-h-16 flex-col items-center justify-center rounded-2xl border px-2 py-2 text-center ${layer === l.id ? "border-[#ff8a3d] bg-[#fff1e4] text-ink ring-2 ring-[#ff8a3d]/30" : "border-line hover:bg-mist"}`}
+            className={`rounded-pill border px-3 py-1 ${layer === l.id ? "border-ink bg-ink text-white" : "border-line hover:bg-mist"}`}
           >
-            <span aria-hidden="true" className="text-lg">{l.emoji}</span><b className="text-xs leading-tight">{l.label}</b><span className="text-[10px] text-muted">{LAYER_SHORT[l.id]}</span>
+            <span aria-hidden="true">{l.emoji}</span> {l.label}
           </button>
-        ))}</div>
-      <p className="rounded-xl bg-mist px-3 py-2 text-xs">{layer === "base" && "기본: 제주 장면과 현재 바다·하늘을 함께 봐요."}{layer === "wind" && "바람: m/s는 1초에 몇 m 움직이는지예요. 화살표 방향도 실제 바람 자료를 따라가요."}{layer === "temp" && "높이별 기온: ℃는 기온 단위예요. 제주시와 한라산 값을 이어 색으로 보여 줘요."}{layer === "seatemp" && "바다 수온: ℃는 바닷물 온도예요. 관측된 바다 지점끼리 비교해요."}{layer === "energy" && "에너지: 바람 m/s와 해 높이(°)로 풍차와 햇빛 조건을 살펴봐요."}{layer === "water" && "물: cm는 바닷물 높이예요. 비와 물길은 관측 자료가 있는 만큼만 보여 줘요."}</p>
+        ))}
+      </div>
+      <p className="text-xs text-muted">{hint}</p>
       {layer === "temp" && (
         <div className="grid gap-1 text-xs">
           {coastT != null && hallT != null ? (
@@ -136,11 +127,10 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
       {layer === "energy" && <EnergyPanel wind={st.wind} windSrc={sourceLabel(st.wind_src)} at={st.at} />}
       {layer === "water" && <WaterPanel data={data} />}
       {layer === "wind" && st.wind == null && <p className="text-xs">이 시각에는 바람 자료가 없어서 화살표를 띄우지 않았어요.</p>}
-      </div>
-      </>}
 
-      {showTime && <>
-      <div className="grid gap-2 rounded-card border border-line bg-surface p-4">
+      </div>}
+      {(section === "all" || section === "time") && <>
+      <div className="mt-1 flex flex-wrap items-center gap-2">
         <span className="font-bold">시간 이동</span>
         <button type="button" onClick={() => onPlaying(!playing)} className="rounded-pill border border-line px-3 py-1 hover:bg-mist" aria-label={playing ? "멈추기" : "오늘 하루 재생"}>
           {playing ? "⏸ 멈추기" : "▶ 하루 재생"}
@@ -156,13 +146,6 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
         >
           지금
         </button>
-        <div className="flex flex-wrap gap-2">
-          {[6, 12, 18, 21].map((hour) => (
-            <button key={hour} type="button" onClick={() => { onPlaying(false); onMinutes(hour * 60); }} className={`rounded-pill border px-3 py-1 ${minutes === hour * 60 ? "border-ink bg-ink text-white" : "border-line hover:bg-mist"}`}>
-              {hour === 6 ? "아침" : hour === 12 ? "낮" : hour === 18 ? "저녁" : "밤"} {hour}시
-            </button>
-          ))}
-        </div>
         {at && <span className="font-mono text-base">{kstHHMM(at)}</span>}
       </div>
       <label className="grid gap-1">
@@ -187,7 +170,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
           <span>24시</span>
         </span>
       </label>
-      <ul className="grid gap-0.5 text-xs text-muted sm:grid-cols-3">
+      <ul className="flex flex-wrap items-start gap-x-4 gap-y-1 text-xs text-muted [&>li]:whitespace-nowrap">
         <li>☀️🌙 해·달 자리: 그 시각으로 계산</li>
         <li>🌊 물 높이 {num(st.tide_cm, " cm", 0)} · {sourceLabel(st.tide_src)}</li>
         <li>

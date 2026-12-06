@@ -26,20 +26,8 @@ export async function fetchNow(signal?: AbortSignal): Promise<JejuNow> {
   return (await response.json()) as JejuNow;
 }
 
-export type AsosHistoryRecord = {
-  observed_at: string;
-  temp: number | null;
-  wind_dir: number | null;
-  wind: number | null;
-  humidity: number | null;
-  rain: number | null;
-  solar: number | null;
-  cloud: number | null;
-  source: string;
-};
-
+export type AsosHistoryRecord = { observed_at: string; temp: number | null; wind_dir: number | null; wind: number | null; humidity: number | null; rain: number | null; solar: number | null; cloud: number | null; source: string };
 export type AsosHistoryResponse = { date: string; status: string; records: AsosHistoryRecord[]; error?: string };
-
 export async function fetchAsosHistory(day: string, signal?: AbortSignal): Promise<AsosHistoryResponse> {
   const response = await fetch(`${API_URL}/now/history?day=${encodeURIComponent(day)}`, { signal, cache: "no-store" });
   if (!response.ok) throw new Error(`과거 관측을 불러오지 못했어요 (${response.status}).`);
@@ -143,9 +131,6 @@ export function helperFallback(kind: HelperKind, topic: string, facts: string[],
   const body = facts.slice(0, 2).join(" ");
   return { mode: "rule", reason, title: (topic || "오늘의 탐구").slice(0, 24), body: body.length > 120 ? `${body.slice(0, 119).trimEnd()}…` : body, tip: HELPER_TIP[kind] };
 }
-
-export type AiAskResult = { mode: "ai" | "rule"; answer: string; sources: { title: string; url: string }[] };
-export const askAi = (question: string, context: string[]) => call<AiAskResult>("/ai/ask", json("POST", { question, context: context.slice(0, 8) }));
 
 /** 천리안 2A 위성 사진(서버가 키를 들고 대신 받아 옴). 없거나 실패하면 이유를 담아 throw. */
 export async function fetchSatellite(signal?: AbortSignal): Promise<{ url: string; observedAt: string | null; channel: string | null }> {
