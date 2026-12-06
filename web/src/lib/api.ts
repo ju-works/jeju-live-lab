@@ -26,6 +26,14 @@ export async function fetchNow(signal?: AbortSignal): Promise<JejuNow> {
   return (await response.json()) as JejuNow;
 }
 
+export type AsosHistoryRecord = { observed_at: string; temp: number | null; wind_dir: number | null; wind: number | null; humidity: number | null; rain: number | null; solar: number | null; cloud: number | null; source: string };
+export type AsosHistoryResponse = { date: string; status: string; records: AsosHistoryRecord[]; error?: string };
+export async function fetchAsosHistory(day: string, signal?: AbortSignal): Promise<AsosHistoryResponse> {
+  const response = await fetch(`${API_URL}/now/history?day=${encodeURIComponent(day)}`, { signal, cache: "no-store" });
+  if (!response.ok) throw new Error(`과거 관측을 불러오지 못했어요 (${response.status}).`);
+  return (await response.json()) as AsosHistoryResponse;
+}
+
 /** 데모 모드를 켜 둘지(서버 없이 배포할 때 NEXT_PUBLIC_DEMO=1). */
 export const DEMO_ONLY = process.env.NEXT_PUBLIC_DEMO === "1";
 
