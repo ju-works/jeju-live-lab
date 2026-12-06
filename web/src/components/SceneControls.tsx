@@ -45,10 +45,15 @@ export function timeOf(data: JejuNow | null, minutes: number | null): Date | nul
 }
 
 export default function SceneControls({ data, layer, onLayer, minutes, onMinutes, playing, onPlaying, pick, place = null, onPlace, onPlaceReset, engine = null, section = "all" }: Props) {
-  const [dataChoice, setDataChoice] = useState<DataChoice | null>(null);
+  const [dataChoice, setDataChoiceState] = useState<DataChoice | null>(null);
   const [satelliteMeta, setSatelliteMeta] = useState<{ observedAt: string | null; channel: string | null } | null>(null);
   const [satelliteError, setSatelliteError] = useState<string | null>(null);
   const [showAllPlaces, setShowAllPlaces] = useState(false);
+  const setDataChoice = (next: DataChoice | null) => {
+    // 우주·위성은 UI 선택과 지도 레이어를 분리하되, 지도에는 기본 지형만 남깁니다.
+    if (next === "space" || next === "satellite") onLayer("base");
+    setDataChoiceState(next);
+  };
   const chooseLayer = (next: LayerId) => {
     // 8개 항목을 하나의 선택 키로 유지하고, 지도 레이어도 함께 전환합니다.
     setDataChoice(null);
@@ -60,6 +65,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (engine === "space") setDataChoice("space");
     else if (engine === "energy" || engine === "bio") setDataChoice(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine]);
   useEffect(() => {
     if (dataChoice !== "satellite") return;
