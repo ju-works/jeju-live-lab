@@ -802,3 +802,7 @@
 - `chapter-offshore-wind.webp`의 살랑이 몸통에 기존 살랑이 활동 이미지와 같은 연한 하늘색 의상만 추가했습니다.
 - 얼굴·표정·자세·꽃 장식·풍력발전기·바다 배경과 기존 파일명 및 매핑은 유지했습니다.
 - 웹 `web/public/art/`와 Flutter `app/assets/art/`에 동일 반영했으며 두 파일 모두 960x600 WebP로 확인했습니다.
+
+## 2026-12-06 그림 카드 ZIP 동기화
+- 기존 `image_replacement_reference.zip` 내부의 웹·Flutter `chapter-offshore-wind.webp`만 최신 의상 보정 파일로 교체했습니다.
+- ZIP 파일명·폴더 구조·나머지 항목은 유지했으며, 두 항목의 SHA-256이 현재 art 파일과 일치함을 확인했습니다.
