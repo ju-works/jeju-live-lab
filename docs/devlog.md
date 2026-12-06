@@ -4,6 +4,10 @@
 
 새 작업을 마치면 이 파일 맨 아래에 같은 형식으로 덧붙입니다.
 
+## 2026-12-07 — /map 이야기 탭 공통 연령 표시
+- 오늘의 제주 이야기 탭의 연령 선택 버튼을 제거하고 저학년(`g12`) 설명을 전체 연령 공통 기본으로 사용하도록 고정했습니다.
+- 다른 메뉴의 연령 선택·기기 저장 상태와 연결하지 않으며 12개 관측 카드·이미지·음성 읽기·원본 연령별 문장은 유지했습니다.
+
 ### 2026-12-01 — 서버 데이터 허브 (api/)
 - 구조: 수업 자료와 같은 FastAPI. `routers/now.py`(주소) → `services/hub.py`(모으기) → `services/kma.py · kasi.py · khoa.py · iss.py`(API 하나씩)
 - 실행: `cd api` → `.venv/Scripts/uvicorn main:app --reload` → http://localhost:8000/docs
