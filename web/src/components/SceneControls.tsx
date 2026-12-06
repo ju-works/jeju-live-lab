@@ -26,6 +26,7 @@ type Props = {
   pick: Pick;
   place?: string | null;
   onPlace?: (id: string | null) => void;
+  section?: "all" | "time" | "places" | "data";
 };
 
 /** 막대 값 → 장면 시각. */
@@ -33,7 +34,7 @@ export function timeOf(data: JejuNow, minutes: number | null): Date | null {
   return minutes == null ? null : new Date(dayStart(data).getTime() + minutes * 60000);
 }
 
-export default function SceneControls({ data, layer, onLayer, minutes, onMinutes, playing, onPlaying, pick, place = null, onPlace }: Props) {
+export default function SceneControls({ data, layer, onLayer, minutes, onMinutes, playing, onPlaying, pick, place = null, onPlace, section = "all" }: Props) {
   // 재생: 0.25초마다 15분씩(하루를 약 24초에). 끝나면 멈춤.
   useEffect(() => {
     if (!playing) return;
@@ -55,7 +56,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
 
   return (
     <div className="grid gap-2 rounded-card border border-line bg-surface p-3 text-sm">
-      {onPlace && <>
+      {onPlace && (section === "all" || section === "places") && <>
         <div className="grid gap-1.5">
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="장소로 날아가기">
             <span className="mr-1 font-bold">장소로 날아가기</span>
@@ -84,7 +85,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
           )}
         </div>
       </>}
-      <div className="grid gap-2 rounded-2xl border border-line bg-surface p-3">
+      {(section === "all" || section === "data") && <div className="grid gap-2 rounded-2xl border border-line bg-surface p-3">
       <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="데이터 겹 고르기">
         <span className="mr-1 font-bold">데이터 겹</span>
         {LAYERS.map((l) => (
@@ -127,7 +128,8 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
       {layer === "water" && <WaterPanel data={data} />}
       {layer === "wind" && st.wind == null && <p className="text-xs">이 시각에는 바람 자료가 없어서 화살표를 띄우지 않았어요.</p>}
 
-      </div>
+      </div>}
+      {(section === "all" || section === "time") && <>
       <div className="mt-1 flex flex-wrap items-center gap-2">
         <span className="font-bold">시간 이동</span>
         <button type="button" onClick={() => onPlaying(!playing)} className="rounded-pill border border-line px-3 py-1 hover:bg-mist" aria-label={playing ? "멈추기" : "오늘 하루 재생"}>
@@ -168,7 +170,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
           <span>24시</span>
         </span>
       </label>
-      <ul className="grid gap-0.5 text-xs text-muted sm:grid-cols-3">
+      <ul className="flex flex-wrap items-start gap-x-4 gap-y-1 text-xs text-muted [&>li]:whitespace-nowrap">
         <li>☀️🌙 해·달 자리: 그 시각으로 계산</li>
         <li>🌊 물 높이 {num(st.tide_cm, " cm", 0)} · {sourceLabel(st.tide_src)}</li>
         <li>
@@ -176,6 +178,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
         </li>
       </ul>
       {at && <p className="text-xs text-muted">시간 이동 중에는 예보나 예측표가 있는 값만 움직여요. 자료가 없는 시각은 풍차를 멈추고 구름을 띄우지 않아요(지어내지 않음).</p>}
+      </>}
     </div>
   );
 }

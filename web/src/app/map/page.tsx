@@ -147,10 +147,16 @@ export default function Home() {
             </div>
           </div>
           {!no3d && <ZoneLink zone={zone} engine={engine} onEngine={goEngine} />}
+          {data && !no3d && (
+            <SceneControls section="time" data={data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} />
+          )}
           </div>
           <div className="grid gap-2">
           {data && !no3d && (
-            <SceneControls data={data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} place={place} onPlace={setPlace} />
+            <>
+              <SceneControls section="places" data={data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} place={place} onPlace={setPlace} />
+              <SceneControls section="data" data={data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} />
+            </>
           )}
           {data && (
             <details className="text-xs text-muted">

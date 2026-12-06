@@ -7,7 +7,7 @@ import { ENGINES, ZONES, type Engine, type Zone } from "@/lib/zones";
 
 export default function ZoneLink({ zone, engine, onEngine, links = true, compact = false }: { zone: Zone | null; engine: Engine | null; onEngine: (e: Engine) => void; links?: boolean; compact?: boolean }) {
   const z = zone ? ZONES[zone] : null;
-  const crew = CREW[engine ? ENGINES[engine].crew : (z?.crew ?? "lighthouse")];
+  const crew = CREW[engine ? ENGINES[engine].crew : (z?.crew ?? "gyul")];
   const [a, b] = engine ? ([`${ENGINES[engine].label} 쪽으로 날아왔어!`, ENGINES[engine].hint] as const) : (z?.lines ?? ["바다 · 땅 · 한라산 꼭대기를 눌러 봐!", "에너지 · 우주 · 바이오로도 갈 수 있어."]);
   return (
     <div className={`grid gap-2 rounded-[22px] bg-white/95 shadow-sm backdrop-blur ${compact ? "p-2" : "p-3"}`}>
