@@ -806,9 +806,9 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
             [126.67, 33.543, 0.012, 130], // 조천 · 함덕
           ];
           const tiers = [
-            { size: 1.3, pts: [] as number[], cols: [] as number[] },
-            { size: 2.0, pts: [] as number[], cols: [] as number[] },
-            { size: 3.0, pts: [] as number[], cols: [] as number[] },
+            { size: 1.0, pts: [] as number[], cols: [] as number[] },
+            { size: 1.5, pts: [] as number[], cols: [] as number[] },
+            { size: 2.2, pts: [] as number[], cols: [] as number[] },
           ];
           const palette = [
             [1.0, 0.62, 0.3], // 따뜻한 주황
@@ -1248,8 +1248,9 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       sunLight.intensity = 3.4 * Math.pow(dayness, 1.5);
       fillLight.intensity = 0.85 + 0.15 * dayness; // 밤에도 주변광을 넉넉히 — 한라산 · 오름 · 해안선 실루엣이 은은하게
       fillLight.color.setRGB(0.5 + 0.22 * dayness, 0.6 + 0.23 * dayness, 0.92); // 밤은 푸른 달빛 색
+      fillLight.intensity = Math.max(0.38, fillLight.intensity * (0.45 + 0.55 * dayness));
       if (cityLights) {
-        const o = Math.max(0, 1 - dayness * 1.6) * 0.85;
+        const o = Math.max(0, 1 - dayness * 1.6) * 0.32;
         cityLights.children.forEach((c) => (((c as THREE.Points).material as THREE.PointsMaterial).opacity = o));
       }
       if (layerRef.current === "temp") fillLight.intensity = Math.max(fillLight.intensity, 1.4); // 기온 색은 밤에도 보이게
