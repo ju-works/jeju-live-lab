@@ -15,7 +15,7 @@ import SceneControls, { timeOf, type Pick } from "@/components/SceneControls";
 import type { LayerId } from "@/lib/timeline";
 import LadderPanel from "@/components/LadderPanel";
 import { useNow } from "@/hooks/useNow";
-import { num, tideTrendLabel } from "@/lib/format";
+import { num } from "@/lib/format";
 import { chapterOfDay } from "@/lib/jeju";
 import { VIEWPOINTS, type ViewpointId } from "@/lib/scene";
 import { sunAltitudeAt } from "@/lib/sun";
@@ -178,6 +178,10 @@ export default function Home() {
           </div>
           </div>}
           </div>
+          {data && <details className="text-xs text-muted">
+            <summary className="cursor-pointer font-medium">3D 지도는 이렇게 만들었어요</summary>
+            <p className="pt-1">제주의 바다·땅·하늘 데이터를 겹쳐 보고, 누른 장소의 높이와 관측값을 비교하도록 만들었어요.</p>
+          </details>}
           {!mapExpanded && <div className="grid gap-2">
           {data && !no3d && (
             <>
@@ -185,7 +189,7 @@ export default function Home() {
             <SceneControls section="data" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} place={place} onPlace={setPlace} />
             </>
           )}
-          {data && (
+          {/* {data && false && (
             <details className="text-xs text-muted">
               <summary className="cursor-pointer font-medium">3D 지도는 이렇게 만들었어요</summary>
             <ul className="grid gap-1 pt-1 sm:grid-cols-2">
@@ -200,7 +204,7 @@ export default function Home() {
               </li>
             </ul>
             </details>
-          )}
+          )} */}
           {data && <div className="grid gap-3"><div className="grid grid-cols-3 gap-2" aria-label="오늘의 관측값"><div className="rounded-2xl border border-line bg-mist p-3 text-center"><span className="block text-lg">🌬️</span><b className="block text-xl">{num(data.layers.coast?.wind, " m/s")}</b><span className="text-xs text-muted">바람</span></div><div className="rounded-2xl border border-line bg-mist p-3 text-center"><span className="block text-lg">🌡️</span><b className="block text-xl">{num(data.layers.coast?.temp, "℃")}</b><span className="text-xs text-muted">제주시 기온</span></div><div className="rounded-2xl border border-line bg-mist p-3 text-center"><span className="block text-lg">🌊</span><b className="block text-xl">{num(data.layers.sea?.tide_cm, " cm", 0)}</b><span className="text-xs text-muted">물 높이</span></div></div><div className="grid gap-1 rounded-2xl border border-line bg-mist p-3 text-xs"><b>오늘의 관측 힌트</b><span className="text-muted">원하는 데이터 겹을 고르고 3D 땅을 눌러 값을 비교해 보세요.</span><span className="text-[11px] text-muted">{data.demo ? "데모 값" : "실시간 관측"} · 출처는 각 데이터 설명에 표시됩니다.</span></div></div>}
           </div>}
         </section>
