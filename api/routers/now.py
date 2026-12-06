@@ -7,7 +7,7 @@ import httpx
 from fastapi import APIRouter, Query, Response
 
 from config import settings
-from services import hub, khoa
+from services import hub, khoa, kma_hub
 from services.places import SEA_STATION
 
 router = APIRouter(tags=["지금의 제주"])
