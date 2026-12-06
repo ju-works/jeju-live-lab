@@ -22,6 +22,7 @@ const STEPS = [
   [Sparkles, "놀람", "내 생각과 달랐던 점을 찾아요"],
   [Tag, "이름 붙이기", "과학자들이 부르는 이름을 알아요"],
 ] as const;
+const BANNER_SLOTS = { energy: "banner-energy", space: "catalog-space-iss", earth: "catalog-earth-tide", bio: "banner-bio" } as const;
 
 export default function LabView({ lab }: { lab: Lab }) {
   const info = LABS[lab];
@@ -61,13 +62,14 @@ export default function LabView({ lab }: { lab: Lab }) {
           <div className="flex items-center gap-2"><CrewAvatar id={CREW_OF_LAB[lab]} size={48} /><h1 className="text-2xl font-bold leading-snug sm:text-3xl">{info.bigQuestion}</h1></div>
           <p className="font-light leading-relaxed text-muted">{info.tagline}</p>
         </div>
-        <ArtCard slot={`banner-${lab}`} fallback={missions[0]?.image} className="h-28 w-full sm:h-full sm:min-h-32" />
+        <ArtCard slot={BANNER_SLOTS[lab]} fallback={missions[0]?.image} className="aspect-[16/9] h-28 w-full sm:h-full sm:min-h-32" />
       </header>
 
       <DemoBanner data={data} />
 
       <KidTabs
         label="연구소 칸"
+        activeColors={[info.color, info.color, info.color]}
         tabs={[
           {
             id: "look",
@@ -75,18 +77,18 @@ export default function LabView({ lab }: { lab: Lab }) {
             label: "관찰",
             panel: (
               <>
-            {hubGauge && (
+            {false && hubGauge && (
               <KidCard className="grid gap-1">
                 <dl className="flex flex-wrap items-center justify-between gap-2">
                   <dt className="flex items-center gap-2 font-bold">
-                    {hubGauge.label}
+                    {hubGauge?.label}
                     <span className="rounded-full bg-[#fff4e2] px-2 py-0.5 text-[11px] font-bold text-[#e8621a]">
                       {data?.demo ? "데모(지난 실제 값)" : "실제 관측"}
                     </span>
                   </dt>
-                  <dd className="text-xl font-bold" style={{ color: info.color }}>{hubGauge.value}</dd>
+                  <dd className="text-xl font-bold" style={{ color: info.color }}>{hubGauge?.value}</dd>
                 </dl>
-                {hubGauge.hint && <p className="text-xs leading-relaxed text-muted">{hubGauge.hint}</p>}
+                {hubGauge?.hint && <p className="text-xs leading-relaxed text-muted">{hubGauge?.hint}</p>}
               </KidCard>
             )}
             {(lab === "space" || lab === "energy") && (

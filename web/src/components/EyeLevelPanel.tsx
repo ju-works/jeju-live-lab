@@ -106,7 +106,7 @@ export default function EyeLevelPanel({
   engine?: Story["engine"];
   title?: string;
 }) {
-  const age: AgeKey = "g34";
+  const [age, setAge] = useState<AgeKey>("g34");
   const [voice, setVoice] = useState(false);
   useEffect(() => {
     // 읽어 주기는 브라우저 기능이라 화면이 뜬 뒤에 확인합니다. 소리는 저장하거나 보내지 않습니다.
@@ -117,7 +117,7 @@ export default function EyeLevelPanel({
     };
   }, []);
 
-  const base = AGES.flatMap((a) => stories(data, a.key, sunAltitude).map((s) => ({ ...s, id: `${a.key}-${s.id}`, title: `${s.title} · ${a.label}` }))).filter((s) => !engine || s.engine === engine);
+  const base = stories(data, age, sunAltitude).map((s) => ({ ...s, id: s.id })).filter((s) => !engine || s.engine === engine);
   // AI 다듬기: 선생님이 켰을 때만. 서버가 검사한 문장만 바꿔 끼우고, 아니면 사전 문장 그대로.
   const [useAi, setUseAi] = useState(false);
   const [polished, setPolished] = useState<{ key: string; texts: Record<string, string>; mode: "ai" | "rule" } | null>(null);
@@ -144,7 +144,7 @@ export default function EyeLevelPanel({
   const plannedMissing = engine === "energy"
     ? ["windDirection", "windForecast", "solarPower"].filter((topic) => !list.some((story) => story.topic === topic))
     : [];
-  const kinder = false;
+  const kinder = age === "k";
   const facts = factsFrom(data, sunAltitude);
   const [open, setOpen] = useState<string | null>(null);
   const openAt = list.findIndex((x) => x.id === open);
@@ -159,11 +159,11 @@ export default function EyeLevelPanel({
           <p className="text-sm font-light text-muted">궁금한 주제를 눌러 보세요.</p>
         </div>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="누가 읽을까요">
-          {false && AGES.map((a) => (
+          {AGES.map((a) => (
             <button
               key={a.key}
               type="button"
-              onClick={() => {}}
+              onClick={() => setAge(a.key)}
               aria-pressed={age === a.key}
               className={`min-h-11 rounded-full px-3.5 text-sm font-bold ${age === a.key ? "bg-[#5a2e14] text-white" : "bg-[#f7f2ea] text-ink"}`}
             >
