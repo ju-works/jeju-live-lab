@@ -537,9 +537,19 @@ type Props = {
   viewKey?: number;
   /** 장소로 날아가기(lib/places.ts). 고르면 그 자리로 날아가 핀을 꽂고 천천히 돕니다. */
   place?: string | null;
+  onCameraSnapshot?: (snapshot: CameraSnapshot) => void;
+  restoreCamera?: CameraSnapshot | null;
+  onRestoreComplete?: () => void;
 };
 
-export default function JejuScene({ data, viewpoint, quality, className = "", onUnsupported, time = null, layer = "base", cloudsVisible = true, onPick, place = null, viewKey = 0 }: Props) {
+export type CameraSnapshot = {
+  position: [number, number, number];
+  target: [number, number, number];
+  zoom: number;
+  viewpoint: ViewpointId;
+};
+
+export default function JejuScene({ data, viewpoint, quality, className = "", onUnsupported, time = null, layer = "base", cloudsVisible = true, onPick, place = null, viewKey = 0, onCameraSnapshot, restoreCamera = null, onRestoreComplete }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const dataRef = useRef<JejuNow | null>(data);
   const viewRef = useRef<ViewpointId>(viewpoint);
@@ -549,6 +559,9 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
   const cloudsVisibleRef = useRef(cloudsVisible);
   const pickRef = useRef(onPick);
   const viewKeyRef = useRef(viewKey);
+  const snapshotRef = useRef(onCameraSnapshot);
+  const restoreCameraRef = useRef<CameraSnapshot | null>(restoreCamera);
+  const restoreCompleteRef = useRef(onRestoreComplete);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
 
   useEffect(() => {
@@ -560,6 +573,9 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
   useEffect(() => {
     viewKeyRef.current = viewKey;
   }, [viewKey]);
+  useEffect(() => { snapshotRef.current = onCameraSnapshot; }, [onCameraSnapshot]);
+  useEffect(() => { restoreCameraRef.current = restoreCamera; }, [restoreCamera]);
+  useEffect(() => { restoreCompleteRef.current = onRestoreComplete; }, [onRestoreComplete]);
   useEffect(() => {
     placeRef.current = place;
   }, [place]);
@@ -1056,9 +1072,18 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
 
       // 장소로 날아가기: 땅 높이를 알아야 해서 지형을 받은 뒤에 계산합니다.
       if (grid && placeRef.current !== shownPlace) {
+        const previousPlace = shownPlace;
         shownPlace = placeRef.current;
         const p = placeById(shownPlace);
         if (p && p.id !== "space") {
+          if (previousPlace == null) {
+            snapshotRef.current?.({
+              position: [camera.position.x, camera.position.y, camera.position.z],
+              target: [controls.target.x, controls.target.y, controls.target.z],
+              zoom: camera.zoom,
+              viewpoint: viewRef.current,
+            });
+          }
           const { x, z } = lngLatToModel(p.lng, p.lat);
           const y = metersToY(Math.max(0, heightAt(grid, p.lng, p.lat)));
           pin.position.set(x, y, z);
@@ -1072,8 +1097,22 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
         } else {
           pin.visible = false;
           controls.autoRotate = false;
+          const restore = restoreCameraRef.current;
+          if (restore) {
+            flying = 1;
+            flyFrom.pos.copy(camera.position);
+            flyFrom.target.copy(controls.target);
+            flyTo.pos.set(...restore.position);
+            flyTo.target.set(...restore.target);
+            camera.zoom = restore.zoom;
+            camera.updateProjectionMatrix();
+            restoreCameraRef.current = null;
+            restoreCompleteRef.current?.();
+            shownView = restore.viewpoint;
+          }
           shownView = null; // 아래에서 시점으로 다시 날아가게
           if (p?.id === "space") viewRef.current = "space";
+          if (restore) shownView = restore.viewpoint;
         }
       }
       // 누른 곳으로 날아가기(빛 · 커서 시점 비행과 같은 부드러운 이동)

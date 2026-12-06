@@ -88,7 +88,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
         <div className="grid gap-1.5">
           <div className="flex items-center justify-between gap-2">
             <span className="font-bold">장소로 날아가기</span>
-            <div className="flex gap-1.5"><button type="button" onClick={onPlaceReset} className="rounded-pill border border-line px-3 py-1 text-xs">지도 초기화</button><button type="button" onClick={() => setShowAllPlaces(true)} className="rounded-pill border border-line px-3 py-1 text-xs">전체보기</button></div>
+            <div className="flex gap-1.5"><button type="button" onClick={onPlaceReset} className="rounded-pill border border-line px-3 py-1 text-xs">이전 시점</button><button type="button" onClick={() => setShowAllPlaces(true)} className="rounded-pill border border-line px-3 py-1 text-xs">전체보기</button></div>
           </div>
           <p className="text-xs font-normal text-muted">탐구하고 싶은 장소를 선택해 보세요.</p>
           <div className="grid grid-cols-2 gap-2" role="group" aria-label="장소로 날아가기">
@@ -338,8 +338,36 @@ function formatKst(value: Date) {
 
 function SatelliteObservationPanel({ meta, error }: { meta: { observedAt: string | null; channel: string | null } | null; error: string | null }) {
   const date = meta?.observedAt ? new Date(meta.observedAt) : null;
-  const dateLabel = date && !Number.isNaN(date.getTime()) ? formatKst(date) : null;
-  return <ExplorationPanelV2 title="🛰️ 위성 관측" body="천리안 2A호의 최신 영상 관측 시각과 수신 상태를 확인해요." items={[["🛰️", "천리안 2A호", "고도 약 · 36,000 km"], ["📡", "최신 영상 관측", error ? "자료 없음" : dateLabel ? `${dateLabel} KST · ${meta?.channel ?? "채널 확인"} · 수신 완료` : "확인 중"]]} links={[["실제 위성영상 탐구하기", "/play/sat"]]} />;
+  const parts = date && !Number.isNaN(date.getTime()) ? formatKstParts(date) : null;
+  return <div className="grid gap-3 rounded-xl border border-line bg-white p-4 text-sm">
+    <b className="text-lg text-[#3b4296]">🛰️ 위성 관측</b>
+    <p>천리안 2A호의 최신 영상 관측 시각과 수신 상태를 확인해요.</p>
+    <div className="grid grid-cols-2 gap-2">
+      <div className="grid min-w-0 place-items-center gap-1 rounded-xl border border-line p-3 text-center">
+        <span className="text-3xl" aria-hidden="true">🛰️</span>
+        <span>천리안 2A호</span>
+        <span className="text-xs text-muted">고도 약</span>
+        <b className="whitespace-nowrap text-lg">36,000 km</b>
+      </div>
+      <div className="grid min-w-0 place-items-center gap-1 rounded-xl border border-line p-3 text-center">
+        <span className="text-3xl" aria-hidden="true">📡</span>
+        <span>최신 영상 관측</span>
+        {error ? <span className="text-sm text-muted">자료 없음</span> : parts ? <>
+          <span className="text-sm">{parts.date}</span>
+          <b className="whitespace-nowrap text-lg">{parts.time}</b>
+          <span className="text-xs text-muted">KST · {meta?.channel ?? "채널 확인"}</span>
+          <span className="text-xs text-emerald-600">✓ 수신 완료</span>
+        </> : <span className="text-sm text-muted">확인 중</span>}
+      </div>
+    </div>
+    <div className="grid gap-2 border-t border-line pt-3"><b className="text-[#3b4296]">더 탐구해 볼까요?</b><Link href="/play/sat" className="flex items-center justify-between rounded-lg border border-line px-3 py-3 text-[#3b4296]">실제 위성영상 탐구하기<span aria-hidden="true">→</span></Link></div>
+  </div>;
+}
+
+function formatKstParts(value: Date) {
+  const parts = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(value);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return { date: `${get("year")}.${get("month")}.${get("day")}`, time: `${get("hour").padStart(2, "0")}:${get("minute")}` };
 }
 
 function ExplorationPanelV2({ title, body, links, items = [] }: { title: string; body: string; links: [string, string][]; items?: [string, string, string][] }) {

@@ -4,6 +4,7 @@
 // 데이터는 hooks/useNow → lib/api.ts → 서버 /now 로만 받습니다.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import JejuSceneView, { type Quality } from "@/components/JejuSceneView";
+import type { CameraSnapshot } from "@/components/JejuScene";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
 import { CREW, saveMate } from "@/data/crew";
@@ -50,6 +51,8 @@ export default function Home() {
   const [mapExpanded, setMapExpanded] = useState(false);
   const [pick, setPick] = useState<Pick>(null);
   const [place, setPlace] = useState<string | null>(null);
+  const [placeSnapshot, setPlaceSnapshot] = useState<CameraSnapshot | null>(null);
+  const [restoreSnapshot, setRestoreSnapshot] = useState<CameraSnapshot | null>(null);
   const [historyDay, setHistoryDay] = useState(kstDate);
   const [historyActive, setHistoryActive] = useState(false);
   const [historyRecords, setHistoryRecords] = useState<AsosHistoryRecord[]>([]);
@@ -73,8 +76,15 @@ export default function Home() {
   };
   const resetPlace = () => {
     setPlace(null);
-    goView("oreum");
+    if (placeSnapshot) setRestoreSnapshot(placeSnapshot);
   };
+  const onCameraSnapshot = useCallback((snapshot: CameraSnapshot) => {
+    setPlaceSnapshot((current) => current ?? snapshot);
+  }, []);
+  const onRestoreComplete = useCallback(() => {
+    setPlaceSnapshot(null);
+    setRestoreSnapshot(null);
+  }, []);
   const onScenePick = (info: (Pick & { zone?: Zone }) | null) => {
     setPick(info);
     if (!info?.zone) return;
@@ -144,6 +154,9 @@ export default function Home() {
                 onPick={onScenePick}
                 place={place}
                 viewKey={viewKey}
+                onCameraSnapshot={onCameraSnapshot}
+                restoreCamera={restoreSnapshot}
+                onRestoreComplete={onRestoreComplete}
                 className="h-full"
               />
             )}
