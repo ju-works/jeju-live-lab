@@ -790,3 +790,10 @@
 - 장소 카드의 `이전 시점` 텍스트 버튼을 원형 `rotate-ccw` 아이콘 버튼으로 바꾸고, 툴팁과 접근성 라벨을 추가했습니다.
 - 데이터 직접 선택 시 선택한 상세 카드만 표시되도록 조건을 정리해, 위성 관측에 높이별 기온·한라산/바이오 링크가 섞이지 않게 했습니다.
 - TypeScript·ESLint·Vitest 181개 통과.
+
+## 2026-12-06 전체 콘텐츠 이미지 슬롯 아웃페인팅 점검
+- 웹·Flutter 공용 art 슬롯 60개와 메뉴 매핑을 점검했습니다.
+- 4:3 검은 액자형 도감 대표 이미지 9종(`chapter-basalt-holes`, `chapter-canopus`, `chapter-gotjawal`, `chapter-haenyeo-tide`, `chapter-iss-over-jeju`, `chapter-offshore-wind`, `chapter-small-satellite`, `chapter-spring-water`, `chapter-stone-wall`)과 정사각형 `banner-space` 1종만 배경 아웃페인팅으로 교체했습니다.
+- 도감 이미지는 960×600 WebP, 우주 배너는 960×540 WebP로 웹·Flutter 양쪽에 동일 반영했습니다. 기존 파일명·매핑·UI는 유지했습니다.
+- 50개 슬롯은 이미 꽉 차 있거나 의도된 배너·도전·일기 비율이라 원본을 유지했습니다. `catalog-play-*`, `challenge-*`, `diary-*` 일부는 표시 비율과 원본 용도가 달라 추가 편집하지 않았습니다.
+- 관련 상세 페이지와 `/play/sat` HTTP 200 확인. 실제 브라우저 시각 캡처는 수행하지 않았습니다.
