@@ -107,7 +107,6 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
             <span aria-hidden="true" className="text-lg">{l.emoji}</span><b className="text-xs leading-tight">{l.label}</b><span className="text-[10px] text-muted">{LAYER_SHORT[l.id]}</span>
           </button>
         ))}</div>
-      </div>
       <p className="text-xs text-muted">{hint}</p>
       <p className="rounded-xl bg-mist px-3 py-2 text-xs">{layer === "base" && "기본: 제주 장면과 현재 바다·하늘을 함께 봐요."}{layer === "wind" && "바람: m/s는 1초에 몇 m 움직이는지예요. 화살표 방향도 실제 바람 자료를 따라가요."}{layer === "temp" && "높이별 기온: ℃는 기온 단위예요. 제주시와 한라산 값을 이어 색으로 보여 줘요."}{layer === "seatemp" && "바다 수온: ℃는 바닷물 온도예요. 관측된 바다 지점끼리 비교해요."}{layer === "energy" && "에너지: 바람 m/s와 해 높이(°)로 풍차와 햇빛 조건을 살펴봐요."}{layer === "water" && "물: cm는 바닷물 높이예요. 비와 물길은 관측 자료가 있는 만큼만 보여 줘요."}</p>
       {layer === "temp" && (
@@ -136,6 +135,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
       {layer === "energy" && <EnergyPanel wind={st.wind} windSrc={sourceLabel(st.wind_src)} at={st.at} />}
       {layer === "water" && <WaterPanel data={data} />}
       {layer === "wind" && st.wind == null && <p className="text-xs">이 시각에는 바람 자료가 없어서 화살표를 띄우지 않았어요.</p>}
+      </div>
       </>}
 
       {showTime && <>
