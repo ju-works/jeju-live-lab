@@ -54,7 +54,7 @@ export function KidTabs({ tabs, label, value, onChange, initial = 0, activeColor
     <>
       <div role="tablist" aria-label={label} className="no-scrollbar flex gap-1 overflow-x-auto rounded-full border border-[#f3e4cf]/70 bg-white p-1 shadow-sm print:hidden">
         {tabs.map((t, i) => (
-          <button key={t.id} type="button" role="tab" aria-selected={tab === i} onClick={() => pick(i)} style={tab === i && activeColors?.[i] ? { background: activeColors[i] } : undefined} className={`flex min-h-11 min-w-[4.25rem] flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-bold transition ${tab === i ? "text-white shadow-sm" : "text-muted hover:bg-[#fff8ee] hover:text-ink"}`}>
+          <button key={t.id} type="button" role="tab" aria-selected={tab === i} onClick={() => pick(i)} style={tab === i && activeColors?.[i] ? { background: activeColors[i] } : undefined} className={`flex min-h-11 min-w-[4.25rem] flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-bold transition ${tab === i ? `${activeColors?.[i] ? "" : "bg-[#ff8a3d]"} text-white shadow-sm` : "text-muted hover:bg-[#fff8ee] hover:text-ink"}`}>
             {t.emoji && <span aria-hidden="true">{t.emoji}</span>} {t.label}
           </button>
         ))}
