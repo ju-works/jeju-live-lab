@@ -258,8 +258,8 @@ export default function IssGamePage() {
           />
           </div>
           {tab === "catch" && (
-          <section className="grid content-start justify-items-center gap-3 rounded-card bg-gradient-to-b from-[#1a2350] to-basalt p-4 text-white shadow-lg sm:p-5">
-            <div className="grid gap-1.5">
+          <section className="grid content-center gap-4 rounded-card bg-gradient-to-b from-[#101a43] to-[#08152c] p-4 text-white shadow-lg md:grid-cols-[minmax(0,1.15fr)_minmax(260px,.85fr)] md:p-5">
+            <div className="grid min-w-0 gap-1.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-bold sm:text-base">{practice ? "연습 · 빨리 감기" : "지금 제주시 하늘"}</h2>
                 <p className="font-mono text-xs opacity-80 sm:text-sm">
@@ -275,7 +275,12 @@ export default function IssGamePage() {
                 star={starAltAz(CANOPUS, OBSERVER.lat, OBSERVER.lng, clock)}
               />
             </div>
-            <div className="grid w-full max-w-2xl gap-2.5">
+            <div className="grid content-center gap-2.5">
+              <div className="grid grid-cols-2 gap-2 rounded-2xl border border-white/20 bg-white/5 p-3 text-sm">
+                <div><p className="text-xs opacity-70">현재 관측</p><b>{here && liveAbove ? `${compassName(here.azimuth)}쪽 하늘 · 고도 ${Math.round(here.elevation)}°` : here ? `지평선 아래 · 고도 ${Math.round(here.elevation)}°` : "자료를 불러오는 중"}</b></div>
+                <div><p className="text-xs opacity-70">우주 집 상태</p><b>{here ? here.sunlit ? "햇빛을 받아 보여요" : "지구 그림자 속" : "관측 자료 대기 중"}</b></div>
+                <div className="col-span-2 border-t border-white/15 pt-2"><p className="text-xs opacity-70">다음 통과 예측</p><b>{nextVisible ? `${kstClock(nextVisible.start)}부터 관측 가능` : practicePass ? `${kstClock(practicePass.start)} 통과 예정 · 관측 가능 여부 미확인` : "예측 자료가 없어요"}</b></div>
+              </div>
               <div className="flex items-center justify-center gap-2 md:justify-start">
               <CrewAvatar id="cosmos" size={48} className={flash ? "animate-bounce" : ""} />
               <p className="text-center text-base font-bold sm:text-lg md:text-left" aria-live="polite">
