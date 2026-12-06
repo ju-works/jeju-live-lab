@@ -3,7 +3,6 @@
 // 탐구 미션 — "오늘의 미션 + 학년별 화면" 구성.
 // 맨 위 오늘의 미션 하나를 크게. 유아 · 저학년을 고르면 큰 그림 카드만, 고학년(또는 모두)은 시간 · 단계가 보이는 목록.
 // 예측 · 정답 확인은 미션 상세(/missions/[id])에서 해요.
-import ArtCard from "@/components/ArtCard";
 import TopicCardCatalog from "@/components/TopicCardCatalog";
 import { crewOfMission } from "@/data/crew";
 import { Target } from "lucide-react";
@@ -60,7 +59,7 @@ export default function MissionsPage() {
             panel: (
               <>
                 <CrewBubble id={crewOfMission(today.id)} size={56} face />
-                <Link href={`/missions/${today.id}`} className="grid overflow-hidden rounded-[28px] bg-[#ff8a3d] text-white shadow-[0_12px_40px_rgba(255,138,61,0.3)] transition hover:-translate-y-0.5 sm:grid-cols-[minmax(0,1fr)_260px]">
+                <Link href={`/missions/${today.id}`} className="grid overflow-hidden rounded-[28px] bg-[#ff8a3d] text-white shadow-[0_12px_40px_rgba(255,138,61,0.3)] transition hover:-translate-y-0.5 sm:grid-cols-[minmax(0,1fr)_320px]">
                   <div className="grid content-center gap-1.5 p-4 sm:gap-2 sm:p-5">
                     <span className="flex items-center gap-2">
                       <span className="w-fit rounded-full bg-white/25 px-2.5 py-0.5 text-xs font-bold">오늘의 도전</span>
@@ -73,7 +72,7 @@ export default function MissionsPage() {
                     </span>
                     <span className="mt-1 w-fit rounded-full bg-[#5a2a10] px-4 py-1.5 text-sm font-bold">도전 시작 →</span>
                   </div>
-                  <ArtCard slot="challenge-start" fallback={today.image} className="h-24 w-full sm:h-full sm:min-h-28" />
+                  <img src={today.image} alt="" className="aspect-[8/5] w-full object-contain sm:aspect-auto sm:h-full sm:min-h-28" />
                 </Link>
 
 

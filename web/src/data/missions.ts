@@ -185,7 +185,7 @@ export const MISSIONS: Mission[] = [
     question: "지금 해님은 높이 떠 있을까? 모자가 필요할까?",
     howToCheck: "자외선 자료는 아직 신청 전이라, 지금은 해의 높이와 하늘 상태로 확인해요.", answerFrom: "sunHigh",
     theory: "햇빛 속의 자외선", futureLink: "제주 식물이 강한 햇빛을 견디는 힘을 연구하는 사람들이 있어요.", career: "식물 자원 연구원",
-    image: img("b01-sun-hat"), sample: true,
+    image: "/art/challenge-sun-hat.webp", sample: true,
   },
   {
     id: "b02", lab: "bio", title: "식물도 햇빛에서 자기를 지켜요", ages: ["1~2학년", "3~4학년"], kind: "관찰", minutes: 10,
