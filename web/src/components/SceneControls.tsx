@@ -105,7 +105,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
       </div>
       <p className="text-xs text-muted">{dataChoice === "space" ? "해·달·별자리는 선택 시각 기준으로 계산하고 ISS 지원 정보를 함께 살펴봐요." : dataChoice === "satellite" ? "천리안 2A호 영상 관측은 기존 콘텐츠와 수신 상태를 연결해 보여 줘요." : hint}</p>
       {dataChoice === "space" && <ExplorationPanel title="🌙 우주 관측" body="제주에서 바라보는 해와 달, 우주정거장을 살펴봐요." links={[["우주 연구소 탐구하기", "/labs/space"], ["우주 집 잡기", "/play/iss"], ["하늘 지도 살펴보기", "/play/stars"]]} />}
-      {dataChoice === "satellite" && <ExplorationPanel title="🛰️ 위성 관측" body="천리안 2A호(고도 약 36,000km)의 영상 관측 시각·수신 상태와 출처를 확인해요." links={[["실제 위성영상 탐구하기", "/jeju/satellite"]]} />}
+      {dataChoice === "satellite" && <ExplorationPanel title="🛰️ 위성 관측" body="천리안 2A호(고도 약 36,000km)의 영상 관측 시각·수신 상태와 출처를 확인해요." links={[["실제 위성영상 탐구하기", "/play/sat"]]} />}
       {layer === "temp" && (
         <div className="grid gap-1 text-xs">
           {coastT != null && hallT != null ? (
