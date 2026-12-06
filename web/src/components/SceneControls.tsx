@@ -160,8 +160,8 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
 
       </div>}
       {(section === "all" || section === "time") && <>
-      <div className="mt-1 flex flex-wrap items-center gap-2">
-        <span className="font-bold">시간 이동</span>
+      <div className="mt-1 flex flex-wrap items-center justify-start gap-2">
+        {section !== "time" && <span className="font-bold">시간 이동</span>}
         <button type="button" onClick={() => onPlaying(!playing)} className="rounded-pill border border-line px-3 py-1 hover:bg-mist" aria-label={playing ? "멈추기" : "오늘 하루 재생"}>
           {playing ? "⏸ 멈추기" : "▶ 하루 재생"}
         </button>
@@ -176,7 +176,10 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
         >
           지금
         </button>
-        {at && <span className="font-mono text-base">{kstHHMM(at)}</span>}
+      </div>
+      <div className="flex items-center gap-2 text-xs text-muted">
+        <span>{data.updated_at.slice(0, 10)} · KST</span>
+        {at && <span className="font-mono text-base text-ink">{kstHHMM(at)}</span>}
       </div>
       <label className="grid gap-1">
         <span className="sr-only">시각 고르기 (오늘 0시 ~ 24시)</span>
@@ -200,6 +203,9 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
           <span>24시</span>
         </span>
       </label>
+      <div className="grid grid-cols-4 gap-1.5">
+        {[ ["아침 6시", 360], ["낮 12시", 720], ["저녁 18시", 1080], ["밤 21시", 1260] ].map(([label, value]) => <button key={label} type="button" onClick={() => { onPlaying(false); onMinutes(Number(value)); }} className={`rounded-pill border px-2 py-1 text-xs ${minutes === Number(value) ? "border-[#ff8a3d] text-[#c0531a]" : "border-line hover:bg-mist"}`}>{label}</button>)}
+      </div>
       <ul className="flex flex-wrap items-start gap-x-4 gap-y-1 text-xs text-muted [&>li]:whitespace-nowrap">
         <li>☀️🌙 해·달 자리: 그 시각으로 계산</li>
         <li>🌊 물 높이 {num(st.tide_cm, " cm", 0)} · {sourceLabel(st.tide_src)}</li>

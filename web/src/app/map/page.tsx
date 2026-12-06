@@ -177,6 +177,9 @@ export default function Home() {
             <div className="grid grid-cols-2 gap-1 rounded-full border border-line p-1"><button type="button" onClick={() => setTimeTab("time")} className={`rounded-full px-3 py-1 text-xs font-bold ${timeTab === "time" ? "border border-[#ff8a3d] text-[#c0531a]" : "text-muted"}`}>시간 이동</button><button type="button" onClick={() => setTimeTab("history")} className={`rounded-full px-3 py-1 text-xs font-bold ${timeTab === "history" ? "border border-[#ff8a3d] text-[#c0531a]" : "text-muted"}`}>최근 30일 시간 여행</button></div>
             {timeTab === "time" && <SceneControls section="time" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} />}
             {timeTab === "history" && <div className="grid gap-2 border-t border-line pt-3">
+              <div className="flex items-center justify-start gap-2"><button type="button" onClick={() => { setPlaying(true); }} className="rounded-pill border border-line px-3 py-1 text-xs">▶ 하루 재생</button><button type="button" onClick={() => { setPlaying(false); setMinutes(null); }} className="rounded-pill border border-line px-3 py-1 text-xs">지금</button><span className="text-xs text-muted">{sceneData?.updated_at.slice(0, 10) ?? kstDate()} · {minutes == null ? "현재" : `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`}</span></div>
+              <input type="range" min={0} max={1439} step={15} value={minutes ?? 720} onChange={(e) => { setPlaying(false); setMinutes(Number(e.target.value)); }} aria-label="선택 시간" />
+              <div className="grid grid-cols-4 gap-1.5">{[["아침 6시", 360], ["낮 12시", 720], ["저녁 18시", 1080], ["밤 21시", 1260]].map(([label, value]) => <button key={label} type="button" onClick={() => { setPlaying(false); setMinutes(Number(value)); }} className="rounded-pill border border-line px-2 py-1 text-xs">{label}</button>)}</div>
               <div className="flex items-center justify-between gap-2"><b>최근 30일 시간 여행</b><span className="text-xs text-muted">KST</span></div>
               <div className="flex items-center justify-between gap-3"><span>탐구 날짜</span><label className="flex items-center gap-2 rounded-pill border border-line px-3 py-1.5"><span aria-hidden="true">▣</span><input type="date" value={historyDay} min={shiftDate(kstDate(), -29)} max={kstDate()} onChange={(e) => void loadHistory(e.target.value)} className="w-32 bg-transparent text-sm" aria-label="관측 날짜 선택" /></label></div>
               <div className="grid grid-cols-3 gap-2"><button type="button" className="rounded-pill border border-line px-2 py-1" onClick={() => void loadHistory(kstDate())}>오늘</button><button type="button" className="rounded-pill border border-line px-2 py-1" onClick={() => void loadHistory(shiftDate(kstDate(), -1))}>어제</button><button type="button" className="rounded-pill border border-line px-2 py-1" onClick={() => void loadHistory(shiftDate(kstDate(), -7))}>일주일 전</button></div>
@@ -187,6 +190,7 @@ export default function Home() {
           {data && (
             <div className="grid gap-3 rounded-card border border-line bg-surface p-3"><h2 className="font-bold">오늘의 관측값</h2><div className="grid grid-cols-3 gap-2 text-center"><div className="rounded-xl border border-line p-2"><span className="block">🌬️</span><b className="block">{num(data.layers.coast?.wind, " m/s")}</b><span className="text-xs text-muted">바람</span></div><div className="rounded-xl border border-line p-2"><span className="block">🌡️</span><b className="block">{num(data.layers.coast?.temp, "℃")}</b><span className="text-xs text-muted">제주시 기온</span></div><div className="rounded-xl border border-line p-2"><span className="block">🌊</span><b className="block">{num(data.layers.sea?.tide_cm, " cm", 0)}</b><span className="text-xs text-muted">물 높이</span></div></div><div className="rounded-xl border border-line p-3 text-xs"><b>오늘의 관측 힌트</b><p className="text-muted">원하는 데이터 겹을 고르고 3D 땅을 눌러 값을 비교해 보세요.</p><span className="text-muted">{data.demo ? "데모 값" : "실시간 관측"} · 출처는 각 데이터 설명에 표시됩니다.</span></div><button type="button" onClick={() => { setTimeTab("time"); setMapTab(1); }} className="flex items-center justify-between rounded-xl border border-line px-3 py-2 text-sm">제주의 관측값 더 살펴보기 <span aria-hidden="true">→</span></button></div>
           )}
+          <MapExplanation />
           </div>
           {!mapExpanded && <div className="grid gap-2">
           {data && !no3d && (
@@ -196,7 +200,7 @@ export default function Home() {
             </>
           )}
           {data && (
-            <details className="text-xs text-muted">
+            <details className="hidden">
               <summary className="cursor-pointer font-medium">3D 지도는 이렇게 만들었어요</summary>
               <div className="grid gap-3 border-b border-line pb-3">
                 <p className="font-bold text-muted">제주의 실제 자연환경과 관측자료를 활용해 살아 움직이는 3D 지도를 만들었어요.</p>
@@ -306,5 +310,19 @@ export default function Home() {
         </p>
       </footer>
     </main>
+  );
+}
+function MapExplanation() {
+  return (
+    <details className="text-xs text-muted">
+      <summary className="cursor-pointer font-medium text-[#806f62]">3D 지도는 이렇게 만들었어요</summary>
+      <div className="mt-2 grid gap-2 border-t border-line pt-2">
+        <p>제주의 실제 자연환경과 관측자료를 활용해 살아 움직이는 3D 지도를 만들었어요.</p>
+        <p><b>바람과 풍차</b> · 관측된 바람의 세기에 따라 풍차의 회전 속도가 달라져요.</p>
+        <p><b>바다 높이</b> · 제주항 조위 자료를 활용해 밀물과 썰물에 따른 바다 높이를 표현해요.</p>
+        <p><b>하늘·해·달</b> · 선택한 날짜와 시간에 따라 하늘빛과 해·달의 위치를 계산해요.</p>
+        <p><b>구름·시간 여행</b> · 기상청 상태와 최근 30일 지원 관측자료를 활용해요.</p>
+      </div>
+    </details>
   );
 }
