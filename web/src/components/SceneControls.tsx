@@ -87,7 +87,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
       </>}
       {(section === "all" || section === "data") && <div className="grid gap-2 rounded-2xl border border-line bg-surface p-3">
       <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="데이터 겹 고르기">
-        <span className="mr-1 font-bold">데이터 겹</span>
+        <span className="mr-1 font-bold">{section === "data" ? "제주 데이터 탐구" : "데이터 겹"}</span>
         {LAYERS.map((l) => (
           <button
             key={l.id}

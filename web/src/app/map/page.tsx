@@ -44,6 +44,7 @@ export default function Home() {
   const [layer, setLayer] = useState<LayerId>("base");
   const [minutes, setMinutes] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [timeTab, setTimeTab] = useState<"time" | "history">("time");
   const [pick, setPick] = useState<Pick>(null);
   const [place, setPlace] = useState<string | null>(null);
   const [historyDay, setHistoryDay] = useState(kstDate);
@@ -166,14 +167,16 @@ export default function Home() {
           </div>
           {!no3d && <ZoneLink zone={zone} engine={engine} onEngine={goEngine} />}
           {data && !no3d && <div className="grid gap-3 rounded-card border border-line bg-surface p-3">
-            <SceneControls section="time" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} />
-            <div className="grid gap-2 border-t border-line pt-3">
+            <div className="grid grid-cols-2 gap-1 rounded-full border border-line p-1"><button type="button" onClick={() => setTimeTab("time")} className={`rounded-full px-3 py-1 text-xs font-bold ${timeTab === "time" ? "border border-[#ff8a3d] text-[#c0531a]" : "text-muted"}`}>시간 이동</button><button type="button" onClick={() => setTimeTab("history")} className={`rounded-full px-3 py-1 text-xs font-bold ${timeTab === "history" ? "border border-[#ff8a3d] text-[#c0531a]" : "text-muted"}`}>최근 30일 시간 여행</button></div>
+            {timeTab === "time" && <SceneControls section="time" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} />}
+            {timeTab === "history" && <div className="grid gap-2 border-t border-line pt-3">
               <div className="flex items-center justify-between gap-2"><b>최근 30일 시간 여행</b><span className="text-xs text-muted">KST</span></div>
               <div className="flex items-center justify-between gap-3"><span>탐구 날짜</span><label className="flex items-center gap-2 rounded-pill border border-line px-3 py-1.5"><span aria-hidden="true">▣</span><input type="date" value={historyDay} min={shiftDate(kstDate(), -29)} max={kstDate()} onChange={(e) => void loadHistory(e.target.value)} className="w-32 bg-transparent text-sm" aria-label="관측 날짜 선택" /></label></div>
               <div className="grid grid-cols-3 gap-2"><button type="button" className="rounded-pill border border-line px-2 py-1" onClick={() => void loadHistory(kstDate())}>오늘</button><button type="button" className="rounded-pill border border-line px-2 py-1" onClick={() => void loadHistory(shiftDate(kstDate(), -1))}>어제</button><button type="button" className="rounded-pill border border-line px-2 py-1" onClick={() => void loadHistory(shiftDate(kstDate(), -7))}>일주일 전</button></div>
               <span className="text-xs text-muted">선택 가능 기간: {shiftDate(kstDate(), -29)} ~ {kstDate()} · {historyStatus === "loading" ? "불러오는 중" : historyStatus === "error" ? "자료 오류" : historyStatus === "empty" ? "자료 없음" : historyActive ? `${historyRecords.length}건 과거 관측` : "오늘 관측"}</span>
-            </div>
+            </div>}
           </div>}
+          {data && <div className="grid gap-3 rounded-card border border-line bg-surface p-3"><h2 className="font-bold">오늘의 관측값</h2><div className="grid grid-cols-3 gap-2 text-center"><div className="rounded-xl border border-line p-2"><span className="block">🌬️</span><b className="block">{num(data.layers.coast?.wind, " m/s")}</b><span className="text-xs text-muted">바람</span></div><div className="rounded-xl border border-line p-2"><span className="block">🌡️</span><b className="block">{num(data.layers.coast?.temp, "℃")}</b><span className="text-xs text-muted">제주시 기온</span></div><div className="rounded-xl border border-line p-2"><span className="block">🌊</span><b className="block">{num(data.layers.sea?.tide_cm, " cm", 0)}</b><span className="text-xs text-muted">물 높이</span></div></div><div className="rounded-xl border border-line p-3 text-xs"><b>오늘의 관측 힌트</b><p className="text-muted">원하는 데이터 겹을 고르고 3D 땅을 눌러 값을 비교해 보세요.</p><span className="text-muted">{data.demo ? "데모 값" : "실시간 관측"} · 출처는 각 데이터 설명에 표시됩니다.</span></div><button type="button" onClick={() => setTimeTab("time")} className="flex items-center justify-between rounded-xl border border-line px-3 py-2 text-sm">제주의 관측값 더 살펴보기 <span aria-hidden="true">→</span></button></div>}
           </div>
           <div className="grid gap-2">
           {data && !no3d && (
