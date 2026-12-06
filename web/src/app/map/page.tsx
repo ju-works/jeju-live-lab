@@ -2,7 +2,7 @@
 
 // 오늘의 제주 · 3D 지도(/map, 예전 홈): 왼쪽은 살아 숨 쉬는 3D 제주, 오른쪽은 수직 사다리 카드.
 // 데이터는 hooks/useNow → lib/api.ts → 서버 /now 로만 받습니다.
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import JejuSceneView, { type Quality } from "@/components/JejuSceneView";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
@@ -22,8 +22,11 @@ import { sunAltitudeAt } from "@/lib/sun";
 import ZoneLink from "@/components/ZoneLink";
 import { KidTabs, StateBox } from "@/components/kid/KidUI";
 import { ENGINES, zoneView, type Engine, type Zone } from "@/lib/zones";
+import { fetchAsosHistory, type AsosHistoryRecord } from "@/lib/api";
 
 const ORDER: ViewpointId[] = ["sea", "oreum", "hallasan", "space"];
+const kstDate = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(new Date());
+const shiftDate = (day: string, amount: number) => { const d = new Date(`${day}T12:00:00+09:00`); d.setDate(d.getDate() + amount); return d.toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }); };
 
 const SMALL_QUERY = "(max-width: 767px)";
 function subscribeSmall(onChange: () => void) {
@@ -50,6 +53,19 @@ export default function Home() {
   const [viewKey, setViewKey] = useState(0);
   const [cloudsVisible, setCloudsVisible] = useState(true);
   const [mapExpanded, setMapExpanded] = useState(false);
+  const [historyDay, setHistoryDay] = useState(kstDate);
+  const [historyActive, setHistoryActive] = useState(false);
+  const [historyRecords, setHistoryRecords] = useState<AsosHistoryRecord[]>([]);
+  const [historyStatus, setHistoryStatus] = useState<"idle" | "loading" | "ok" | "empty" | "error">("idle");
+  const historyCache = useRef(new Map<string, AsosHistoryRecord[]>());
+  const loadHistory = useCallback(async (day: string) => {
+    setHistoryDay(day); setHistoryActive(true); setMinutes(12 * 60);
+    const cached = historyCache.current.get(day);
+    if (cached) { setHistoryRecords(cached); setHistoryStatus(cached.length ? "ok" : "empty"); return; }
+    setHistoryStatus("loading"); setHistoryRecords([]);
+    try { const result = await fetchAsosHistory(day); if (result.status !== "ok") throw new Error(result.error ?? "자료 없음"); historyCache.current.set(day, result.records); setHistoryRecords(result.records); setHistoryStatus(result.records.length ? "ok" : "empty"); }
+    catch { setHistoryStatus("error"); }
+  }, []);
   const goView = (id: ViewpointId) => {
     setViewpoint(id);
     setViewKey((k) => k + 1); // 같은 시점 단추를 다시 눌러도 돌아오게
@@ -82,6 +98,10 @@ export default function Home() {
   const setQuality = (next: (q: Quality) => Quality) => setChosen(next(quality));
   const onUnsupported = useCallback(() => setNo3d(true), []);
   const data = now.status === "ready" ? now.data : null;
+  const historicalRecord = historyActive && historyRecords.length
+    ? historyRecords.reduce((best, item) => Math.abs(new Date(item.observed_at).getTime() - (timeOf(data!, minutes)?.getTime() ?? new Date(`${historyDay}T12:00:00+09:00`).getTime())) < Math.abs(new Date(best.observed_at).getTime() - (timeOf(data!, minutes)?.getTime() ?? new Date(`${historyDay}T12:00:00+09:00`).getTime())) ? item : best)
+    : null;
+  const sceneData = data && historyActive ? { ...data, updated_at: historicalRecord?.observed_at ?? `${historyDay} 12:00`, layers: { ...data.layers, coast: historicalRecord && data.layers.coast ? { ...data.layers.coast, temp: historicalRecord.temp, wind: historicalRecord.wind, wind_dir: historicalRecord.wind_dir, humidity: historicalRecord.humidity, rain_1h: historicalRecord.rain, observed_at: historicalRecord.observed_at, source: historicalRecord.source, sky_code: null, sky_label: null } : null, sea: null, hallasan: null, sky: null, space: null }, observations: undefined } : data;
   // 해 높이(도)는 데이터가 아니라 지금 시각으로 계산합니다. 새 데이터를 받을 때마다 다시 계산해요.
   const sunAltitude = data ? sunAltitudeAt(data.updated_at) : null;
 
@@ -111,11 +131,11 @@ export default function Home() {
               </p>
             ) : (
               <JejuSceneView
-                data={data}
+                data={sceneData}
                 viewpoint={viewpoint}
                 quality={quality}
                 onUnsupported={onUnsupported}
-                time={data ? timeOf(data, minutes) : null}
+                time={sceneData ? timeOf(sceneData, minutes) : null}
                 layer={layer}
                 cloudsVisible={cloudsVisible}
                 onPick={onScenePick}
@@ -150,8 +170,14 @@ export default function Home() {
           {!no3d && <ZoneLink zone={zone} engine={engine} onEngine={goEngine} />}
           </div>
           {!mapExpanded && <div className="grid gap-2">
+          {data && !no3d && <div className="grid gap-2 rounded-card border border-line bg-surface p-3 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2"><b>최근 30일 시간 여행</b><span className="text-xs text-muted">KST · {historyActive ? "과거 관측" : "현재 관측"}</span></div>
+            <input type="date" value={historyDay} min={shiftDate(kstDate(), -29)} max={kstDate()} onChange={(e) => void loadHistory(e.target.value)} className="rounded-xl border border-line bg-white px-3 py-2" aria-label="관측 날짜 선택" />
+            <div className="grid grid-cols-3 gap-2"><button type="button" className="rounded-pill border border-line px-2 py-1" onClick={() => void loadHistory(kstDate())}>오늘</button><button type="button" className="rounded-pill border border-line px-2 py-1" onClick={() => void loadHistory(shiftDate(kstDate(), -1))}>어제</button><button type="button" className="rounded-pill border border-line px-2 py-1" onClick={() => void loadHistory(shiftDate(kstDate(), -7))}>일주일 전</button></div>
+            <div className="flex flex-wrap gap-2 text-xs"><span className="self-center text-muted">{historyDay} · {historyStatus === "loading" ? "불러오는 중" : historyStatus === "error" ? "자료 오류" : historyStatus === "empty" ? "자료 없음" : historyActive ? `${historyRecords.length}건 과거 관측` : "날짜를 선택하세요"}</span></div>
+          </div>}
           {data && !no3d && (
-            <SceneControls data={data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} place={place} onPlace={setPlace} />
+            <SceneControls data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} place={place} onPlace={setPlace} />
           )}
           {data && (
             <details className="text-xs text-muted">
@@ -169,7 +195,7 @@ export default function Home() {
             </ul>
             </details>
           )}
-          {data && <div className="grid gap-1 rounded-2xl border border-line bg-mist p-3 text-xs"><b>오늘의 관측 힌트</b><span>바람 {num(data.layers.coast?.wind, " m/s")} · 기온 {num(data.layers.coast?.temp, "℃")} · 물 높이 {num(data.layers.sea?.tide_cm, " cm", 0)}</span><span className="text-muted">원하는 데이터 겹을 고르고 3D 땅을 눌러 값을 비교해 보세요.</span></div>}
+          {data && <div className="grid gap-3"><div className="grid grid-cols-3 gap-2" aria-label="오늘의 관측값"><div className="rounded-2xl border border-line bg-mist p-3 text-center"><span className="block text-lg">🌬️</span><b className="block text-xl">{num(data.layers.coast?.wind, " m/s")}</b><span className="text-xs text-muted">바람</span></div><div className="rounded-2xl border border-line bg-mist p-3 text-center"><span className="block text-lg">🌡️</span><b className="block text-xl">{num(data.layers.coast?.temp, "℃")}</b><span className="text-xs text-muted">제주시 기온</span></div><div className="rounded-2xl border border-line bg-mist p-3 text-center"><span className="block text-lg">🌊</span><b className="block text-xl">{num(data.layers.sea?.tide_cm, " cm", 0)}</b><span className="text-xs text-muted">물 높이</span></div></div><div className="grid gap-1 rounded-2xl border border-line bg-mist p-3 text-xs"><b>오늘의 관측 힌트</b><span className="text-muted">원하는 데이터 겹을 고르고 3D 땅을 눌러 값을 비교해 보세요.</span><span className="text-[11px] text-muted">{data.demo ? "데모 값" : "실시간 관측"} · 출처는 각 데이터 설명에 표시됩니다.</span></div></div>}
           </div>}
         </section>
             ),

@@ -12,6 +12,7 @@ import { ENERGY_SOURCE, solarState, turbineState, windPowerRatio } from "@/lib/e
 import { dayStart, kstHHMM, LAYERS, sceneStateAt, sourceLabel, tempColor, type LayerId } from "@/lib/timeline";
 
 const REPRESENTATIVE_PLACE_IDS = ["hallasan", "haenyeo", "gotjawal", "space"] as const;
+const LAYER_SHORT: Record<LayerId, string> = { base: "장면", wind: "바람길", temp: "높이 차이", seatemp: "바닷물", energy: "풍력·햇빛", water: "빗물 흐름" };
 
 const STEP = 15; // 분
 
@@ -88,19 +89,19 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
           )}
         </div>
       )}
-      <div className="flex flex-wrap items-center gap-2.5" role="group" aria-label="데이터 겹 고르기">
-        <span className="mr-1 font-bold">데이터 겹</span>
-        {LAYERS.map((l) => (
+      <div className="grid gap-2" role="group" aria-label="데이터 겹 고르기">
+        <span className="font-bold">데이터 겹</span>
+        <div className="grid grid-cols-3 gap-2">{LAYERS.map((l) => (
           <button
             key={l.id}
             type="button"
             aria-pressed={layer === l.id}
             onClick={() => onLayer(l.id)}
-            className={`rounded-pill border px-3 py-1 ${layer === l.id ? "border-ink bg-ink text-white" : "border-line hover:bg-mist"}`}
+            className={`flex min-h-16 flex-col items-center justify-center rounded-2xl border px-2 py-2 text-center ${layer === l.id ? "border-[#ff8a3d] bg-[#fff1e4] text-ink ring-2 ring-[#ff8a3d]/30" : "border-line hover:bg-mist"}`}
           >
-            <span aria-hidden="true">{l.emoji}</span> {l.label}
+            <span aria-hidden="true" className="text-lg">{l.emoji}</span><b className="text-xs leading-tight">{l.label}</b><span className="text-[10px] text-muted">{LAYER_SHORT[l.id]}</span>
           </button>
-        ))}
+        ))}</div>
       </div>
       <p className="text-xs text-muted">{hint}</p>
       <p className="rounded-xl bg-mist px-3 py-2 text-xs">{layer === "base" && "기본: 제주 장면과 현재 바다·하늘을 함께 봐요."}{layer === "wind" && "바람: m/s는 1초에 몇 m 움직이는지예요. 화살표 방향도 실제 바람 자료를 따라가요."}{layer === "temp" && "높이별 기온: ℃는 기온 단위예요. 제주시와 한라산 값을 이어 색으로 보여 줘요."}{layer === "seatemp" && "바다 수온: ℃는 바닷물 온도예요. 관측된 바다 지점끼리 비교해요."}{layer === "energy" && "에너지: 바람 m/s와 해 높이(°)로 풍차와 햇빛 조건을 살펴봐요."}{layer === "water" && "물: cm는 바닷물 높이예요. 비와 물길은 관측 자료가 있는 만큼만 보여 줘요."}</p>
@@ -147,6 +148,13 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
         >
           지금
         </button>
+        <div className="flex flex-wrap gap-2">
+          {[6, 12, 18, 21].map((hour) => (
+            <button key={hour} type="button" onClick={() => { onPlaying(false); onMinutes(hour * 60); }} className={`rounded-pill border px-3 py-1 ${minutes === hour * 60 ? "border-ink bg-ink text-white" : "border-line hover:bg-mist"}`}>
+              {hour === 6 ? "아침" : hour === 12 ? "낮" : hour === 18 ? "저녁" : "밤"} {hour}시
+            </button>
+          ))}
+        </div>
         {at && <span className="font-mono text-base">{kstHHMM(at)}</span>}
       </div>
       <label className="grid gap-1">
