@@ -811,3 +811,8 @@
 - 웹 `npm.cmd run build`는 정상 완료했습니다.
 - 기존 Vercel 웹 프로젝트의 `rootDirectory`가 `web`로 설정되어 있어 `web/`에서 배포할 때 Root Directory가 중복 적용되어 Production 배포가 실패했습니다.
 - 오류 원인 확인 후 재배포하지 않았습니다. 운영 URL과 환경변수는 변경하지 않았습니다.
+
+## 2026-12-06 Production 배포 한도 결과
+- `my-jeju`를 `main`에 병합하고 원격 `main`에 푸시했습니다.
+- 저장소 루트에서 Production 배포를 재시도했으나 Vercel `api-deployments-free-per-day` 한도 초과로 실패했습니다.
+- Vercel 안내상 약 24시간 후 재시도 가능하며, 추가 배포는 실행하지 않았습니다.
