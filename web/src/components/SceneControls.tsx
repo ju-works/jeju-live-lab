@@ -2,7 +2,7 @@
 
 // 3D 제주 아래 조작판: 데이터 겹 고르기 + 오늘 하루 시간 이동(막대 · 재생). 값의 출처를 함께 보여 줍니다.
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { rainLine, waterFlow } from "@/lib/water";
 import type { JejuNow } from "@/lib/now";
 import { num } from "@/lib/format";
@@ -35,6 +35,7 @@ export function timeOf(data: JejuNow, minutes: number | null): Date | null {
 }
 
 export default function SceneControls({ data, layer, onLayer, minutes, onMinutes, playing, onPlaying, pick, place = null, onPlace, section = "all" }: Props) {
+  const [dataChoice, setDataChoice] = useState<"space" | "satellite" | null>(null);
   // 재생: 0.25초마다 15분씩(하루를 약 24초에). 끝나면 멈춤.
   useEffect(() => {
     if (!playing) return;
@@ -86,21 +87,25 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
         </div>
       </>}
       {(section === "all" || section === "data") && <div className="grid gap-2 rounded-2xl border border-line bg-surface p-3">
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="데이터 겹 고르기">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="데이터 겹 고르기">
         <span className="mr-1 font-bold">{section === "data" ? "제주 데이터 탐구" : "데이터 겹"}</span>
         {LAYERS.map((l) => (
           <button
             key={l.id}
             type="button"
             aria-pressed={layer === l.id}
-            onClick={() => onLayer(l.id)}
+            onClick={() => { setDataChoice(null); onLayer(l.id); }}
             className={`rounded-pill border px-3 py-1 ${layer === l.id ? "border-ink bg-ink text-white" : "border-line hover:bg-mist"}`}
           >
             <span aria-hidden="true">{l.emoji}</span> {l.label}
           </button>
         ))}
+        <button type="button" aria-pressed={dataChoice === "space"} onClick={() => setDataChoice("space")} className={`rounded-xl border px-3 py-2 text-xs ${dataChoice === "space" ? "border-[#3b4296] text-[#3b4296]" : "border-line hover:bg-mist"}`}>🌙 우주 관측</button>
+        <button type="button" aria-pressed={dataChoice === "satellite"} onClick={() => setDataChoice("satellite")} className={`rounded-xl border px-3 py-2 text-xs ${dataChoice === "satellite" ? "border-[#3b4296] text-[#3b4296]" : "border-line hover:bg-mist"}`}>🛰️ 위성 관측</button>
       </div>
-      <p className="text-xs text-muted">{hint}</p>
+      <p className="text-xs text-muted">{dataChoice === "space" ? "해·달·별자리는 선택 시각 기준으로 계산하고 ISS 지원 정보를 함께 살펴봐요." : dataChoice === "satellite" ? "천리안 2A호 영상 관측은 기존 콘텐츠와 수신 상태를 연결해 보여 줘요." : hint}</p>
+      {dataChoice === "space" && <ExplorationPanel title="🌙 우주 관측" body="제주에서 바라보는 해와 달, 우주정거장을 살펴봐요." links={[["우주 연구소 탐구하기", "/labs/space"], ["우주 집 잡기", "/play/iss"], ["하늘 지도 살펴보기", "/play/stars"]]} />}
+      {dataChoice === "satellite" && <ExplorationPanel title="🛰️ 위성 관측" body="천리안 2A호(고도 약 36,000km)의 영상 관측 시각·수신 상태와 출처를 확인해요." links={[["실제 위성영상 탐구하기", "/jeju/satellite"]]} />}
       {layer === "temp" && (
         <div className="grid gap-1 text-xs">
           {coastT != null && hallT != null ? (
@@ -181,6 +186,10 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
       </>}
     </div>
   );
+}
+
+function ExplorationPanel({ title, body, links }: { title: string; body: string; links: [string, string][] }) {
+  return <div className="grid gap-2 rounded-xl border border-line bg-white p-3 text-xs"><b>{title}</b><p>{body}</p><p className="text-muted">데이터 출처·관측 시각·자료 상태는 기존 지원 범위에서 표시됩니다.</p><div className="grid gap-2 border-t border-line pt-2"><b>더 탐구해 볼까요?</b>{links.map(([label, href]) => <Link key={href} href={href} className="flex items-center justify-between rounded-lg border border-line px-3 py-2 text-[#3b4296]">{label}<span aria-hidden="true">→</span></Link>)}</div></div>;
 }
 
 /** 바다 수온 겹 설명: 네 곳 색 막대 + 북·남 평균(관측만, 이유는 묻기만). */
