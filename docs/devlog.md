@@ -780,3 +780,8 @@
 - 장소 초기화 버튼 명칭을 `이전 시점`으로 변경했습니다.
 - 위성 관측 카드를 위성명·고도·관측 날짜·시간·채널·수신 상태의 독립 요소로 분리하고 실제 응답 시각을 KST로 표시했습니다.
 - TypeScript·ESLint·Vitest 181개 통과. localhost:3100/map HTTP 200 확인, WebGL 헤드리스 캡처는 생성되지 않아 실제 클릭·시각 검증은 미확인입니다.
+
+## 2026-12-06 자연 도감 대표 이미지 3종 교체
+- `chapter-oreum.webp`, `chapter-solar-island.webp`, `chapter-korean-fir.webp`를 기존 공식 캐릭터·그림체를 유지한 아웃페인팅 이미지로 교체했습니다.
+- 검은 액자 테두리와 외부 여백을 제거하고 카드 영역을 채우도록 960×600 WebP로 정리했습니다.
+- 웹 `web/public/art/`와 Flutter `app/assets/art/`에 동일 파일을 반영했습니다. 곶자왈 이미지는 수정하지 않았습니다.
