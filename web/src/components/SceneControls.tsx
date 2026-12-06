@@ -21,6 +21,7 @@ const FEATURED_PLACE_IDS = ["hallasan", "seongsan", "haenyeo", "gotjawal"];
 const activeLayerClass = (id: string) => ({ base: "bg-[#f0edff]", wind: "bg-[#e7f8fb]", temp: "bg-[#fff3e8]", seatemp: "bg-[#e8f7fb]", energy: "bg-[#fff0e5]", water: "bg-[#e7f8fb]" }[id] ?? "bg-[#f0edff]");
 
 export type Pick = { meters: number; temp: number | null } | null;
+type DataChoice = LayerId | "space" | "satellite";
 
 type Props = {
   data: JejuNow | null;
@@ -44,15 +45,16 @@ export function timeOf(data: JejuNow | null, minutes: number | null): Date | nul
 }
 
 export default function SceneControls({ data, layer, onLayer, minutes, onMinutes, playing, onPlaying, pick, place = null, onPlace, onPlaceReset, engine = null, section = "all" }: Props) {
-  const [dataChoice, setDataChoice] = useState<"space" | "satellite" | null>(null);
+  const [dataChoice, setDataChoice] = useState<DataChoice | null>(null);
   const [satelliteMeta, setSatelliteMeta] = useState<{ observedAt: string | null; channel: string | null } | null>(null);
   const [satelliteError, setSatelliteError] = useState<string | null>(null);
   const [showAllPlaces, setShowAllPlaces] = useState(false);
   const chooseLayer = (next: LayerId) => {
-    // 기존 레이어를 누르면 우주·위성 상세 선택을 단일 선택으로 해제합니다.
+    // 8개 항목을 하나의 선택 키로 유지하고, 지도 레이어도 함께 전환합니다.
     setDataChoice(null);
     onLayer(next);
   };
+  const activeData = dataChoice ?? layer;
   useEffect(() => {
     // Field buttons intentionally synchronize the data detail panel.
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -152,9 +154,9 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
           <button
             key={l.id}
             type="button"
-            aria-pressed={!dataChoice && layer === l.id}
+            aria-pressed={activeData === l.id}
             onClick={() => chooseLayer(l.id)}
-            className={`grid min-h-[76px] place-items-center gap-1 rounded-xl border bg-white px-2 py-2 text-center ${!dataChoice && layer === l.id ? `border-[#3b4296] font-bold text-[#3b4296] ${activeLayerClass(l.id)}` : "border-line hover:bg-mist"}`}
+            className={`grid min-h-[76px] place-items-center gap-1 rounded-xl border bg-white px-2 py-2 text-center ${activeData === l.id ? `border-[#3b4296] font-bold text-[#3b4296] ${activeLayerClass(l.id)}` : "border-line hover:bg-mist"}`}
           >
             <span aria-hidden="true" className="text-xl leading-none">{l.emoji}</span><span className="whitespace-nowrap text-xs">{l.label}</span>
           </button>
@@ -164,7 +166,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
       </div>
       {dataChoice === "space" && <SpaceObservationPanel at={astroAt} sunAltitude={sunAltitude} moonPhase={moonPhase} links={[["우주 연구소 탐구하기", "/labs/space"], ["우주 집 잡기", "/play/iss"], ["하늘 지도 살펴보기", "/play/stars"]]} />}
       {dataChoice === "satellite" && <SatelliteObservationPanel meta={satelliteMeta} error={satelliteError} />}
-      {!dataChoice && layer === "base" && <ExplorationPanelV2 title="🌴 기본" body="제주 장면과 현재 바다·하늘을 함께 살펴봐요." links={[]} />}
+      {activeData === "base" && <ExplorationPanelV2 title="🌴 기본" body="제주 장면과 현재 바다·하늘을 함께 살펴봐요." links={[]} />}
       {!dataChoice && layer === "wind" && <ExplorationPanelV2 title="🌬️ 바람" body="풍속과 풍향에 따라 풍차가 움직이는 모습을 살펴봐요." items={[["🌬️", "풍속", num(st.wind, " m/s")], ["🧭", "풍향", data.layers.coast?.wind_dir != null ? `${data.layers.coast.wind_dir}°` : "자료 없음"]]} links={[["에너지 연구소 탐구하기", "/labs/energy"], ["풍력 발전 살펴보기", "/jeju/offshore-wind"]]} />}
       {!dataChoice && layer === "temp" && (
         <div className="grid gap-1 text-xs">
