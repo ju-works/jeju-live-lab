@@ -24,15 +24,23 @@ export const ART_SLOTS: string[] = [
   ...["bio", "energy", "playground", "space"].map((id) => `banner-${id}`),
   ...["complete", "start"].map((id) => `challenge-${id}`),
   ...["collection", "complete", "observe", "write"].map((id) => `diary-${id}`),
-  ...["forest-humidity", "lab-energy", "moon-observation", "night-harbor", "weather-alert", "trip-weather", "catalog-energy-wind", "catalog-space-iss", "catalog-space-moon", "catalog-earth-tide", "catalog-earth-temp", "catalog-jeju-sea", "catalog-jeju-sky", "catalog-bio-uv", "catalog-challenge-energy", "catalog-challenge-space", "catalog-play-windmill", "catalog-play-iss", "catalog-play-sky", "catalog-play-water", "catalog-play-pair", "catalog-teacher-outdoor", "catalog-teacher-observe", "catalog-teacher-predict", "catalog-teacher-family"],
+  ...["forest-humidity", "lab-energy", "moon-observation", "night-harbor", "weather-alert", "trip-weather", "catalog-energy-wind", "catalog-space-iss", "catalog-space-moon", "catalog-earth-tide", "catalog-earth-temp", "catalog-jeju-sea", "catalog-jeju-sky", "catalog-jeju-gotjawal", "catalog-jeju-oreum", "catalog-jeju-hallasan", "catalog-jeju-spring", "catalog-bio-uv", "catalog-bio-care", "catalog-challenge-energy", "catalog-challenge-bio", "catalog-challenge-earth", "catalog-challenge-space", "catalog-energy-sun", "catalog-play-windmill", "catalog-play-iss", "catalog-play-sky", "catalog-play-water", "catalog-play-pair", "catalog-play-bio", "catalog-teacher-outdoor", "catalog-teacher-observe", "catalog-teacher-predict", "catalog-teacher-family", "catalog-treasure-challenge", "catalog-treasure-note", "catalog-treasure-prediction", "catalog-treasure-streak"],
 ];
 export const ART_EXT = manifest.ext;
 export const ART_READY: readonly string[] = manifest.ready;
 
 /** 1차 승인 이미지 중 자연 도감·궁금증·오늘의 한 장에서 주제가 맞는 경우만 재사용합니다. */
 export const APPROVED_TOPIC_ART: Record<string, string> = {
+  "haenyeo-tide": "chapter-haenyeo-tide",
   gotjawal: "forest-humidity",
   "offshore-wind": "lab-energy",
+  "basalt-holes": "chapter-basalt-holes",
+  "stone-wall": "chapter-stone-wall",
+  "spring-water": "chapter-spring-water",
+  oreum: "chapter-oreum",
+  "solar-island": "chapter-solar-island",
+  "korean-fir": "chapter-korean-fir",
   canopus: "night-harbor",
+  "iss-over-jeju": "chapter-iss-over-jeju",
   "small-satellite": "moon-observation",
 };

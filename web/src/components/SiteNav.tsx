@@ -29,9 +29,9 @@ export default function SiteNav() {
     <>
       <header className="sticky top-0 z-30 border-b border-[#f3e4cf] bg-[#fffaf2]/90 backdrop-blur print:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
-          <Link href="/" className="flex items-baseline gap-2">
-            <span className="font-mono text-xs tracking-widest text-muted">JEJU LIVE LAB</span>
-            <span className="font-bold">제주 라이브랩</span>
+          <Link href="/" className="flex shrink-0 flex-col gap-0 leading-tight whitespace-nowrap">
+            <span className="text-sm font-normal whitespace-nowrap">제주 라이브랩</span>
+            <span className="font-bold text-sm tracking-widest text-muted whitespace-nowrap">JEJU LIVE LAB</span>
           </Link>
           <nav aria-label="주 메뉴" className="hidden lg:block">
             <ul className="flex gap-1">

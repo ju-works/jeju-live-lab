@@ -26,6 +26,14 @@ export async function fetchNow(signal?: AbortSignal): Promise<JejuNow> {
   return (await response.json()) as JejuNow;
 }
 
+export type AsosHistoryRecord = { observed_at: string; temp: number | null; wind_dir: number | null; wind: number | null; humidity: number | null; rain: number | null; solar: number | null; cloud: number | null; source: string };
+export type AsosHistoryResponse = { date: string; status: string; records: AsosHistoryRecord[]; error?: string };
+export async function fetchAsosHistory(day: string, signal?: AbortSignal): Promise<AsosHistoryResponse> {
+  const response = await fetch(`${API_URL}/now/history?day=${encodeURIComponent(day)}`, { signal, cache: "no-store" });
+  if (!response.ok) throw new Error(`과거 관측을 불러오지 못했어요 (${response.status}).`);
+  return (await response.json()) as AsosHistoryResponse;
+}
+
 /** 데모 모드를 켜 둘지(서버 없이 배포할 때 NEXT_PUBLIC_DEMO=1). */
 export const DEMO_ONLY = process.env.NEXT_PUBLIC_DEMO === "1";
 
@@ -113,6 +121,10 @@ export type HelperKind = "note" | "book" | "wonder";
 export type HelperCardData = { mode: "ai" | "rule"; reason: string; title: string; body: string; tip: string };
 export const aiHelper = (req: { kind: HelperKind; mascot: string; topic: string; facts: string[] }) =>
   call<HelperCardData>("/ai/helper", json("POST", { ...req, facts: req.facts.slice(0, 4) }));
+
+export type AiAskResult = { mode: "ai" | "rule"; answer: string; sources: { title: string; url: string }[] };
+export const askAi = (question: string, context: string[]) =>
+  call<AiAskResult>("/ai/ask", json("POST", { question, context: context.slice(0, 8) }));
 /** 서버에도 닿지 못할 때 화면이 직접 만드는 정해진 카드(서버의 helper.fallback 과 같은 규칙). */
 export const HELPER_TIP: Record<HelperKind, string> = {
   note: "내일도 같은 시각에 재 보면 달라진 점이 보여!",
@@ -123,9 +135,6 @@ export function helperFallback(kind: HelperKind, topic: string, facts: string[],
   const body = facts.slice(0, 2).join(" ");
   return { mode: "rule", reason, title: (topic || "오늘의 탐구").slice(0, 24), body: body.length > 120 ? `${body.slice(0, 119).trimEnd()}…` : body, tip: HELPER_TIP[kind] };
 }
-
-export type AiAskResult = { mode: "ai" | "rule"; answer: string; sources: { title: string; url: string }[] };
-export const askAi = (question: string, context: string[]) => call<AiAskResult>("/ai/ask", json("POST", { question, context: context.slice(0, 8) }));
 
 /** 천리안 2A 위성 사진(서버가 키를 들고 대신 받아 옴). 없거나 실패하면 이유를 담아 throw. */
 export async function fetchSatellite(signal?: AbortSignal): Promise<{ url: string; observedAt: string | null; channel: string | null }> {

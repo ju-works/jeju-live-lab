@@ -55,3 +55,10 @@ def test_missing_and_sentinel_values_stay_empty():
     assert kma_hub._number("-9") is None
     assert kma_hub._number("-99", -50) is None
     assert kma_hub._time("bad") == ""
+
+
+def test_asos_history_maps_supported_fields():
+    http = FakeHttp()
+    http.get = lambda url, params, headers, timeout=None: FakeResponse([{"TM": "202612041500", "TA": "8.1", "WD": "180", "WS": "2.4", "HM": "70", "RN": "0", "SI": "1.2", "CA_TOT": "6"}])
+    rows = kma_hub.fetch_asos_history(http, "secret", "20261204")
+    assert rows[0]["temp"] == 8.1 and rows[0]["wind_dir"] == 180 and rows[0]["cloud"] == 6

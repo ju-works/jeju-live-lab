@@ -21,6 +21,7 @@ const CATALOG = {
   earth: [{ slot: "catalog-earth-tide", title: "밀물·썰물", description: "오늘 물 높이와 흐름을 바닷가 관찰로 이어가요.", ratio: "card" as const }, { slot: "catalog-earth-temp", title: "바다와 한라산 기온", description: "높이에 따른 실제 기온 차이를 비교해요.", ratio: "card" as const }],
   bio: [{ slot: "catalog-bio-uv", title: "자외선과 식물", description: "오늘 자외선과 식물의 가벼운 관찰 팁을 연결해요.", ratio: "card" as const }, { slot: "catalog-bio-care", title: "저부담 바이오 활동", description: "가르치지 않고 스며들게, 주변 식물을 살펴봐요.", ratio: "card" as const }],
 } as const;
+const BANNER_SLOTS = { energy: "banner-energy", space: "catalog-space-iss", earth: "catalog-earth-tide", bio: "banner-bio" } as const;
 
 export default function LabsPage() {
   const now = useNow();
@@ -34,6 +35,7 @@ export default function LabsPage() {
       <DemoBanner data={data} />
       <KidTabs
         label="연구소 고르기"
+        activeColors={LAB_ORDER.map((id) => LABS[id].color)}
         tabs={LAB_ORDER.map((id) => {
           const lab = LABS[id];
           const first = lab.gauges(data, sun)[0];
@@ -45,7 +47,7 @@ export default function LabsPage() {
             label: lab.title.replace(" 연구소", ""),
             panel: (<div className="grid gap-4"><Link href={`/labs/${id}`} className="group grid h-full overflow-hidden rounded-[28px] bg-white shadow-[0_6px_0_rgba(232,98,26,0.08)] transition hover:-translate-y-1">
                 <span className="relative block bg-[#fff8ee]">
-                  <ArtCard slot={`banner-${id}`} fallback={ms[0]?.image} className="h-[clamp(115px,23dvh,200px)] w-full" />
+                  <ArtCard slot={BANNER_SLOTS[id]} fallback={ms[0]?.image} className="aspect-[16/9] h-[clamp(115px,23dvh,200px)] w-full" />
                   <span className="absolute left-3 top-3 rounded-full px-3 py-1 text-sm font-bold text-white" style={{ background: lab.color }}>
                     {lab.title}
                   </span>

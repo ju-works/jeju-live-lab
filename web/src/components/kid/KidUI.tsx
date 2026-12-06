@@ -46,7 +46,7 @@ export type KidTab = { id: string; label: string; emoji?: string; panel: React.R
  * 탭 화면(세로로 길게 내리지 않기): 위에 감귤 탭 단추, 아래엔 고른 칸 하나만 보여요.
  * 다른 탭으로 가도 칸을 지우지 않고 숨기기만 해서, 하던 활동이 그대로 남아요.
  */
-export function KidTabs({ tabs, label, value, onChange, initial = 0 }: { tabs: KidTab[]; label: string; value?: number; onChange?: (i: number) => void; initial?: number }) {
+export function KidTabs({ tabs, label, value, onChange, initial = 0, activeColors }: { tabs: KidTab[]; label: string; value?: number; onChange?: (i: number) => void; initial?: number; activeColors?: string[] }) {
   const [own, setOwn] = useState(initial);
   const tab = Math.min(value ?? own, tabs.length - 1);
   const pick = (i: number) => (onChange ? onChange(i) : setOwn(i));
@@ -54,7 +54,7 @@ export function KidTabs({ tabs, label, value, onChange, initial = 0 }: { tabs: K
     <>
       <div role="tablist" aria-label={label} className="no-scrollbar flex gap-1 overflow-x-auto rounded-full border border-[#f3e4cf]/70 bg-white p-1 shadow-sm print:hidden">
         {tabs.map((t, i) => (
-          <button key={t.id} type="button" role="tab" aria-selected={tab === i} onClick={() => pick(i)} className={`flex min-h-11 min-w-[4.25rem] flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-bold transition ${tab === i ? "bg-[#ff8a3d] text-white shadow-sm" : "text-muted hover:bg-[#fff8ee] hover:text-ink"}`}>
+          <button key={t.id} type="button" role="tab" aria-selected={tab === i} onClick={() => pick(i)} style={tab === i && activeColors?.[i] ? { background: activeColors[i] } : undefined} className={`flex min-h-11 min-w-[4.25rem] flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-bold transition ${tab === i ? `${activeColors?.[i] ? "" : "bg-[#ff8a3d]"} text-white shadow-sm` : "text-muted hover:bg-[#fff8ee] hover:text-ink"}`}>
             {t.emoji && <span aria-hidden="true">{t.emoji}</span>} {t.label}
           </button>
         ))}

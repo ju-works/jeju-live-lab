@@ -34,6 +34,34 @@ def _time(value) -> str:
     return f"{raw[:4]}-{raw[4:6]}-{raw[6:8]} {raw[8:10]}:{raw[10:12]}" if len(raw) == 12 and raw.isdigit() else ""
 
 
+def fetch_asos_history(http, key: str, day: str, station: int = 184) -> list[dict]:
+    """제주 ASOS 시간 관측. kma_sfctm3는 날짜 단위 범위만 조회하고 값이 없는 칸은 null로 둡니다."""
+    rows = _json(http, BASE + "kma_sfctm3.php", {
+        "stn": station, "tm1": f"{day}0000", "tm2": f"{day}2359", "disp": 1, "help": 0, "authKey": key,
+    })
+    if not isinstance(rows, list):
+        return []
+    def value(row, *keys):
+        for name in keys:
+            if name in row:
+                return _number(row.get(name), -50 if name == "TA" else 0)
+        return None
+    result = []
+    for row in rows:
+        tm = _time(row.get("TM") or row.get("YYMMDDHHMI"))
+        if not tm:
+            continue
+        result.append({
+            "observed_at": tm,
+            "temp": value(row, "TA"), "wind_dir": value(row, "WD", "VEC"),
+            "wind": value(row, "WS", "WS10"), "humidity": value(row, "HM", "REH"),
+            "rain": value(row, "RN", "RN_DAY", "RN_HR1"),
+            "solar": value(row, "SI"), "cloud": value(row, "CA_TOT", "CA"),
+            "source": "기상청 ASOS 과거 관측",
+        })
+    return result
+
+
 def fetch_mountain_aws(http, key: str) -> dict | None:
     """윗세오름 AWS 871 지점의 실제 관측. 한라산 정상값으로 표시하지 않습니다."""
     data = _json(http, AWS_URL, {"stn": 871, "disp": 3, "help": 0, "authKey": key})
