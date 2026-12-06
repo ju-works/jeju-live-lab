@@ -168,12 +168,14 @@ export default function Home() {
             </div>
           </div>
           {!no3d && <ZoneLink zone={zone} engine={engine} onEngine={goEngine} />}
-          {data && !no3d && <SceneControls section="time" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} place={place} onPlace={setPlace} />}
           {data && !no3d && <div className="grid gap-3 rounded-card border border-line bg-surface p-4 text-sm">
+          <SceneControls section="time" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} place={place} onPlace={setPlace} />
+          <div className="grid gap-3 border-t border-line pt-3">
             <div className="flex flex-wrap items-center justify-between gap-2"><b>최근 30일 시간 여행</b><span className="text-xs text-muted">KST · {historyActive ? "과거 관측" : "현재 관측"}</span></div>
             <div className="flex items-center justify-between gap-3"><span>탐구 날짜</span><label className="flex items-center gap-2 rounded-pill border border-line px-3 py-1.5"><span aria-hidden="true">▣</span><input type="date" value={historyDay} min={shiftDate(kstDate(), -29)} max={kstDate()} onChange={(e) => void loadHistory(e.target.value)} className="w-32 bg-transparent text-sm" aria-label="관측 날짜 선택" /></label></div>
             <div className="grid grid-cols-3 gap-2"><button type="button" className="rounded-pill border border-line px-2 py-1" onClick={() => void loadHistory(kstDate())}>오늘</button><button type="button" className="rounded-pill border border-line px-2 py-1" onClick={() => void loadHistory(shiftDate(kstDate(), -1))}>어제</button><button type="button" className="rounded-pill border border-line px-2 py-1" onClick={() => void loadHistory(shiftDate(kstDate(), -7))}>일주일 전</button></div>
             <span className="text-xs text-muted">선택 가능 기간: {shiftDate(kstDate(), -29)} ~ {kstDate()} · {historyStatus === "loading" ? "불러오는 중" : historyStatus === "error" ? "자료 오류" : historyStatus === "empty" ? "자료 없음" : historyActive ? `${historyRecords.length}건 과거 관측` : "오늘 관측"}</span>
+          </div>
           </div>}
           </div>
           {!mapExpanded && <div className="grid gap-2">
