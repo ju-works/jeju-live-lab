@@ -450,7 +450,7 @@ function buildFoam(grid: HeightGrid, sea: Uint8Array): THREE.Mesh {
     colors.set([1, 1, 1, d === 1 ? 0.75 : d === 2 ? 0.25 : 0], i * 4);
   }
   geometry.setAttribute("color", new THREE.BufferAttribute(colors, 4));
-  return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }));
+  return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, opacity: 0.65 }));
 }
 
 /**
@@ -537,9 +537,19 @@ type Props = {
   viewKey?: number;
   /** 장소로 날아가기(lib/places.ts). 고르면 그 자리로 날아가 핀을 꽂고 천천히 돕니다. */
   place?: string | null;
+  onCameraSnapshot?: (snapshot: CameraSnapshot) => void;
+  restoreCamera?: CameraSnapshot | null;
+  onRestoreComplete?: () => void;
 };
 
-export default function JejuScene({ data, viewpoint, quality, className = "", onUnsupported, time = null, layer = "base", cloudsVisible = true, onPick, place = null, viewKey = 0 }: Props) {
+export type CameraSnapshot = {
+  position: [number, number, number];
+  target: [number, number, number];
+  zoom: number;
+  viewpoint: ViewpointId;
+};
+
+export default function JejuScene({ data, viewpoint, quality, className = "", onUnsupported, time = null, layer = "base", cloudsVisible = true, onPick, place = null, viewKey = 0, onCameraSnapshot, restoreCamera = null, onRestoreComplete }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const dataRef = useRef<JejuNow | null>(data);
   const viewRef = useRef<ViewpointId>(viewpoint);
@@ -549,6 +559,9 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
   const cloudsVisibleRef = useRef(cloudsVisible);
   const pickRef = useRef(onPick);
   const viewKeyRef = useRef(viewKey);
+  const snapshotRef = useRef(onCameraSnapshot);
+  const restoreCameraRef = useRef<CameraSnapshot | null>(restoreCamera);
+  const restoreCompleteRef = useRef(onRestoreComplete);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
 
   useEffect(() => {
@@ -560,6 +573,9 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
   useEffect(() => {
     viewKeyRef.current = viewKey;
   }, [viewKey]);
+  useEffect(() => { snapshotRef.current = onCameraSnapshot; }, [onCameraSnapshot]);
+  useEffect(() => { restoreCameraRef.current = restoreCamera; }, [restoreCamera]);
+  useEffect(() => { restoreCompleteRef.current = onRestoreComplete; }, [onRestoreComplete]);
   useEffect(() => {
     placeRef.current = place;
   }, [place]);
@@ -806,9 +822,9 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
             [126.67, 33.543, 0.012, 130], // 조천 · 함덕
           ];
           const tiers = [
-            { size: 1.3, pts: [] as number[], cols: [] as number[] },
-            { size: 2.0, pts: [] as number[], cols: [] as number[] },
-            { size: 3.0, pts: [] as number[], cols: [] as number[] },
+            { size: 1.0, pts: [] as number[], cols: [] as number[] },
+            { size: 1.5, pts: [] as number[], cols: [] as number[] },
+            { size: 2.2, pts: [] as number[], cols: [] as number[] },
           ];
           const palette = [
             [1.0, 0.62, 0.3], // 따뜻한 주황
@@ -1056,9 +1072,18 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
 
       // 장소로 날아가기: 땅 높이를 알아야 해서 지형을 받은 뒤에 계산합니다.
       if (grid && placeRef.current !== shownPlace) {
+        const previousPlace = shownPlace;
         shownPlace = placeRef.current;
         const p = placeById(shownPlace);
         if (p && p.id !== "space") {
+          if (previousPlace == null) {
+            snapshotRef.current?.({
+              position: [camera.position.x, camera.position.y, camera.position.z],
+              target: [controls.target.x, controls.target.y, controls.target.z],
+              zoom: camera.zoom,
+              viewpoint: viewRef.current,
+            });
+          }
           const { x, z } = lngLatToModel(p.lng, p.lat);
           const y = metersToY(Math.max(0, heightAt(grid, p.lng, p.lat)));
           pin.position.set(x, y, z);
@@ -1072,8 +1097,22 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
         } else {
           pin.visible = false;
           controls.autoRotate = false;
+          const restore = restoreCameraRef.current;
+          if (restore) {
+            flying = 1;
+            flyFrom.pos.copy(camera.position);
+            flyFrom.target.copy(controls.target);
+            flyTo.pos.set(...restore.position);
+            flyTo.target.set(...restore.target);
+            camera.zoom = restore.zoom;
+            camera.updateProjectionMatrix();
+            restoreCameraRef.current = null;
+            restoreCompleteRef.current?.();
+            shownView = restore.viewpoint;
+          }
           shownView = null; // 아래에서 시점으로 다시 날아가게
           if (p?.id === "space") viewRef.current = "space";
+          if (restore) shownView = restore.viewpoint;
         }
       }
       // 누른 곳으로 날아가기(빛 · 커서 시점 비행과 같은 부드러운 이동)
@@ -1248,10 +1287,20 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       sunLight.intensity = 3.4 * Math.pow(dayness, 1.5);
       fillLight.intensity = 0.85 + 0.15 * dayness; // 밤에도 주변광을 넉넉히 — 한라산 · 오름 · 해안선 실루엣이 은은하게
       fillLight.color.setRGB(0.5 + 0.22 * dayness, 0.6 + 0.23 * dayness, 0.92); // 밤은 푸른 달빛 색
-      if (cityLights) {
-        const o = Math.max(0, 1 - dayness * 1.6) * 0.85;
-        cityLights.children.forEach((c) => (((c as THREE.Points).material as THREE.PointsMaterial).opacity = o));
+      fillLight.intensity = Math.max(0.38, fillLight.intensity * (0.45 + 0.55 * dayness));
+      // 도시 점광은 지형 야간 가시성을 확인할 동안 숨깁니다.
+      if (cityLights) cityLights.visible = false;
+      if (terrain) {
+        const land = terrain.material as THREE.MeshStandardMaterial;
+        land.emissive.setRGB(0.11, 0.15, 0.19);
+        land.emissiveIntensity = 0.65 * (1 - dayness);
       }
+      if (forest) {
+        const trees = forest.material as THREE.MeshStandardMaterial;
+        trees.emissive.setRGB(0.08, 0.12, 0.15);
+        trees.emissiveIntensity = 0.45 * (1 - dayness);
+      }
+      if (foam) (foam.material as THREE.MeshBasicMaterial).opacity = 0.65 * dayness + 0.025 * (1 - dayness);
       if (layerRef.current === "temp") fillLight.intensity = Math.max(fillLight.intensity, 1.4); // 기온 색은 밤에도 보이게
       renderer.toneMappingExposure = 0.92 - 0.22 * dayness; // 밤에 땅이 묻히지 않게 노출을 조금 더
       starPaint.opacity = Math.pow(1 - dayness, 2);

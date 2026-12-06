@@ -1138,7 +1138,7 @@ Future<void> editMateProfile(BuildContext context) async {
           TextField(controller: ctrl, maxLength: 10, decoration: InputDecoration(labelText: '프로필명', errorText: err)),
           const SizedBox(height: 8),
           const Text('탐구 친구', style: TextStyle(fontWeight: FontWeight.w700)),
-          CrewPicker(value: draft, onChanged: (id) => setLocal(() => draft = id)),
+          CrewPicker(value: draft, onChanged: (id) => setLocal(() { draft = id; ctrl.text = crewById(id).name; })),
         ])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('취소')),
@@ -1173,7 +1173,7 @@ Future<void> editMateName(BuildContext context) async {
               final v = ctrl.text.trim();
               final problem = v.isEmpty ? null : nicknameProblem(v);
               if (problem != null) return setLocal(() => err = problem);
-              saveMateName(v);
+              saveMateName(v.isEmpty ? crewById(draft).name : v);
               Navigator.pop(context);
             },
             child: const Text('저장'),

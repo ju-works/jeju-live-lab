@@ -4,6 +4,7 @@
 // 데이터는 hooks/useNow → lib/api.ts → 서버 /now 로만 받습니다.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import JejuSceneView, { type Quality } from "@/components/JejuSceneView";
+import type { CameraSnapshot } from "@/components/JejuScene";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
 import { CREW, saveMate } from "@/data/crew";
@@ -44,8 +45,14 @@ export default function Home() {
   const [layer, setLayer] = useState<LayerId>("base");
   const [minutes, setMinutes] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [timeTab, setTimeTab] = useState<"time" | "history">("time");
+  const [mapTab, setMapTab] = useState(0);
+  const [cloudsVisible, setCloudsVisible] = useState(true);
+  const [mapExpanded, setMapExpanded] = useState(false);
   const [pick, setPick] = useState<Pick>(null);
   const [place, setPlace] = useState<string | null>(null);
+  const [placeSnapshot, setPlaceSnapshot] = useState<CameraSnapshot | null>(null);
+  const [restoreSnapshot, setRestoreSnapshot] = useState<CameraSnapshot | null>(null);
   const [historyDay, setHistoryDay] = useState(kstDate);
   const [historyActive, setHistoryActive] = useState(false);
   const [historyRecords, setHistoryRecords] = useState<AsosHistoryRecord[]>([]);
@@ -67,6 +74,17 @@ export default function Home() {
     setViewpoint(id);
     setViewKey((k) => k + 1); // 같은 시점 단추를 다시 눌러도 돌아오게
   };
+  const resetPlace = () => {
+    setPlace(null);
+    if (placeSnapshot) setRestoreSnapshot(placeSnapshot);
+  };
+  const onCameraSnapshot = useCallback((snapshot: CameraSnapshot) => {
+    setPlaceSnapshot((current) => current ?? snapshot);
+  }, []);
+  const onRestoreComplete = useCallback(() => {
+    setPlaceSnapshot(null);
+    setRestoreSnapshot(null);
+  }, []);
   const onScenePick = (info: (Pick & { zone?: Zone }) | null) => {
     setPick(info);
     if (!info?.zone) return;
@@ -109,7 +127,7 @@ export default function Home() {
       </header>
       <DemoBanner data={data} />
       {/* 세로로 길게 내리지 않게: 3D 지도 · 지금 값 · 이야기 · 친구를 탭으로(3D 는 첫 탭) */}
-      <KidTabs
+      <KidTabs value={mapTab} onChange={setMapTab}
         label="지도 화면 고르기"
         tabs={[
           {
@@ -117,7 +135,7 @@ export default function Home() {
             emoji: "🗺️",
             label: "3D 지도",
             panel: (
-        <section className="grid gap-3 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
+        <section className={`grid gap-3 ${mapExpanded ? "" : "lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]"} lg:items-start`}>
           <div className="grid gap-2">
           <div className="relative h-[340px] overflow-hidden rounded-card border border-line bg-surface md:h-[420px]">
             {no3d ? (
@@ -132,22 +150,28 @@ export default function Home() {
                 onUnsupported={onUnsupported}
                 time={data ? timeOf(data, minutes) : null}
                 layer={layer}
+                cloudsVisible={cloudsVisible}
                 onPick={onScenePick}
                 place={place}
                 viewKey={viewKey}
+                onCameraSnapshot={onCameraSnapshot}
+                restoreCamera={restoreSnapshot}
+                onRestoreComplete={onRestoreComplete}
                 className="h-full"
               />
             )}
-            {!no3d && (
+            <button type="button" onClick={() => setMapExpanded((v) => !v)} className="absolute left-2 top-2 rounded-pill border border-line bg-surface/90 px-3 py-1.5 text-xs font-bold shadow-sm backdrop-blur">{mapExpanded ? "지도 전체보기 닫기" : "지도 전체보기"}</button>
+            {!no3d && <div className="absolute right-2 top-2 flex gap-1.5">
+              <button type="button" onClick={() => setCloudsVisible((v) => !v)} aria-pressed={cloudsVisible} className={`rounded-pill border bg-surface/90 px-3 py-1.5 text-xs font-bold shadow-sm backdrop-blur ${cloudsVisible ? "border-ink text-ink" : "border-line text-muted"}`}>☁️ 구름 {cloudsVisible ? "ON" : "OFF"}</button>
               <button
                 type="button"
                 onClick={() => setQuality((q) => (q === "high" ? "low" : "high"))}
-                className="absolute right-2 top-2 rounded-pill border border-line bg-surface/85 px-3 py-1 text-xs backdrop-blur"
+                className="rounded-pill border border-line bg-surface/85 px-3 py-1.5 text-xs backdrop-blur"
                 aria-label={`화질 바꾸기 (지금 ${quality === "high" ? "고화질" : "가볍게"})`}
               >
                 {quality === "high" ? "고화질 ✓" : "가볍게 ✓"}
               </button>
-            )}
+            </div>}
             <div className="absolute inset-x-2 bottom-2 flex flex-wrap gap-1.5" role="group" aria-label="어디에서 볼까요">
               {ORDER.map((id) => (
                 <button
@@ -165,25 +189,35 @@ export default function Home() {
             </div>
           </div>
           {!no3d && <ZoneLink zone={zone} engine={engine} onEngine={goEngine} />}
-          {data && !no3d && <div className="grid gap-3 rounded-card border border-line bg-surface p-3">
-            <SceneControls section="time" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} />
-            <div className="grid gap-2 border-t border-line pt-3">
+          {data && !no3d && (
+            <div className="grid gap-3 rounded-card border border-line bg-surface p-3">
+            <div className="grid grid-cols-2 gap-1 rounded-full border border-line p-1"><button type="button" onClick={() => setTimeTab("time")} className={`rounded-full px-3 py-1 text-xs font-bold ${timeTab === "time" ? "border border-[#ff8a3d] text-[#c0531a]" : "text-muted"}`}>시간 이동</button><button type="button" onClick={() => setTimeTab("history")} className={`rounded-full px-3 py-1 text-xs font-bold ${timeTab === "history" ? "border border-[#ff8a3d] text-[#c0531a]" : "text-muted"}`}>최근 30일 시간 여행</button></div>
+            {timeTab === "time" && <SceneControls section="time" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} />}
+            {timeTab === "history" && <>
+              <SceneControls section="time" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} />
+              <div className="grid gap-2 border-t border-line pt-3">
               <div className="flex items-center justify-between gap-2"><b>최근 30일 시간 여행</b><span className="text-xs text-muted">KST</span></div>
               <div className="flex items-center justify-between gap-3"><span>탐구 날짜</span><label className="flex items-center gap-2 rounded-pill border border-line px-3 py-1.5"><span aria-hidden="true">▣</span><input type="date" value={historyDay} min={shiftDate(kstDate(), -29)} max={kstDate()} onChange={(e) => void loadHistory(e.target.value)} className="w-32 bg-transparent text-sm" aria-label="관측 날짜 선택" /></label></div>
               <div className="grid grid-cols-3 gap-2"><button type="button" className="rounded-pill border border-line px-2 py-1" onClick={() => void loadHistory(kstDate())}>오늘</button><button type="button" className="rounded-pill border border-line px-2 py-1" onClick={() => void loadHistory(shiftDate(kstDate(), -1))}>어제</button><button type="button" className="rounded-pill border border-line px-2 py-1" onClick={() => void loadHistory(shiftDate(kstDate(), -7))}>일주일 전</button></div>
               <span className="text-xs text-muted">선택 가능 기간: {shiftDate(kstDate(), -29)} ~ {kstDate()} · {historyStatus === "loading" ? "불러오는 중" : historyStatus === "error" ? "자료 오류" : historyStatus === "empty" ? "자료 없음" : historyActive ? `${historyRecords.length}건 과거 관측` : "오늘 관측"}</span>
+              </div>
+            </>}
             </div>
-          </div>}
+          )}
+          {data && (
+            <div className="grid gap-3 rounded-card border border-line bg-surface p-3"><h2 className="font-bold">오늘의 관측값</h2><div className="grid grid-cols-3 gap-2 text-center"><div className="rounded-xl border border-line p-2"><span className="block">🌬️</span><b className="block">{num(data.layers.coast?.wind, " m/s")}</b><span className="text-xs text-muted">바람</span></div><div className="rounded-xl border border-line p-2"><span className="block">🌡️</span><b className="block">{num(data.layers.coast?.temp, "℃")}</b><span className="text-xs text-muted">제주시 기온</span></div><div className="rounded-xl border border-line p-2"><span className="block">🌊</span><b className="block">{num(data.layers.sea?.tide_cm, " cm", 0)}</b><span className="text-xs text-muted">물 높이</span></div></div><div className="rounded-xl border border-line p-3 text-xs"><b>오늘의 관측 힌트</b><p className="text-muted">원하는 데이터 겹을 고르고 3D 땅을 눌러 값을 비교해 보세요.</p><span className="text-muted">{data.demo ? "데모 값" : "실시간 관측"} · 출처는 각 데이터 설명에 표시됩니다.</span></div><button type="button" onClick={() => { setTimeTab("time"); setMapTab(1); }} className="flex items-center justify-between rounded-xl border border-line px-3 py-2 text-sm">제주의 관측값 더 살펴보기 <span aria-hidden="true">→</span></button></div>
+          )}
+          <MapExplanation />
           </div>
-          <div className="grid gap-2">
+          {!mapExpanded && <div className="grid gap-2">
           {data && !no3d && (
             <>
-              <SceneControls section="places" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} place={place} onPlace={setPlace} />
-              <SceneControls section="data" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} />
+              <SceneControls section="places" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} place={place} onPlace={setPlace} onPlaceReset={resetPlace} />
+              <SceneControls section="data" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} engine={engine} />
             </>
           )}
           {data && (
-            <details className="text-xs text-muted">
+            <details className="hidden">
               <summary className="cursor-pointer font-medium">3D 지도는 이렇게 만들었어요</summary>
               <div className="grid gap-3 border-b border-line pb-3">
                 <p className="font-bold text-muted">제주의 실제 자연환경과 관측자료를 활용해 살아 움직이는 3D 지도를 만들었어요.</p>
@@ -214,7 +248,7 @@ export default function Home() {
             </ul>
             </details>
           )}
-          </div>
+          </div>}
         </section>
             ),
           },
@@ -277,7 +311,7 @@ export default function Home() {
               </>
             ),
           },
-        ]}
+        ].filter((tab) => tab.id !== "mate")}
       />
 
 
@@ -293,5 +327,19 @@ export default function Home() {
         </p>
       </footer>
     </main>
+  );
+}
+function MapExplanation() {
+  return (
+    <details className="text-xs text-muted">
+      <summary className="cursor-pointer font-medium text-[#806f62]">3D 지도는 이렇게 만들었어요</summary>
+      <div className="mt-2 grid gap-2 border-t border-line pt-2">
+        <p>제주의 실제 자연환경과 관측자료를 활용해 살아 움직이는 3D 지도를 만들었어요.</p>
+        <p><b>바람과 풍차</b> · 관측된 바람의 세기에 따라 풍차의 회전 속도가 달라져요.</p>
+        <p><b>바다 높이</b> · 제주항 조위 자료를 활용해 밀물과 썰물에 따른 바다 높이를 표현해요.</p>
+        <p><b>하늘·해·달</b> · 선택한 날짜와 시간에 따라 하늘빛과 해·달의 위치를 계산해요.</p>
+        <p><b>구름·시간 여행</b> · 기상청 상태와 최근 30일 지원 관측자료를 활용해요.</p>
+      </div>
+    </details>
   );
 }

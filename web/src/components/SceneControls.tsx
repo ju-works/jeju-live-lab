@@ -2,7 +2,7 @@
 
 // 3D 제주 아래 조작판: 데이터 겹 고르기 + 오늘 하루 시간 이동(막대 · 재생). 값의 출처를 함께 보여 줍니다.
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { rainLine, waterFlow } from "@/lib/water";
 import type { JejuNow } from "@/lib/now";
 import { num } from "@/lib/format";
@@ -10,8 +10,15 @@ import { PLACES, placeById } from "@/lib/places";
 import { northSouth, seaStations, seaTempColor } from "@/lib/seatemp";
 import { ENERGY_SOURCE, solarState, turbineState, windPowerRatio } from "@/lib/energy";
 import { dayStart, kstHHMM, LAYERS, sceneStateAt, sourceLabel, tempColor, type LayerId } from "@/lib/timeline";
+import { fetchSatellite } from "@/lib/api";
+import { moonPath } from "@/lib/moonweek";
+import SunCalc from "suncalc";
+import type { Engine } from "@/lib/zones";
+import { RotateCcw } from "lucide-react";
 
 const STEP = 15; // 분
+const FEATURED_PLACE_IDS = ["hallasan", "seongsan", "haenyeo", "gotjawal"];
+const activeLayerClass = (id: string) => ({ base: "bg-[#f0edff]", wind: "bg-[#e7f8fb]", temp: "bg-[#fff3e8]", seatemp: "bg-[#e8f7fb]", energy: "bg-[#fff0e5]", water: "bg-[#e7f8fb]" }[id] ?? "bg-[#f0edff]");
 
 export type Pick = { meters: number; temp: number | null } | null;
 
@@ -26,6 +33,8 @@ type Props = {
   pick: Pick;
   place?: string | null;
   onPlace?: (id: string | null) => void;
+  onPlaceReset?: () => void;
+  engine?: Engine | null;
   section?: "all" | "time" | "places" | "data";
 };
 
@@ -34,7 +43,25 @@ export function timeOf(data: JejuNow, minutes: number | null): Date | null {
   return minutes == null ? null : new Date(dayStart(data).getTime() + minutes * 60000);
 }
 
-export default function SceneControls({ data, layer, onLayer, minutes, onMinutes, playing, onPlaying, pick, place = null, onPlace, section = "all" }: Props) {
+export default function SceneControls({ data, layer, onLayer, minutes, onMinutes, playing, onPlaying, pick, place = null, onPlace, onPlaceReset, engine = null, section = "all" }: Props) {
+  const [dataChoice, setDataChoice] = useState<"space" | "satellite" | null>(null);
+  const [satelliteMeta, setSatelliteMeta] = useState<{ observedAt: string | null; channel: string | null } | null>(null);
+  const [satelliteError, setSatelliteError] = useState<string | null>(null);
+  const [showAllPlaces, setShowAllPlaces] = useState(false);
+  useEffect(() => {
+    // Field buttons intentionally synchronize the data detail panel.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (engine === "space") setDataChoice("space");
+    else if (engine === "energy" || engine === "bio") setDataChoice(null);
+  }, [engine]);
+  useEffect(() => {
+    if (dataChoice !== "satellite") return;
+    const controller = new AbortController();
+    fetchSatellite(controller.signal)
+      .then((v) => { setSatelliteError(null); setSatelliteMeta({ observedAt: v.observedAt, channel: v.channel }); })
+      .catch((e: unknown) => { if (!controller.signal.aborted) setSatelliteError(e instanceof Error ? e.message : "위성 자료를 불러오지 못했어요."); });
+    return () => controller.abort();
+  }, [dataChoice]);
   // 재생: 0.25초마다 15분씩(하루를 약 24초에). 끝나면 멈춤.
   useEffect(() => {
     if (!playing) return;
@@ -49,8 +76,10 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
   }, [playing, minutes, onMinutes, onPlaying]);
 
   const at = timeOf(data, minutes);
+  const astroAt = at ?? new Date(data.updated_at);
+  const sunAltitude = (SunCalc.getPosition(astroAt, 33.5, 126.53).altitude * 180) / Math.PI;
+  const moonPhase = SunCalc.getMoonIllumination(astroAt).phase;
   const st = sceneStateAt(data, at);
-  const hint = LAYERS.find((l) => l.id === layer)!.hint;
   const coastT = data.layers.coast?.temp ?? null;
   const hallT = data.layers.hallasan?.temp ?? null;
 
@@ -58,50 +87,65 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
     <div className="grid gap-2 rounded-card border border-line bg-surface p-3 text-sm">
       {onPlace && (section === "all" || section === "places") && <>
         <div className="grid gap-1.5">
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="장소로 날아가기">
-            <span className="mr-1 font-bold">장소로 날아가기</span>
-            <p className="w-full text-xs font-normal text-muted">탐구하고 싶은 장소를 선택해 보세요.</p>
-            {PLACES.map((p) => (
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-bold">장소로 날아가기</span>
+            <div className="flex items-center gap-1.5"><button type="button" onClick={onPlaceReset} className="group rounded-full border border-line p-2 text-muted hover:bg-mist hover:text-ink" aria-label="이전 시점으로 돌아가기" title="이전 시점으로 돌아가기"><RotateCcw aria-hidden="true" className="h-4 w-4 transition-transform group-hover:-rotate-45" /></button><button type="button" onClick={() => setShowAllPlaces(true)} className="rounded-pill border border-line px-3 py-1 text-xs">전체보기</button></div>
+          </div>
+          <p className="text-xs font-normal text-muted">탐구하고 싶은 장소를 선택해 보세요.</p>
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label="장소로 날아가기">
+            {FEATURED_PLACE_IDS.map((id) => placeById(id)).filter((p): p is NonNullable<typeof p> => Boolean(p)).map((p) => (
               <button
                 key={p.id}
                 type="button"
                 aria-pressed={place === p.id}
-                onClick={() => onPlace(place === p.id ? null : p.id)}
-                className={`rounded-pill border px-3 py-1 ${place === p.id ? "border-ink bg-ink text-white" : "border-line hover:bg-mist"}`}
+                onClick={() => { const same = place === p.id; onPlace(same ? null : p.id); if (same) onPlaceReset?.(); }}
+                className={`rounded-xl border px-3 py-3 text-left ${place === p.id ? "border-[#ff8a3d] text-[#c0531a]" : "border-line hover:bg-mist"}`}
               >
-                {p.name}
+                <b className="block">{p.name}</b><span className="block text-xs text-muted">{p.feature}</span>
               </button>
             ))}
           </div>
           {placeById(place) && (
-            <p role="status" className="rounded-xl bg-mist px-3 py-2">
+            <div role="status" className="rounded-xl bg-mist px-3 py-2">
               <b>{placeById(place)!.name}</b> · 지금 {placeById(place)!.fact(data)}
               {placeById(place)!.chapter && (
                 <a href={`/jeju/${placeById(place)!.chapter}`} className="ml-2 font-bold underline">
                   도감에서 보기 →
                 </a>
               )}
-            </p>
+              <button type="button" onClick={onPlaceReset} className="ml-2 rounded-pill border border-line bg-white px-2 py-0.5 text-xs">닫기</button>
+            </div>
           )}
         </div>
+        {showAllPlaces && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="전체 장소">
+          <div className="max-h-[80vh] w-full max-w-lg overflow-y-auto rounded-card border border-line bg-surface p-4 shadow-xl">
+            <div className="mb-3 flex items-center justify-between"><b>전체 장소 보기</b><button type="button" onClick={() => setShowAllPlaces(false)} className="rounded-pill border border-line px-3 py-1 text-xs">닫기</button></div>
+            <div className="grid grid-cols-2 gap-2">{PLACES.map((p) => <button key={p.id} type="button" onClick={() => { const same = place === p.id; onPlace(same ? null : p.id); if (same) onPlaceReset?.(); setShowAllPlaces(false); }} className={`rounded-xl border p-3 text-left ${place === p.id ? "border-[#ff8a3d] text-[#c0531a]" : "border-line"}`}><b className="block">{p.name}</b><span className="text-xs text-muted">{p.feature}</span></button>)}</div>
+          </div>
+        </div>}
       </>}
       {(section === "all" || section === "data") && <div className="grid gap-2 rounded-2xl border border-line bg-surface p-3">
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="데이터 겹 고르기">
-        <span className="mr-1 font-bold">데이터 겹</span>
+      <div className="grid gap-1"><b>{section === "data" ? "제주 데이터 탐구" : "데이터 겹"}</b><p className="text-xs text-muted">풍차·바다·구름·해와 달이 지금 데이터로 움직여요.</p></div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="데이터 겹 고르기">
         {LAYERS.map((l) => (
           <button
             key={l.id}
             type="button"
-            aria-pressed={layer === l.id}
-            onClick={() => onLayer(l.id)}
-            className={`rounded-pill border px-3 py-1 ${layer === l.id ? "border-ink bg-ink text-white" : "border-line hover:bg-mist"}`}
+            aria-pressed={!dataChoice && layer === l.id}
+            onClick={() => { setDataChoice(null); onLayer(l.id); }}
+            className={`grid min-h-[76px] place-items-center gap-1 rounded-xl border bg-white px-2 py-2 text-center ${!dataChoice && layer === l.id ? `border-[#3b4296] font-bold text-[#3b4296] ${activeLayerClass(l.id)}` : "border-line hover:bg-mist"}`}
           >
-            <span aria-hidden="true">{l.emoji}</span> {l.label}
+            <span aria-hidden="true" className="text-xl leading-none">{l.emoji}</span><span className="whitespace-nowrap text-xs">{l.label}</span>
           </button>
         ))}
+        <button type="button" aria-pressed={dataChoice === "space"} onClick={() => setDataChoice("space")} className={`grid min-h-[76px] place-items-center gap-1 rounded-xl border bg-white px-2 py-2 text-center text-xs ${dataChoice === "space" ? "border-[#3b4296] font-bold text-[#3b4296] bg-[#f0edff]" : "border-line hover:bg-mist"}`}><span aria-hidden="true" className="text-xl leading-none">🌙</span><span className="whitespace-nowrap">우주 관측</span></button>
+        <button type="button" aria-pressed={dataChoice === "satellite"} onClick={() => setDataChoice("satellite")} className={`grid min-h-[76px] place-items-center gap-1 rounded-xl border bg-white px-2 py-2 text-center text-xs ${dataChoice === "satellite" ? "border-[#3b4296] font-bold text-[#3b4296] bg-[#f0edff]" : "border-line hover:bg-mist"}`}><span aria-hidden="true" className="text-xl leading-none">🛰️</span><span className="whitespace-nowrap">위성 관측</span></button>
       </div>
-      <p className="text-xs text-muted">{hint}</p>
-      {layer === "temp" && (
+      {dataChoice === "space" && <SpaceObservationPanel at={astroAt} sunAltitude={sunAltitude} moonPhase={moonPhase} links={[["우주 연구소 탐구하기", "/labs/space"], ["우주 집 잡기", "/play/iss"], ["하늘 지도 살펴보기", "/play/stars"]]} />}
+      {dataChoice === "satellite" && <SatelliteObservationPanel meta={satelliteMeta} error={satelliteError} />}
+      {!dataChoice && layer === "base" && <ExplorationPanelV2 title="🌴 기본" body="제주 장면과 현재 바다·하늘을 함께 살펴봐요." links={[]} />}
+      {!dataChoice && layer === "wind" && <ExplorationPanelV2 title="🌬️ 바람" body="풍속과 풍향에 따라 풍차가 움직이는 모습을 살펴봐요." items={[["🌬️", "풍속", num(st.wind, " m/s")], ["🧭", "풍향", data.layers.coast?.wind_dir != null ? `${data.layers.coast.wind_dir}°` : "자료 없음"]]} links={[["에너지 연구소 탐구하기", "/labs/energy"], ["풍력 발전 살펴보기", "/jeju/offshore-wind"]]} />}
+      {!dataChoice && layer === "temp" && (
         <div className="grid gap-1 text-xs">
           {coastT != null && hallT != null ? (
             <>
@@ -123,15 +167,19 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
           )}
         </div>
       )}
-      {layer === "seatemp" && <SeaTempPanel data={data} />}
-      {layer === "energy" && <EnergyPanel wind={st.wind} windSrc={sourceLabel(st.wind_src)} at={st.at} />}
-      {layer === "water" && <WaterPanel data={data} />}
-      {layer === "wind" && st.wind == null && <p className="text-xs">이 시각에는 바람 자료가 없어서 화살표를 띄우지 않았어요.</p>}
+      {!dataChoice && layer === "temp" && <RelatedLinks links={[["한라산 살펴보기", "/jeju/korean-fir"], ["바이오 연구소 탐구하기", "/labs/bio"]]} />}
+      {!dataChoice && layer === "seatemp" && <SeaTempPanel data={data} />}
+      {!dataChoice && layer === "seatemp" && <RelatedLinks links={[["바다·한라산 연구소 탐구하기", "/labs/earth"]]} />}
+      {!dataChoice && layer === "energy" && <EnergyPanel wind={st.wind} windSrc={sourceLabel(st.wind_src)} at={st.at} />}
+      {!dataChoice && layer === "energy" && <RelatedLinks links={[["에너지 연구소 탐구하기", "/labs/energy"], ["태양 에너지 살펴보기", "/jeju/solar-island"]]} />}
+      {!dataChoice && layer === "water" && <WaterPanel data={data} />}
+      {!dataChoice && layer === "water" && <RelatedLinks links={[["바다·한라산 연구소 탐구하기", "/labs/earth"], ["용천수 살펴보기", "/jeju/spring-water"]]} />}
+      {!dataChoice && layer === "wind" && st.wind == null && <p className="text-xs">이 시각에는 바람 자료가 없어서 화살표를 띄우지 않았어요.</p>}
 
       </div>}
       {(section === "all" || section === "time") && <>
-      <div className="mt-1 flex flex-wrap items-center gap-2">
-        <span className="font-bold">시간 이동</span>
+      <div className="mt-1 flex flex-wrap items-center justify-start gap-2">
+        {section !== "time" && <span className="font-bold">시간 이동</span>}
         <button type="button" onClick={() => onPlaying(!playing)} className="rounded-pill border border-line px-3 py-1 hover:bg-mist" aria-label={playing ? "멈추기" : "오늘 하루 재생"}>
           {playing ? "⏸ 멈추기" : "▶ 하루 재생"}
         </button>
@@ -146,7 +194,10 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
         >
           지금
         </button>
-        {at && <span className="font-mono text-base">{kstHHMM(at)}</span>}
+      </div>
+      <div className="flex items-center gap-2 text-xs text-muted">
+        <span>{data.updated_at.slice(0, 10)} · KST</span>
+        {at && <span className="font-mono text-base text-ink">{kstHHMM(at)}</span>}
       </div>
       <label className="grid gap-1">
         <span className="sr-only">시각 고르기 (오늘 0시 ~ 24시)</span>
@@ -160,7 +211,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
             onPlaying(false);
             onMinutes(Number(e.target.value));
           }}
-          className={minutes == null ? "opacity-50" : ""}
+          className={`accent-[#ff8a3d] ${minutes == null ? "opacity-50" : ""}`}
         />
         <span className="flex justify-between font-mono text-[11px] text-muted" aria-hidden="true">
           <span>0시</span>
@@ -170,6 +221,9 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
           <span>24시</span>
         </span>
       </label>
+      <div className="grid grid-cols-4 gap-1.5">
+        {[ ["🌅 아침 6시", 360], ["☀️ 낮 12시", 720], ["🌇 저녁 18시", 1080], ["🌙 밤 21시", 1260] ].map(([label, value]) => <button key={label} type="button" onClick={() => { onPlaying(false); onMinutes(Number(value)); }} className={`rounded-pill border px-2 py-1 text-xs ${minutes === Number(value) ? "border-[#ff8a3d] bg-[#fff0e5] text-[#c0531a]" : "border-line bg-white hover:bg-mist"}`}>{label}</button>)}
+      </div>
       <ul className="flex flex-wrap items-start gap-x-4 gap-y-1 text-xs text-muted [&>li]:whitespace-nowrap">
         <li>☀️🌙 해·달 자리: 그 시각으로 계산</li>
         <li>🌊 물 높이 {num(st.tide_cm, " cm", 0)} · {sourceLabel(st.tide_src)}</li>
@@ -177,10 +231,14 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
           🌀 바람 {num(st.wind, " m/s")} · ☁️ 구름 {st.sky_code != null ? (st.sky_code === 1 ? "맑음" : st.sky_code === 3 ? "구름많음" : "흐림") : "—"} · {sourceLabel(st.wind_src)}
         </li>
       </ul>
-      {at && <p className="text-xs text-muted">시간 이동 중에는 예보나 예측표가 있는 값만 움직여요. 자료가 없는 시각은 풍차를 멈추고 구름을 띄우지 않아요(지어내지 않음).</p>}
+      <p className="text-xs text-[#806b5d]">시간 이동 중에는 관측·예보·예측 자료가 있는 항목만 반영해요. 자료가 없는 시각에는 풍차를 멈추고 구름을 표시하지 않아요. 자료가 없는 경우 임의로 표현하지 않아요.</p>
       </>}
     </div>
   );
+}
+
+function ExplorationPanel({ title, body, links }: { title: string; body: string; links: [string, string][] }) {
+  return <div className="grid gap-2 rounded-xl border border-line bg-white p-3 text-xs"><b>{title}</b><p>{body}</p><p className="text-muted">데이터 출처·관측 시각·자료 상태는 기존 지원 범위에서 표시됩니다.</p><div className="grid gap-2 border-t border-line pt-2"><b>더 탐구해 볼까요?</b>{links.map(([label, href]) => <Link key={href} href={href} className="flex items-center justify-between rounded-lg border border-line px-3 py-2 text-[#3b4296]">{label}<span aria-hidden="true">→</span></Link>)}</div></div>;
 }
 
 /** 바다 수온 겹 설명: 네 곳 색 막대 + 북·남 평균(관측만, 이유는 묻기만). */
@@ -256,3 +314,67 @@ function EnergyPanel({ wind, windSrc, at }: { wind: number | null; windSrc: stri
   );
 }
 
+void ExplorationPanel;
+
+function SpaceObservationPanel({ at, sunAltitude, moonPhase, links }: { at: Date; sunAltitude: number; moonPhase: number; links: [string, string][] }) {
+  const moonName = moonPhase < 0.03 || moonPhase > 0.97 ? "삭" : moonPhase < 0.24 ? "초승달" : moonPhase < 0.48 ? "상현달" : moonPhase < 0.53 ? "보름달" : moonPhase < 0.76 ? "하현달" : "그믐달";
+  const moonShape = moonPath(moonPhase, 28);
+  return <div className="grid gap-3 rounded-xl border border-line bg-white p-4 text-sm">
+    <b className="text-lg text-[#3b4296]">🌙 우주 관측</b>
+    <p>선택한 날짜와 시각의 제주 하늘을 관찰해 보세요.</p>
+    <div className="grid grid-cols-2 gap-2">
+      <div className="rounded-xl border border-line p-3 text-center"><svg viewBox="0 0 64 64" className="mx-auto mb-2 h-14 w-14" role="img" aria-label="해"><defs><radialGradient id="sunGlow"><stop offset="0" stopColor="#fff7b0"/><stop offset="0.7" stopColor="#ffc43d"/><stop offset="1" stopColor="#f39a24"/></radialGradient></defs><circle cx="32" cy="32" r="22" fill="url(#sunGlow)"/><circle cx="32" cy="32" r="27" fill="#ffd86a" opacity=".18"/></svg><span className="block">해의 고도</span><b className="block text-lg">{sunAltitude > 0 ? `${Math.round(sunAltitude)}°` : "해가 졌어요"}</b></div>
+      <div className="rounded-xl border border-line p-3 text-center"><svg viewBox="-36 -36 72 72" className="mx-auto mb-2 h-14 w-14" role="img" aria-label={moonName}><circle r="30" fill="#f5f1df"/><path d={moonShape} fill="#263238" transform="rotate(180)"/></svg><span className="block">달의 모양</span><b className="block text-lg">{moonName}</b></div>
+    </div>
+    <p className="text-muted">{formatKst(at)} 기준 · 천문 계산값</p>
+    <div className="grid gap-2 border-t border-line pt-3"><b className="text-[#3b4296]">더 탐구해 볼까요?</b>{links.map(([label, href]) => <Link key={href} href={href} className="flex items-center justify-between rounded-lg border border-line px-3 py-3 text-[#3b4296]">{label}<span aria-hidden="true">→</span></Link>)}</div>
+  </div>;
+}
+
+function formatKst(value: Date) {
+  const parts = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(value);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${get("year")}.${get("month")}.${get("day")} ${get("hour").padStart(2, "0")}:${get("minute")}`;
+}
+
+function SatelliteObservationPanel({ meta, error }: { meta: { observedAt: string | null; channel: string | null } | null; error: string | null }) {
+  const date = meta?.observedAt ? new Date(meta.observedAt) : null;
+  const parts = date && !Number.isNaN(date.getTime()) ? formatKstParts(date) : null;
+  return <div className="grid gap-3 rounded-xl border border-line bg-white p-4 text-sm">
+    <b className="text-lg text-[#3b4296]">🛰️ 위성 관측</b>
+    <p>천리안 2A호의 최신 영상 관측 시각과 수신 상태를 확인해요.</p>
+    <div className="grid grid-cols-2 gap-2">
+      <div className="grid min-w-0 place-items-center gap-1 rounded-xl border border-line p-3 text-center">
+        <span className="text-3xl" aria-hidden="true">🛰️</span>
+        <span>천리안 2A호</span>
+        <span className="text-xs text-muted">고도 약</span>
+        <b className="whitespace-nowrap text-lg">36,000 km</b>
+      </div>
+      <div className="grid min-w-0 place-items-center gap-1 rounded-xl border border-line p-3 text-center">
+        <span className="text-3xl" aria-hidden="true">📡</span>
+        <span>최신 영상 관측</span>
+        {error ? <span className="text-sm text-muted">자료 없음</span> : parts ? <>
+          <span className="text-sm">{parts.date}</span>
+          <b className="whitespace-nowrap text-lg">{parts.time}</b>
+          <span className="text-xs text-muted">KST · {meta?.channel ?? "채널 확인"}</span>
+          <span className="text-xs text-emerald-600">✓ 수신 완료</span>
+        </> : <span className="text-sm text-muted">확인 중</span>}
+      </div>
+    </div>
+    <div className="grid gap-2 border-t border-line pt-3"><b className="text-[#3b4296]">더 탐구해 볼까요?</b><Link href="/play/sat" className="flex items-center justify-between rounded-lg border border-line px-3 py-3 text-[#3b4296]">실제 위성영상 탐구하기<span aria-hidden="true">→</span></Link></div>
+  </div>;
+}
+
+function formatKstParts(value: Date) {
+  const parts = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(value);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return { date: `${get("year")}.${get("month")}.${get("day")}`, time: `${get("hour").padStart(2, "0")}:${get("minute")}` };
+}
+
+function ExplorationPanelV2({ title, body, links, items = [] }: { title: string; body: string; links: [string, string][]; items?: [string, string, string][] }) {
+  return <div className="grid gap-3 rounded-xl border border-line bg-white p-4 text-sm"><b className="text-lg text-[#3b4296]">{title}</b><p>{body}</p>{items.length > 0 && <div className="grid grid-cols-2 gap-2">{items.map(([emoji, label, value]) => <div key={label} className="rounded-xl border border-line p-3 text-center"><span className="block text-3xl">{emoji}</span><span className="block">{label}</span><b className="block text-lg">{value}</b></div>)}</div>}{links.length > 0 && <div className="grid gap-2 border-t border-line pt-3"><b className="text-[#3b4296]">더 탐구해 볼까요?</b>{links.map(([label, href]) => <Link key={href} href={href} className="flex items-center justify-between rounded-lg border border-line px-3 py-3 text-[#3b4296]">{label}<span aria-hidden="true">→</span></Link>)}</div>}</div>;
+}
+
+function RelatedLinks({ links }: { links: [string, string][] }) {
+  return <div className="grid gap-2 border-t border-line pt-3"><b className="text-[#3b4296]">더 탐구해 볼까요?</b>{links.map(([label, href]) => <Link key={href} href={href} className="flex items-center justify-between rounded-lg border border-line bg-white px-3 py-2 text-[#3b4296]">{label}<span aria-hidden="true">→</span></Link>)}</div>;
+}
