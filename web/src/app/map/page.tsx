@@ -192,7 +192,7 @@ export default function Home() {
           {data && !no3d && (
             <>
               <SceneControls section="places" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} place={place} onPlace={setPlace} />
-              <SceneControls section="data" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} />
+              <SceneControls section="data" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} engine={engine} />
             </>
           )}
           {data && (

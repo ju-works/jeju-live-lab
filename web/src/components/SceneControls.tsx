@@ -10,6 +10,7 @@ import { PLACES, placeById } from "@/lib/places";
 import { northSouth, seaStations, seaTempColor } from "@/lib/seatemp";
 import { ENERGY_SOURCE, solarState, turbineState, windPowerRatio } from "@/lib/energy";
 import { dayStart, kstHHMM, LAYERS, sceneStateAt, sourceLabel, tempColor, type LayerId } from "@/lib/timeline";
+import type { Engine } from "@/lib/zones";
 
 const STEP = 15; // 분
 const FEATURED_PLACE_IDS = ["hallasan", "seongsan", "haenyeo", "gotjawal"];
@@ -27,6 +28,7 @@ type Props = {
   pick: Pick;
   place?: string | null;
   onPlace?: (id: string | null) => void;
+  engine?: Engine | null;
   section?: "all" | "time" | "places" | "data";
 };
 
@@ -35,9 +37,15 @@ export function timeOf(data: JejuNow, minutes: number | null): Date | null {
   return minutes == null ? null : new Date(dayStart(data).getTime() + minutes * 60000);
 }
 
-export default function SceneControls({ data, layer, onLayer, minutes, onMinutes, playing, onPlaying, pick, place = null, onPlace, section = "all" }: Props) {
+export default function SceneControls({ data, layer, onLayer, minutes, onMinutes, playing, onPlaying, pick, place = null, onPlace, engine = null, section = "all" }: Props) {
   const [dataChoice, setDataChoice] = useState<"space" | "satellite" | null>(null);
   const [showAllPlaces, setShowAllPlaces] = useState(false);
+  useEffect(() => {
+    // Field buttons intentionally synchronize the data detail panel.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (engine === "space") setDataChoice("space");
+    else if (engine === "energy" || engine === "bio") setDataChoice(null);
+  }, [engine]);
   // 재생: 0.25초마다 15분씩(하루를 약 24초에). 끝나면 멈춤.
   useEffect(() => {
     if (!playing) return;
@@ -106,17 +114,19 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
             type="button"
             aria-pressed={layer === l.id}
             onClick={() => { setDataChoice(null); onLayer(l.id); }}
-            className={`rounded-pill border px-3 py-1 ${layer === l.id ? "border-ink bg-ink text-white" : "border-line hover:bg-mist"}`}
+            className={`rounded-xl border bg-white px-3 py-3 ${layer === l.id ? "border-[#3b4296] text-[#3b4296]" : "border-line hover:bg-mist"}`}
           >
             <span aria-hidden="true">{l.emoji}</span> {l.label}
           </button>
         ))}
-        <button type="button" aria-pressed={dataChoice === "space"} onClick={() => setDataChoice("space")} className={`rounded-xl border px-3 py-2 text-xs ${dataChoice === "space" ? "border-[#3b4296] text-[#3b4296]" : "border-line hover:bg-mist"}`}>🌙 우주 관측</button>
-        <button type="button" aria-pressed={dataChoice === "satellite"} onClick={() => setDataChoice("satellite")} className={`rounded-xl border px-3 py-2 text-xs ${dataChoice === "satellite" ? "border-[#3b4296] text-[#3b4296]" : "border-line hover:bg-mist"}`}>🛰️ 위성 관측</button>
+        <button type="button" aria-pressed={dataChoice === "space"} onClick={() => setDataChoice("space")} className={`rounded-xl border bg-white px-3 py-3 text-xs ${dataChoice === "space" ? "border-[#3b4296] text-[#3b4296]" : "border-line hover:bg-mist"}`}>🌙 우주 관측</button>
+        <button type="button" aria-pressed={dataChoice === "satellite"} onClick={() => setDataChoice("satellite")} className={`rounded-xl border bg-white px-3 py-3 text-xs ${dataChoice === "satellite" ? "border-[#3b4296] text-[#3b4296]" : "border-line hover:bg-mist"}`}>🛰️ 위성 관측</button>
       </div>
       <p className="text-xs text-muted">{dataChoice === "space" ? "해·달·별자리는 선택 시각 기준으로 계산하고 ISS 지원 정보를 함께 살펴봐요." : dataChoice === "satellite" ? "천리안 2A호 영상 관측은 기존 콘텐츠와 수신 상태를 연결해 보여 줘요." : hint}</p>
-      {dataChoice === "space" && <ExplorationPanel title="🌙 우주 관측" body="제주에서 바라보는 해와 달, 우주정거장을 살펴봐요." links={[["우주 연구소 탐구하기", "/labs/space"], ["우주 집 잡기", "/play/iss"], ["하늘 지도 살펴보기", "/play/stars"]]} />}
-      {dataChoice === "satellite" && <ExplorationPanel title="🛰️ 위성 관측" body="천리안 2A호(고도 약 36,000km)의 영상 관측 시각·수신 상태와 출처를 확인해요." links={[["실제 위성영상 탐구하기", "/play/sat"]]} />}
+      {dataChoice === "space" && <ExplorationPanelV2 title="🌙 우주 관측" body="시간에 따라 달라지는 제주의 하늘을 관찰해 보세요." items={[["🌞", "해의 고도", "계산값 표시"], ["🌙", "달의 모양", "계산값 표시"]]} links={[["우주 연구소 탐구하기", "/labs/space"], ["우주 집 잡기", "/play/iss"], ["하늘 지도 살펴보기", "/play/stars"]]} />}
+      {dataChoice === "satellite" && <ExplorationPanelV2 title="🛰️ 위성 관측" body="천리안 2A호의 최신 영상 관측 시각과 수신 상태를 확인해요." items={[["🛰️", "천리안 2A호", "고도 약 36,000km"], ["📡", "영상 관측", "기존 콘텐츠 연결"]]} links={[["실제 위성영상 탐구하기", "/play/sat"]]} />}
+      {!dataChoice && layer === "base" && <ExplorationPanelV2 title="🌴 기본" body="제주 장면과 현재 바다·하늘을 함께 살펴봐요." links={[]} />}
+      {!dataChoice && layer === "wind" && <ExplorationPanelV2 title="🌬️ 바람" body="풍속과 풍향에 따라 풍차가 움직이는 모습을 살펴봐요." items={[["🌬️", "풍속", num(st.wind, " m/s")], ["🧭", "풍향", data.layers.coast?.wind_dir != null ? `${data.layers.coast.wind_dir}°` : "자료 없음"]]} links={[["에너지 연구소 탐구하기", "/labs/energy"], ["풍력 발전 살펴보기", "/jeju/offshore-wind"]]} />}
       {layer === "temp" && (
         <div className="grid gap-1 text-xs">
           {coastT != null && hallT != null ? (
@@ -139,9 +149,13 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
           )}
         </div>
       )}
+      {layer === "temp" && <RelatedLinks links={[["한라산 살펴보기", "/jeju/korean-fir"], ["바이오 연구소 탐구하기", "/labs/bio"]]} />}
       {layer === "seatemp" && <SeaTempPanel data={data} />}
+      {layer === "seatemp" && <RelatedLinks links={[["바다·한라산 연구소 탐구하기", "/labs/earth"]]} />}
       {layer === "energy" && <EnergyPanel wind={st.wind} windSrc={sourceLabel(st.wind_src)} at={st.at} />}
+      {layer === "energy" && <RelatedLinks links={[["에너지 연구소 탐구하기", "/labs/energy"], ["태양 에너지 살펴보기", "/jeju/solar-island"]]} />}
       {layer === "water" && <WaterPanel data={data} />}
+      {layer === "water" && <RelatedLinks links={[["바다·한라산 연구소 탐구하기", "/labs/earth"], ["용천수 살펴보기", "/jeju/spring-water"]]} />}
       {layer === "wind" && st.wind == null && <p className="text-xs">이 시각에는 바람 자료가 없어서 화살표를 띄우지 않았어요.</p>}
 
       </div>}
@@ -276,3 +290,12 @@ function EnergyPanel({ wind, windSrc, at }: { wind: number | null; windSrc: stri
   );
 }
 
+void ExplorationPanel;
+
+function ExplorationPanelV2({ title, body, links, items = [] }: { title: string; body: string; links: [string, string][]; items?: [string, string, string][] }) {
+  return <div className="grid gap-3 rounded-xl border border-line bg-white p-4 text-sm"><b className="text-lg text-[#3b4296]">{title}</b><p>{body}</p>{items.length > 0 && <div className="grid grid-cols-2 gap-2">{items.map(([emoji, label, value]) => <div key={label} className="rounded-xl border border-line p-3 text-center"><span className="block text-3xl">{emoji}</span><span className="block">{label}</span><b className="block text-lg">{value}</b></div>)}</div>}<p className="text-muted">기준 시각 · 출처 · 자료 상태</p>{links.length > 0 && <div className="grid gap-2 border-t border-line pt-3"><b className="text-[#3b4296]">더 탐구해 볼까요?</b>{links.map(([label, href]) => <Link key={href} href={href} className="flex items-center justify-between rounded-lg border border-line px-3 py-3 text-[#3b4296]">{label}<span aria-hidden="true">→</span></Link>)}</div>}</div>;
+}
+
+function RelatedLinks({ links }: { links: [string, string][] }) {
+  return <div className="grid gap-2 border-t border-line pt-3"><b className="text-[#3b4296]">더 탐구해 볼까요?</b>{links.map(([label, href]) => <Link key={href} href={href} className="flex items-center justify-between rounded-lg border border-line bg-white px-3 py-2 text-[#3b4296]">{label}<span aria-hidden="true">→</span></Link>)}</div>;
+}
