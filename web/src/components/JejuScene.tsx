@@ -450,7 +450,7 @@ function buildFoam(grid: HeightGrid, sea: Uint8Array): THREE.Mesh {
     colors.set([1, 1, 1, d === 1 ? 0.75 : d === 2 ? 0.25 : 0], i * 4);
   }
   geometry.setAttribute("color", new THREE.BufferAttribute(colors, 4));
-  return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }));
+  return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, opacity: 0.65 }));
 }
 
 /**
@@ -1249,10 +1249,19 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       fillLight.intensity = 0.85 + 0.15 * dayness; // 밤에도 주변광을 넉넉히 — 한라산 · 오름 · 해안선 실루엣이 은은하게
       fillLight.color.setRGB(0.5 + 0.22 * dayness, 0.6 + 0.23 * dayness, 0.92); // 밤은 푸른 달빛 색
       fillLight.intensity = Math.max(0.38, fillLight.intensity * (0.45 + 0.55 * dayness));
-      if (cityLights) {
-        const o = Math.max(0, 1 - dayness * 1.6) * 0.32;
-        cityLights.children.forEach((c) => (((c as THREE.Points).material as THREE.PointsMaterial).opacity = o));
+      // 도시 점광은 지형 야간 가시성을 확인할 동안 숨깁니다.
+      if (cityLights) cityLights.visible = false;
+      if (terrain) {
+        const land = terrain.material as THREE.MeshStandardMaterial;
+        land.emissive.setRGB(0.11, 0.15, 0.19);
+        land.emissiveIntensity = 0.65 * (1 - dayness);
       }
+      if (forest) {
+        const trees = forest.material as THREE.MeshStandardMaterial;
+        trees.emissive.setRGB(0.08, 0.12, 0.15);
+        trees.emissiveIntensity = 0.45 * (1 - dayness);
+      }
+      if (foam) (foam.material as THREE.MeshBasicMaterial).opacity = 0.65 * dayness + 0.025 * (1 - dayness);
       if (layerRef.current === "temp") fillLight.intensity = Math.max(fillLight.intensity, 1.4); // 기온 색은 밤에도 보이게
       renderer.toneMappingExposure = 0.92 - 0.22 * dayness; // 밤에 땅이 묻히지 않게 노출을 조금 더
       starPaint.opacity = Math.pow(1 - dayness, 2);
