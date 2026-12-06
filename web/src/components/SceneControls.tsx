@@ -67,6 +67,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
         <div className="grid gap-2 rounded-card border border-line bg-surface p-4">
           <div className="grid gap-2" role="group" aria-label="장소로 날아가기">
             <div className="flex items-center justify-between gap-2"><span className="font-bold">장소로 날아가기</span><button type="button" onClick={() => setPlacePickerOpen(true)} className="rounded-pill border border-line px-3 py-1 font-bold hover:bg-mist">전체보기</button></div>
+            <p className="text-xs font-normal text-muted">어디로 날아갈까요?</p>
             <div className="grid grid-cols-2 gap-2">
               {REPRESENTATIVE_PLACE_IDS.map((id) => { const p = placeById(id)!; return <button key={id} type="button" aria-pressed={place === id} onClick={() => onPlace(id)} className={`rounded-2xl border px-3 py-2 text-left ${place === id ? "border-[#ff8a3d] bg-[#fff1e4] ring-2 ring-[#ff8a3d]/30" : "border-line hover:bg-mist"}`}><b className="block truncate">{p.name}</b><span className="block truncate text-xs text-muted">{p.feature}</span></button>; })}
             </div>
@@ -96,6 +97,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
       {showData && <>
       <div className="grid gap-2 rounded-card border border-line bg-surface p-4" role="group" aria-label="데이터 겹 고르기">
         <span className="font-bold">데이터 겹</span>
+        <p className="text-xs font-normal text-muted" role="status">{LAYERS.find((item) => item.id === layer)?.label} · {hint}</p>
         <div className="grid grid-cols-3 gap-2">{LAYERS.map((l) => (
           <button
             key={l.id}
@@ -107,7 +109,6 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
             <span aria-hidden="true" className="text-lg">{l.emoji}</span><b className="text-xs leading-tight">{l.label}</b><span className="text-[10px] text-muted">{LAYER_SHORT[l.id]}</span>
           </button>
         ))}</div>
-      <p className="text-xs text-muted">{hint}</p>
       <p className="rounded-xl bg-mist px-3 py-2 text-xs">{layer === "base" && "기본: 제주 장면과 현재 바다·하늘을 함께 봐요."}{layer === "wind" && "바람: m/s는 1초에 몇 m 움직이는지예요. 화살표 방향도 실제 바람 자료를 따라가요."}{layer === "temp" && "높이별 기온: ℃는 기온 단위예요. 제주시와 한라산 값을 이어 색으로 보여 줘요."}{layer === "seatemp" && "바다 수온: ℃는 바닷물 온도예요. 관측된 바다 지점끼리 비교해요."}{layer === "energy" && "에너지: 바람 m/s와 해 높이(°)로 풍차와 햇빛 조건을 살펴봐요."}{layer === "water" && "물: cm는 바닷물 높이예요. 비와 물길은 관측 자료가 있는 만큼만 보여 줘요."}</p>
       {layer === "temp" && (
         <div className="grid gap-1 text-xs">

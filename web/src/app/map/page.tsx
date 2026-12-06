@@ -179,7 +179,13 @@ export default function Home() {
           </div>}
           {data && <details className="text-xs text-muted">
             <summary className="cursor-pointer font-medium">3D 지도는 이렇게 만들었어요</summary>
-            <p className="pt-1">제주의 바다·땅·하늘 데이터를 겹쳐 보고, 누른 장소의 높이와 관측값을 비교하도록 만들었어요.</p>
+            <ul className="grid gap-1 pt-1 sm:grid-cols-2">
+              <li>풍차 빠르기 = 제주시 바람 {num(data.layers.coast?.wind, " m/s")}</li>
+              <li>바다 높이 = 제주항 조위 {num(data.layers.sea?.tide_cm, " cm", 0)}</li>
+              <li>하늘빛·해·달 자리 = 선택 시각으로 계산 · 달 나이 {num(data.layers.sky?.moon_age, "일")}</li>
+              <li>한라산 눈 = 한라산 기온이 영하일 때 (현재 {num(data.layers.hallasan?.temp, "℃")})</li>
+              <li className="sm:col-span-2">땅은 실제 높이 자료(약 30m 간격)를 사용하고 높이를 2.5배 키웠어요. 풍력발전기는 실제 단지의 대략적인 위치에, 바닷속은 깊이 자료가 없어 표현으로 그렸어요.</li>
+            </ul>
           </details>}
           </div>
           {!mapExpanded && <div className="grid gap-2">

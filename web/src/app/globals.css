@@ -84,8 +84,9 @@ button:disabled {
 @keyframes sway { from { transform: rotate(-10deg); } to { transform: rotate(10deg); } }
 .squishy { transition: transform 0.15s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
 .squishy:active { transform: scale(0.92, 0.88); }
-/* 관측값 카드는 내부 수치·힌트도 흰색 카드 톤을 유지합니다. */
-div:has(> div[aria-label="오늘의 관측값"]) > div { background-color: #fff; }
+/* 관측 카드의 수치·힌트까지 흰색으로 표시합니다. */
+div[aria-label="오늘의 관측값"] > div,
+div:has(> div[aria-label="오늘의 관측값"]) > div:last-child { background-color: #fff !important; }
 .tilt-3d { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.2s ease-out; transform-style: preserve-3d; }
 @media (prefers-reduced-motion: reduce) {
   .squish-in, .boing, .floaty, .floaty-late, .pop-yes { animation: none; }
