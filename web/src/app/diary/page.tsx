@@ -8,12 +8,12 @@
 // 기록은 이 기기에만 저장합니다(이름 · 위치 없음).
 import { useMate } from "@/hooks/useMate";
 import type { CrewId } from "@/data/crew";
-import { CalendarDays, ChartColumn, List, NotebookPen, Pencil, Printer, Satellite, Search, Target, Wind } from "lucide-react";
+import { CalendarDays, ChartColumn, Droplets, List, Mountain, Moon, NotebookPen, Pencil, Printer, Satellite, Search, Target, Thermometer, Wind, Waves } from "lucide-react";
 import { useEffect, useState } from "react";
 import ClassBox from "@/components/ClassBox";
 import DemoBanner from "@/components/DemoBanner";
-import { AgeSwitch, Cheer, InlineIcon, KidCard, KidPage, KidTabs, PageHead, StateBox, useAge, WhereBar } from "@/components/kid/KidUI";
 import ArtCard from "@/components/ArtCard";
+import { AgeSwitch, Cheer, InlineIcon, KidCard, KidPage, KidTabs, PageHead, StateBox, useAge, WhereBar } from "@/components/kid/KidUI";
 import HelperCard from "@/components/HelperCard";
 import { artSlot } from "@/lib/art";
 import type { Band } from "@/lib/ageBand";
@@ -49,6 +49,8 @@ import CrewBubble from "@/components/CrewBubble";
 
 const CHARTS = VALUE_META.filter((m) => ["temp", "wind", "hallasan_temp", "moon_age"].includes(m.key));
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
+
+const VALUE_ICON = { temp: Thermometer, wind: Wind, humidity: Droplets, hallasan_temp: Mountain, water_temp: Waves, moon_age: Moon } as const;
 
 function Choice<K extends string>({ items, value, onChange, name, big = false }: { items: readonly { key: K; label: string; emoji?: string }[]; value: K | null; onChange: (k: K) => void; name: string; big?: boolean }) {
   return (
@@ -228,14 +230,15 @@ export default function DiaryPage() {
               <div className="grid min-w-0 gap-3 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:items-start">
                 <div className="min-w-0">
                   <div className="mb-2 flex items-center gap-2">
-                    <ArtCard slot="diary-observe" className="h-10 w-14 shrink-0 rounded-lg sm:h-12 sm:w-16" />
-                    <p className="text-xs font-bold sm:text-sm">오늘 제주의 값 (자동으로 적혀요)</p>
+                    <Satellite className="h-5 w-5 shrink-0 text-[var(--color-space)]" aria-hidden="true" />
+                    <p className="text-sm font-bold sm:text-base">오늘 제주의 값 <span className="text-xs font-normal text-muted sm:text-sm">· 제주의 관측자료가 자동으로 기록돼요.</span></p>
+                    <p className="hidden">오늘 제주의 값 (자동으로 적혀요)</p>
                   </div>
                   <dl className="flex gap-1.5 overflow-x-auto pb-1 md:grid md:grid-cols-2 md:overflow-visible md:pb-0 lg:grid-cols-3">
                     {VALUE_META.map((m) => (
-                      <div key={m.key} className="shrink-0 rounded-xl bg-[#f2f7f9] px-2.5 py-1 md:shrink">
-                        <dt className="truncate text-[10px] text-muted sm:text-[11px]">{m.label}</dt>
-                        <dd className="whitespace-nowrap font-mono text-xs font-bold sm:text-base">{num(values[m.key], ` ${m.unit}`, m.digits)}</dd>
+                      <div key={m.key} className="grid shrink-0 gap-0.5 rounded-xl bg-[#f2f7f9] px-2.5 py-2 md:shrink" style={{ color: m.color }}>
+                        <dt className="flex items-center gap-1 text-[10px] text-muted sm:text-[11px]"><span aria-hidden="true">{(() => { const Icon = VALUE_ICON[m.key]; return <Icon className="h-3.5 w-3.5" />; })()}</span>{m.label}</dt>
+                        <dd className="whitespace-nowrap font-mono text-sm font-extrabold sm:text-lg">{num(values[m.key], ` ${m.unit}`, m.digits)}</dd>
                       </div>
                     ))}
                   </dl>
@@ -243,7 +246,6 @@ export default function DiaryPage() {
                   {data?.demo && <p className="mt-0.5 text-[11px] text-muted sm:text-xs">데모 데이터는 {data.demo.recorded} 날짜로 적혀요.</p>}
                 </div>
                 <div className="grid min-w-0 gap-2">
-                  <ArtCard slot={todays ? "diary-complete" : "diary-write"} className="hidden h-16 w-24 rounded-lg sm:block" />
                   {loaded && <TodayForm mate={mate} key={`${age}-${todays?.date ?? "new"}`} initial={todays} onSave={save} message={message} age={age} />}
                 </div>
               </div>
