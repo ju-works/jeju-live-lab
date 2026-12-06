@@ -29,6 +29,7 @@ type Props = {
   pick: Pick;
   place?: string | null;
   onPlace?: (id: string | null) => void;
+  section?: "all" | "places" | "data" | "time";
 };
 
 /** 막대 값 → 장면 시각. */
@@ -36,7 +37,7 @@ export function timeOf(data: JejuNow, minutes: number | null): Date | null {
   return minutes == null ? null : new Date(dayStart(data).getTime() + minutes * 60000);
 }
 
-export default function SceneControls({ data, layer, onLayer, minutes, onMinutes, playing, onPlaying, pick, place = null, onPlace }: Props) {
+export default function SceneControls({ data, layer, onLayer, minutes, onMinutes, playing, onPlaying, pick, place = null, onPlace, section = "all" }: Props) {
   const [placePickerOpen, setPlacePickerOpen] = useState(false);
   // 재생: 0.25초마다 15분씩(하루를 약 24초에). 끝나면 멈춤.
   useEffect(() => {
@@ -56,10 +57,13 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
   const hint = LAYERS.find((l) => l.id === layer)!.hint;
   const coastT = data.layers.coast?.temp ?? null;
   const hallT = data.layers.hallasan?.temp ?? null;
+  const showPlaces = section === "all" || section === "places";
+  const showData = section === "all" || section === "data";
+  const showTime = section === "all" || section === "time";
 
   return (
     <div className="grid gap-3 text-sm">
-      {onPlace && (
+      {showPlaces && onPlace && (
         <div className="grid gap-2 rounded-card border border-line bg-surface p-4">
           <div className="grid gap-2" role="group" aria-label="장소로 날아가기">
             <div className="flex items-center justify-between gap-2"><span className="font-bold">장소로 날아가기</span><button type="button" onClick={() => setPlacePickerOpen(true)} className="rounded-pill border border-line px-3 py-1 font-bold hover:bg-mist">전체보기</button></div>
@@ -89,6 +93,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
           )}
         </div>
       )}
+      {showData && <>
       <div className="grid gap-2 rounded-card border border-line bg-surface p-4" role="group" aria-label="데이터 겹 고르기">
         <span className="font-bold">데이터 겹</span>
         <div className="grid grid-cols-3 gap-2">{LAYERS.map((l) => (
@@ -131,7 +136,9 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
       {layer === "energy" && <EnergyPanel wind={st.wind} windSrc={sourceLabel(st.wind_src)} at={st.at} />}
       {layer === "water" && <WaterPanel data={data} />}
       {layer === "wind" && st.wind == null && <p className="text-xs">이 시각에는 바람 자료가 없어서 화살표를 띄우지 않았어요.</p>}
+      </>}
 
+      {showTime && <>
       <div className="grid gap-2 rounded-card border border-line bg-surface p-4">
         <span className="font-bold">시간 이동</span>
         <button type="button" onClick={() => onPlaying(!playing)} className="rounded-pill border border-line px-3 py-1 hover:bg-mist" aria-label={playing ? "멈추기" : "오늘 하루 재생"}>
@@ -187,6 +194,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
         </li>
       </ul>
       {at && <p className="text-xs text-muted">시간 이동 중에는 예보나 예측표가 있는 값만 움직여요. 자료가 없는 시각은 풍차를 멈추고 구름을 띄우지 않아요(지어내지 않음).</p>}
+      </>}
     </div>
   );
 }
