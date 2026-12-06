@@ -828,3 +828,4 @@
 - `/now/history?day=YYYY-MM-DD` 추가: KST 최근 30일 범위와 날짜 캐시, 기상청 ASOS `kma_sfctm3.php` 시간 관측 매핑(기온·풍향·풍속·습도·강수·일사량·운량). 실제 키 호출은 401 권한 오류로 실패해 미지원 상태를 반환하도록 처리.
 - `/now/history` 실호출 재검증: KMA Hub 인증키 200 응답 및 24건 매핑 확인. 라우터 import 누락을 수정하고 캐시 동작 확인.
 - 3D 지도 시간 여행 30일 연결: 날짜별 ASOS 캐시 조회, 오늘·어제·7일 전 바로가기, 시간대 빠른 선택, 과거 관측/자료 없음 상태를 웹에 반영. Flutter 실행 검증은 보류.
+- 3-2차 최종 정적 검증: 웹 TypeScript·ESLint·Vitest 181건, API KMA Hub 테스트 3건 통과. Flutter SDK 및 운영 Vercel 실호출은 미검증.
