@@ -806,3 +806,8 @@
 ## 2026-12-06 그림 카드 ZIP 동기화
 - 기존 `image_replacement_reference.zip` 내부의 웹·Flutter `chapter-offshore-wind.webp`만 최신 의상 보정 파일로 교체했습니다.
 - ZIP 파일명·폴더 구조·나머지 항목은 유지했으며, 두 항목의 SHA-256이 현재 art 파일과 일치함을 확인했습니다.
+
+## 2026-12-06 Production 배포 시도
+- 웹 `npm.cmd run build`는 정상 완료했습니다.
+- 기존 Vercel 웹 프로젝트의 `rootDirectory`가 `web`로 설정되어 있어 `web/`에서 배포할 때 Root Directory가 중복 적용되어 Production 배포가 실패했습니다.
+- 오류 원인 확인 후 재배포하지 않았습니다. 운영 URL과 환경변수는 변경하지 않았습니다.
