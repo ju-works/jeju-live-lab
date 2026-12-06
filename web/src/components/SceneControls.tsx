@@ -12,6 +12,7 @@ import { ENERGY_SOURCE, solarState, turbineState, windPowerRatio } from "@/lib/e
 import { dayStart, kstHHMM, LAYERS, sceneStateAt, sourceLabel, tempColor, type LayerId } from "@/lib/timeline";
 
 const STEP = 15; // 분
+const FEATURED_PLACE_IDS = ["hallasan", "seongsan", "haenyeo", "gotjawal"];
 
 export type Pick = { meters: number; temp: number | null } | null;
 
@@ -36,6 +37,7 @@ export function timeOf(data: JejuNow, minutes: number | null): Date | null {
 
 export default function SceneControls({ data, layer, onLayer, minutes, onMinutes, playing, onPlaying, pick, place = null, onPlace, section = "all" }: Props) {
   const [dataChoice, setDataChoice] = useState<"space" | "satellite" | null>(null);
+  const [showAllPlaces, setShowAllPlaces] = useState(false);
   // 재생: 0.25초마다 15분씩(하루를 약 24초에). 끝나면 멈춤.
   useEffect(() => {
     if (!playing) return;
@@ -59,18 +61,21 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
     <div className="grid gap-2 rounded-card border border-line bg-surface p-3 text-sm">
       {onPlace && (section === "all" || section === "places") && <>
         <div className="grid gap-1.5">
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="장소로 날아가기">
-            <span className="mr-1 font-bold">장소로 날아가기</span>
-            <p className="w-full text-xs font-normal text-muted">탐구하고 싶은 장소를 선택해 보세요.</p>
-            {PLACES.map((p) => (
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-bold">장소로 날아가기</span>
+            <button type="button" onClick={() => setShowAllPlaces(true)} className="rounded-pill border border-line px-3 py-1 text-xs">전체보기</button>
+          </div>
+          <p className="text-xs font-normal text-muted">탐구하고 싶은 장소를 선택해 보세요.</p>
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label="장소로 날아가기">
+            {FEATURED_PLACE_IDS.map((id) => placeById(id)).filter((p): p is NonNullable<typeof p> => Boolean(p)).map((p) => (
               <button
                 key={p.id}
                 type="button"
                 aria-pressed={place === p.id}
                 onClick={() => onPlace(place === p.id ? null : p.id)}
-                className={`rounded-pill border px-3 py-1 ${place === p.id ? "border-ink bg-ink text-white" : "border-line hover:bg-mist"}`}
+                className={`rounded-xl border px-3 py-3 text-left ${place === p.id ? "border-[#ff8a3d] text-[#c0531a]" : "border-line hover:bg-mist"}`}
               >
-                {p.name}
+                <b className="block">{p.name}</b><span className="block text-xs text-muted">{p.feature}</span>
               </button>
             ))}
           </div>
@@ -85,10 +90,16 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
             </p>
           )}
         </div>
+        {showAllPlaces && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="전체 장소">
+          <div className="max-h-[80vh] w-full max-w-lg overflow-y-auto rounded-card border border-line bg-surface p-4 shadow-xl">
+            <div className="mb-3 flex items-center justify-between"><b>전체 장소 보기</b><button type="button" onClick={() => setShowAllPlaces(false)} className="rounded-pill border border-line px-3 py-1 text-xs">닫기</button></div>
+            <div className="grid grid-cols-2 gap-2">{PLACES.map((p) => <button key={p.id} type="button" onClick={() => { onPlace(p.id); setShowAllPlaces(false); }} className={`rounded-xl border p-3 text-left ${place === p.id ? "border-[#ff8a3d] text-[#c0531a]" : "border-line"}`}><b className="block">{p.name}</b><span className="text-xs text-muted">{p.feature}</span></button>)}</div>
+          </div>
+        </div>}
       </>}
       {(section === "all" || section === "data") && <div className="grid gap-2 rounded-2xl border border-line bg-surface p-3">
+      <div className="grid gap-1"><b>{section === "data" ? "제주 데이터 탐구" : "데이터 겹"}</b><p className="text-xs text-muted">풍차·바다·구름·해와 달이 지금 데이터로 움직여요.</p></div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="데이터 겹 고르기">
-        <span className="mr-1 font-bold">{section === "data" ? "제주 데이터 탐구" : "데이터 겹"}</span>
         {LAYERS.map((l) => (
           <button
             key={l.id}
