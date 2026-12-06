@@ -209,7 +209,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
             onPlaying(false);
             onMinutes(Number(e.target.value));
           }}
-          className={minutes == null ? "opacity-50" : ""}
+          className={`accent-[#ff8a3d] ${minutes == null ? "opacity-50" : ""}`}
         />
         <span className="flex justify-between font-mono text-[11px] text-muted" aria-hidden="true">
           <span>0시</span>
@@ -220,7 +220,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
         </span>
       </label>
       <div className="grid grid-cols-4 gap-1.5">
-        {[ ["아침 6시", 360], ["낮 12시", 720], ["저녁 18시", 1080], ["밤 21시", 1260] ].map(([label, value]) => <button key={label} type="button" onClick={() => { onPlaying(false); onMinutes(Number(value)); }} className={`rounded-pill border px-2 py-1 text-xs ${minutes === Number(value) ? "border-[#ff8a3d] text-[#c0531a]" : "border-line hover:bg-mist"}`}>{label}</button>)}
+        {[ ["🌅 아침 6시", 360], ["☀️ 낮 12시", 720], ["🌇 저녁 18시", 1080], ["🌙 밤 21시", 1260] ].map(([label, value]) => <button key={label} type="button" onClick={() => { onPlaying(false); onMinutes(Number(value)); }} className={`rounded-pill border px-2 py-1 text-xs ${minutes === Number(value) ? "border-[#ff8a3d] bg-[#fff0e5] text-[#c0531a]" : "border-line bg-white hover:bg-mist"}`}>{label}</button>)}
       </div>
       <ul className="flex flex-wrap items-start gap-x-4 gap-y-1 text-xs text-muted [&>li]:whitespace-nowrap">
         <li>☀️🌙 해·달 자리: 그 시각으로 계산</li>
@@ -229,7 +229,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
           🌀 바람 {num(st.wind, " m/s")} · ☁️ 구름 {st.sky_code != null ? (st.sky_code === 1 ? "맑음" : st.sky_code === 3 ? "구름많음" : "흐림") : "—"} · {sourceLabel(st.wind_src)}
         </li>
       </ul>
-      {at && <p className="text-xs text-muted">시간 이동 중에는 예보나 예측표가 있는 값만 움직여요. 자료가 없는 시각은 풍차를 멈추고 구름을 띄우지 않아요(지어내지 않음).</p>}
+      <p className="text-xs text-[#806b5d]">시간 이동 중에는 관측·예보·예측 자료가 있는 항목만 반영해요. 자료가 없는 시각에는 풍차를 멈추고 구름을 표시하지 않아요. 자료가 없는 경우 임의로 표현하지 않아요.</p>
       </>}
     </div>
   );

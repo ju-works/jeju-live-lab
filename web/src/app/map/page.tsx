@@ -176,15 +176,15 @@ export default function Home() {
             <div className="grid gap-3 rounded-card border border-line bg-surface p-3">
             <div className="grid grid-cols-2 gap-1 rounded-full border border-line p-1"><button type="button" onClick={() => setTimeTab("time")} className={`rounded-full px-3 py-1 text-xs font-bold ${timeTab === "time" ? "border border-[#ff8a3d] text-[#c0531a]" : "text-muted"}`}>시간 이동</button><button type="button" onClick={() => setTimeTab("history")} className={`rounded-full px-3 py-1 text-xs font-bold ${timeTab === "history" ? "border border-[#ff8a3d] text-[#c0531a]" : "text-muted"}`}>최근 30일 시간 여행</button></div>
             {timeTab === "time" && <SceneControls section="time" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} />}
-            {timeTab === "history" && <div className="grid gap-2 border-t border-line pt-3">
-              <div className="flex items-center justify-start gap-2"><button type="button" onClick={() => { setPlaying(true); }} className="rounded-pill border border-line px-3 py-1 text-xs">▶ 하루 재생</button><button type="button" onClick={() => { setPlaying(false); setMinutes(null); }} className="rounded-pill border border-line px-3 py-1 text-xs">지금</button><span className="text-xs text-muted">{sceneData?.updated_at.slice(0, 10) ?? kstDate()} · {minutes == null ? "현재" : `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`}</span></div>
-              <input type="range" min={0} max={1439} step={15} value={minutes ?? 720} onChange={(e) => { setPlaying(false); setMinutes(Number(e.target.value)); }} aria-label="선택 시간" />
-              <div className="grid grid-cols-4 gap-1.5">{[["아침 6시", 360], ["낮 12시", 720], ["저녁 18시", 1080], ["밤 21시", 1260]].map(([label, value]) => <button key={label} type="button" onClick={() => { setPlaying(false); setMinutes(Number(value)); }} className="rounded-pill border border-line px-2 py-1 text-xs">{label}</button>)}</div>
+            {timeTab === "history" && <>
+              <SceneControls section="time" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} />
+              <div className="grid gap-2 border-t border-line pt-3">
               <div className="flex items-center justify-between gap-2"><b>최근 30일 시간 여행</b><span className="text-xs text-muted">KST</span></div>
               <div className="flex items-center justify-between gap-3"><span>탐구 날짜</span><label className="flex items-center gap-2 rounded-pill border border-line px-3 py-1.5"><span aria-hidden="true">▣</span><input type="date" value={historyDay} min={shiftDate(kstDate(), -29)} max={kstDate()} onChange={(e) => void loadHistory(e.target.value)} className="w-32 bg-transparent text-sm" aria-label="관측 날짜 선택" /></label></div>
               <div className="grid grid-cols-3 gap-2"><button type="button" className="rounded-pill border border-line px-2 py-1" onClick={() => void loadHistory(kstDate())}>오늘</button><button type="button" className="rounded-pill border border-line px-2 py-1" onClick={() => void loadHistory(shiftDate(kstDate(), -1))}>어제</button><button type="button" className="rounded-pill border border-line px-2 py-1" onClick={() => void loadHistory(shiftDate(kstDate(), -7))}>일주일 전</button></div>
               <span className="text-xs text-muted">선택 가능 기간: {shiftDate(kstDate(), -29)} ~ {kstDate()} · {historyStatus === "loading" ? "불러오는 중" : historyStatus === "error" ? "자료 오류" : historyStatus === "empty" ? "자료 없음" : historyActive ? `${historyRecords.length}건 과거 관측` : "오늘 관측"}</span>
-            </div>}
+              </div>
+            </>}
             </div>
           )}
           {data && (
