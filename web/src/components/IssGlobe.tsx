@@ -56,7 +56,8 @@ export default function IssGlobe({ satrec, clock }: { satrec: SatRec; clock: Dat
   return (
     <Panel>
       <SectionHead title="지금 우주 집은 어디?" sub="지구본으로 보기" right={<Chip tone="sea">90분 = 지구 한 바퀴</Chip>} />
-      <svg viewBox={`${-R - 10} ${-R - 10} ${2 * R + 20} ${2 * R + 20}`} className="mx-auto w-full max-w-xs" role="img" aria-label="우주 집 바로 아래를 가운데에 둔 지구본과 앞으로 90분 동안 지나갈 길">
+      <div className="rounded-card bg-gradient-to-b from-[#101a43] to-[#08152c] p-3 sm:p-5">
+      <svg viewBox={`${-R - 10} ${-R - 10} ${2 * R + 20} ${2 * R + 20}`} className="mx-auto aspect-square w-full max-w-[440px]" role="img" aria-label="우주 집 바로 아래를 가운데에 둔 지구본과 앞으로 90분 동안 지나갈 길">
         <defs>
           <radialGradient id="globeSea" cx="38%" cy="32%" r="75%">
             <stop offset="0%" stopColor="#8fd3ff" />
@@ -90,6 +91,7 @@ export default function IssGlobe({ satrec, clock }: { satrec: SatRec; clock: Dat
         <rect x="3" y="-3" width="6" height="6" fill="#8fb4ff" stroke="#192024" strokeWidth="0.8" />
         <circle r="2.6" fill="#ffe08a" stroke="#192024" strokeWidth="0.8" />
       </svg>
+      </div>
       <SpeechTip>가운데가 지금 우주 집 <b>바로 아래</b>예요. 노란 점선은 앞으로 90분 동안 지나갈 길이에요.</SpeechTip>
 
       {answer && (
