@@ -58,9 +58,9 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
   const hallT = data.layers.hallasan?.temp ?? null;
 
   return (
-    <div className="grid gap-4 rounded-card border border-line bg-surface p-4 text-sm">
+    <div className="grid gap-3 text-sm">
       {onPlace && (
-        <div className="grid gap-2 border-b border-line pb-4">
+        <div className="grid gap-2 rounded-card border border-line bg-surface p-4">
           <div className="grid gap-2" role="group" aria-label="장소로 날아가기">
             <div className="flex items-center justify-between gap-2"><span className="font-bold">장소로 날아가기</span><button type="button" onClick={() => setPlacePickerOpen(true)} className="rounded-pill border border-line px-3 py-1 font-bold hover:bg-mist">전체보기</button></div>
             <div className="grid grid-cols-2 gap-2">
@@ -89,7 +89,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
           )}
         </div>
       )}
-      <div className="grid gap-2" role="group" aria-label="데이터 겹 고르기">
+      <div className="grid gap-2 rounded-card border border-line bg-surface p-4" role="group" aria-label="데이터 겹 고르기">
         <span className="font-bold">데이터 겹</span>
         <div className="grid grid-cols-3 gap-2">{LAYERS.map((l) => (
           <button
@@ -132,7 +132,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
       {layer === "water" && <WaterPanel data={data} />}
       {layer === "wind" && st.wind == null && <p className="text-xs">이 시각에는 바람 자료가 없어서 화살표를 띄우지 않았어요.</p>}
 
-      <div className="grid gap-2 border-t border-line pt-4">
+      <div className="grid gap-2 rounded-card border border-line bg-surface p-4">
         <span className="font-bold">시간 이동</span>
         <button type="button" onClick={() => onPlaying(!playing)} className="rounded-pill border border-line px-3 py-1 hover:bg-mist" aria-label={playing ? "멈추기" : "오늘 하루 재생"}>
           {playing ? "⏸ 멈추기" : "▶ 하루 재생"}
