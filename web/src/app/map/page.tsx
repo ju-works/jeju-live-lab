@@ -185,7 +185,23 @@ export default function Home() {
           {data && (
             <details className="text-xs text-muted">
               <summary className="cursor-pointer font-medium">3D 지도는 이렇게 만들었어요</summary>
-            <ul className="grid gap-1 pt-1 sm:grid-cols-2">
+              <div className="grid gap-3 border-b border-line pb-3">
+                <p className="font-bold text-muted">제주의 실제 자연환경과 관측자료를 활용해 살아 움직이는 3D 지도를 만들었어요.</p>
+                <div className="grid gap-2 border-t border-line pt-3">
+                  <p className="font-bold text-muted">실제 데이터가 지도에 반영되는 원리</p>
+                  <div className="grid gap-2 [&>div+div]:border-t [&>div+div]:border-line [&>div+div]:pt-2">
+                    <div className="flex gap-2"><span aria-hidden="true">🌬️</span><p><b>바람과 풍차</b><br />관측된 바람의 세기에 따라 풍차의 회전 속도가 달라져요.</p></div>
+                    <div className="flex gap-2"><span aria-hidden="true">🌊</span><p><b>바다 높이</b><br />제주항 조위 자료를 활용해 밀물과 썰물에 따른 바다 높이를 표현해요.</p></div>
+                    <div className="flex gap-2"><span aria-hidden="true">☀️</span><p><b>하늘·해·달</b><br />선택한 날짜와 시간에 따라 하늘빛, 해와 달의 위치, 달의 모양을 계산해요.</p></div>
+                    <div className="flex gap-2"><span aria-hidden="true">🏔️</span><p><b>한라산의 눈</b><br />한라산 기온이 영하일 때 눈을 표현해요. 실제 적설량과는 다를 수 있어요.</p></div>
+                    <div className="flex gap-2"><span aria-hidden="true">☁️</span><p><b>구름</b><br />기상청 하늘 상태에 따라 구름의 양을 표현하고, 풍향에 따라 움직이는 방향이 달라져요.</p></div>
+                    <div className="flex gap-2"><span aria-hidden="true">📅</span><p><b>시간 여행</b><br />최근 30일간의 지원되는 기상 관측자료를 활용해 날짜와 시간에 따른 제주의 변화를 살펴볼 수 있어요.</p></div>
+                  </div>
+                </div>
+              </div>
+              <div className="grid gap-2 border-b border-line py-3"><b>제주의 지형과 시각적 표현</b><p>실제 고도 자료(약 30m 간격)를 바탕으로 지형을 만들고, 높이 차이를 쉽게 관찰할 수 있도록 2.5배 강조했어요.</p><p>풍력발전기는 실제 풍력단지가 있는 행원·가시리·신창의 대략적인 위치에 배치했어요.</p></div>
+              <div className="grid gap-2 py-3"><b>알아두세요</b><p>바다 높이 변화와 풍력발전기 크기는 관찰하기 쉽도록 확대했어요. 바닷속 지형은 실제 수심이 아닌 시각적 표현이며, 과거 관측자료가 제공되지 않는 항목은 자료 없음으로 표시해요.</p></div>
+            <ul className="hidden">
               <li>풍차 빠르기 = 제주시 바람 {num(data.layers.coast?.wind, " m/s")}</li>
               <li>바다 높이 = 제주항 조위 {num(data.layers.sea?.tide_cm, " cm", 0)} · {tideTrendLabel(data.layers.sea?.tide_trend)}</li>
               <li>하늘빛·해·달 자리 = 지금 시각으로 계산 · 달 모양 = 달 나이 {num(data.layers.sky?.moon_age, "일")}</li>
