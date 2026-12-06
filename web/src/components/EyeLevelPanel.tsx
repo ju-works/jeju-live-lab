@@ -6,7 +6,7 @@ import { ChevronRight, Sparkles, Tag, Volume2, X } from "lucide-react";
 import { InlineIcon } from "@/components/kid/KidUI";
 import { useEffect, useState } from "react";
 import { DEMO_ONLY, polishCards } from "@/lib/api";
-import { AGES, factsFrom, speakable, stories, TOPICS, type AgeKey, type Facts, type Story } from "@/lib/eyeLevel";
+import { AGES, factsFrom, speakable, stories, TOPICS, type Facts, type Story } from "@/lib/eyeLevel";
 import type { JejuNow } from "@/lib/now";
 
 const ENGINE: Record<Story["engine"], { label: string; color: string }> = {
@@ -106,7 +106,9 @@ export default function EyeLevelPanel({
   engine?: Story["engine"];
   title?: string;
 }) {
-  const [age, setAge] = useState<AgeKey>("g34");
+  // 이야기 탭은 모든 연령이 함께 보므로 저학년 문장을 공통으로 사용합니다.
+  // 다른 메뉴의 연령 선택이나 기기 저장 상태와 연결하지 않습니다.
+  const age = (() => "g12" as "k" | "g12")();
   const [voice, setVoice] = useState(false);
   useEffect(() => {
     // 읽어 주기는 브라우저 기능이라 화면이 뜬 뒤에 확인합니다. 소리는 저장하거나 보내지 않습니다.
@@ -159,11 +161,11 @@ export default function EyeLevelPanel({
           <p className="text-sm font-light text-muted">궁금한 주제를 눌러 보세요.</p>
         </div>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="누가 읽을까요">
-          {AGES.map((a) => (
+          {([] as typeof AGES).map((a) => (
             <button
               key={a.key}
               type="button"
-              onClick={() => setAge(a.key)}
+              onClick={() => undefined}
               aria-pressed={age === a.key}
               className={`min-h-11 rounded-full px-3.5 text-sm font-bold ${age === a.key ? "bg-[#5a2e14] text-white" : "bg-[#f7f2ea] text-ink"}`}
             >

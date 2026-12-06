@@ -68,7 +68,7 @@ function SkyDome({ path, dot, dotLabel, onCatch, caught, star }: { path: SkyPoin
   const pos = dot && dot.elevation > 0 ? domeXY(dot.elevation, dot.azimuth, R) : null;
   const up = path.filter((p) => p.elevation > 0).map((p) => domeXY(p.elevation, p.azimuth, R));
   return (
-    <svg viewBox={`${-R - 24} ${-R - 24} ${2 * R + 48} ${2 * R + 48}`} className="mx-auto w-[clamp(155px,24dvh,260px)] max-w-full" role="img" aria-label={`제주시 하늘 지도. ${dotLabel}`}>
+    <svg viewBox={`${-R - 24} ${-R - 24} ${2 * R + 48} ${2 * R + 48}`} className="mx-auto aspect-square w-full max-w-[440px]" role="img" aria-label={`제주시 하늘 지도. ${dotLabel}`}>
       <defs>
         <radialGradient id="night" cx="50%" cy="45%" r="55%">
           <stop offset="0%" stopColor="#2b3d7a" />
@@ -221,7 +221,7 @@ export default function IssGamePage() {
 
   return (
     <main className="mx-auto grid max-w-5xl gap-2.5 px-4 py-3 sm:gap-3 sm:py-4">
-      <WhereBar trail={[{ label: "바람귤 놀이터", href: "/play" }, { label: "우주 집 잡기", icon: Satellite }]} />
+      <WhereBar trail={[{ label: "제주 놀이터", href: "/play" }, { label: "우주 집 잡기", icon: Satellite }]} />
       <header className="flex items-center gap-3 overflow-hidden rounded-card bg-gradient-to-r from-[#1a2350] to-[#3b3f86] p-3 text-white shadow-sm sm:gap-4 sm:p-4">
         <img src="/play/iss.svg" alt="" className="hidden w-24 shrink-0 rounded-2xl sm:block md:w-36" />
         <div className="min-w-0">
@@ -243,7 +243,8 @@ export default function IssGamePage() {
       {tleState.status === "error" && <p className="text-sm text-muted">궤도 자료를 받지 못했어요.</p>}
 
       {tle && (
-        <div className="mx-auto grid w-full max-w-3xl gap-3">
+        <div className="mx-auto grid w-full max-w-5xl gap-3 rounded-card bg-white p-2 sm:p-3">
+          <div className="[&_[role=tablist]]:grid [&_[role=tablist]]:grid-cols-5 [&_[role=tablist]]:overflow-visible [&_[role=tab]]:min-w-0 [&_[role=tab]]:whitespace-nowrap [&_[role=tab]]:px-1 [&_[role=tab]]:text-center [&_[role=tab]]:text-[11px] sm:[&_[role=tab]]:text-sm">
           <Tabs
             value={tab}
             onChange={setTab}
@@ -255,9 +256,10 @@ export default function IssGamePage() {
               { id: "list", label: "지나가는 때" },
             ]}
           />
+          </div>
           {tab === "catch" && (
-          <section className="grid content-start gap-2.5 rounded-card bg-gradient-to-b from-[#1a2350] to-basalt p-3.5 text-white shadow-lg sm:p-4 md:grid-cols-[auto_minmax(0,1fr)] md:items-center md:gap-5">
-            <div className="grid gap-1.5">
+          <section className="grid content-center gap-4 rounded-card bg-gradient-to-b from-[#101a43] to-[#08152c] p-4 text-white shadow-lg md:grid-cols-[minmax(0,1.15fr)_minmax(260px,.85fr)] md:p-5">
+            <div className="grid min-w-0 gap-1.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-bold sm:text-base">{practice ? "연습 · 빨리 감기" : "지금 제주시 하늘"}</h2>
                 <p className="font-mono text-xs opacity-80 sm:text-sm">
@@ -273,7 +275,12 @@ export default function IssGamePage() {
                 star={starAltAz(CANOPUS, OBSERVER.lat, OBSERVER.lng, clock)}
               />
             </div>
-            <div className="grid gap-2.5">
+            <div className="grid content-center gap-2.5">
+              <div className="grid grid-cols-2 gap-2 rounded-2xl border border-white/20 bg-white/5 p-3 text-sm">
+                <div><p className="text-xs opacity-70">현재 관측</p><b>{here && liveAbove ? `${compassName(here.azimuth)}쪽 하늘 · 고도 ${Math.round(here.elevation)}°` : here ? `지평선 아래 · 고도 ${Math.round(here.elevation)}°` : "자료를 불러오는 중"}</b></div>
+                <div><p className="text-xs opacity-70">우주 집 상태</p><b>{here ? here.sunlit ? "햇빛을 받아 보여요" : "지구 그림자 속" : "관측 자료 대기 중"}</b></div>
+                <div className="col-span-2 border-t border-white/15 pt-2"><p className="text-xs opacity-70">다음 통과 예측</p><b>{nextVisible ? `${kstClock(nextVisible.start)}부터 관측 가능` : practicePass ? `${kstClock(practicePass.start)} 통과 예정 · 관측 가능 여부 미확인` : "예측 자료가 없어요"}</b></div>
+              </div>
               <div className="flex items-center justify-center gap-2 md:justify-start">
               <CrewAvatar id="cosmos" size={48} className={flash ? "animate-bounce" : ""} />
               <p className="text-center text-base font-bold sm:text-lg md:text-left" aria-live="polite">
@@ -327,7 +334,7 @@ export default function IssGamePage() {
           </section>
           )}
 
-          <section className="grid content-start gap-3">
+          <section className="grid content-start gap-3 [&>div]:rounded-card [&>div]:border [&>div]:border-line [&>div]:bg-white">
             {tab === "tonight" && (
               <>
                 <IssTonightCard pass={nextVisible} clock={clock} cloudy={cloudy} />

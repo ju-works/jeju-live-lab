@@ -45,7 +45,7 @@ export default function TidePlayPage() {
   return (
     <main className="mx-auto grid max-w-3xl gap-4 px-4 py-5">
       <header className="flex items-center gap-3">
-        <img src="/missions/l02-tide-in-out.svg" alt="" className="hidden w-36 rounded-2xl sm:block" />
+        <img src="/art/catalog-play-tide.webp" alt="" className="hidden w-36 rounded-2xl sm:block" />
         <div>
           <h1 className="text-2xl font-bold">밀물·썰물 하루 그래프</h1>
           <p className="text-sm text-muted">1 ~ 5학년 · 5분 · 바닷물이 가장 낮아질 때를 예측하고 오늘 그래프로 확인해요.</p>

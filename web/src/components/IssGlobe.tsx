@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { groundTrack, project, quizChoices, whereIs, type Country, type LatLon } from "@/lib/globe";
 import type { SatRec } from "@/lib/passes";
 import { skyPoint } from "@/lib/passes";
-import { Chip, Panel, SectionHead, Source, SpeechTip, TabCard } from "@/components/ui/Kit";
+import { Chip, Panel, SectionHead, Source, TabCard } from "@/components/ui/Kit";
 
 const R = 120;
 const JEJU: LatLon = { lat: 33.5, lon: 126.5 };
@@ -56,7 +56,9 @@ export default function IssGlobe({ satrec, clock }: { satrec: SatRec; clock: Dat
   return (
     <Panel>
       <SectionHead title="지금 우주 집은 어디?" sub="지구본으로 보기" right={<Chip tone="sea">90분 = 지구 한 바퀴</Chip>} />
-      <svg viewBox={`${-R - 10} ${-R - 10} ${2 * R + 20} ${2 * R + 20}`} className="mx-auto w-full max-w-xs" role="img" aria-label="우주 집 바로 아래를 가운데에 둔 지구본과 앞으로 90분 동안 지나갈 길">
+      <div className="grid items-center gap-4 rounded-card bg-gradient-to-b from-[#101a43] to-[#08152c] p-3 text-white sm:p-5 md:grid-cols-[minmax(0,1.1fr)_minmax(260px,.9fr)]">
+      <div className="min-w-0 rounded-2xl bg-[#080f28]/60 p-2 sm:p-4">
+      <svg viewBox={`${-R - 10} ${-R - 10} ${2 * R + 20} ${2 * R + 20}`} className="mx-auto aspect-square w-full max-w-[440px]" role="img" aria-label="우주 집 바로 아래를 가운데에 둔 지구본과 앞으로 90분 동안 지나갈 길">
         <defs>
           <radialGradient id="globeSea" cx="38%" cy="32%" r="75%">
             <stop offset="0%" stopColor="#8fd3ff" />
@@ -90,7 +92,9 @@ export default function IssGlobe({ satrec, clock }: { satrec: SatRec; clock: Dat
         <rect x="3" y="-3" width="6" height="6" fill="#8fb4ff" stroke="#192024" strokeWidth="0.8" />
         <circle r="2.6" fill="#ffe08a" stroke="#192024" strokeWidth="0.8" />
       </svg>
-      <SpeechTip>가운데가 지금 우주 집 <b>바로 아래</b>예요. 노란 점선은 앞으로 90분 동안 지나갈 길이에요.</SpeechTip>
+      </div>
+      <div className="grid content-center gap-3">
+      <div className="rounded-2xl bg-[#fff4df] p-3 text-[#302820]"><b className="block text-lg">지금 우주 집은 어디?</b><p className="mt-1 text-sm">가운데가 우주 집 바로 아래예요. 노란 점선은 앞으로 90분 동안 지나갈 길이에요.</p></div>
 
       {answer && (
         <TabCard tab="퀴즈 · 지금 어느 나라 위?" tone="sea">
@@ -119,6 +123,9 @@ export default function IssGlobe({ satrec, clock }: { satrec: SatRec; clock: Dat
           )}
         </TabCard>
       )}
+      {!answer && <div className="rounded-2xl bg-white/10 p-4 text-sm">지구 위치 자료를 불러오는 중이에요.</div>}
+      </div>
+      </div>
       <Source>나라 경계: Natural Earth 1:110m(퍼블릭 도메인). 작은 섬은 빠질 수 있고, 바다 이름은 대략이에요.</Source>
     </Panel>
   );

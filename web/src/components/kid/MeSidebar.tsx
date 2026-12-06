@@ -3,10 +3,10 @@
 // "나" 칸 — 어느 메뉴에서나 왼쪽에 붙어 있는 내 자리(초등 학습 서비스의 공통 구성).
 // 바람귤 · 내 별명(학급 코드로 들어왔을 때만) · 오늘 날짜 · 이번 달 나의 탐구 · 나의 탐구 노트.
 // 모든 값은 이 기기(브라우저)에만 있는 기록이에요. 서버로 보내지 않아요.
-import { BookOpen, ChevronRight, NotebookPen, Pencil, Puzzle, Sparkles, Target, type LucideIcon } from "lucide-react";
+import { BookOpen, CalendarDays, ChevronRight, Compass, Leaf, Mountain, NotebookPen, Orbit, Pencil, Sparkles, Sun, Target, Waves, Wind, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import MateName, { loadMateName } from "@/components/kid/MateName";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import CrewAvatar from "@/components/CrewAvatar";
 import { CREW, CREW_ORDER, saveMate, type CrewId } from "@/data/crew";
 import CrewPicker from "@/components/CrewPicker";
@@ -14,8 +14,10 @@ import ProfileEditModal from "@/components/kid/ProfileEditModal";
 import { useMate } from "@/hooks/useMate";
 import { loadStudent, type StudentClass } from "@/lib/classroom";
 import { checkPredictions, loadDiary, type DiaryEntry } from "@/lib/diary";
-import { kstDate, pieces, PIECES, stampCount, TOTALS } from "@/lib/progress";
+import { kstDate, stampCount, TOTALS } from "@/lib/progress";
 import { useProgress } from "@/hooks/useProgress";
+import { buildInterestProfile, INTEREST_FIELDS, INTEREST_RULES, type InterestField } from "@/lib/interest";
+import { loadPlayLog, PLAYLOG_KEY, PROGRESS_KEY } from "@/lib/progress";
 
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -26,18 +28,27 @@ export default function MeSidebar() {
   const [student, setStudent] = useState<StudentClass | null>(null);
   const [diary, setDiary] = useState<DiaryEntry[]>([]);
   const [today, setToday] = useState("");
+  const [playLog, setPlayLog] = useState<ReturnType<typeof loadPlayLog>>([]);
+  const [interestOpen, setInterestOpen] = useState(false);
   useEffect(() => {
     // 브라우저에만 있는 값이라 화면이 뜬 뒤에 읽어요.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setStudent(loadStudent());
     setDiary(loadDiary());
+    setPlayLog(loadPlayLog());
+    const refreshRecords = () => { setDiary(loadDiary()); setPlayLog(loadPlayLog()); };
+    const onStorage = (event: StorageEvent) => {
+      if ([PROGRESS_KEY, PLAYLOG_KEY, "jll-diary-v1"].includes(event.key ?? "")) refreshRecords();
+    };
+    window.addEventListener("jejulivelab-progress", refreshRecords);
+    window.addEventListener("storage", onStorage);
     const d = new Date();
     const k = kstDate(d);
     setToday(`${Number(k.slice(5, 7))}월 ${Number(k.slice(8, 10))}일 ${WEEK[new Date(`${k}T00:00:00Z`).getUTCDay()]}요일`);
+    return () => { window.removeEventListener("jejulivelab-progress", refreshRecords); window.removeEventListener("storage", onStorage); };
   }, []);
   const checks = checkPredictions(diary);
   const hits = checks.filter((c) => c.hit).length;
-  const n = pieces(p);
 
   const rows: [LucideIcon, string, string][] = [
     [BookOpen, "자연 도감", `${stampCount(p, "chapter")}/${TOTALS.chapter}장`],
@@ -53,7 +64,7 @@ export default function MeSidebar() {
         <div className="min-w-0 flex-1 text-sm">
           {student ? <b>{student.nickname}</b> : <MateName />}
           <span className="block truncate text-xs text-muted">
-            일기 {diary.length}일 · 조각 {n}/{PIECES}
+            일기 {diary.length}일
           </span>
         </div>
         <Link href="/treasure" aria-label="내 보물 상자" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#fff3e6] text-base transition hover:bg-[#ffe2cc]">
@@ -65,64 +76,45 @@ export default function MeSidebar() {
       </div>
 
       {/* 넓은 화면: 왼쪽 칸 */}
-      <aside className="hidden content-start gap-4 lg:grid print:hidden" aria-label="나의 탐구">
-        <section className="grid justify-items-center gap-2 rounded-[28px] border border-[#f3e4cf]/60 bg-white/95 p-4 text-center shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
-          <button type="button" onClick={() => setProfileOpen(true)} aria-label="캐릭터 설정" className="rounded-full transition hover:scale-105 active:scale-95"><CrewAvatar id={mate} size={96} /></button>
+      <aside className="hidden content-start gap-3 lg:grid print:hidden" aria-label="나의 탐구">
+        <section className="flex items-center gap-3 rounded-[24px] border border-[#f3e4cf]/60 bg-white/95 p-3 shadow-[0_8px_30px_rgba(28,35,39,0.08)]" style={{ background: `linear-gradient(180deg, ${CREW[mate].color}20 0%, rgba(255,255,255,.96) 62%)` }}>
+          <button type="button" onClick={() => setProfileOpen(true)} aria-label="캐릭터 설정" className="shrink-0 rounded-full transition hover:scale-105 active:scale-95"><CrewAvatar id={mate} size={68} /></button>
+          <div className="grid min-w-0 flex-1 gap-1.5">
           {student ? (
-            <p className="text-sm">
+            <p className="whitespace-nowrap text-sm">
               <b className="text-base">{student.nickname}</b>
-              <span className="block text-xs text-muted">{student.name}</span>
+              <span className="ml-2 text-xs text-muted">{student.name}</span>
             </p>
           ) : (
-            <>
-            <MateName className="text-base" />
-            <Link href="/diary" className="inline-flex min-h-10 items-center rounded-full bg-[#ff9f2e] px-4 py-1.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#e8621a]">
-              학급 코드로 들어가기
-            </Link>
-            </>
+            <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap"><MateName className="text-base" /><Link href="/diary" aria-label="학급 코드로 들어가기" className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full bg-[#ff9f2e] px-2.5 py-1 text-xs font-bold text-white shadow-sm transition hover:bg-[#e8621a]">
+              학급 코드 <ChevronRight size={14} aria-hidden="true" />
+            </Link></div>
           )}
-          {today && <p className="text-xs text-muted">오늘은 {today}</p>}
+          {today && <p className="flex items-center gap-1 whitespace-nowrap text-xs text-muted"><CalendarDays size={14} aria-hidden="true" />오늘은 {today}</p>}
+          </div>
         </section>
 
-        <section className="grid gap-2 rounded-[28px] border border-[#f3e4cf]/60 bg-white/95 p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
+        <section className="grid gap-1.5 rounded-[24px] border border-[#f3e4cf]/60 bg-white/95 p-3 shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
           <h2 className="text-sm font-bold">이번 달 나의 탐구</h2>
-          <div className="grid gap-1.5 rounded-2xl bg-[#ffe9e0] p-3 text-sm">
-            <p className="flex justify-between">
-              데이터 일기 <b>{diary.length}일</b>
-            </p>
-            <p className="flex justify-between">
-              바람 예측 맞힘{" "}
-              <b>
-                {hits}/{checks.length}
-              </b>
-            </p>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="grid min-w-0 gap-1 rounded-2xl bg-[#fff0dc] p-2 text-sm"><span className="flex items-center gap-1 whitespace-nowrap"><NotebookPen size={17} className="shrink-0 text-[#e8621a]" aria-hidden="true" />데이터 일기</span><b className="text-xl text-[#e8621a]">{diary.length}일</b></div>
+            <div className="grid min-w-0 gap-1 rounded-2xl bg-[#e5f5fa] p-2 text-sm"><span className="flex items-center gap-1 whitespace-nowrap"><Wind size={17} className="shrink-0 text-[#1f8aa6]" aria-hidden="true" />바람 예측</span><b className="text-xl text-[#1f8aa6]">{hits}/{checks.length}</b></div>
           </div>
           {rows.map(([Icon, k, v]) => (
-            <p key={k} className="flex justify-between px-1 text-sm">
+            <div key={k} className="grid gap-1 px-1 text-sm">
+            <p className="flex justify-between">
               <span className="flex items-center gap-1.5">
                 <Icon size={15} className="text-[#ff8a3d]" aria-hidden="true" /> {k}
               </span>
               <b>{v}</b>
-            </p>
+            </p><span className="h-2 overflow-hidden rounded-full bg-[#eee5d9]"><span className="block h-full rounded-full" style={{ width: `${Math.min(100, (parseInt(v.split("/")[0], 10) / Math.max(1, parseInt(v.split("/")[1], 10))) * 100)}%`, background: k === "놀이터" ? "#9b77d4" : k === "자연 도감" ? "#71b84a" : "#ff8a3d" }} /></span></div>
           ))}
-          <div className="grid gap-1 px-1 pt-1">
-            <p className="flex justify-between text-sm">
-              <span className="flex items-center gap-1.5">
-                <Puzzle size={15} className="text-[#ff8a3d]" aria-hidden="true" /> 제주 미래 조각
-              </span>
-              <b>
-                {n}/{PIECES}
-              </b>
-            </p>
-            <div className="grid grid-cols-6 gap-1" aria-hidden="true">
-              {Array.from({ length: PIECES }, (_, i) => (
-                <span key={i} className={`h-3 rounded ${i < n ? "bg-[#ff8a3d]" : "bg-[#f1e6d8]"}`} />
-              ))}
-            </div>
-          </div>
         </section>
 
-        <Link href="/diary" className="flex min-h-12 items-center justify-between rounded-[28px] border border-[#f3e4cf]/60 bg-white/95 p-4 font-bold shadow-[0_8px_30px_rgba(28,35,39,0.08)] transition hover:-translate-y-0.5 hover:bg-[#fff8ee]">
+        <InterestRadar progress={p} diary={diary} playLog={playLog} onDetails={() => setInterestOpen(true)} />
+
+        <div className="overflow-hidden rounded-[24px] border border-[#f3e4cf]/60 bg-white/95 shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
+        <Link href="/diary" className="flex min-h-11 items-center justify-between px-4 py-2 font-bold transition hover:bg-[#fff8ee]">
           <span className="flex items-center gap-2">
             <NotebookPen size={18} className="text-[#ff8a3d]" aria-hidden="true" /> 나의 탐구 노트
           </span>
@@ -130,17 +122,86 @@ export default function MeSidebar() {
             <ChevronRight size={18} />
           </span>
         </Link>
-        <Link href="/treasure" className="flex min-h-12 items-center justify-between rounded-[28px] border border-[#f3e4cf]/60 bg-white/95 p-4 font-bold shadow-[0_8px_30px_rgba(28,35,39,0.08)] transition hover:-translate-y-0.5 hover:bg-[#fff8ee]">
+        <Link href="/treasure" className="flex min-h-11 items-center justify-between border-t border-[#f3e4cf]/60 px-4 py-2 font-bold transition hover:bg-[#fff8ee]">
           <span className="flex items-center gap-2">🍊 내 보물 상자</span>
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#ff8a3d] text-white" aria-hidden="true">
             <ChevronRight size={18} />
           </span>
         </Link>
+        </div>
         <p className="px-2 text-[11px] text-muted">기록은 이 기기에만 저장돼요. 이름 · 사는 곳은 받지 않아요.</p>
       </aside>
       <ProfileEditModal open={profileOpen} onClose={() => setProfileOpen(false)} />
+      <InterestDetails open={interestOpen} onClose={() => setInterestOpen(false)} progress={p} diary={diary} playLog={playLog} />
     </>
   );
+}
+
+const INTEREST_META: Record<InterestField, { label: string; title: string; crew: CrewId; href: string; color: string; Icon: LucideIcon }> = {
+  wind: { label: "바람", title: "바람 탐험가", crew: "sallang", href: "/play/windmill", color: "#3a9bd5", Icon: Wind },
+  sunlight: { label: "햇빛", title: "햇빛 탐험가", crew: "droplet", href: "/labs/energy", color: "#f2a51a", Icon: Sun },
+  seaWater: { label: "바다·물", title: "바다 탐험가", crew: "sumbi", href: "/jeju/haenyeo-tide", color: "#2b9db8", Icon: Waves },
+  life: { label: "생명", title: "생명 탐험가", crew: "sprout", href: "/jeju/gotjawal", color: "#69a84f", Icon: Leaf },
+  nature: { label: "제주 자연", title: "제주 자연 탐험가", crew: "hallasan", href: "/jeju/oreum", color: "#7aab52", Icon: Mountain },
+  space: { label: "우주", title: "우주 탐험가", crew: "cosmos", href: "/play/iss", color: "#6553b8", Icon: Orbit },
+};
+const FIELD_ORDER = INTEREST_FIELDS;
+
+function InterestRadar({ progress, diary, playLog, onDetails }: { progress: ReturnType<typeof useProgress>; diary: DiaryEntry[]; playLog: ReturnType<typeof loadPlayLog>; onDetails: () => void }) {
+  const fields = [[Wind, "바람"], [Sun, "햇빛"], [Waves, "바다\n물"], [Leaf, "생명"], [Mountain, "제주\n자연"], [Orbit, "우주"]] as const;
+  const points = "110,22 186,66 186,154 110,198 34,154 34,66";
+  const profile = useMemo(() => buildInterestProfile(progress, diary, playLog), [progress, diary, playLog]);
+  const ranked = FIELD_ORDER.map((field, index) => ({ field, index, score: profile[field] })).sort((a, b) => b.score.normalized - a.score.normalized);
+  const top = ranked[0].score.validActivityCount > 0 ? ranked[0].score.normalized : 0;
+  const leaders = top ? ranked.filter((item) => item.score.normalized === top && item.score.validActivityCount > 0) : [];
+  const representative = leaders.length && leaders.every((item) => item.score.isRepresentative) ? leaders : [];
+  const polygon = FIELD_ORDER.map((field, i) => {
+    const angle = (-90 + i * 60) * Math.PI / 180;
+    const radius = 88 * profile[field].normalized / 100;
+    return `${110 + Math.cos(angle) * radius},${110 + Math.sin(angle) * radius}`;
+  }).join(" ");
+  return <section className="grid gap-2 rounded-[28px] border border-[#f3e4cf]/60 bg-white/95 p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
+    <h2 className="flex items-center gap-2 text-base font-extrabold"><Compass size={20} className="text-[#ff8a3d]" aria-hidden="true" />나의 탐구 성향</h2>
+    <p className="text-sm text-muted">나는 무엇을 탐구하는 걸 좋아할까요?</p>
+    <div className="relative mx-auto h-64 w-full max-w-[250px] -my-2">
+      <svg viewBox="0 0 220 220" className="h-full w-full" role="img" aria-label="실제 탐구 기록을 반영한 육각형 차트">
+        <polygon points={points} fill="none" stroke="#d9cdbd" strokeWidth="1.2" />
+        <polygon points="110,52 160,81 160,139 110,168 60,139 60,81" fill="none" stroke="#d9cdbd" strokeDasharray="3 3" />
+        <polygon points="110,82 134,96 134,124 110,138 86,124 86,96" fill="none" stroke="#d9cdbd" strokeDasharray="2 3" />
+        {top > 0 && <polygon points={polygon} fill={`${leaders.length === 1 ? INTEREST_META[leaders[0].field].color : "#ff8a3d"}30`} stroke={leaders.length === 1 ? INTEREST_META[leaders[0].field].color : "#ff8a3d"} strokeWidth="2" />}
+      </svg>
+      {fields.map(([Icon, label], i) => <span key={label} className={`absolute text-xs font-bold leading-tight ${i === 0 ? "left-1/2 top-1 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap" : i === 3 ? "bottom-1 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap" : i === 1 ? "right-1 top-7 flex w-14 flex-col items-center gap-1 text-center whitespace-nowrap" : i === 5 ? "left-1 top-7 flex w-14 flex-col items-center gap-1 text-center whitespace-nowrap" : i === 2 ? "bottom-10 right-1 flex w-14 flex-col items-center gap-1 whitespace-pre-line text-center" : "bottom-10 left-1 flex w-14 flex-col items-center gap-1 whitespace-pre-line text-center"}`}><Icon size={30} className="shrink-0 text-[#55a7bd]" aria-hidden="true" />{label}</span>)}
+    </div>
+    <div className="rounded-2xl bg-[#fff6e9] p-3 text-center">
+      {representative.length ? <div className="flex flex-wrap justify-center gap-1">{representative.map(({ field }) => <span key={field} className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-bold" style={{ color: INTEREST_META[field].color }}><CrewAvatar id={INTEREST_META[field].crew} size={24} />{INTEREST_META[field].title}</span>)}</div> : <b className="text-sm">탐구 기록을 더 모아 봐요!</b>}
+    </div>
+    <button type="button" onClick={onDetails} className="flex items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#eadccc] px-3 py-2 text-sm font-bold text-[#725246] hover:bg-[#fff8ee]">자세히 보기 · 맞춤 추천 <ChevronRight size={16} /></button>
+  </section>;
+}
+
+function InterestDetails({ open, onClose, progress, diary, playLog }: { open: boolean; onClose: () => void; progress: ReturnType<typeof useProgress>; diary: DiaryEntry[]; playLog: ReturnType<typeof loadPlayLog> }) {
+  const [tab, setTab] = useState<"analysis" | "recommendations">("analysis");
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+  if (!open) return null;
+  const profile = buildInterestProfile(progress, diary, playLog);
+  const suggestions = FIELD_ORDER.flatMap((field) => {
+    const meta = INTEREST_META[field];
+    const id = INTEREST_RULES[field].chapters.find((chapter) => !progress.chapter[chapter]);
+    const done = field === "wind" ? !!progress.play.windmill : field === "space" ? !!progress.play.iss : !id;
+    return done ? [] : [{ field, ...meta, href: id ? `/jeju/${id}` : meta.href }];
+  });
+  return <div className="fixed inset-0 z-[70] grid place-items-center bg-black/40 p-4" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+    <section role="dialog" aria-modal="true" aria-labelledby="interest-detail-title" className="max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-[28px] bg-[#fffdf8] p-4 shadow-xl">
+      <header className="flex items-center justify-between"><h2 id="interest-detail-title" className="text-lg font-extrabold">나의 탐구 성향</h2><button type="button" onClick={onClose} aria-label="닫기"><X size={20} /></button></header>
+      <div className="my-3 grid grid-cols-2 rounded-full border border-[#eadccc] p-1"><button type="button" onClick={() => setTab("analysis")} className={`rounded-full py-2 text-sm font-bold ${tab === "analysis" ? "bg-[#fff0dc] text-[#a64e20]" : ""}`}>나의 탐구 분석</button><button type="button" onClick={() => setTab("recommendations")} className={`rounded-full py-2 text-sm font-bold ${tab === "recommendations" ? "bg-[#fff0dc] text-[#a64e20]" : ""}`}>맞춤 탐구 추천</button></div>
+      {tab === "analysis" ? <><div className="mx-auto grid max-w-sm grid-cols-2 gap-2">{FIELD_ORDER.map((field) => { const score = profile[field]; const meta = INTEREST_META[field]; return <article key={field} className="rounded-xl border border-[#eee5d9] p-2"><div className="flex justify-between whitespace-nowrap text-sm font-bold"><span style={{ color: meta.color }}>{meta.label}</span><span>{score.normalized}%</span></div><p className="mt-1 text-xs text-muted">시스템 {score.systemCount} · 자기 보고 {score.selfReportCount}</p><p className="text-xs text-muted">유효 활동 {score.validActivityCount} · {score.isRepresentative ? "판정 가능" : "기록 부족"}</p></article>; })}</div><p className="mt-3 text-xs text-muted">기록 기반 탐색 요약이며 심리검사나 능력 평가가 아니에요. 실제 체험 여부는 확인하지 않아요.</p></> : <div className="grid gap-2">{suggestions.length ? suggestions.map(({ field, href, label, Icon }) => <Link key={field} href={href} className="flex items-center justify-between rounded-xl border border-[#eee5d9] p-3 hover:bg-[#fff8ee]"><span className="flex items-center gap-2"><Icon size={18} style={{ color: INTEREST_META[field].color }} />{label} 살펴보기</span><ChevronRight size={18} /></Link>) : <p className="p-4 text-center">추천할 미완료 활동이 없어요.</p>}</div>}
+    </section>
+  </div>;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars

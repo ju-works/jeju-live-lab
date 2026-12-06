@@ -21,9 +21,10 @@ const FEATURED_PLACE_IDS = ["hallasan", "seongsan", "haenyeo", "gotjawal"];
 const activeLayerClass = (id: string) => ({ base: "bg-[#f0edff]", wind: "bg-[#e7f8fb]", temp: "bg-[#fff3e8]", seatemp: "bg-[#e8f7fb]", energy: "bg-[#fff0e5]", water: "bg-[#e7f8fb]" }[id] ?? "bg-[#f0edff]");
 
 export type Pick = { meters: number; temp: number | null } | null;
+type DataChoice = LayerId | "space" | "satellite";
 
 type Props = {
-  data: JejuNow;
+  data: JejuNow | null;
   layer: LayerId;
   onLayer: (l: LayerId) => void;
   minutes: number | null; // 그날 0시부터 몇 분. null 이면 지금
@@ -39,20 +40,32 @@ type Props = {
 };
 
 /** 막대 값 → 장면 시각. */
-export function timeOf(data: JejuNow, minutes: number | null): Date | null {
-  return minutes == null ? null : new Date(dayStart(data).getTime() + minutes * 60000);
+export function timeOf(data: JejuNow | null, minutes: number | null): Date | null {
+  return data == null || minutes == null ? null : new Date(dayStart(data).getTime() + minutes * 60000);
 }
 
 export default function SceneControls({ data, layer, onLayer, minutes, onMinutes, playing, onPlaying, pick, place = null, onPlace, onPlaceReset, engine = null, section = "all" }: Props) {
-  const [dataChoice, setDataChoice] = useState<"space" | "satellite" | null>(null);
+  const [dataChoice, setDataChoiceState] = useState<DataChoice | null>(null);
   const [satelliteMeta, setSatelliteMeta] = useState<{ observedAt: string | null; channel: string | null } | null>(null);
   const [satelliteError, setSatelliteError] = useState<string | null>(null);
   const [showAllPlaces, setShowAllPlaces] = useState(false);
+  const setDataChoice = (next: DataChoice | null) => {
+    // 우주·위성은 UI 선택과 지도 레이어를 분리하되, 지도에는 기본 지형만 남깁니다.
+    if (next === "space" || next === "satellite") onLayer("base");
+    setDataChoiceState(next);
+  };
+  const chooseLayer = (next: LayerId) => {
+    // 8개 항목을 하나의 선택 키로 유지하고, 지도 레이어도 함께 전환합니다.
+    setDataChoice(null);
+    onLayer(next);
+  };
+  const activeData = dataChoice ?? layer;
   useEffect(() => {
     // Field buttons intentionally synchronize the data detail panel.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (engine === "space") setDataChoice("space");
     else if (engine === "energy" || engine === "bio") setDataChoice(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine]);
   useEffect(() => {
     if (dataChoice !== "satellite") return;
@@ -74,6 +87,22 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
     }, 250);
     return () => clearInterval(timer);
   }, [playing, minutes, onMinutes, onPlaying]);
+
+  if (!data) {
+    return (
+      <div className="grid gap-2 rounded-card border border-line bg-surface p-3 text-sm">
+        {onPlace && (section === "all" || section === "places") && <>
+          <div className="flex items-center justify-between"><b>장소로 날아가기</b><button type="button" onClick={onPlaceReset} className="rounded-pill border border-line px-3 py-1 text-xs">이전 시점</button></div>
+          <p className="text-xs text-muted">탐구하고 싶은 장소를 선택해 보세요.</p>
+          <div className="grid grid-cols-2 gap-2">{FEATURED_PLACE_IDS.map((id) => placeById(id)).filter((p): p is NonNullable<typeof p> => Boolean(p)).map((p) => <button key={p.id} type="button" onClick={() => onPlace(place === p.id ? null : p.id)} className="rounded-xl border border-line px-3 py-3 text-left"><b className="block">{p.name}</b><span className="text-xs text-muted">{p.feature}</span></button>)}</div>
+          <button type="button" onClick={() => setShowAllPlaces(true)} className="rounded-pill border border-line px-3 py-1 text-xs">전체보기</button>
+          {showAllPlaces && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4"><div className="max-h-[80vh] w-full max-w-lg overflow-y-auto rounded-card border border-line bg-surface p-4"><div className="mb-3 flex justify-between"><b>전체 장소 보기</b><button type="button" onClick={() => setShowAllPlaces(false)} className="rounded-pill border border-line px-3 py-1 text-xs">닫기</button></div><div className="grid grid-cols-2 gap-2">{PLACES.map((p) => <button key={p.id} type="button" onClick={() => { onPlace(p.id); setShowAllPlaces(false); }} className="rounded-xl border border-line p-3 text-left"><b className="block">{p.name}</b><span className="text-xs text-muted">{p.feature}</span></button>)}</div></div></div>}
+        </>}
+        {(section === "all" || section === "data") && <><div className="grid gap-1"><b>제주 데이터 탐구</b><p className="text-xs text-muted">데이터를 불러오는 중이에요.</p></div><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{LAYERS.map((l) => <button key={l.id} type="button" onClick={() => onLayer(l.id)} className="grid min-h-[76px] place-items-center gap-1 rounded-xl border border-line bg-white px-2 py-2 text-center"><span aria-hidden="true" className="text-xl leading-none">{l.emoji}</span><span className="whitespace-nowrap text-xs">{l.label}</span></button>)}<button type="button" onClick={() => setDataChoice("space")} className="grid min-h-[76px] place-items-center gap-1 rounded-xl border border-line bg-white px-2 py-2 text-center text-xs"><span className="text-xl">🌙</span><span>우주 관측</span></button><button type="button" onClick={() => setDataChoice("satellite")} className="grid min-h-[76px] place-items-center gap-1 rounded-xl border border-line bg-white px-2 py-2 text-center text-xs"><span className="text-xl">🛰️</span><span>위성 관측</span></button></div><p className="rounded-xl border border-line bg-white p-3 text-xs text-muted">선택한 데이터의 상세 내용은 자료를 받으면 표시됩니다.</p></>}
+        {(section === "all" || section === "time") && <><div className="flex flex-wrap gap-2"><button type="button" disabled className="rounded-pill border border-line px-3 py-1">▶ 하루 재생</button><button type="button" disabled className="rounded-pill border border-line px-3 py-1">지금</button></div><p className="text-xs text-muted">시간 자료를 불러오는 중이에요.</p><input type="range" min="0" max="1425" disabled className="accent-[#ff8a3d]" /><div className="grid grid-cols-4 gap-1.5">{["아침 6시", "낮 12시", "저녁 18시", "밤 21시"].map((label) => <button key={label} type="button" disabled className="rounded-pill border border-line px-2 py-1 text-xs">{label}</button>)}</div></>}
+      </div>
+    );
+  }
 
   const at = timeOf(data, minutes);
   const astroAt = at ?? new Date(data.updated_at);
@@ -131,9 +160,9 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
           <button
             key={l.id}
             type="button"
-            aria-pressed={!dataChoice && layer === l.id}
-            onClick={() => { setDataChoice(null); onLayer(l.id); }}
-            className={`grid min-h-[76px] place-items-center gap-1 rounded-xl border bg-white px-2 py-2 text-center ${!dataChoice && layer === l.id ? `border-[#3b4296] font-bold text-[#3b4296] ${activeLayerClass(l.id)}` : "border-line hover:bg-mist"}`}
+            aria-pressed={activeData === l.id}
+            onClick={() => chooseLayer(l.id)}
+            className={`grid min-h-[76px] place-items-center gap-1 rounded-xl border bg-white px-2 py-2 text-center ${activeData === l.id ? `border-[#3b4296] font-bold text-[#3b4296] ${activeLayerClass(l.id)}` : "border-line hover:bg-mist"}`}
           >
             <span aria-hidden="true" className="text-xl leading-none">{l.emoji}</span><span className="whitespace-nowrap text-xs">{l.label}</span>
           </button>
@@ -143,7 +172,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
       </div>
       {dataChoice === "space" && <SpaceObservationPanel at={astroAt} sunAltitude={sunAltitude} moonPhase={moonPhase} links={[["우주 연구소 탐구하기", "/labs/space"], ["우주 집 잡기", "/play/iss"], ["하늘 지도 살펴보기", "/play/stars"]]} />}
       {dataChoice === "satellite" && <SatelliteObservationPanel meta={satelliteMeta} error={satelliteError} />}
-      {!dataChoice && layer === "base" && <ExplorationPanelV2 title="🌴 기본" body="제주 장면과 현재 바다·하늘을 함께 살펴봐요." links={[]} />}
+      {activeData === "base" && <ExplorationPanelV2 title="🌴 기본" body="제주 장면과 현재 바다·하늘을 함께 살펴봐요." links={[]} />}
       {!dataChoice && layer === "wind" && <ExplorationPanelV2 title="🌬️ 바람" body="풍속과 풍향에 따라 풍차가 움직이는 모습을 살펴봐요." items={[["🌬️", "풍속", num(st.wind, " m/s")], ["🧭", "풍향", data.layers.coast?.wind_dir != null ? `${data.layers.coast.wind_dir}°` : "자료 없음"]]} links={[["에너지 연구소 탐구하기", "/labs/energy"], ["풍력 발전 살펴보기", "/jeju/offshore-wind"]]} />}
       {!dataChoice && layer === "temp" && (
         <div className="grid gap-1 text-xs">

@@ -80,7 +80,7 @@ export default function PlayPage() {
 
   return (
     <main className="mx-auto grid max-w-4xl gap-4 px-4 py-5">
-      <WhereBar trail={[{ label: "바람귤 놀이터", href: "/play" }, { label: "풍차 돌리기", icon: Wind }]} />
+      <WhereBar trail={[{ label: "제주 놀이터", href: "/play" }, { label: "풍차 돌리기", icon: Wind }]} />
       <header>
         <h1 className="text-2xl font-extrabold"><InlineIcon icon={Wind} size={26} />후~ 불어서 풍차 돌리기</h1>
         <p className="text-sm text-muted">유아 · 저학년 · 5분 · 선생님이 큰 화면에 띄우고 함께 해요.</p>

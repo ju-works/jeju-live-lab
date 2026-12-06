@@ -13,15 +13,17 @@ class PlayScreen extends StatelessWidget {
   const PlayScreen({super.key});
 
   static const _artOfGame = {
-    'windmill': 'banner-energy',
+    'windmill': 'catalog-play-windmill',
     'iss': 'catalog-play-iss',
     'sky': 'catalog-play-sky',
-    'sat': 'banner-space',
+    'sat': 'catalog-space-iss',
     'diary': 'diary-write',
     'missions': 'challenge-start',
     'pair': 'catalog-play-pair',
-    'water': 'catalog-play-water',
-    'bio': 'banner-bio',
+    'water': 'chapter-spring-water',
+    'bio': 'catalog-play-bio',
+    'move': 'catalog-play-move',
+    'tide': 'catalog-play-tide',
   };
 
   static const _crewOfGame = {
@@ -64,7 +66,7 @@ class PlayScreen extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
             sliver: SliverToBoxAdapter(
               child: PageHeader(
-                title: '바람귤 놀이터',
+                title: '제주 놀이터',
                 sub: '오늘의 실제 제주 데이터로 하는 짧은 놀이',
                 crewId: 'sallang',
               ),

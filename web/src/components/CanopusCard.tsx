@@ -18,9 +18,9 @@ export default function CanopusCard({ clock }: { clock: Date }) {
   const { track, best } = night;
   return (
     <Panel>
-      <SectionHead title="노인성 보기" sub="남쪽 바다 위 낮은 별" right={<Chip tone="energy">제주에서만</Chip>} />
-      <div className="grid grid-cols-[auto_1fr_1fr] gap-2">
-        <img src="/jeju/canopus.svg" alt="" className="h-full w-20 rounded-[20px] object-cover" />
+      <SectionHead title="노인성(카노푸스)" sub="제주에서 만나는 특별한 별" right={<Chip tone="energy">남쪽 하늘</Chip>} />
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]">
+        <img src="/jeju/canopus.svg" alt="" className="col-span-2 aspect-square w-full rounded-[20px] object-contain sm:col-span-1" />
         <TabCard tab="서귀포" tone="energy" featured={false}>
           <b className="text-xl text-energy">약 {maxAltitude(SEOGWIPO.lat).toFixed(0)}도</b>
           <span className="text-xs">가장 높이 떠도 주먹 반쯤</span>

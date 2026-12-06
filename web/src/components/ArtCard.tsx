@@ -4,13 +4,13 @@
 import { useState } from "react";
 import { artSrc } from "@/lib/art";
 
-export default function ArtCard({ slot, fallback, emoji = "🖼️", alt = "", className = "", bg = "#fff3e6", emojiClass = "text-4xl" }: { slot: string; fallback?: string; emoji?: string; alt?: string; className?: string; bg?: string; emojiClass?: string }) {
+export default function ArtCard({ slot, fallback, emoji = "🖼️", alt = "", className = "", bg = "#fff3e6", emojiClass = "text-4xl", fit = "contain" }: { slot: string; fallback?: string; emoji?: string; alt?: string; className?: string; bg?: string; emojiClass?: string; fit?: "contain" | "cover" }) {
   const [broken, setBroken] = useState(false);
   const src = (!broken && artSrc(slot)) || fallback;
   return (
     <span className={`relative block overflow-hidden ${className}`} style={{ background: bg }} data-art-slot={slot}>
       {src ? (
-        <img src={src} alt={alt} className="art-img h-full w-full object-contain" onError={() => setBroken(true)} />
+        <img src={src} alt={alt} className={`art-img h-full w-full ${fit === "cover" ? "object-cover" : "object-contain"}`} onError={() => setBroken(true)} />
       ) : (
         <span className={`art-img grid h-full w-full place-items-center ${emojiClass}`} role={alt ? "img" : undefined} aria-label={alt || undefined}>
           {emoji}

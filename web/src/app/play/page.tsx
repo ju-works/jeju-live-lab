@@ -52,7 +52,7 @@ const GAMES = [
     say: "바닷물이 가장 낮은 때는 언제일까?",
     low: true,
     href: "/play/tide",
-    img: "/missions/l02-tide-in-out.svg",
+    img: artSrc("catalog-play-tide") ?? "/missions/l02-tide-in-out.svg",
     title: "밀물·썰물 하루 그래프",
     who: "저학년 · 고학년",
     minutes: 5,
@@ -67,7 +67,7 @@ const GAMES = [
     say: "우주에서 제주를 내려다보자!",
     low: true,
     href: "/play/sat",
-    img: artSrc("catalog-play-pair") ?? "/cards/diary-sky.svg",
+    img: artSrc("catalog-space-iss") ?? "/cards/diary-sky.svg",
     title: "우주에서 본 오늘의 제주",
     who: "저학년 · 고학년",
     minutes: 5,
@@ -82,7 +82,7 @@ const GAMES = [
     say: "오늘 날씨로 실험해 볼까?",
     low: true,
     href: "/play/bio",
-    img: artSrc("banner-bio") ?? "/cards/diary-sky.svg",
+    img: artSrc("catalog-play-bio") ?? "/cards/diary-sky.svg",
     title: "자연 건강 실험실",
     who: "저학년 · 고학년",
     minutes: 5,
@@ -127,7 +127,7 @@ const GAMES = [
     say: "다 같이 일어나 볼까?",
     low: true,
     href: "/play/move",
-    img: artSrc("catalog-play-windmill") ?? "/play/windmill.svg",
+    img: "/art/catalog-play-move.webp",
     title: "몸 놀이 큰 화면",
     who: "4~6세 · 저학년",
     minutes: 5,
@@ -142,7 +142,7 @@ const GAMES = [
     say: "오늘 밤 어떤 별자리가 떠 있을까?",
     low: true,
     href: "/play/sky",
-    img: artSrc("catalog-play-iss") ?? "/play/iss.svg",
+    img: artSrc("catalog-play-sky") ?? "/play/iss.svg",
     title: "오늘 밤 제주 하늘",
     who: "저학년 · 고학년",
     minutes: 5,
@@ -210,7 +210,7 @@ const PLAY_CATALOG = [
   { slot: "catalog-play-windmill", title: "풍차와 바람", description: "오늘 바람과 풍력 발전을 몸으로 느껴봐요.", ratio: "card" },
   { slot: "catalog-play-iss", title: "우주 집 ISS", description: "실시간 통과 시각과 방향을 살펴봐요.", ratio: "card" },
   { slot: "catalog-play-sky", title: "오늘 밤 제주 하늘", description: "구름과 달, 별을 관찰해요.", ratio: "card" },
-  { slot: "catalog-play-water", title: "물방울 여행", description: "한라산에서 바다까지 물의 길을 따라가요.", ratio: "card" },
+  { slot: "chapter-spring-water", title: "물방울 여행", description: "한라산에서 바다까지 물의 길을 따라가요.", ratio: "card" },
   { slot: "catalog-play-bio", title: "자연 건강 실험실", description: "준비물 없이 식물과 자외선을 가볍게 살펴봐요.", ratio: "card" },
   { slot: "catalog-play-pair", title: "짝 퀴즈", description: "오늘의 실시간 값으로 친구와 예측해요.", ratio: "card" },
 ] as const;
@@ -228,13 +228,13 @@ export default function PlayPage() {
   return (
     <KidPage>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <WhereBar trail={[{ label: "바람귤 놀이터", icon: Sparkles }]} back="/" big={band === "low"} />
+        <WhereBar trail={[{ label: "제주 놀이터", icon: Sparkles }]} back="/" big={band === "low"} />
         <AgeSwitch />
       </div>
       {band === "low" ? (
         null /* 저학년: 제목은 위 "지금 여기" 띠에 있고, 바람귤은 추천 칸에 있어서 한 화면에 들어가게 뺐어요 */
       ) : (
-        <PageHead icon={Sparkles} crew="gyul" title="바람귤 놀이터" sub="오늘의 실제 제주 데이터로 하는 짧은 놀이예요. 선생님이 큰 화면에 띄우고 함께 해요." say="예측하고, 놀고, 오늘 값과 비교해 보자!" mood="think" />
+        <PageHead icon={Sparkles} crew="gyul" title="제주 놀이터" sub="오늘의 실제 제주 데이터로 하는 짧은 놀이예요. 선생님이 큰 화면에 띄우고 함께 해요." say="예측하고, 놀고, 오늘 값과 비교해 보자!" mood="think" />
       )}
 
       {pick && (
@@ -254,7 +254,7 @@ export default function PlayPage() {
         </Link>
       )}
 
-      <ArtCard slot="banner-playground" className="order-last h-[clamp(90px,17dvh,150px)] w-full rounded-2xl sm:order-none" />
+      <ArtCard slot="banner-playground" fit="cover" className="order-last h-[clamp(90px,17dvh,150px)] w-full rounded-2xl sm:order-none" />
       <KidTabs
         label="놀이 고르기"
         tabs={[
@@ -293,7 +293,7 @@ function GameList({ band, games, done }: { band: "low" | "high"; games: readonly
             <li key={g.id}>
               <Link href={g.href} className="flex h-full overflow-hidden rounded-[28px] bg-white sm:grid shadow-[0_8px_30px_rgba(28,35,39,0.08)] transition hover:-translate-y-1">
                 <span className="relative block w-24 shrink-0 sm:w-auto" style={{ background: g.bg }}>
-                  <img src={g.img} alt="" width={480} height={300} className="h-full w-full object-contain sm:aspect-[8/5] sm:h-auto" />
+                  <img src={g.img} alt="" width={480} height={300} className="h-full w-full object-cover sm:aspect-[8/5] sm:h-auto" />
                   {g.stamp && (
                     <span className="absolute right-2 top-2">
                       <Stamp done={!!done[g.id]} small />
@@ -320,7 +320,7 @@ function GameList({ band, games, done }: { band: "low" | "high"; games: readonly
             {games.map((g) => (
               <li key={g.id}>
                 <Link href={g.href} className="group flex items-center gap-3 rounded-[18px] bg-[#fffaf3] p-2 pr-3 transition hover:bg-[#fff3e6]">
-                  <img src={g.img} alt="" width={128} height={80} className="aspect-[8/5] w-20 shrink-0 rounded-xl sm:w-32 object-contain" style={{ background: g.bg }} />
+                  <img src={g.img} alt="" width={128} height={80} className="aspect-[8/5] w-20 shrink-0 rounded-xl object-cover sm:w-32" style={{ background: g.bg }} />
                   <span className="grid min-w-0 flex-1 gap-1">
                     <span className="flex flex-wrap items-center gap-1.5 text-xs font-bold">
                       <CrewAvatar id={PLAY_CREW[g.id]} size={28} alt="" />

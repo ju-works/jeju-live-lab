@@ -11,7 +11,7 @@ export const NAV: { href: string; label: string; short: string; icon: LucideIcon
   { href: "/jeju", label: "제주 자연 도감", short: "도감", icon: BookOpen },
   { href: "/labs", label: "미래 연구소", short: "연구소", icon: FlaskConical },
   { href: "/missions", label: "오늘의 도전", short: "도전", icon: Target },
-  { href: "/play", label: "바람귤 놀이터", short: "놀이터", icon: Sparkles },
+  { href: "/play", label: "제주 놀이터", short: "놀이터", icon: Sparkles },
   { href: "/diary", label: "나의 탐구 노트", short: "노트", icon: NotebookPen },
 ];
 /** 어른 메뉴: 아이 메뉴와 떨어진 오른쪽 끝, 작은 자물쇠 단추. 들어가면 어른 확인 문(AdultGate)이 먼저 나와요. */

@@ -1224,7 +1224,7 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       // 바다 수온 겹: 관측소 값이 바뀔 때만 다시 만들어요.
       const seaOn = layerRef.current === "seatemp";
       const seaKey = seaOn ? JSON.stringify(seaStations(now).map((s) => s.water_temp)) : "";
-      if (seaKey !== seaMarksKey) {
+      if (seaKey !== seaMarksKey || (!seaOn && seaMarks)) {
         if (seaMarks) {
           scene.remove(seaMarks);
           seaMarks.traverse((o) => {
@@ -1264,7 +1264,7 @@ export default function JejuScene({ data, viewpoint, quality, className = "", on
       const waterOn = layerRef.current === "water" && grid != null;
       const flow = waterFlow(now?.layers.hallasan);
       const wKey = waterOn ? `${flow.drops}` : "";
-      if (wKey !== waterKey) {
+      if (wKey !== waterKey || (!waterOn && waterMarks)) {
         if (waterMarks) {
           scene.remove(waterMarks);
           waterMarks.traverse((o) => {
