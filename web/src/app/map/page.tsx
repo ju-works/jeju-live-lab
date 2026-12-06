@@ -45,6 +45,7 @@ export default function Home() {
   const [minutes, setMinutes] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [timeTab, setTimeTab] = useState<"time" | "history">("time");
+  const [mapTab, setMapTab] = useState(0);
   const [pick, setPick] = useState<Pick>(null);
   const [place, setPlace] = useState<string | null>(null);
   const [historyDay, setHistoryDay] = useState(kstDate);
@@ -110,7 +111,7 @@ export default function Home() {
       </header>
       <DemoBanner data={data} />
       {/* 세로로 길게 내리지 않게: 3D 지도 · 지금 값 · 이야기 · 친구를 탭으로(3D 는 첫 탭) */}
-      <KidTabs
+      <KidTabs value={mapTab} onChange={setMapTab}
         label="지도 화면 고르기"
         tabs={[
           {
@@ -176,7 +177,7 @@ export default function Home() {
               <span className="text-xs text-muted">선택 가능 기간: {shiftDate(kstDate(), -29)} ~ {kstDate()} · {historyStatus === "loading" ? "불러오는 중" : historyStatus === "error" ? "자료 오류" : historyStatus === "empty" ? "자료 없음" : historyActive ? `${historyRecords.length}건 과거 관측` : "오늘 관측"}</span>
             </div>}
           </div>}
-          {data && <div className="grid gap-3 rounded-card border border-line bg-surface p-3"><h2 className="font-bold">오늘의 관측값</h2><div className="grid grid-cols-3 gap-2 text-center"><div className="rounded-xl border border-line p-2"><span className="block">🌬️</span><b className="block">{num(data.layers.coast?.wind, " m/s")}</b><span className="text-xs text-muted">바람</span></div><div className="rounded-xl border border-line p-2"><span className="block">🌡️</span><b className="block">{num(data.layers.coast?.temp, "℃")}</b><span className="text-xs text-muted">제주시 기온</span></div><div className="rounded-xl border border-line p-2"><span className="block">🌊</span><b className="block">{num(data.layers.sea?.tide_cm, " cm", 0)}</b><span className="text-xs text-muted">물 높이</span></div></div><div className="rounded-xl border border-line p-3 text-xs"><b>오늘의 관측 힌트</b><p className="text-muted">원하는 데이터 겹을 고르고 3D 땅을 눌러 값을 비교해 보세요.</p><span className="text-muted">{data.demo ? "데모 값" : "실시간 관측"} · 출처는 각 데이터 설명에 표시됩니다.</span></div><button type="button" onClick={() => setTimeTab("time")} className="flex items-center justify-between rounded-xl border border-line px-3 py-2 text-sm">제주의 관측값 더 살펴보기 <span aria-hidden="true">→</span></button></div>}
+          {data && <div className="grid gap-3 rounded-card border border-line bg-surface p-3"><h2 className="font-bold">오늘의 관측값</h2><div className="grid grid-cols-3 gap-2 text-center"><div className="rounded-xl border border-line p-2"><span className="block">🌬️</span><b className="block">{num(data.layers.coast?.wind, " m/s")}</b><span className="text-xs text-muted">바람</span></div><div className="rounded-xl border border-line p-2"><span className="block">🌡️</span><b className="block">{num(data.layers.coast?.temp, "℃")}</b><span className="text-xs text-muted">제주시 기온</span></div><div className="rounded-xl border border-line p-2"><span className="block">🌊</span><b className="block">{num(data.layers.sea?.tide_cm, " cm", 0)}</b><span className="text-xs text-muted">물 높이</span></div></div><div className="rounded-xl border border-line p-3 text-xs"><b>오늘의 관측 힌트</b><p className="text-muted">원하는 데이터 겹을 고르고 3D 땅을 눌러 값을 비교해 보세요.</p><span className="text-muted">{data.demo ? "데모 값" : "실시간 관측"} · 출처는 각 데이터 설명에 표시됩니다.</span></div><button type="button" onClick={() => { setTimeTab("time"); setMapTab(1); }} className="flex items-center justify-between rounded-xl border border-line px-3 py-2 text-sm">제주의 관측값 더 살펴보기 <span aria-hidden="true">→</span></button></div>}
           </div>
           <div className="grid gap-2">
           {data && !no3d && (
