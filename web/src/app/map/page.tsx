@@ -189,7 +189,7 @@ export default function Home() {
             </div>
           </div>
           {!no3d && <ZoneLink zone={zone} engine={engine} onEngine={goEngine} />}
-          {data && !no3d && (
+          {!no3d && (
             <div className="grid gap-3 rounded-card border border-line bg-surface p-3">
             <div className="grid grid-cols-2 gap-1 rounded-full border border-line p-1"><button type="button" onClick={() => setTimeTab("time")} className={`rounded-full px-3 py-1 text-xs font-bold ${timeTab === "time" ? "border border-[#ff8a3d] text-[#c0531a]" : "text-muted"}`}>시간 이동</button><button type="button" onClick={() => setTimeTab("history")} className={`rounded-full px-3 py-1 text-xs font-bold ${timeTab === "history" ? "border border-[#ff8a3d] text-[#c0531a]" : "text-muted"}`}>최근 30일 시간 여행</button></div>
             {timeTab === "time" && <SceneControls section="time" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} />}
@@ -204,13 +204,14 @@ export default function Home() {
             </>}
             </div>
           )}
+          {!data && <div className="grid gap-3 rounded-card border border-line bg-surface p-3"><h2 className="font-bold">오늘의 관측값</h2><p className="text-sm text-muted">불러오는 중…</p><div className="grid grid-cols-3 gap-2 text-center"><div className="rounded-xl border border-line p-2">🌬️<b className="block">자료 없음</b><span className="text-xs text-muted">바람</span></div><div className="rounded-xl border border-line p-2">🌡️<b className="block">자료 없음</b><span className="text-xs text-muted">제주시 기온</span></div><div className="rounded-xl border border-line p-2">🌊<b className="block">자료 없음</b><span className="text-xs text-muted">물 높이</span></div></div></div>}
           {data && (
             <div className="grid gap-3 rounded-card border border-line bg-surface p-3"><h2 className="font-bold">오늘의 관측값</h2><div className="grid grid-cols-3 gap-2 text-center"><div className="rounded-xl border border-line p-2"><span className="block">🌬️</span><b className="block">{num(data.layers.coast?.wind, " m/s")}</b><span className="text-xs text-muted">바람</span></div><div className="rounded-xl border border-line p-2"><span className="block">🌡️</span><b className="block">{num(data.layers.coast?.temp, "℃")}</b><span className="text-xs text-muted">제주시 기온</span></div><div className="rounded-xl border border-line p-2"><span className="block">🌊</span><b className="block">{num(data.layers.sea?.tide_cm, " cm", 0)}</b><span className="text-xs text-muted">물 높이</span></div></div><div className="rounded-xl border border-line p-3 text-xs"><b>오늘의 관측 힌트</b><p className="text-muted">원하는 데이터 겹을 고르고 3D 땅을 눌러 값을 비교해 보세요.</p><span className="text-muted">{data.demo ? "데모 값" : "실시간 관측"} · 출처는 각 데이터 설명에 표시됩니다.</span></div><button type="button" onClick={() => { setTimeTab("time"); setMapTab(1); }} className="flex items-center justify-between rounded-xl border border-line px-3 py-2 text-sm">제주의 관측값 더 살펴보기 <span aria-hidden="true">→</span></button></div>
           )}
           <MapExplanation />
           </div>
           {!mapExpanded && <div className="grid gap-2">
-          {data && !no3d && (
+          {!no3d && (
             <>
               <SceneControls section="places" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} place={place} onPlace={setPlace} onPlaceReset={resetPlace} />
               <SceneControls section="data" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} engine={engine} />
