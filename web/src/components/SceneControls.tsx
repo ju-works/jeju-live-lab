@@ -14,6 +14,7 @@ import { fetchSatellite } from "@/lib/api";
 import { moonPath } from "@/lib/moonweek";
 import SunCalc from "suncalc";
 import type { Engine } from "@/lib/zones";
+import { RotateCcw } from "lucide-react";
 
 const STEP = 15; // 분
 const FEATURED_PLACE_IDS = ["hallasan", "seongsan", "haenyeo", "gotjawal"];
@@ -88,7 +89,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
         <div className="grid gap-1.5">
           <div className="flex items-center justify-between gap-2">
             <span className="font-bold">장소로 날아가기</span>
-            <div className="flex gap-1.5"><button type="button" onClick={onPlaceReset} className="rounded-pill border border-line px-3 py-1 text-xs">이전 시점</button><button type="button" onClick={() => setShowAllPlaces(true)} className="rounded-pill border border-line px-3 py-1 text-xs">전체보기</button></div>
+            <div className="flex items-center gap-1.5"><button type="button" onClick={onPlaceReset} className="group rounded-full border border-line p-2 text-muted hover:bg-mist hover:text-ink" aria-label="이전 시점으로 돌아가기" title="이전 시점으로 돌아가기"><RotateCcw aria-hidden="true" className="h-4 w-4 transition-transform group-hover:-rotate-45" /></button><button type="button" onClick={() => setShowAllPlaces(true)} className="rounded-pill border border-line px-3 py-1 text-xs">전체보기</button></div>
           </div>
           <p className="text-xs font-normal text-muted">탐구하고 싶은 장소를 선택해 보세요.</p>
           <div className="grid grid-cols-2 gap-2" role="group" aria-label="장소로 날아가기">
@@ -144,7 +145,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
       {dataChoice === "satellite" && <SatelliteObservationPanel meta={satelliteMeta} error={satelliteError} />}
       {!dataChoice && layer === "base" && <ExplorationPanelV2 title="🌴 기본" body="제주 장면과 현재 바다·하늘을 함께 살펴봐요." links={[]} />}
       {!dataChoice && layer === "wind" && <ExplorationPanelV2 title="🌬️ 바람" body="풍속과 풍향에 따라 풍차가 움직이는 모습을 살펴봐요." items={[["🌬️", "풍속", num(st.wind, " m/s")], ["🧭", "풍향", data.layers.coast?.wind_dir != null ? `${data.layers.coast.wind_dir}°` : "자료 없음"]]} links={[["에너지 연구소 탐구하기", "/labs/energy"], ["풍력 발전 살펴보기", "/jeju/offshore-wind"]]} />}
-      {layer === "temp" && (
+      {!dataChoice && layer === "temp" && (
         <div className="grid gap-1 text-xs">
           {coastT != null && hallT != null ? (
             <>
@@ -166,14 +167,14 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
           )}
         </div>
       )}
-      {layer === "temp" && <RelatedLinks links={[["한라산 살펴보기", "/jeju/korean-fir"], ["바이오 연구소 탐구하기", "/labs/bio"]]} />}
-      {layer === "seatemp" && <SeaTempPanel data={data} />}
-      {layer === "seatemp" && <RelatedLinks links={[["바다·한라산 연구소 탐구하기", "/labs/earth"]]} />}
-      {layer === "energy" && <EnergyPanel wind={st.wind} windSrc={sourceLabel(st.wind_src)} at={st.at} />}
-      {layer === "energy" && <RelatedLinks links={[["에너지 연구소 탐구하기", "/labs/energy"], ["태양 에너지 살펴보기", "/jeju/solar-island"]]} />}
-      {layer === "water" && <WaterPanel data={data} />}
-      {layer === "water" && <RelatedLinks links={[["바다·한라산 연구소 탐구하기", "/labs/earth"], ["용천수 살펴보기", "/jeju/spring-water"]]} />}
-      {layer === "wind" && st.wind == null && <p className="text-xs">이 시각에는 바람 자료가 없어서 화살표를 띄우지 않았어요.</p>}
+      {!dataChoice && layer === "temp" && <RelatedLinks links={[["한라산 살펴보기", "/jeju/korean-fir"], ["바이오 연구소 탐구하기", "/labs/bio"]]} />}
+      {!dataChoice && layer === "seatemp" && <SeaTempPanel data={data} />}
+      {!dataChoice && layer === "seatemp" && <RelatedLinks links={[["바다·한라산 연구소 탐구하기", "/labs/earth"]]} />}
+      {!dataChoice && layer === "energy" && <EnergyPanel wind={st.wind} windSrc={sourceLabel(st.wind_src)} at={st.at} />}
+      {!dataChoice && layer === "energy" && <RelatedLinks links={[["에너지 연구소 탐구하기", "/labs/energy"], ["태양 에너지 살펴보기", "/jeju/solar-island"]]} />}
+      {!dataChoice && layer === "water" && <WaterPanel data={data} />}
+      {!dataChoice && layer === "water" && <RelatedLinks links={[["바다·한라산 연구소 탐구하기", "/labs/earth"], ["용천수 살펴보기", "/jeju/spring-water"]]} />}
+      {!dataChoice && layer === "wind" && st.wind == null && <p className="text-xs">이 시각에는 바람 자료가 없어서 화살표를 띄우지 않았어요.</p>}
 
       </div>}
       {(section === "all" || section === "time") && <>
