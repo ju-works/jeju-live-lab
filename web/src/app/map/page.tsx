@@ -277,7 +277,7 @@ export default function Home() {
               </>
             ),
           },
-        ]}
+        ].filter((tab) => tab.id !== "mate")}
       />
 
 
