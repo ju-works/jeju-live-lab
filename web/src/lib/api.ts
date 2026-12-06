@@ -121,6 +121,10 @@ export type HelperKind = "note" | "book" | "wonder";
 export type HelperCardData = { mode: "ai" | "rule"; reason: string; title: string; body: string; tip: string };
 export const aiHelper = (req: { kind: HelperKind; mascot: string; topic: string; facts: string[] }) =>
   call<HelperCardData>("/ai/helper", json("POST", { ...req, facts: req.facts.slice(0, 4) }));
+
+export type AiAskResult = { mode: "ai" | "rule"; answer: string; sources: { title: string; url: string }[] };
+export const askAi = (question: string, context: string[]) =>
+  call<AiAskResult>("/ai/ask", json("POST", { question, context: context.slice(0, 8) }));
 /** 서버에도 닿지 못할 때 화면이 직접 만드는 정해진 카드(서버의 helper.fallback 과 같은 규칙). */
 export const HELPER_TIP: Record<HelperKind, string> = {
   note: "내일도 같은 시각에 재 보면 달라진 점이 보여!",
