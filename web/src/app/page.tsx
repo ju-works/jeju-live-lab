@@ -197,7 +197,7 @@ export default function PreviewHome() {
                   </Link>
                 </div>
               </div>
-              <div className="grid grid-cols-2 content-start gap-2 sm:grid-cols-3 xl:grid-cols-1">
+              <div className="grid grid-cols-2 content-start gap-2 sm:grid-cols-3 xl:flex xl:h-[500px] xl:flex-col xl:gap-2">
                 <h3 className="col-span-2 text-sm font-extrabold sm:col-span-3 xl:col-span-1">지금 제주는</h3>
                 {nowCards.map((c) => (
                   <div key={c.label} className="flex items-center gap-2 rounded-2xl px-2.5 py-2 xl:gap-3 xl:p-2.5" style={{ background: "#faf6f0" }}>
@@ -210,12 +210,12 @@ export default function PreviewHome() {
                     </div>
                   </div>
                 ))}
-                <Link href="/map" className="col-span-2 mt-1 flex min-h-11 items-center justify-between rounded-2xl bg-[#fff0df] px-3.5 py-2.5 text-sm font-extrabold text-[#a94e16] transition hover:-translate-y-0.5 hover:bg-[#ffe4c7] sm:col-span-3 xl:col-span-1">
-                  <span>3D 탐험 · 제주 펼치기</span><span aria-hidden="true">→</span>
-                </Link>
                 <p className="col-span-2 text-[11px] sm:col-span-3 xl:col-span-1" style={{ color: C.muted }}>
                   기상청 · 국립해양조사원 · 한국천문연구원
                 </p>
+                <Link href="/map" className="col-span-2 mt-1 flex min-h-11 items-center justify-between rounded-2xl bg-[#fff0df] px-3.5 py-2.5 text-sm font-extrabold text-[#a94e16] transition hover:-translate-y-0.5 hover:bg-[#ffe4c7] sm:col-span-3 xl:col-span-1 xl:mt-auto">
+                  <span>3D 탐험 · 제주 펼치기</span><span aria-hidden="true">→</span>
+                </Link>
               </div>
             </div>
           </Panel>
