@@ -48,6 +48,11 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
   const [satelliteMeta, setSatelliteMeta] = useState<{ observedAt: string | null; channel: string | null } | null>(null);
   const [satelliteError, setSatelliteError] = useState<string | null>(null);
   const [showAllPlaces, setShowAllPlaces] = useState(false);
+  const chooseLayer = (next: LayerId) => {
+    // 기존 레이어를 누르면 우주·위성 상세 선택을 단일 선택으로 해제합니다.
+    setDataChoice(null);
+    onLayer(next);
+  };
   useEffect(() => {
     // Field buttons intentionally synchronize the data detail panel.
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -148,7 +153,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
             key={l.id}
             type="button"
             aria-pressed={!dataChoice && layer === l.id}
-            onClick={() => { setDataChoice(null); onLayer(l.id); }}
+            onClick={() => chooseLayer(l.id)}
             className={`grid min-h-[76px] place-items-center gap-1 rounded-xl border bg-white px-2 py-2 text-center ${!dataChoice && layer === l.id ? `border-[#3b4296] font-bold text-[#3b4296] ${activeLayerClass(l.id)}` : "border-line hover:bg-mist"}`}
           >
             <span aria-hidden="true" className="text-xl leading-none">{l.emoji}</span><span className="whitespace-nowrap text-xs">{l.label}</span>
