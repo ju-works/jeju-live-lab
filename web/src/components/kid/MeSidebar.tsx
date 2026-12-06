@@ -148,7 +148,7 @@ const INTEREST_META: Record<InterestField, { label: string; title: string; crew:
 const FIELD_ORDER = INTEREST_FIELDS;
 
 function InterestRadar({ progress, diary, playLog, onDetails }: { progress: ReturnType<typeof useProgress>; diary: DiaryEntry[]; playLog: ReturnType<typeof loadPlayLog>; onDetails: () => void }) {
-  const fields = [[Wind, "바람"], [Sun, "햇빛"], [Waves, "바다·물"], [Leaf, "생명"], [Mountain, "제주 자연"], [Orbit, "우주"]] as const;
+  const fields = [[Wind, "바람"], [Sun, "햇빛"], [Waves, "바다\n물"], [Leaf, "생명"], [Mountain, "제주\n자연"], [Orbit, "우주"]] as const;
   const points = "110,22 186,66 186,154 110,198 34,154 34,66";
   const profile = useMemo(() => buildInterestProfile(progress, diary, playLog), [progress, diary, playLog]);
   const ranked = FIELD_ORDER.map((field, index) => ({ field, index, score: profile[field] })).sort((a, b) => b.score.normalized - a.score.normalized);
@@ -170,7 +170,7 @@ function InterestRadar({ progress, diary, playLog, onDetails }: { progress: Retu
         <polygon points="110,82 134,96 134,124 110,138 86,124 86,96" fill="none" stroke="#d9cdbd" strokeDasharray="2 3" />
         {top > 0 && <polygon points={polygon} fill={`${leaders.length === 1 ? INTEREST_META[leaders[0].field].color : "#ff8a3d"}30`} stroke={leaders.length === 1 ? INTEREST_META[leaders[0].field].color : "#ff8a3d"} strokeWidth="2" />}
       </svg>
-      {fields.map(([Icon, label], i) => <span key={label} className={`absolute flex items-center gap-1 text-xs font-bold ${i === 0 ? "left-1/2 top-0 -translate-x-1/2" : i === 1 ? "right-0 top-12" : i === 2 ? "right-0 bottom-14" : i === 3 ? "left-1/2 bottom-0 -translate-x-1/2" : i === 4 ? "left-0 bottom-14" : "left-0 top-12"}`}><Icon size={17} className="text-[#55a7bd]" aria-hidden="true" />{label}</span>)}
+      {fields.map(([Icon, label], i) => <span key={label} className={`absolute text-xs font-bold leading-tight ${i === 0 ? "left-1/2 top-1 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap" : i === 3 ? "bottom-1 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap" : i === 1 ? "right-1 top-7 flex w-14 flex-col items-center gap-1 text-center whitespace-nowrap" : i === 5 ? "left-1 top-7 flex w-14 flex-col items-center gap-1 text-center whitespace-nowrap" : i === 2 ? "bottom-10 right-1 flex w-14 flex-col items-center gap-1 whitespace-pre-line text-center" : "bottom-10 left-1 flex w-14 flex-col items-center gap-1 whitespace-pre-line text-center"}`}><Icon size={30} className="shrink-0 text-[#55a7bd]" aria-hidden="true" />{label}</span>)}
     </div>
     <div className="rounded-2xl bg-[#fff6e9] p-3 text-center">
       {representative.length ? <div className="flex flex-wrap justify-center gap-1">{representative.map(({ field }) => <span key={field} className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-bold" style={{ color: INTEREST_META[field].color }}><CrewAvatar id={INTEREST_META[field].crew} size={24} />{INTEREST_META[field].title}</span>)}</div> : <b className="text-sm">탐구 기록을 더 모아 봐요!</b>}
