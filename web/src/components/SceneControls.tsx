@@ -11,6 +11,8 @@ import { northSouth, seaStations, seaTempColor } from "@/lib/seatemp";
 import { ENERGY_SOURCE, solarState, turbineState, windPowerRatio } from "@/lib/energy";
 import { dayStart, kstHHMM, LAYERS, sceneStateAt, sourceLabel, tempColor, type LayerId } from "@/lib/timeline";
 
+const REPRESENTATIVE_PLACE_IDS = ["hallasan", "haenyeo", "gotjawal", "space"] as const;
+
 const STEP = 15; // 분
 
 export type Pick = { meters: number; temp: number | null } | null;
@@ -34,9 +36,7 @@ export function timeOf(data: JejuNow, minutes: number | null): Date | null {
 }
 
 export default function SceneControls({ data, layer, onLayer, minutes, onMinutes, playing, onPlaying, pick, place = null, onPlace }: Props) {
-  const [placeIndex, setPlaceIndex] = useState(0);
   const [placePickerOpen, setPlacePickerOpen] = useState(false);
-  const featuredPlace = PLACES[placeIndex];
   // 재생: 0.25초마다 15분씩(하루를 약 24초에). 끝나면 멈춤.
   useEffect(() => {
     if (!playing) return;
@@ -60,12 +60,11 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
     <div className="grid gap-4 rounded-card border border-line bg-surface p-4 text-sm">
       {onPlace && (
         <div className="grid gap-2 border-b border-line pb-4">
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="장소로 날아가기">
-            <span className="mr-1 font-bold">장소로 날아가기</span>
-            <button type="button" aria-pressed={place === featuredPlace.id} onClick={() => { onPlace(place === featuredPlace.id ? null : featuredPlace.id); setPlaceIndex((i) => (i + 1) % PLACES.length); }} className={`rounded-pill border px-3 py-1 ${place === featuredPlace.id ? "border-ink bg-ink text-white" : "border-line hover:bg-mist"}`}>
-              {featuredPlace.name} · {featuredPlace.category}
-            </button>
-            <button type="button" onClick={() => setPlacePickerOpen(true)} className="rounded-pill border border-line px-3 py-1 font-bold hover:bg-mist">전체보기</button>
+          <div className="grid gap-2" role="group" aria-label="장소로 날아가기">
+            <div className="flex items-center justify-between gap-2"><span className="font-bold">장소로 날아가기</span><button type="button" onClick={() => setPlacePickerOpen(true)} className="rounded-pill border border-line px-3 py-1 font-bold hover:bg-mist">전체보기</button></div>
+            <div className="grid grid-cols-2 gap-2">
+              {REPRESENTATIVE_PLACE_IDS.map((id) => { const p = placeById(id)!; return <button key={id} type="button" aria-pressed={place === id} onClick={() => onPlace(id)} className={`rounded-2xl border px-3 py-2 text-left ${place === id ? "border-[#ff8a3d] bg-[#fff1e4] ring-2 ring-[#ff8a3d]/30" : "border-line hover:bg-mist"}`}><b className="block truncate">{p.name}</b><span className="block truncate text-xs text-muted">{p.feature}</span></button>; })}
+            </div>
           </div>
           {placeById(place) && (
             <p role="status" className="rounded-xl bg-mist px-3 py-2">
@@ -82,7 +81,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
               <section role="dialog" aria-modal="true" aria-labelledby="place-picker-title" className="max-h-[80vh] w-full max-w-lg overflow-y-auto rounded-[28px] bg-surface p-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
                 <div className="mb-3 flex items-center justify-between gap-3"><h2 id="place-picker-title" className="text-lg font-extrabold">어디로 날아갈까요?</h2><button type="button" onClick={() => setPlacePickerOpen(false)} className="rounded-pill border border-line px-3 py-1 text-sm">닫기</button></div>
                 {(["산·오름", "바다·섬", "숲·생태", "하늘·우주"] as const).map((category) => (
-                  <div key={category} className="mb-3 grid gap-1.5"><h3 className="font-bold">{category}</h3><div className="grid gap-1.5 sm:grid-cols-2">{PLACES.filter((p) => p.category === category).map((p) => <button key={p.id} type="button" onClick={() => { onPlace(p.id); setPlaceIndex(PLACES.indexOf(p)); setPlacePickerOpen(false); }} className={`rounded-2xl border px-3 py-2 text-left ${place === p.id ? "border-ink bg-ink text-white" : "border-line hover:bg-mist"}`}><b className="block">{p.name}</b><span className="text-xs opacity-75">{p.feature}</span></button>)}</div></div>
+                  <div key={category} className="mb-3 grid gap-1.5"><h3 className="font-bold">{category}</h3><div className="grid gap-1.5 sm:grid-cols-2">{PLACES.filter((p) => p.category === category).map((p) => <button key={p.id} type="button" onClick={() => { onPlace(p.id); setPlacePickerOpen(false); }} className={`rounded-2xl border px-3 py-2 text-left ${place === p.id ? "border-ink bg-ink text-white" : "border-line hover:bg-mist"}`}><b className="block">{p.name}</b><span className="text-xs opacity-75">{p.feature}</span></button>)}</div></div>
                 ))}
               </section>
             </div>
