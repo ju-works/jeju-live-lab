@@ -17,6 +17,7 @@ import type { Engine } from "@/lib/zones";
 
 const STEP = 15; // 분
 const FEATURED_PLACE_IDS = ["hallasan", "seongsan", "haenyeo", "gotjawal"];
+const activeLayerClass = (id: string) => ({ base: "bg-[#f0edff]", wind: "bg-[#e7f8fb]", temp: "bg-[#fff3e8]", seatemp: "bg-[#e8f7fb]", energy: "bg-[#fff0e5]", water: "bg-[#e7f8fb]" }[id] ?? "bg-[#f0edff]");
 
 export type Pick = { meters: number; temp: number | null } | null;
 
@@ -31,6 +32,7 @@ type Props = {
   pick: Pick;
   place?: string | null;
   onPlace?: (id: string | null) => void;
+  onPlaceReset?: () => void;
   engine?: Engine | null;
   section?: "all" | "time" | "places" | "data";
 };
@@ -40,7 +42,7 @@ export function timeOf(data: JejuNow, minutes: number | null): Date | null {
   return minutes == null ? null : new Date(dayStart(data).getTime() + minutes * 60000);
 }
 
-export default function SceneControls({ data, layer, onLayer, minutes, onMinutes, playing, onPlaying, pick, place = null, onPlace, engine = null, section = "all" }: Props) {
+export default function SceneControls({ data, layer, onLayer, minutes, onMinutes, playing, onPlaying, pick, place = null, onPlace, onPlaceReset, engine = null, section = "all" }: Props) {
   const [dataChoice, setDataChoice] = useState<"space" | "satellite" | null>(null);
   const [satelliteMeta, setSatelliteMeta] = useState<{ observedAt: string | null; channel: string | null } | null>(null);
   const [satelliteError, setSatelliteError] = useState<string | null>(null);
@@ -77,7 +79,6 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
   const sunAltitude = (SunCalc.getPosition(astroAt, 33.5, 126.53).altitude * 180) / Math.PI;
   const moonPhase = SunCalc.getMoonIllumination(astroAt).phase;
   const st = sceneStateAt(data, at);
-  const hint = LAYERS.find((l) => l.id === layer)!.hint;
   const coastT = data.layers.coast?.temp ?? null;
   const hallT = data.layers.hallasan?.temp ?? null;
 
@@ -87,7 +88,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
         <div className="grid gap-1.5">
           <div className="flex items-center justify-between gap-2">
             <span className="font-bold">장소로 날아가기</span>
-            <button type="button" onClick={() => setShowAllPlaces(true)} className="rounded-pill border border-line px-3 py-1 text-xs">전체보기</button>
+            <div className="flex gap-1.5"><button type="button" onClick={onPlaceReset} className="rounded-pill border border-line px-3 py-1 text-xs">지도 초기화</button><button type="button" onClick={() => setShowAllPlaces(true)} className="rounded-pill border border-line px-3 py-1 text-xs">전체보기</button></div>
           </div>
           <p className="text-xs font-normal text-muted">탐구하고 싶은 장소를 선택해 보세요.</p>
           <div className="grid grid-cols-2 gap-2" role="group" aria-label="장소로 날아가기">
@@ -96,7 +97,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
                 key={p.id}
                 type="button"
                 aria-pressed={place === p.id}
-                onClick={() => onPlace(place === p.id ? null : p.id)}
+                onClick={() => { const same = place === p.id; onPlace(same ? null : p.id); if (same) onPlaceReset?.(); }}
                 className={`rounded-xl border px-3 py-3 text-left ${place === p.id ? "border-[#ff8a3d] text-[#c0531a]" : "border-line hover:bg-mist"}`}
               >
                 <b className="block">{p.name}</b><span className="block text-xs text-muted">{p.feature}</span>
@@ -104,20 +105,21 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
             ))}
           </div>
           {placeById(place) && (
-            <p role="status" className="rounded-xl bg-mist px-3 py-2">
+            <div role="status" className="rounded-xl bg-mist px-3 py-2">
               <b>{placeById(place)!.name}</b> · 지금 {placeById(place)!.fact(data)}
               {placeById(place)!.chapter && (
                 <a href={`/jeju/${placeById(place)!.chapter}`} className="ml-2 font-bold underline">
                   도감에서 보기 →
                 </a>
               )}
-            </p>
+              <button type="button" onClick={onPlaceReset} className="ml-2 rounded-pill border border-line bg-white px-2 py-0.5 text-xs">닫기</button>
+            </div>
           )}
         </div>
         {showAllPlaces && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="전체 장소">
           <div className="max-h-[80vh] w-full max-w-lg overflow-y-auto rounded-card border border-line bg-surface p-4 shadow-xl">
             <div className="mb-3 flex items-center justify-between"><b>전체 장소 보기</b><button type="button" onClick={() => setShowAllPlaces(false)} className="rounded-pill border border-line px-3 py-1 text-xs">닫기</button></div>
-            <div className="grid grid-cols-2 gap-2">{PLACES.map((p) => <button key={p.id} type="button" onClick={() => { onPlace(p.id); setShowAllPlaces(false); }} className={`rounded-xl border p-3 text-left ${place === p.id ? "border-[#ff8a3d] text-[#c0531a]" : "border-line"}`}><b className="block">{p.name}</b><span className="text-xs text-muted">{p.feature}</span></button>)}</div>
+            <div className="grid grid-cols-2 gap-2">{PLACES.map((p) => <button key={p.id} type="button" onClick={() => { const same = place === p.id; onPlace(same ? null : p.id); if (same) onPlaceReset?.(); setShowAllPlaces(false); }} className={`rounded-xl border p-3 text-left ${place === p.id ? "border-[#ff8a3d] text-[#c0531a]" : "border-line"}`}><b className="block">{p.name}</b><span className="text-xs text-muted">{p.feature}</span></button>)}</div>
           </div>
         </div>}
       </>}
@@ -130,17 +132,16 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
             type="button"
             aria-pressed={!dataChoice && layer === l.id}
             onClick={() => { setDataChoice(null); onLayer(l.id); }}
-            className={`grid min-h-[76px] place-items-center gap-1 rounded-xl border bg-white px-2 py-2 text-center ${!dataChoice && layer === l.id ? "border-[#3b4296] text-[#3b4296]" : "border-line hover:bg-mist"}`}
+            className={`grid min-h-[76px] place-items-center gap-1 rounded-xl border bg-white px-2 py-2 text-center ${!dataChoice && layer === l.id ? `border-[#3b4296] font-bold text-[#3b4296] ${activeLayerClass(l.id)}` : "border-line hover:bg-mist"}`}
           >
             <span aria-hidden="true" className="text-xl leading-none">{l.emoji}</span><span className="whitespace-nowrap text-xs">{l.label}</span>
           </button>
         ))}
-        <button type="button" aria-pressed={dataChoice === "space"} onClick={() => setDataChoice("space")} className={`grid min-h-[76px] place-items-center gap-1 rounded-xl border bg-white px-2 py-2 text-center text-xs ${dataChoice === "space" ? "border-[#3b4296] text-[#3b4296]" : "border-line hover:bg-mist"}`}><span aria-hidden="true" className="text-xl leading-none">🌙</span><span className="whitespace-nowrap">우주 관측</span></button>
-        <button type="button" aria-pressed={dataChoice === "satellite"} onClick={() => setDataChoice("satellite")} className={`grid min-h-[76px] place-items-center gap-1 rounded-xl border bg-white px-2 py-2 text-center text-xs ${dataChoice === "satellite" ? "border-[#3b4296] text-[#3b4296]" : "border-line hover:bg-mist"}`}><span aria-hidden="true" className="text-xl leading-none">🛰️</span><span className="whitespace-nowrap">위성 관측</span></button>
+        <button type="button" aria-pressed={dataChoice === "space"} onClick={() => setDataChoice("space")} className={`grid min-h-[76px] place-items-center gap-1 rounded-xl border bg-white px-2 py-2 text-center text-xs ${dataChoice === "space" ? "border-[#3b4296] font-bold text-[#3b4296] bg-[#f0edff]" : "border-line hover:bg-mist"}`}><span aria-hidden="true" className="text-xl leading-none">🌙</span><span className="whitespace-nowrap">우주 관측</span></button>
+        <button type="button" aria-pressed={dataChoice === "satellite"} onClick={() => setDataChoice("satellite")} className={`grid min-h-[76px] place-items-center gap-1 rounded-xl border bg-white px-2 py-2 text-center text-xs ${dataChoice === "satellite" ? "border-[#3b4296] font-bold text-[#3b4296] bg-[#f0edff]" : "border-line hover:bg-mist"}`}><span aria-hidden="true" className="text-xl leading-none">🛰️</span><span className="whitespace-nowrap">위성 관측</span></button>
       </div>
-      {!dataChoice && <p className="text-xs text-muted">{hint}</p>}
       {dataChoice === "space" && <SpaceObservationPanel at={astroAt} sunAltitude={sunAltitude} moonPhase={moonPhase} links={[["우주 연구소 탐구하기", "/labs/space"], ["우주 집 잡기", "/play/iss"], ["하늘 지도 살펴보기", "/play/stars"]]} />}
-      {dataChoice === "satellite" && <ExplorationPanelV2 title="🛰️ 위성 관측" body="천리안 2A호의 최신 영상 관측 시각과 수신 상태를 확인해요." items={[["🛰️", "천리안 2A호", "고도 약 36,000km"], ["📡", "영상 관측", satelliteError ? "자료 없음" : satelliteMeta?.observedAt ? `${satelliteMeta.observedAt} · ${satelliteMeta.channel ?? "수신 확인"}` : "확인 중"]]} links={[["실제 위성영상 탐구하기", "/play/sat"]]} />}
+      {dataChoice === "satellite" && <SatelliteObservationPanel meta={satelliteMeta} error={satelliteError} />}
       {!dataChoice && layer === "base" && <ExplorationPanelV2 title="🌴 기본" body="제주 장면과 현재 바다·하늘을 함께 살펴봐요." links={[]} />}
       {!dataChoice && layer === "wind" && <ExplorationPanelV2 title="🌬️ 바람" body="풍속과 풍향에 따라 풍차가 움직이는 모습을 살펴봐요." items={[["🌬️", "풍속", num(st.wind, " m/s")], ["🧭", "풍향", data.layers.coast?.wind_dir != null ? `${data.layers.coast.wind_dir}°` : "자료 없음"]]} links={[["에너지 연구소 탐구하기", "/labs/energy"], ["풍력 발전 살펴보기", "/jeju/offshore-wind"]]} />}
       {layer === "temp" && (
@@ -321,12 +322,24 @@ function SpaceObservationPanel({ at, sunAltitude, moonPhase, links }: { at: Date
     <b className="text-lg text-[#3b4296]">🌙 우주 관측</b>
     <p>선택한 날짜와 시각의 제주 하늘을 관찰해 보세요.</p>
     <div className="grid grid-cols-2 gap-2">
-      <div className="rounded-xl border border-line p-3 text-center"><span className="mx-auto mb-2 block h-14 w-14 rounded-full bg-[#fff1b8] p-1"><span className="flex h-full items-center justify-center rounded-full bg-[#ffd44d] text-2xl">☀️</span></span><span className="block">해의 고도</span><b className="block text-lg">{sunAltitude > 0 ? `${Math.round(sunAltitude)}°` : "해가 졌어요"}</b></div>
+      <div className="rounded-xl border border-line p-3 text-center"><svg viewBox="0 0 64 64" className="mx-auto mb-2 h-14 w-14" role="img" aria-label="해"><defs><radialGradient id="sunGlow"><stop offset="0" stopColor="#fff7b0"/><stop offset="0.7" stopColor="#ffc43d"/><stop offset="1" stopColor="#f39a24"/></radialGradient></defs><circle cx="32" cy="32" r="22" fill="url(#sunGlow)"/><circle cx="32" cy="32" r="27" fill="#ffd86a" opacity=".18"/></svg><span className="block">해의 고도</span><b className="block text-lg">{sunAltitude > 0 ? `${Math.round(sunAltitude)}°` : "해가 졌어요"}</b></div>
       <div className="rounded-xl border border-line p-3 text-center"><svg viewBox="-36 -36 72 72" className="mx-auto mb-2 h-14 w-14" role="img" aria-label={moonName}><circle r="30" fill="#f5f1df"/><path d={moonShape} fill="#263238" transform="rotate(180)"/></svg><span className="block">달의 모양</span><b className="block text-lg">{moonName}</b></div>
     </div>
-    <p className="text-muted">{at.toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })} 기준 · 천문 계산값</p>
+    <p className="text-muted">{formatKst(at)} 기준 · 천문 계산값</p>
     <div className="grid gap-2 border-t border-line pt-3"><b className="text-[#3b4296]">더 탐구해 볼까요?</b>{links.map(([label, href]) => <Link key={href} href={href} className="flex items-center justify-between rounded-lg border border-line px-3 py-3 text-[#3b4296]">{label}<span aria-hidden="true">→</span></Link>)}</div>
   </div>;
+}
+
+function formatKst(value: Date) {
+  const parts = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(value);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${get("year")}.${get("month")}.${get("day")} ${get("hour").padStart(2, "0")}:${get("minute")}`;
+}
+
+function SatelliteObservationPanel({ meta, error }: { meta: { observedAt: string | null; channel: string | null } | null; error: string | null }) {
+  const date = meta?.observedAt ? new Date(meta.observedAt) : null;
+  const dateLabel = date && !Number.isNaN(date.getTime()) ? formatKst(date) : null;
+  return <ExplorationPanelV2 title="🛰️ 위성 관측" body="천리안 2A호의 최신 영상 관측 시각과 수신 상태를 확인해요." items={[["🛰️", "천리안 2A호", "고도 약 · 36,000 km"], ["📡", "최신 영상 관측", error ? "자료 없음" : dateLabel ? `${dateLabel} KST · ${meta?.channel ?? "채널 확인"} · 수신 완료` : "확인 중"]]} links={[["실제 위성영상 탐구하기", "/play/sat"]]} />;
 }
 
 function ExplorationPanelV2({ title, body, links, items = [] }: { title: string; body: string; links: [string, string][]; items?: [string, string, string][] }) {

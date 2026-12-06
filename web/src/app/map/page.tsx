@@ -71,6 +71,10 @@ export default function Home() {
     setViewpoint(id);
     setViewKey((k) => k + 1); // 같은 시점 단추를 다시 눌러도 돌아오게
   };
+  const resetPlace = () => {
+    setPlace(null);
+    goView("oreum");
+  };
   const onScenePick = (info: (Pick & { zone?: Zone }) | null) => {
     setPick(info);
     if (!info?.zone) return;
@@ -195,7 +199,7 @@ export default function Home() {
           {!mapExpanded && <div className="grid gap-2">
           {data && !no3d && (
             <>
-              <SceneControls section="places" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} place={place} onPlace={setPlace} />
+              <SceneControls section="places" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} place={place} onPlace={setPlace} onPlaceReset={resetPlace} />
               <SceneControls section="data" data={sceneData ?? data} layer={layer} onLayer={setLayer} minutes={minutes} onMinutes={setMinutes} playing={playing} onPlaying={setPlaying} pick={pick} engine={engine} />
             </>
           )}
