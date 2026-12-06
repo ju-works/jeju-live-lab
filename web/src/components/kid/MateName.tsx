@@ -2,7 +2,7 @@
 
 // 탐구 친구(나) 닉네임: 이 기기에만 저장. 학급 닉네임과 같은 검사(전화번호 · 주소 · 이메일 막기), AI 로 보내지 않아요.
 import { Pencil } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { nicknameProblem } from "@/lib/classroom";
 import { CREW, DEFAULT_MATE, loadMate, PROFILE_KEY } from "@/data/crew";
 
@@ -35,6 +35,7 @@ export default function MateName({ className = "" }: { className?: string }) {
   const [name, setName] = useState(MATE_NAME_DEFAULT);
   const [draft, setDraft] = useState<string | null>(null);
   const [err, setErr] = useState("");
+  const editRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setName(loadMateName());
@@ -42,12 +43,19 @@ export default function MateName({ className = "" }: { className?: string }) {
     window.addEventListener("jejulivelab:profile-change", refresh);
     return () => window.removeEventListener("jejulivelab:profile-change", refresh);
   }, []);
+  useEffect(() => {
+    if (draft === null) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { setDraft(null); setErr(""); } };
+    const onOutside = (event: MouseEvent) => { if (editRef.current && !editRef.current.contains(event.target as Node)) { setDraft(null); setErr(""); } };
+    window.addEventListener("keydown", onKey); window.addEventListener("mousedown", onOutside);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("mousedown", onOutside); };
+  }, [draft]);
 
   const save = () => {
     const v = (draft ?? "").trim();
-    const problem = v.length < PROFILE_NICK_MIN || v.length > PROFILE_NICK_MAX ? "닉네임은 2자 이상 6자 이하로 입력해 주세요." : nicknameProblem(v);
+    const problem = v ? (v.length < PROFILE_NICK_MIN || v.length > PROFILE_NICK_MAX ? "닉네임은 2자 이상 6자 이하로 입력해 주세요." : nicknameProblem(v)) : null;
     if (problem) return setErr(problem);
-    const next = v || loadMateName();
+    const next = v || CREW[loadMate()].name;
     saveMateName(next);
     setName(next);
     setDraft(null);
@@ -64,9 +72,10 @@ export default function MateName({ className = "" }: { className?: string }) {
       </span>
     );
   return (
-    <span className={`grid gap-1 ${className}`}>
+    <span ref={editRef} className={`grid gap-1 ${className}`}>
       <span className="flex items-center gap-1">
         <input autoFocus value={draft} minLength={PROFILE_NICK_MIN} maxLength={PROFILE_NICK_MAX} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} placeholder="새 닉네임" aria-label="새 닉네임" className="w-28 rounded-full border border-[#f1e6d8] bg-white px-3 py-1 text-sm" />
+        <button type="button" onClick={() => { setDraft(null); setErr(""); }} className="rounded-full bg-[#f1e6d8] px-2.5 py-1 text-xs font-bold">취소</button>
         <button type="button" onClick={save} className="rounded-full bg-[#ff8a3d] px-2.5 py-1 text-xs font-bold text-white">
           저장
         </button>
