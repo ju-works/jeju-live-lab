@@ -14,7 +14,7 @@ import ProfileEditModal from "@/components/kid/ProfileEditModal";
 import { useMate } from "@/hooks/useMate";
 import { loadStudent, type StudentClass } from "@/lib/classroom";
 import { checkPredictions, loadDiary, type DiaryEntry } from "@/lib/diary";
-import { kstDate, pieces, PIECES, stampCount, TOTALS } from "@/lib/progress";
+import { kstDate, stampCount, TOTALS } from "@/lib/progress";
 import { useProgress } from "@/hooks/useProgress";
 import { buildInterestProfile, INTEREST_FIELDS, INTEREST_RULES, type InterestField } from "@/lib/interest";
 import { loadPlayLog, PLAYLOG_KEY, PROGRESS_KEY } from "@/lib/progress";
@@ -49,7 +49,6 @@ export default function MeSidebar() {
   }, []);
   const checks = checkPredictions(diary);
   const hits = checks.filter((c) => c.hit).length;
-  const n = pieces(p);
 
   const rows: [LucideIcon, string, string][] = [
     [BookOpen, "자연 도감", `${stampCount(p, "chapter")}/${TOTALS.chapter}장`],
@@ -65,7 +64,7 @@ export default function MeSidebar() {
         <div className="min-w-0 flex-1 text-sm">
           {student ? <b>{student.nickname}</b> : <MateName />}
           <span className="block truncate text-xs text-muted">
-            일기 {diary.length}일 · 조각 {n}/{PIECES}
+            일기 {diary.length}일
           </span>
         </div>
         <Link href="/treasure" aria-label="내 보물 상자" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#fff3e6] text-base transition hover:bg-[#ffe2cc]">
@@ -98,8 +97,8 @@ export default function MeSidebar() {
         <section className="grid gap-1.5 rounded-[24px] border border-[#f3e4cf]/60 bg-white/95 p-3 shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
           <h2 className="text-sm font-bold">이번 달 나의 탐구</h2>
           <div className="grid grid-cols-2 gap-2">
-            <div className="grid gap-1 rounded-2xl bg-[#fff0dc] p-2.5 text-sm"><span className="flex items-center gap-1 whitespace-nowrap"><NotebookPen size={18} className="text-[#e8621a]" aria-hidden="true" />데이터 일기</span><b className="text-xl text-[#e8621a]">{diary.length}일</b></div>
-            <div className="grid gap-1 rounded-2xl bg-[#e5f5fa] p-2.5 text-sm"><span className="flex items-center gap-1 whitespace-nowrap"><Wind size={18} className="text-[#1f8aa6]" aria-hidden="true" />바람 예측</span><b className="text-xl text-[#1f8aa6]">{hits}/{checks.length}</b></div>
+            <div className="grid min-w-0 gap-1 rounded-2xl bg-[#fff0dc] p-2 text-sm"><span className="flex items-center gap-1 whitespace-nowrap"><NotebookPen size={17} className="shrink-0 text-[#e8621a]" aria-hidden="true" />데이터 일기</span><b className="text-xl text-[#e8621a]">{diary.length}일</b></div>
+            <div className="grid min-w-0 gap-1 rounded-2xl bg-[#e5f5fa] p-2 text-sm"><span className="flex items-center gap-1 whitespace-nowrap"><Wind size={17} className="shrink-0 text-[#1f8aa6]" aria-hidden="true" />바람 예측</span><b className="text-xl text-[#1f8aa6]">{hits}/{checks.length}</b></div>
           </div>
           {rows.map(([Icon, k, v]) => (
             <div key={k} className="grid gap-1 px-1 text-sm">
@@ -164,7 +163,7 @@ function InterestRadar({ progress, diary, playLog, onDetails }: { progress: Retu
   return <section className="grid gap-2 rounded-[28px] border border-[#f3e4cf]/60 bg-white/95 p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
     <h2 className="flex items-center gap-2 text-base font-extrabold"><Compass size={20} className="text-[#ff8a3d]" aria-hidden="true" />나의 탐구 성향</h2>
     <p className="text-sm text-muted">나는 무엇을 탐구하는 걸 좋아할까요?</p>
-    <div className="relative mx-auto h-64 w-full max-w-[250px]">
+    <div className="relative mx-auto h-64 w-full max-w-[250px] -my-2">
       <svg viewBox="0 0 220 220" className="h-full w-full" role="img" aria-label="실제 탐구 기록을 반영한 육각형 차트">
         <polygon points={points} fill="none" stroke="#d9cdbd" strokeWidth="1.2" />
         <polygon points="110,52 160,81 160,139 110,168 60,139 60,81" fill="none" stroke="#d9cdbd" strokeDasharray="3 3" />
