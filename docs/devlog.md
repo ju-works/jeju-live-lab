@@ -906,3 +906,8 @@
 - Vitest 38개 파일 191개 통과, TypeScript·ESLint 통과. 로컬 서버 실행 정책으로 PC·모바일 실제 화면은 확인하지 못했습니다.
 - 육각형 분야 라벨을 시안에 맞춰 상·하단 가로형과 네 모서리 세로형으로 재배치하고, 좌우 두 분야명만 화면상 두 줄로 표시했습니다. 집계 및 추천 로직은 유지했으며 TypeScript·ESLint 통과.
 - 프로필의 학급 진입 버튼 문구를 `학급 코드`와 화살표로 간결하게 바꾸고 버튼 폭과 간격을 줄였습니다. TypeScript·ESLint 통과.
+
+## 2026-12-07 — 제주 놀이터 배너·카드 여백/테두리 수정 (`52f4382`)
+- `ArtCard.tsx`에 `fit` 옵션(`contain` | `cover`)을 추가하고 `play/page.tsx`의 `banner-playground`에 `fit="cover"`를 적용해 가로 전체를 채우도록 수정.
+- `play/page.tsx` `GameList`의 `object-contain`을 `object-cover`로 변경하고, 원본 이미지 자체에 흰 모서리·검은 테두리가 있던 `diary-write.webp`, `challenge-start.webp` 외곽 3%를 잘라 `web/public/art/`, `app/assets/art/`, `image_replacement_reference.zip`에 동기화.
+- **검증·미확인**: 웹 `tsc --noEmit`, 수정 2파일 `eslint`, `vitest run` (`play.test.ts`, `wonder.test.ts` 9개) 통과. 실화면 캡처 확인 및 Flutter SDK 실행 검증은 미실행.
