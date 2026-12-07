@@ -198,7 +198,7 @@ export default function DiaryPage() {
   return (
     <KidPage>
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
-        <WhereBar trail={[{ label: "나의 탐구 노트", icon: NotebookPen }]} back="/" big={big} />
+        <WhereBar trail={[]} back="/" big={big} />
         <AgeSwitch />
       </div>
       <PageHead

@@ -104,16 +104,19 @@ export function PageHead({ emoji, icon, title, sub, say, right, crew, theme }: {
   const HeadIcon = themed?.icon;
   return (
     // 폰에서는 낮게(세로로 길어지지 않게): 탐구 친구 작게, 설명은 한 줄로 줄임
-    <header className={`flex flex-wrap items-center gap-3 print:hidden ${theme ? "rounded-2xl border border-white/80 bg-white/70 p-4 sm:p-5" : ""}`}>
-      {themed && HeadIcon ? <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl sm:h-14 sm:w-14" style={{ background: themed.bg, color: themed.color }}><HeadIcon size={27} strokeWidth={1.8} /></span> : mate ? <CrewAvatar id={mate} size={48} className="shrink-0" /> : <span aria-hidden="true" className="h-12 w-12 shrink-0" />}
-      <div className="grid min-w-[200px] flex-1 content-center gap-1.5">
-        <h1 className="flex items-center gap-2 text-xl font-extrabold sm:text-2xl">
+    <header className={`flex flex-wrap items-center gap-3 print:hidden ${theme ? "rounded-2xl bg-white p-5 sm:p-6" : ""}`}>
+      {themed && HeadIcon ? <span aria-hidden="true" className="shrink-0" style={{ color: themed.color }}><HeadIcon size={25} strokeWidth={1.8} /></span> : mate ? <CrewAvatar id={mate} size={48} className="shrink-0" /> : <span aria-hidden="true" className="h-12 w-12 shrink-0" />}
+      <div className={`grid min-w-[200px] flex-1 content-center gap-2 ${theme ? "text-left" : ""}`}>
+        {theme && <h1 className="flex items-center gap-2 text-xl font-extrabold sm:text-2xl">{title}</h1>}
+        <div className="grid gap-1">
+        <h1 className="flex items-center gap-2 text-lg font-bold sm:text-xl">
           {!theme && icon && <IconDot icon={icon} size={30} />}
           {!theme && emoji && <span aria-hidden="true">{emoji}</span>}
           {title}
         </h1>
         {sub && <p className="line-clamp-1 text-sm text-muted sm:line-clamp-none">{sub}</p>}
-        <p className={`w-fit rounded-2xl px-3 py-1 text-xs sm:text-sm ${theme ? "bg-[#FAF8F0]" : "bg-[#fff4e2]"}`}>{say}</p>
+        <p className={`w-fit rounded-2xl px-3 py-1 text-xs sm:text-sm ${theme ? "bg-transparent px-0 text-[#c87942]" : "bg-[#fff4e2]"}`}>{say}</p>
+        </div>
       </div>
       {right}
     </header>
@@ -184,7 +187,7 @@ export function WhereBar({ trail, back, big = false }: { trail: { label: string;
           <House size={18} className="text-[#ff8a3d]" aria-hidden="true" />
         </Link>
       )}
-      <span className={`flex min-w-0 flex-wrap items-center gap-1 rounded-full bg-[#fff3e6] text-muted ${big ? "px-3 py-2" : "px-3 py-1.5"}`}>
+      {trail.length > 0 && <span className={`flex min-w-0 flex-wrap items-center gap-1 rounded-full bg-[#fff3e6] text-muted ${big ? "px-3 py-2" : "px-3 py-1.5"}`}>
         <span className="hidden text-xs font-bold text-[#e8621a] sm:inline">지금 여기</span>
         {trail.map((t, i) => (
           <span key={t.label} className="flex min-w-0 items-center gap-1">
@@ -199,7 +202,7 @@ export function WhereBar({ trail, back, big = false }: { trail: { label: string;
             )}
           </span>
         ))}
-      </span>
+      </span>}
     </nav>
   );
 }

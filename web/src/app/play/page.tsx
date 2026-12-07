@@ -9,7 +9,7 @@ import ArtCard from "@/components/ArtCard";
 import TopicCardCatalog from "@/components/TopicCardCatalog";
 import { artSrc } from "@/lib/art";
 import { CREW, type CrewId } from "@/data/crew";
-import { AgeSwitch, FlowSteps, KidCard, KidPage, KidTabs, PageHead, SectionTitle, Stamp, type AgeBand, useAgeBand, WhereBar } from "@/components/kid/KidUI";
+import { FlowSteps, KidCard, KidPage, KidTabs, PageHead, SectionTitle, Stamp, type AgeBand, useAgeBand } from "@/components/kid/KidUI";
 import { useNow } from "@/hooks/useNow";
 import { useProgress } from "@/hooks/useProgress";
 import { num } from "@/lib/format";
@@ -228,8 +228,8 @@ export default function PlayPage() {
   return (
     <KidPage>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <WhereBar trail={[{ label: "제주 놀이터", icon: Sparkles }]} back="/" big={band === "low"} />
-        <AgeSwitch />
+
+
       </div>
       {band === "low" ? (
         null /* 저학년: 제목은 위 "지금 여기" 띠에 있고, 바람귤은 추천 칸에 있어서 한 화면에 들어가게 뺐어요 */
