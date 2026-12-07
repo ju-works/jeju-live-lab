@@ -946,3 +946,7 @@
 ## 2026-12-07 1-C 미사용 Gemini 경로 정리
 - 현재 웹·Flutter 호출이 없는 서버 `POST /ai/ask`, `POST /ai/polish`와 전용 서비스를 제거했습니다. `/ai/helper`, Gemini 키·모델 설정, `helper.py`의 숫자·금지어 검사는 유지했습니다.
 - 기존 helper 및 CORS 검증을 유지하고 구형 경로의 404 동작을 테스트했습니다. API pytest 56개와 웹 `npm run build`가 통과했습니다. Vercel 배포는 하지 않았습니다.
+
+## 2026-12-07 2-A 서버 세션 인증 기반
+- 기존 교사 열쇠·보호자 초대 코드 검증을 재사용해 12시간 Redis 세션과 `/auth` 로그인·조회·로그아웃을 추가했습니다. 웹은 HttpOnly 쿠키, Flutter 클라이언트는 Bearer 토큰을 받으며, 관리자 인증은 `BOARD_ADMIN_SECRET`이 없으면 거부합니다.
+- 역할 불일치는 403, 세션 없음은 401, Redis 장애는 503으로 처리합니다. 서버 전체 pytest 61개 통과. 웹·Flutter 로그인 UI와 Flutter 보안 저장소 연결은 아직 미구현입니다.
