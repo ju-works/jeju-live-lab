@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { rainLine, waterFlow } from "@/lib/water";
-import type { JejuNow } from "@/lib/now";
+import { compassName, type JejuNow } from "@/lib/now";
 import { num } from "@/lib/format";
 import { PLACES, placeById } from "@/lib/places";
 import { northSouth, seaStations, seaTempColor } from "@/lib/seatemp";
@@ -173,7 +173,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
       {dataChoice === "space" && <SpaceObservationPanel at={astroAt} sunAltitude={sunAltitude} moonPhase={moonPhase} links={[["우주 연구소 탐구하기", "/labs/space"], ["우주 집 잡기", "/play/iss"], ["하늘 지도 살펴보기", "/play/stars"]]} />}
       {dataChoice === "satellite" && <SatelliteObservationPanel meta={satelliteMeta} error={satelliteError} />}
       {activeData === "base" && <ExplorationPanelV2 title="🌴 기본" body="제주 장면과 현재 바다·하늘을 함께 살펴봐요." links={[]} />}
-      {!dataChoice && layer === "wind" && <ExplorationPanelV2 title="🌬️ 바람" body="풍속과 풍향에 따라 풍차가 움직이는 모습을 살펴봐요." items={[[<WindFlowIcon key="wind" />, "풍속", num(st.wind, " m/s")], [<WindCompassIcon key="dir" deg={data.layers.coast?.wind_dir ?? null} />, "풍향", data.layers.coast?.wind_dir != null ? `${data.layers.coast.wind_dir}°` : "자료 없음"]]} links={[["에너지 연구소 탐구하기", "/labs/energy"], ["풍력 발전 살펴보기", "/jeju/offshore-wind"]]} />}
+      {!dataChoice && layer === "wind" && <ExplorationPanelV2 title="🌬️ 바람" body="풍속과 풍향에 따라 풍차가 움직이는 모습을 살펴봐요." items={[[<WindFlowIcon key="wind" wind={st.wind} />, "풍속", num(st.wind, " m/s")], [<WindCompassIcon key="dir" deg={data.layers.coast?.wind_dir ?? null} />, "풍향", data.layers.coast?.wind_dir != null ? `${compassName(data.layers.coast.wind_dir)} (${data.layers.coast.wind_dir}°)` : "자료 없음"]]} links={[["에너지 연구소 탐구하기", "/labs/energy"], ["풍력 발전 살펴보기", "/jeju/offshore-wind"]]} />}
       {!dataChoice && layer === "temp" && (
         <div className="grid gap-1 text-xs">
           {coastT != null && hallT != null ? (
@@ -374,10 +374,9 @@ function SatelliteObservationPanel({ meta, error }: { meta: { observedAt: string
     <p>천리안 2A호의 최신 영상 관측 시각과 수신 상태를 확인해요.</p>
     <div className="grid grid-cols-2 gap-2">
       <div className="grid min-w-0 place-items-center gap-1 rounded-xl border border-line p-3 text-center">
-        <span className="text-3xl" aria-hidden="true">🛰️</span>
+        <SatelliteConceptSvg />
         <span>천리안 2A호</span>
-        <span className="text-xs text-muted">고도 약</span>
-        <b className="whitespace-nowrap text-lg">36,000 km</b>
+        <span className="text-[11px] text-muted">관측 개념도 · 약 36,000 km</span>
       </div>
       <div className="grid min-w-0 place-items-center gap-1 rounded-xl border border-line p-3 text-center">
         <span className="text-3xl" aria-hidden="true">📡</span>
@@ -400,31 +399,62 @@ function formatKstParts(value: Date) {
   return { date: `${get("year")}.${get("month")}.${get("day")}`, time: `${get("hour").padStart(2, "0")}:${get("minute")}` };
 }
 
-function WindFlowIcon() {
+function WindFlowIcon({ wind }: { wind: number | null }) {
+  const speed = wind ?? 0;
+  const spinSec = speed > 0.3 ? Math.max(0.8, 6 - speed * 0.45) : 0;
+  const flowOpacity = speed > 0.3 ? Math.min(1, 0.45 + speed * 0.08) : 0.3;
   return (
-    <svg viewBox="0 0 64 64" className="mx-auto mb-2 h-14 w-14" role="img" aria-label="풍속">
-      <path d="M10 22 C20 15, 32 15, 42 22 C47 25, 53 23, 53 18 C53 14, 48 12, 45 15" fill="none" stroke="#3a9bd5" strokeWidth="3.2" strokeLinecap="round" />
-      <path d="M8 33 C22 27, 36 39, 50 32 C54 30, 56 35, 52 38" fill="none" stroke="#55a7bd" strokeWidth="3.2" strokeLinecap="round" />
-      <path d="M14 44 C25 39, 35 47, 45 43 C49 41, 51 46, 47 49" fill="none" stroke="#7cc2d6" strokeWidth="2.8" strokeLinecap="round" />
+    <svg viewBox="0 0 64 64" className="mx-auto mb-2 h-14 w-14" role="img" aria-label={wind != null ? `풍속 초속 ${wind}미터 풍차` : "풍속 풍차"}>
+      <path d="M6 52 Q24 44 42 52 T60 52" fill="#e6f2e4" />
+      <path d="M8 20 C16 15, 24 15, 30 19" fill="none" stroke="#3a9bd5" strokeWidth="2.4" strokeLinecap="round" opacity={flowOpacity} />
+      <path d="M5 29 C14 25, 22 30, 29 27" fill="none" stroke="#55a7bd" strokeWidth="2.4" strokeLinecap="round" opacity={flowOpacity} />
+      <line x1="41" y1="26" x2="41" y2="50" stroke="#7a848d" strokeWidth="2.6" strokeLinecap="round" />
+      <g style={spinSec > 0 ? { transformOrigin: "41px 26px", animation: `spin ${spinSec}s linear infinite` } : undefined}>
+        <path d="M41 26 L39 12 Q41 10 43 12 Z" fill="#ffffff" stroke="#5a5148" strokeWidth="1" />
+        <path d="M41 26 L53 33 Q54 35 51 36 Z" fill="#ffffff" stroke="#5a5148" strokeWidth="1" />
+        <path d="M41 26 L29 33 Q28 31 30 29 Z" fill="#ffffff" stroke="#5a5148" strokeWidth="1" />
+      </g>
+      <circle cx="41" cy="26" r="2.2" fill="#ff8a3d" />
     </svg>
   );
 }
 
 function WindCompassIcon({ deg }: { deg: number | null }) {
   return (
-    <svg viewBox="0 0 64 64" className="mx-auto mb-2 h-14 w-14" role="img" aria-label={deg != null ? `풍향 ${deg}도` : "풍향 자료 없음"}>
-      <circle cx="32" cy="32" r="24" fill="#f7f9fb" stroke="#d9cdbd" strokeWidth="1.6" />
-      <text x="32" y="14" textAnchor="middle" fontSize="8" fontWeight="700" fill="#5a5148">N</text>
-      <text x="51" y="35" textAnchor="middle" fontSize="8" fontWeight="700" fill="#8b7d70">E</text>
-      <text x="32" y="54" textAnchor="middle" fontSize="8" fontWeight="700" fill="#8b7d70">S</text>
-      <text x="13" y="35" textAnchor="middle" fontSize="8" fontWeight="700" fill="#8b7d70">W</text>
+    <svg viewBox="0 0 64 64" className="mx-auto mb-2 h-14 w-14" role="img" aria-label={deg != null ? `${compassName(deg)}쪽에서 부는 바람` : "풍향 자료 없음"}>
+      <circle cx="32" cy="32" r="25" fill="#f9fbfd" stroke="#d9cdbd" strokeWidth="1.5" />
+      <circle cx="32" cy="32" r="20" fill="none" stroke="#ece4d8" strokeWidth="1" strokeDasharray="2 2" />
+      <text x="32" y="13" textAnchor="middle" fontSize="8" fontWeight="800" fill="#d9534f">북</text>
+      <text x="52" y="35" textAnchor="middle" fontSize="8" fontWeight="700" fill="#78828a">동</text>
+      <text x="32" y="56" textAnchor="middle" fontSize="8" fontWeight="700" fill="#78828a">남</text>
+      <text x="12" y="35" textAnchor="middle" fontSize="8" fontWeight="700" fill="#78828a">서</text>
       {deg != null && (
         <g transform={`rotate(${deg} 32 32)`}>
-          <polygon points="32,16 36,33 32,30 28,33" fill="#ff8a3d" />
-          <polygon points="32,48 35,33 32,35 29,33" fill="#9aa3ab" />
+          <polygon points="32,15 36.5,33 32,29.5 27.5,33" fill="#ff8a3d" />
+          <polygon points="32,49 35,33 32,35.5 29,33" fill="#b0b8c0" />
         </g>
       )}
-      <circle cx="32" cy="32" r="2.5" fill="#3b4296" />
+      <circle cx="32" cy="32" r="2.6" fill="#3b4296" />
+    </svg>
+  );
+}
+
+function SatelliteConceptSvg() {
+  return (
+    <svg viewBox="0 0 80 56" className="mx-auto mb-1 h-14 w-20 rounded-lg" role="img" aria-label="천리안 2A호 제주 관측 개념도">
+      <rect width="80" height="56" rx="8" fill="#0f1933" />
+      <circle cx="14" cy="12" r="0.9" fill="#ffffff" opacity="0.8" />
+      <circle cx="64" cy="10" r="1.1" fill="#ffd86a" opacity="0.8" />
+      <circle cx="70" cy="24" r="0.8" fill="#ffffff" opacity="0.6" />
+      <circle cx="10" cy="32" r="0.8" fill="#ffffff" opacity="0.6" />
+      <path d="M12 56 A32 32 0 0 1 68 56 Z" fill="#2b6cb0" />
+      <path d="M26 56 A20 14 0 0 1 54 56 Z" fill="#4fa3e3" opacity="0.55" />
+      <ellipse cx="40" cy="43" rx="6" ry="2.6" fill="#74c69d" stroke="#ffffff" strokeWidth="0.7" />
+      <polygon points="40,17 31,42 49,42" fill="#7cc2d6" opacity="0.18" />
+      <line x1="40" y1="17" x2="40" y2="41" stroke="#7cc2d6" strokeWidth="1" strokeDasharray="2 2" />
+      <rect x="36" y="10" width="8" height="5" rx="1" fill="#e2e8f0" />
+      <rect x="27" y="11" width="7" height="3" rx="0.5" fill="#4fa3e3" />
+      <rect x="46" y="11" width="7" height="3" rx="0.5" fill="#4fa3e3" />
     </svg>
   );
 }
