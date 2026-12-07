@@ -45,7 +45,7 @@ export default function MissionsPage() {
 
   return (
     <KidPage>
-      <PageHead icon={Target} crew={crewOfMission(today.id)} title="오늘의 도전" sub="예측하고 실제 제주 값으로 확인해요." say="예측이 맞았는지는 오늘 제주가 알려 줘!" mood="think" />
+      <PageHead icon={Target} crew={crewOfMission(today.id)} theme="missions" title="오늘의 도전" sub="예측하고 실제 제주 값으로 확인해요." say="예측이 맞았는지는 오늘 제주가 알려 줘!" mood="think" />
       <DemoBanner data={data} />
 
       <KidTabs

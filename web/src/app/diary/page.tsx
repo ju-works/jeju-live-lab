@@ -204,6 +204,7 @@ export default function DiaryPage() {
       <PageHead
         icon={NotebookPen}
         crew={mate}
+        theme="diary"
         title="나의 탐구 노트"
         sub={big ? undefined : "하루에 한 번, 비슷한 시각에 오늘의 제주를 적어요. 일주일이 모이면 나만의 규칙을 찾아봐요."}
         say={todays ? "오늘 일기 다 적었네! 내일 또 보자." : age === "kid" ? "하늘 보고, 그림 두 개만 골라 봐!" : "오늘 제주는 어땠어? 같이 적어 보자!"}

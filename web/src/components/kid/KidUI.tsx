@@ -2,7 +2,7 @@
 
 // 어린이 화면 공통 틀 — 새 메인 시안(/preview)과 같은 모양: 아이보리 바탕, 둥근 흰 카드, 감귤 단추, 바람귤.
 // KidPage: 넓은 화면은 왼쪽 "나" 칸 + 가운데 내용, 휴대폰은 위에 얇은 "나" 띠.
-import { Check, ChevronLeft, ChevronRight, House, type LucideIcon } from "lucide-react";
+import { BookOpen, Check, ChevronLeft, ChevronRight, FlaskConical, Gamepad2, House, NotebookPen, Target, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import CrewAvatar from "@/components/CrewAvatar";
@@ -90,20 +90,30 @@ export function SectionTitle({ title, sub, right, icon }: { title: string; sub?:
 }
 
 /** 화면 머리: 탐구 친구 한마디 + 제목(선 아이콘 또는 강조 이모지 하나) */
-export function PageHead({ emoji, icon, title, sub, say, right, crew }: { emoji?: string; icon?: LucideIcon; title: string; sub?: string; say: string; mood?: "hi" | "wow" | "think"; right?: React.ReactNode; crew?: CrewId | null }) {
+type PageHeadTheme = "jeju" | "labs" | "missions" | "play" | "diary";
+const PAGE_HEAD_THEMES: Record<PageHeadTheme, { icon: LucideIcon; bg: string; color: string }> = {
+  jeju: { icon: BookOpen, bg: "#F5F0E4", color: "#806F52" },
+  labs: { icon: FlaskConical, bg: "#F0ECFA", color: "#7765A8" },
+  missions: { icon: Target, bg: "#FFF0E5", color: "#C87942" },
+  play: { icon: Gamepad2, bg: "#EAF5EF", color: "#54836B" },
+  diary: { icon: NotebookPen, bg: "#EAF1FA", color: "#5C78A0" },
+};
+export function PageHead({ emoji, icon, title, sub, say, right, crew, theme }: { emoji?: string; icon?: LucideIcon; title: string; sub?: string; say: string; mood?: "hi" | "wow" | "think"; right?: React.ReactNode; crew?: CrewId | null; theme?: PageHeadTheme }) {
   const mate = crew === null ? null : crew ?? "cosmos";
+  const themed = theme ? PAGE_HEAD_THEMES[theme] : null;
+  const HeadIcon = themed?.icon;
   return (
     // 폰에서는 낮게(세로로 길어지지 않게): 탐구 친구 작게, 설명은 한 줄로 줄임
-    <header className="flex flex-wrap items-center gap-2 sm:gap-3 print:hidden">
-      {mate ? <CrewAvatar id={mate} size={48} className="shrink-0" /> : <span aria-hidden="true" className="h-12 w-12 shrink-0" />}
-      <div className="grid min-w-[200px] flex-1 gap-1">
+    <header className={`flex flex-wrap items-center gap-3 print:hidden ${theme ? "rounded-2xl border border-white/80 bg-white/70 p-4 sm:p-5" : ""}`}>
+      {themed && HeadIcon ? <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl sm:h-14 sm:w-14" style={{ background: themed.bg, color: themed.color }}><HeadIcon size={27} strokeWidth={1.8} /></span> : mate ? <CrewAvatar id={mate} size={48} className="shrink-0" /> : <span aria-hidden="true" className="h-12 w-12 shrink-0" />}
+      <div className="grid min-w-[200px] flex-1 content-center gap-1.5">
         <h1 className="flex items-center gap-2 text-xl font-extrabold sm:text-2xl">
-          {icon && <IconDot icon={icon} size={30} />}
-          {emoji && <span aria-hidden="true">{emoji}</span>}
+          {!theme && icon && <IconDot icon={icon} size={30} />}
+          {!theme && emoji && <span aria-hidden="true">{emoji}</span>}
           {title}
         </h1>
         {sub && <p className="line-clamp-1 text-sm text-muted sm:line-clamp-none">{sub}</p>}
-        <p className="mt-0.5 w-fit rounded-2xl rounded-tl-sm bg-[#fff4e2] px-3 py-1 text-xs sm:text-sm">{say}</p>
+        <p className={`w-fit rounded-2xl px-3 py-1 text-xs sm:text-sm ${theme ? "bg-[#FAF8F0]" : "bg-[#fff4e2]"}`}>{say}</p>
       </div>
       {right}
     </header>
