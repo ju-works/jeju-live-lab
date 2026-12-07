@@ -90,11 +90,12 @@ export function SectionTitle({ title, sub, right, icon }: { title: string; sub?:
 }
 
 /** 화면 머리: 탐구 친구 한마디 + 제목(선 아이콘 또는 강조 이모지 하나) */
-export function PageHead({ emoji, icon, title, sub, say, right, crew }: { emoji?: string; icon?: LucideIcon; title: string; sub?: string; say: string; mood?: "hi" | "wow" | "think"; right?: React.ReactNode; crew?: CrewId }) {
+export function PageHead({ emoji, icon, title, sub, say, right, crew }: { emoji?: string; icon?: LucideIcon; title: string; sub?: string; say: string; mood?: "hi" | "wow" | "think"; right?: React.ReactNode; crew?: CrewId | null }) {
+  const mate = crew === null ? null : crew ?? "cosmos";
   return (
     // 폰에서는 낮게(세로로 길어지지 않게): 탐구 친구 작게, 설명은 한 줄로 줄임
     <header className="flex flex-wrap items-center gap-2 sm:gap-3 print:hidden">
-      <CrewAvatar id={crew ?? "cosmos"} size={48} className="shrink-0" />
+      {mate ? <CrewAvatar id={mate} size={48} className="shrink-0" /> : <span aria-hidden="true" className="h-12 w-12 shrink-0" />}
       <div className="grid min-w-[200px] flex-1 gap-0.5 sm:gap-1">
         <p className="w-fit rounded-2xl rounded-bl-sm bg-[#fff4e2] px-3 py-0.5 text-xs sm:py-1 sm:text-sm">{say}</p>
         <h1 className="flex items-center gap-2 text-xl font-extrabold sm:text-2xl">

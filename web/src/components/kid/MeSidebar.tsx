@@ -8,10 +8,10 @@ import Link from "next/link";
 import MateName, { loadMateName } from "@/components/kid/MateName";
 import { useEffect, useMemo, useState } from "react";
 import CrewAvatar from "@/components/CrewAvatar";
-import { CREW, CREW_ORDER, saveMate, type CrewId } from "@/data/crew";
+import { CREW, CREW_ORDER, faceImg, saveMate, type CrewId } from "@/data/crew";
 import CrewPicker from "@/components/CrewPicker";
 import ProfileEditModal from "@/components/kid/ProfileEditModal";
-import { useMate } from "@/hooks/useMate";
+import { useProfileMate } from "@/hooks/useMate";
 import { loadStudent, type StudentClass } from "@/lib/classroom";
 import { checkPredictions, loadDiary, type DiaryEntry } from "@/lib/diary";
 import { kstDate, stampCount, TOTALS } from "@/lib/progress";
@@ -23,7 +23,7 @@ const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 
 export default function MeSidebar() {
   const p = useProgress();
-  const mate = useMate();
+  const mate = useProfileMate();
   const [profileOpen, setProfileOpen] = useState(false);
   const [student, setStudent] = useState<StudentClass | null>(null);
   const [diary, setDiary] = useState<DiaryEntry[]>([]);
@@ -60,7 +60,7 @@ export default function MeSidebar() {
     <>
       {/* 휴대폰: 얇은 띠 */}
       <div className="flex items-center gap-3 rounded-[24px] border border-[#f3e4cf]/60 bg-white px-3.5 py-2.5 shadow-[0_8px_30px_rgba(28,35,39,0.08)] lg:hidden print:hidden">
-        <button type="button" onClick={() => setProfileOpen(true)} aria-label="캐릭터 설정" className="shrink-0 rounded-full transition active:scale-95"><CrewAvatar id={mate} size={44} /></button>
+        <button type="button" onClick={() => setProfileOpen(true)} aria-label="캐릭터 설정" className="shrink-0 rounded-full transition active:scale-95"><ProfileAvatar mate={mate} size={44} /></button>
         <div className="min-w-0 flex-1 text-sm">
           {student ? <b>{student.nickname}</b> : <MateName />}
           <span className="block truncate text-xs text-muted">
@@ -74,11 +74,21 @@ export default function MeSidebar() {
           탐구 노트
         </Link>
       </div>
+      <details className="group lg:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full border border-[#f3e4cf]/60 bg-white px-4 text-sm font-bold shadow-sm [&::-webkit-details-marker]:hidden">
+          <Compass size={17} className="text-[#ff8a3d]" aria-hidden="true" />
+          탐구 성향 보기
+          <ChevronRight size={16} className="ml-auto transition group-open:rotate-90" aria-hidden="true" />
+        </summary>
+        <div className="mt-2">
+          <InterestRadar progress={p} diary={diary} playLog={playLog} onDetails={() => setInterestOpen(true)} />
+        </div>
+      </details>
 
       {/* 넓은 화면: 왼쪽 칸 */}
       <aside className="hidden content-start gap-3 lg:grid print:hidden" aria-label="나의 탐구">
-        <section className="flex items-center gap-2.5 rounded-[24px] border border-[#f3e4cf]/60 bg-white p-3 shadow-[0_8px_30px_rgba(28,35,39,0.08)]" style={{ background: `linear-gradient(180deg, ${CREW[mate].color}20 0%, #ffffff 62%)` }}>
-          <button type="button" onClick={() => setProfileOpen(true)} aria-label="캐릭터 설정" className="shrink-0 rounded-full transition hover:scale-105 active:scale-95"><CrewAvatar id={mate} size={56} /></button>
+        <section className="flex items-center gap-2.5 rounded-[24px] border border-[#f3e4cf]/60 bg-white p-3 shadow-[0_8px_30px_rgba(28,35,39,0.08)]" style={mate ? { background: `linear-gradient(180deg, ${CREW[mate].color}20 0%, #ffffff 62%)` } : undefined}>
+          <button type="button" onClick={() => setProfileOpen(true)} aria-label="캐릭터 설정" className="shrink-0 rounded-full transition hover:scale-105 active:scale-95"><ProfileAvatar mate={mate} size={56} /></button>
           <div className="grid min-w-0 flex-1 gap-1">
           {student ? (
             <p className="truncate text-sm">
@@ -140,6 +150,12 @@ export default function MeSidebar() {
   );
 }
 
+function ProfileAvatar({ mate, size }: { mate: CrewId | null; size: number }) {
+  return mate
+    ? <CrewAvatar id={mate} size={size} />
+    : <span aria-hidden="true" className="shrink-0 rounded-[30%] bg-[#f7f2ea]" style={{ width: size, height: size }} />;
+}
+
 const INTEREST_META: Record<InterestField, { label: string; title: string; crew: CrewId; href: string; color: string; Icon: LucideIcon }> = {
   wind: { label: "바람", title: "바람 탐험가", crew: "sallang", href: "/play/windmill", color: "#3a9bd5", Icon: Wind },
   sunlight: { label: "햇빛", title: "햇빛 탐험가", crew: "droplet", href: "/labs/energy", color: "#f2a51a", Icon: Sun },
@@ -149,32 +165,77 @@ const INTEREST_META: Record<InterestField, { label: string; title: string; crew:
   space: { label: "우주", title: "우주 탐험가", crew: "cosmos", href: "/play/iss", color: "#6553b8", Icon: Orbit },
 };
 const FIELD_ORDER = INTEREST_FIELDS;
+const FIELD_LABEL_LINES: Record<InterestField, string[]> = {
+  wind: ["바람"],
+  sunlight: ["햇빛"],
+  seaWater: ["바다", "물"],
+  life: ["생명"],
+  nature: ["제주", "자연"],
+  space: ["우주"],
+};
+const RADAR_CENTER = { x: 110, y: 135 };
+const RADAR_RADIUS = 74;
+
+function radarPoint(index: number, radius: number) {
+  const angle = (-90 + index * 60) * Math.PI / 180;
+  return {
+    x: RADAR_CENTER.x + Math.cos(angle) * radius,
+    y: RADAR_CENTER.y + Math.sin(angle) * radius,
+  };
+}
+
+function radarPoints(radius: number) {
+  return FIELD_ORDER.map((_, index) => {
+    const point = radarPoint(index, radius);
+    return `${point.x},${point.y}`;
+  }).join(" ");
+}
 
 function InterestRadar({ progress, diary, playLog, onDetails }: { progress: ReturnType<typeof useProgress>; diary: DiaryEntry[]; playLog: ReturnType<typeof loadPlayLog>; onDetails: () => void }) {
-  const fields = [[Wind, "바람"], [Sun, "햇빛"], [Waves, "바다\n물"], [Leaf, "생명"], [Mountain, "제주\n자연"], [Orbit, "우주"]] as const;
-  const points = "110,36 174,73 174,147 110,184 46,147 46,73";
   const profile = useMemo(() => buildInterestProfile(progress, diary, playLog), [progress, diary, playLog]);
   const ranked = FIELD_ORDER.map((field, index) => ({ field, index, score: profile[field] })).sort((a, b) => b.score.normalized - a.score.normalized);
   const top = ranked[0].score.validActivityCount > 0 ? ranked[0].score.normalized : 0;
   const leaders = top ? ranked.filter((item) => item.score.normalized === top && item.score.validActivityCount > 0) : [];
   const representative = leaders.length && leaders.every((item) => item.score.isRepresentative) ? leaders : [];
-  const polygon = FIELD_ORDER.map((field, i) => {
-    const angle = (-90 + i * 60) * Math.PI / 180;
-    const radius = 74 * profile[field].normalized / 100;
-    return `${110 + Math.cos(angle) * radius},${110 + Math.sin(angle) * radius}`;
+  const polygon = FIELD_ORDER.map((field, index) => {
+    const point = radarPoint(index, RADAR_RADIUS * profile[field].normalized / 100);
+    return `${point.x},${point.y}`;
   }).join(" ");
   return <section className="grid gap-2 rounded-[28px] border border-[#f3e4cf]/60 bg-white p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
     <h2 className="flex items-center gap-2 text-base font-extrabold"><Compass size={20} className="text-[#ff8a3d]" aria-hidden="true" />나의 탐구 성향</h2>
     <p className="text-sm text-muted">나는 무엇을 탐구하는 걸 좋아할까요?</p>
-    <div className="relative mx-auto h-64 w-full max-w-[238px]">
-      <svg viewBox="0 0 220 220" className="h-full w-full" role="img" aria-label="실제 탐구 기록을 반영한 육각형 차트">
-        <polygon points={points} fill="none" stroke="#d9cdbd" strokeWidth="1.2" />
-        <polygon points="110,61 152,85 152,135 110,159 68,135 68,85" fill="none" stroke="#d9cdbd" strokeDasharray="3 3" />
-        <polygon points="110,85 132,97 132,123 110,135 88,123 88,97" fill="none" stroke="#d9cdbd" strokeDasharray="2 3" />
+    <svg viewBox="0 0 220 270" preserveAspectRatio="xMidYMid meet" className="mx-auto block h-auto w-full max-w-[238px]" role="img" aria-label="실제 탐구 기록을 반영한 육각형 차트: 바람, 햇빛, 바다와 물, 생명, 제주 자연, 우주">
+        <polygon points={radarPoints(RADAR_RADIUS)} fill="none" stroke="#d9cdbd" strokeWidth="1.2" />
+        <polygon points={radarPoints(RADAR_RADIUS * 2 / 3)} fill="none" stroke="#d9cdbd" strokeDasharray="3 3" />
+        <polygon points={radarPoints(RADAR_RADIUS / 3)} fill="none" stroke="#d9cdbd" strokeDasharray="2 3" />
+        {FIELD_ORDER.map((_, index) => {
+          const point = radarPoint(index, RADAR_RADIUS);
+          return <line key={index} x1={RADAR_CENTER.x} y1={RADAR_CENTER.y} x2={point.x} y2={point.y} stroke="#e9e1d5" strokeDasharray="2 3" />;
+        })}
         {top > 0 && <polygon points={polygon} fill={`${leaders.length === 1 ? INTEREST_META[leaders[0].field].color : "#ff8a3d"}30`} stroke={leaders.length === 1 ? INTEREST_META[leaders[0].field].color : "#ff8a3d"} strokeWidth="2" />}
-      </svg>
-      {fields.map(([Icon, label], i) => <span key={label} className={`absolute text-xs font-bold leading-tight ${i === 0 ? "left-1/2 top-0 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap" : i === 3 ? "bottom-0 left-1/2 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap" : i === 1 ? "right-0 top-8 flex w-14 flex-col items-center gap-0.5 text-center whitespace-nowrap" : i === 5 ? "left-0 top-8 flex w-14 flex-col items-center gap-0.5 text-center whitespace-nowrap" : i === 2 ? "bottom-8 right-0 flex w-14 flex-col items-center gap-0.5 whitespace-pre-line text-center" : "bottom-8 left-0 flex w-14 flex-col items-center gap-0.5 whitespace-pre-line text-center"}`}><Icon size={24} className="shrink-0 text-[#55a7bd]" aria-hidden="true" />{label}</span>)}
-    </div>
+        {FIELD_ORDER.map((field, index) => {
+          const { x, y } = radarPoint(index, 106);
+          const mate = INTEREST_META[field].crew;
+          const horizontal = index === 0 || index === 3;
+          return <g key={field} fontWeight="700" fill="#5a5148">
+            {horizontal ? (
+              <>
+                <rect x={x - 39} y={y - 15} width="30" height="30" rx="8" fill={`${INTEREST_META[field].color}20`} />
+                <image href={faceImg(mate)} x={x - 37} y={y - 13} width="26" height="26" preserveAspectRatio="xMidYMid meet" />
+                <text x={x - 4} y={y + 4} fontSize="12" dominantBaseline="middle">{FIELD_LABEL_LINES[field][0]}</text>
+              </>
+            ) : (
+              <>
+                <rect x={x - 15} y={y - 26} width="30" height="30" rx="8" fill={`${INTEREST_META[field].color}20`} />
+                <image href={faceImg(mate)} x={x - 13} y={y - 24} width="26" height="26" preserveAspectRatio="xMidYMid meet" />
+                <text x={x} y={y + 17} textAnchor="middle" fontSize="11">
+                  {FIELD_LABEL_LINES[field].map((line, lineIndex) => <tspan key={line} x={x} dy={lineIndex ? 11 : 0}>{line}</tspan>)}
+                </text>
+              </>
+            )}
+          </g>;
+        })}
+    </svg>
     <div className="rounded-2xl bg-[#fff6e9] p-3 text-center">
       {representative.length ? <div className="flex flex-wrap justify-center gap-1">{representative.map(({ field }) => <span key={field} className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-bold" style={{ color: INTEREST_META[field].color }}><CrewAvatar id={INTEREST_META[field].crew} size={22} />{INTEREST_META[field].title}</span>)}</div> : <b className="text-sm">탐구 기록을 더 모아 봐요!</b>}
     </div>

@@ -24,7 +24,7 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 import JejuSceneView from "@/components/JejuSceneView";
 import CrewAvatar from "@/components/CrewAvatar";
-import { useMate } from "@/hooks/useMate";
+import { useProfileMate } from "@/hooks/useMate";
 import { CREW_OF_CHAPTER } from "@/data/crew";
 import { artSrc } from "@/lib/art";
 import { CHAPTERS } from "@/data/jeju";
@@ -114,7 +114,7 @@ function SectionTitle({ title, sub, right }: { title: string; sub?: string; righ
 }
 
 export default function PreviewHome() {
-  const mate = useMate();
+  const mate = useProfileMate();
   const now = useNow();
   const data = now.status === "ready" ? now.data : null;
   const [topic, setTopic] = useState<TopicId>("wind");
@@ -336,7 +336,7 @@ export default function PreviewHome() {
                 <span className="absolute -bottom-2 right-10 h-4 w-4 rotate-45 border-b-2 border-r-2 bg-white" style={{ borderColor: "#f0c9ad" }} />
               </div>
               <span className="mt-1 justify-self-end">
-                <CrewAvatar id={mate} size={110} fullBody />
+                {mate ? <CrewAvatar id={mate} size={110} fullBody /> : <span aria-hidden="true" className="mt-1 h-[110px] w-[110px]" />}
               </span>
             </div>
           </div>

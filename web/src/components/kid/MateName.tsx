@@ -2,12 +2,12 @@
 
 // 탐구 친구(나) 닉네임: 이 기기에만 저장. 학급 닉네임과 같은 검사(전화번호 · 주소 · 이메일 막기), AI 로 보내지 않아요.
 import { Pencil } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { nicknameProblem } from "@/lib/classroom";
-import { CREW, DEFAULT_MATE, loadMate, PROFILE_KEY } from "@/data/crew";
+import { CREW, DEFAULT_MATE, loadMate, MATE_CHANGE, MATE_NAME_KEY, PROFILE_KEY } from "@/data/crew";
 
-export const MATE_NAME_KEY = "jejulivelab.mateName.v1";
-export const MATE_NAME_DEFAULT = "뀰";
+export { MATE_NAME_KEY };
+export const MATE_NAME_DEFAULT = CREW[DEFAULT_MATE].name;
 export const PROFILE_NICK_MIN = 2;
 export const PROFILE_NICK_MAX = 6;
 
@@ -21,6 +21,25 @@ export function loadMateName(): string {
   }
 }
 
+function subscribeMateName(listener: () => void) {
+  window.addEventListener("jejulivelab:profile-change", listener);
+  window.addEventListener(MATE_CHANGE, listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    window.removeEventListener("jejulivelab:profile-change", listener);
+    window.removeEventListener(MATE_CHANGE, listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+function getServerMateName(): string | null {
+  return null;
+}
+
+export function useMateName(): string | null {
+  return useSyncExternalStore(subscribeMateName, loadMateName, getServerMateName);
+}
+
 export function saveMateName(value: string) {
   const next = value.trim() || loadMateName();
   try {
@@ -32,17 +51,10 @@ export function saveMateName(value: string) {
 }
 
 export default function MateName({ className = "" }: { className?: string }) {
-  const [name, setName] = useState(MATE_NAME_DEFAULT);
+  const name = useMateName();
   const [draft, setDraft] = useState<string | null>(null);
   const [err, setErr] = useState("");
   const editRef = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setName(loadMateName());
-    const refresh = () => setName(loadMateName());
-    window.addEventListener("jejulivelab:profile-change", refresh);
-    return () => window.removeEventListener("jejulivelab:profile-change", refresh);
-  }, []);
   useEffect(() => {
     if (draft === null) return;
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { setDraft(null); setErr(""); } };
@@ -57,7 +69,6 @@ export default function MateName({ className = "" }: { className?: string }) {
     if (problem) return setErr(problem);
     const next = v || CREW[loadMate()].name;
     saveMateName(next);
-    setName(next);
     setDraft(null);
     setErr("");
   };
@@ -65,8 +76,8 @@ export default function MateName({ className = "" }: { className?: string }) {
   if (draft === null)
     return (
       <span className={`inline-flex items-center gap-1 ${className}`}>
-        <b>{name}</b>
-        <button type="button" onClick={() => setDraft(name === loadMateName() ? "" : name)} aria-label="닉네임 바꾸기" className="squishy grid h-6 w-6 place-items-center rounded-full bg-[#fff3e6] text-[#c0531a]">
+        <b>{name ?? <span className="invisible">{MATE_NAME_DEFAULT}</span>}</b>
+        <button type="button" onClick={() => setDraft(name === null || name === loadMateName() ? "" : name)} aria-label="닉네임 바꾸기" className="squishy grid h-6 w-6 place-items-center rounded-full bg-[#fff3e6] text-[#c0531a]">
           <Pencil size={12} />
         </button>
       </span>

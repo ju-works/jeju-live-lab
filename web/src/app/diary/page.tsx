@@ -6,7 +6,7 @@
 // - 고학년: 하늘 · 느낌 · 한 줄 · 예측 + 일주일 그래프 · 자연이 채점한 예측 · 규칙 찾기.
 // 맨 위 나의 기록(이번 주 도장 달력 · 며칠째 · 바람 예측 맞힘) → 오늘 쓰기(한 카드씩 넘기기).
 // 기록은 이 기기에만 저장합니다(이름 · 위치 없음).
-import { useMate } from "@/hooks/useMate";
+import { useProfileMate } from "@/hooks/useMate";
 import type { CrewId } from "@/data/crew";
 import { CalendarDays, ChartColumn, Droplets, List, Mountain, Moon, NotebookPen, Pencil, Printer, Satellite, Search, Target, Thermometer, Wind, Waves } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -86,7 +86,7 @@ const CHEER = {
 } as const;
 
 /** 오늘 쓰기: 질문을 한 카드씩 넘겨요. 오늘 이미 적었다면 그 내용으로 시작합니다(고쳐 쓰기). 연령에 따라 질문 수가 달라요. */
-function TodayForm({ initial, onSave, message, age, mate }: { initial?: DiaryEntry; onSave: (pick: Pick) => void; message: string; age: Band; mate: CrewId }) {
+function TodayForm({ initial, onSave, message, age, mate }: { initial?: DiaryEntry; onSave: (pick: Pick) => void; message: string; age: Band; mate: CrewId | null }) {
   const [sky, setSky] = useState<SkyKey | null>(initial?.sky ?? null);
   const [feel, setFeel] = useState<FeelKey | null>(initial?.feel ?? null);
   const [note, setNote] = useState(initial?.note ?? "");
@@ -127,7 +127,7 @@ function TodayForm({ initial, onSave, message, age, mate }: { initial?: DiaryEnt
         </p>
         <p className={big ? "text-base font-extrabold sm:text-2xl" : "text-base font-bold sm:text-lg"}>{steps[step].title}</p>
         {steps[step].body}
-        {steps[step].done && <Cheer crew={mate}>{CHEER[steps[step].id]}</Cheer>}
+        {steps[step].done && mate && <Cheer crew={mate}>{CHEER[steps[step].id]}</Cheer>}
       </div>
       <div className="grid grid-cols-2 items-center gap-2">
         <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} className={`rounded-full bg-white px-3 font-bold shadow-sm disabled:opacity-40 ${big ? "min-h-11 text-sm sm:min-h-14 sm:text-lg" : "py-2"}`}>
@@ -142,14 +142,14 @@ function TodayForm({ initial, onSave, message, age, mate }: { initial?: DiaryEnt
             다음 →
           </button>
         )}
-        {message && <div className="col-span-2"><Cheer crew={mate}>{message}</Cheer></div>}
+        {message && mate && <div className="col-span-2"><Cheer crew={mate}>{message}</Cheer></div>}
       </div>
     </div>
   );
 }
 
 export default function DiaryPage() {
-  const mate = useMate();
+  const mate = useProfileMate();
   const [plays, setPlays] = useState<PlayLog[]>([]);
   useEffect(() => {
     // 이 기기에만 있는 놀이 기록이라 화면이 뜬 뒤에 읽어요.
@@ -251,7 +251,7 @@ export default function DiaryPage() {
               </div>
             )}
           </KidCard>
-          {todays && (
+          {todays && mate && (
             <KidCard className="grid gap-2 print:hidden">
               <h2 className="text-lg font-bold">
                 <InlineIcon icon={Pencil} />오늘 관찰 한마디
@@ -370,7 +370,7 @@ export default function DiaryPage() {
               놀이터에서 알아낸 것
             </h2>
             <ArtCard slot="diary-collection" className="h-20 w-28 rounded-xl print:hidden" />
-            <CrewBubble id={mate} size={64} face lines={["놀이에서 알아낸 걸 모아 뒀어!", "어제랑 오늘, 뭐가 달라졌을까?"]} />
+            {mate && <CrewBubble id={mate} size={64} face lines={["놀이에서 알아낸 걸 모아 뒀어!", "어제랑 오늘, 뭐가 달라졌을까?"]} />}
             {plays.length === 0 ? (
               <p className="text-sm font-light text-muted">
                 <Link href="/play/windmill" className="font-medium text-[#e8621a] underline-offset-2 hover:underline">풍차 돌리기</Link>나{" "}
