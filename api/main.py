@@ -12,7 +12,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import settings
-from routers import ai, auth, classroom, now, space
+from routers import ai, auth, board, classroom, now, space
 
 app = FastAPI(title="제주 라이브랩 API", version="0.1.0")
 
@@ -44,3 +44,4 @@ app.include_router(space.router)  # /space/tle
 app.include_router(classroom.router)  # /class
 app.include_router(ai.router)  # /ai/helper
 app.include_router(auth.router)  # /auth
+app.include_router(board.router)  # /board

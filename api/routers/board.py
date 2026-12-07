@@ -1,0 +1,142 @@
+"""보호자·교사용 제안 게시판 API."""
+
+from fastapi import APIRouter, HTTPException, Query, Request
+from pydantic import BaseModel
+
+from services import auth, board
+
+router = APIRouter(prefix="/board", tags=["제안 게시판"])
+
+
+class PostBody(BaseModel):
+    title: str
+    body: str
+    category: str
+    visibility: str
+
+
+class CommentBody(BaseModel):
+    body: str
+    parent_id: str = ""
+
+
+class StatusBody(BaseModel):
+    status: str
+
+
+class TextBody(BaseModel):
+    body: str
+
+
+class RestrictionBody(BaseModel):
+    user_id: str
+
+
+def _call(fn, *args, **kwargs):
+    try:
+        return fn(*args, **kwargs)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+    except PermissionError as error:
+        raise HTTPException(status_code=403, detail=str(error)) from error
+    except LookupError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except RuntimeError as error:
+        raise HTTPException(status_code=503, detail="게시판 저장소를 사용할 수 없습니다.") from error
+
+
+def _session(request: Request, roles: set[str] | None = None) -> dict:
+    return auth.require_session(request, roles)
+
+
+@router.get("/posts")
+def posts(
+    request: Request,
+    q: str = "",
+    category: str = "",
+    status: str = "",
+    visibility: str = "",
+    limit: int = Query(default=20, ge=1, le=50),
+    cursor: str = "",
+):
+    return _call(board.list_posts, _session(request), query=q, category=category, status=status, visibility=visibility, limit=limit, cursor=cursor)
+
+
+@router.post("/posts")
+def create(body: PostBody, request: Request):
+    return _call(board.create_post, _session(request), body.title, body.body, body.category, body.visibility)
+
+
+@router.get("/posts/{post_id}")
+def get(post_id: str, request: Request):
+    return _call(board.get_post, _session(request), post_id)
+
+
+@router.patch("/posts/{post_id}")
+def update(post_id: str, body: PostBody, request: Request):
+    return _call(board.update_post, _session(request), post_id, body.title, body.body, body.category, body.visibility)
+
+
+@router.delete("/posts/{post_id}")
+def delete(post_id: str, request: Request):
+    return _call(board.delete_post, _session(request), post_id)
+
+
+@router.get("/posts/{post_id}/comments")
+def comments(post_id: str, request: Request):
+    return {"items": _call(board.list_comments, _session(request), post_id)}
+
+
+@router.post("/posts/{post_id}/comments")
+def comment(post_id: str, body: CommentBody, request: Request):
+    return _call(board.create_comment, _session(request), post_id, body.body, body.parent_id)
+
+
+@router.post("/posts/{post_id}/likes")
+def like(post_id: str, request: Request):
+    return _call(board.like_post, _session(request), post_id, True)
+
+
+@router.delete("/posts/{post_id}/likes")
+def unlike(post_id: str, request: Request):
+    return _call(board.like_post, _session(request), post_id, False)
+
+
+@router.post("/admin/posts/{post_id}/status")
+def status(post_id: str, body: StatusBody, request: Request):
+    return _call(board.set_status, _session(request, {"admin"}), post_id, body.status)
+
+
+@router.post("/admin/posts/{post_id}/hide")
+def hide_post(post_id: str, request: Request):
+    return _call(board.hide_post, _session(request, {"admin"}), post_id, True)
+
+
+@router.post("/admin/posts/{post_id}/restore")
+def restore_post(post_id: str, request: Request):
+    return _call(board.hide_post, _session(request, {"admin"}), post_id, False)
+
+
+@router.post("/admin/posts/{post_id}/comments/{comment_id}/hide")
+def hide_comment(post_id: str, comment_id: str, request: Request):
+    return _call(board.hide_comment, _session(request, {"admin"}), post_id, comment_id, True)
+
+
+@router.post("/admin/posts/{post_id}/comments/{comment_id}/restore")
+def restore_comment(post_id: str, comment_id: str, request: Request):
+    return _call(board.hide_comment, _session(request, {"admin"}), post_id, comment_id, False)
+
+
+@router.post("/admin/posts/{post_id}/official-answer")
+def official_answer(post_id: str, body: TextBody, request: Request):
+    return _call(board.official_answer, _session(request, {"admin"}), post_id, body.body)
+
+
+@router.post("/admin/users/block")
+def block_user(body: RestrictionBody, request: Request):
+    return _call(board.restrict_user, _session(request, {"admin"}), body.user_id, True)
+
+
+@router.post("/admin/users/unblock")
+def unblock_user(body: RestrictionBody, request: Request):
+    return _call(board.restrict_user, _session(request, {"admin"}), body.user_id, False)
