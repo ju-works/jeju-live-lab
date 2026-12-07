@@ -17,7 +17,8 @@ import { askWonder, chapterOf, MAX_ASK, WONDER_FALLBACK, WONDERS, wonderLines, t
 type Answer = { card: WonderCard | null; n: number };
 
 export default function WonderBox({ first }: { first?: string }) {
-  const [age] = useAge();
+  const [selectedAge] = useAge();
+  const age = selectedAge === "all" ? "low" : selectedAge === "k" ? "kid" : selectedAge === "g12" ? "low" : "high";
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [text, setText] = useState("");
 

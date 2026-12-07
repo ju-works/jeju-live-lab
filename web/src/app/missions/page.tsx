@@ -13,7 +13,7 @@ import { KidCard, KidPage, KidTabs, PageHead, Pill, Stamp } from "@/components/k
 import CrewBubble from "@/components/CrewBubble";
 import { LAB_COLOR } from "@/components/MissionCard";
 import { MISSIONS, type Lab } from "@/data/missions";
-import { BAND_LABEL, BANDS, bandOf, bandText, type Band } from "@/lib/ageBand";
+import { BAND_LABEL, BANDS, bandOf, contentBandForSelection, bandText, type Band } from "@/lib/ageBand";
 import { useNow } from "@/hooks/useNow";
 import { useProgress } from "@/hooks/useProgress";
 import { LABS } from "@/lib/labs";
@@ -41,7 +41,7 @@ export default function MissionsPage() {
   const p = useProgress();
   const [age, setAge] = useState<Band | "all">("all");
   const today = missionOfDay(data ? new Date(data.updated_at) : new Date());
-  const young = age === "kid" || age === "low";
+  const young = age === "k" || age === "all" || age === "g12";
 
 
   return (
@@ -92,7 +92,7 @@ export default function MissionsPage() {
                 tabs={LAB_PILLS.filter((l) => l.id !== "all").map((l) => {
             const list = MISSIONS.filter((m) => m.lab === l.id);
             const done = list.filter((m) => p.mission[m.id]).length;
-            const shown = list.filter((m) => age === "all" || m.ages.some((a) => bandOf(a) === age));
+            const shown = list.filter((m) => age === "all" || m.ages.some((a) => bandOf(a) === contentBandForSelection(age)));
             return {
               id: l.id,
               emoji: LABS[l.id as Lab].emoji,

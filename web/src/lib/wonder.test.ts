@@ -1,7 +1,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CHAPTERS } from "@/data/jeju";
-import { BANDS } from "@/lib/ageBand";
+import { type ContentBand } from "@/lib/ageBand";
 import { ART_EXT, ART_READY, ART_SLOTS, artSlot, artSrc } from "./art";
 import { askWonder, MAX_ASK, STORY_KEY, WONDER_FALLBACK, WONDERS, wonderLines } from "./wonder";
 
@@ -10,12 +10,12 @@ describe("궁금증 카드", () => {
     expect(WONDERS.map((w) => w.chapter).sort()).toEqual(CHAPTERS.map((c) => c.id).sort());
     for (const w of WONDERS) {
       const ch = CHAPTERS.find((c) => c.id === w.chapter)!;
-      for (const b of BANDS) {
-        const lines = wonderLines(w, b.id);
+      for (const cb of ["kid", "low", "high"] as ContentBand[]) {
+        const lines = wonderLines(w, cb);
         expect(lines.length).toBeGreaterThan(0);
         expect(lines.length).toBeLessThanOrEqual(2);
         for (const l of lines) {
-          expect(ch.story[STORY_KEY[b.id]]).toContain(l); // 새 문장을 만들지 않음
+          expect(ch.story[STORY_KEY[cb]]).toContain(l); // 새 문장을 만들지 않음
           expect(l.length).toBeLessThanOrEqual(50); // 말풍선 한 줄 길이
         }
       }

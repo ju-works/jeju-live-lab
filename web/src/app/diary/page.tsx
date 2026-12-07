@@ -13,7 +13,7 @@ import { useEffect, useState } from "react";
 import ClassBox from "@/components/ClassBox";
 import DemoBanner from "@/components/DemoBanner";
 import ArtCard from "@/components/ArtCard";
-import { AgeSwitch, Cheer, InlineIcon, KidCard, KidPage, KidTabs, PageHead, StateBox, useAge, WhereBar } from "@/components/kid/KidUI";
+import { AgeSwitch, Cheer, InlineIcon, KidCard, KidPage, KidTabs, PageHead, StateBox, useAgeBand as useAge, WhereBar } from "@/components/kid/KidUI";
 import HelperCard from "@/components/HelperCard";
 import { artSlot } from "@/lib/art";
 import type { Band } from "@/lib/ageBand";
@@ -92,14 +92,14 @@ function TodayForm({ initial, onSave, message, age, mate }: { initial?: DiaryEnt
   const [note, setNote] = useState(initial?.note ?? "");
   const [predict, setPredict] = useState<PredictKey | null>(initial?.predict_wind ?? null);
   const [step, setStep] = useState(0);
-  const big = age !== "high";
+  const big = age !== "g34" && age !== "g56";
   const all = [
     { id: "sky", title: big ? "창밖 하늘, 어때?" : "창밖 하늘은 어때요?", done: sky !== null, body: <Choice name="하늘" items={SKY_CHOICES} value={sky} onChange={setSky} big={big} /> },
     { id: "feel", title: big ? "바깥 공기는 어떤 느낌이야?" : "바깥 공기는 어떤 느낌이에요?", done: feel !== null, body: <Choice name="느낌" items={FEEL_CHOICES} value={feel} onChange={setFeel} big={big} /> },
     {
       id: "note",
       done: note.trim().length > 0,
-      title: age === "low" ? `하고 싶으면 한 줄 적어 봐 (${note.length}/${NOTE_MAX})` : `오늘 알게 된 것 한 줄 (${note.length}/${NOTE_MAX})`,
+      title: (age === "all" || age === "g12") ? `하고 싶으면 한 줄 적어 봐 (${note.length}/${NOTE_MAX})` : `오늘 알게 된 것 한 줄 (${note.length}/${NOTE_MAX})`,
       body: (
         <>
           <input value={note} maxLength={NOTE_MAX} onChange={(e) => setNote(e.target.value)} placeholder="예: 한라산 꼭대기는 영하였어요" aria-label="오늘 알게 된 것 한 줄" className="rounded-2xl border border-[#f1e6d8] bg-white px-4 py-3" />
@@ -109,7 +109,7 @@ function TodayForm({ initial, onSave, message, age, mate }: { initial?: DiaryEnt
     },
     { id: "predict", title: big ? "내일 이맘때 바람은 어떨까?" : "내일 이맘때 바람은? (내일 일기에서 실제 값으로 채점해요)", done: predict !== null, body: <Choice name="내일 바람 예측" items={PREDICT_CHOICES} value={predict} onChange={setPredict} big={big} /> },
   ] as const;
-  const steps = diarySteps(age).map((id) => all.find((s) => s.id === id)!);
+  const steps = diarySteps(age === "all" ? "low" : age === "k" ? "kid" : age === "g12" ? "low" : "high").map((id) => all.find((s) => s.id === id)!);
   const last = step === steps.length - 1;
   return (
     <div className="grid gap-3">
@@ -134,7 +134,7 @@ function TodayForm({ initial, onSave, message, age, mate }: { initial?: DiaryEnt
           ← 이전
         </button>
         {last ? (
-          <button type="button" onClick={() => onSave({ sky, feel, note: age === "kid" ? "" : note, predict_wind: age === "kid" ? null : predict })} className={`rounded-full bg-[#ff8a3d] px-3 font-bold text-white ${big ? "min-h-11 text-sm sm:min-h-14 sm:text-lg" : "py-2"}`}>
+          <button type="button" onClick={() => onSave({ sky, feel, note: age === "k" ? "" : note, predict_wind: age === "k" ? null : predict })} className={`rounded-full bg-[#ff8a3d] px-3 font-bold text-white ${big ? "min-h-11 text-sm sm:min-h-14 sm:text-lg" : "py-2"}`}>
             {initial ? "오늘 일기 고쳐 쓰기" : big ? "다 했어! 붙이기" : "오늘 일기 적기"}
           </button>
         ) : (
@@ -246,7 +246,7 @@ export default function DiaryPage() {
                   {data?.demo && <p className="mt-0.5 text-[11px] text-muted sm:text-xs">데모 데이터는 {data.demo.recorded} 날짜로 적혀요.</p>}
                 </div>
                 <div className="grid min-w-0 gap-2">
-                  {loaded && <TodayForm mate={mate} key={`${age}-${todays?.date ?? "new"}`} initial={todays} onSave={save} message={message} age={age} />}
+                  {loaded && <TodayForm mate={mate} key={`${age}-${todays?.date ?? "new"}`} initial={todays} onSave={save} message={message} age={age === "kid" ? "k" : age === "low" ? "g12" : "g34"} />}
                 </div>
               </div>
             )}
