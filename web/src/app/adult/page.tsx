@@ -3,14 +3,12 @@
 // 어른 메뉴: 어른 확인을 지나면 선생님 · 보호자 중 고르고 시작해요. 회원가입 없이 고른 역할만 이 기기에 저장해요.
 // - 선생님: 학급 코드 만들기 · 관리(/teacher/class), 오늘 데이터 학습지(/teacher)
 // - 보호자: 학급 코드 + 아이 별명 + 선생님께 받은 초대 코드로 우리 아이 탐구 노트 보기(/adult/family)
-import { ChevronRight, GraduationCap, HeartHandshake, Lock, Printer, School, Search } from "lucide-react";
+import { ChevronRight, GraduationCap, HeartHandshake, Lock, Printer, School } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { KidCard, KidPage, KidTabs, PageHead, WhereBar } from "@/components/kid/KidUI";
 import { loadFamily, loadRole, loadTeacherClasses, saveRole, type AdultRole } from "@/lib/classroom";
-import { askAi, type AiAskResult } from "@/lib/api";
-import { useNow } from "@/hooks/useNow";
 import { loadDiary } from "@/lib/diary";
 import { loadPlayLog, stampCount } from "@/lib/progress";
 import { useProgress } from "@/hooks/useProgress";
@@ -36,19 +34,12 @@ const ROLES: { id: AdultRole; title: string; icon: typeof School; color: string;
   },
 ];
 
-const AI_QUESTIONS = ["아이 눈높이 설명", "탐구 질문 3개", "오늘 관측 팁"];
-
 export default function AdultPage() {
   const router = useRouter();
   const [role, setRole] = useState<AdultRole | null>(null);
   const [summary, setSummary] = useState("");
   const [tab, setTab] = useState(0);
-  const [question, setQuestion] = useState("");
-  const [place, setPlace] = useState("제주 전체");
-  const [ai, setAi] = useState<AiAskResult | null>(null);
-  const [asking, setAsking] = useState(false);
   const [notice, setNotice] = useState("");
-  const liveNow = useNow();
   const progress = useProgress();
 
   useEffect(() => {
@@ -74,18 +65,6 @@ export default function AdultPage() {
     setSummary("");
   };
   const activeRole = ROLES.find((r) => r.id === role);
-
-  const ask = async (preset?: string) => {
-    const q = preset ?? question;
-    if (!q.trim()) return;
-    setAsking(true);
-    try {
-      const d = liveNow.status === "ready" ? liveNow.data : null;
-      const context = [`선택 장소: ${place}`, `바람: ${d?.layers.coast?.wind ?? "—"} m/s`, `기온: ${d?.layers.coast?.temp ?? "—"}℃`, `하늘: ${d?.layers.coast?.sky_label ?? "—"}`, `물 높이: ${d?.layers.sea?.tide_cm ?? "—"} cm`, `바다 수온: ${d?.layers.sea?.water_temp ?? "—"}℃`, `달 나이: ${d?.layers.sky?.moon_age ?? "—"}일`];
-      setAi(await askAi(q, context));
-    } catch (error) { setAi({ mode: "rule", answer: error instanceof Error ? error.message : "AI 답을 불러오지 못했어요.", sources: [] }); }
-    finally { setAsking(false); }
-  };
 
   const diary = typeof window === "undefined" ? [] : loadDiary();
   const playLog = typeof window === "undefined" ? [] : loadPlayLog();
@@ -131,7 +110,7 @@ export default function AdultPage() {
         label="어른 역할"
         value={tab}
         onChange={setTab}
-        tabs={[...ROLES.map((r) => ({
+        tabs={ROLES.map((r) => ({
           id: r.id,
           label: r.id === "teacher" ? "선생님" : "보호자",
           emoji: r.id === "teacher" ? "🏫" : "💛",
@@ -170,16 +149,7 @@ export default function AdultPage() {
             )}
             </div>
           ),
-        })), { id: "ai", label: "AI 수업·탐구 도우미", emoji: "✨", panel: (
-          <KidCard className="grid gap-3">
-            <h2 className="flex items-center gap-2 text-lg font-extrabold"><Search size={20} /> AI 수업·탐구 도우미</h2>
-            <p className="text-sm text-muted">선택 장소와 현재 관측값을 함께 참고해 답해요. 검색 출처가 있으면 아래에 표시합니다.</p>
-            <label className="grid gap-1 text-sm"><span className="font-bold">장소</span><input value={place} onChange={(e) => setPlace(e.target.value)} className="rounded-xl border border-line bg-surface px-3 py-2" placeholder="예: 비자림" /></label>
-            <div className="flex flex-wrap gap-2">{AI_QUESTIONS.map((q) => <button key={q} type="button" onClick={() => { setQuestion(q); void ask(q); }} className="min-h-10 rounded-full bg-[#fff3e6] px-3 py-2 text-sm font-bold text-[#a94e16]">{q}</button>)}</div>
-            <div className="flex gap-2"><input value={question} onChange={(e) => setQuestion(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") void ask(); }} className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3" placeholder="궁금한 점을 적어 주세요" /><button type="button" disabled={asking || !question.trim()} onClick={() => void ask()} className="min-h-11 rounded-full bg-[#2f3a8f] px-4 font-bold text-white disabled:opacity-50">{asking ? "생각 중…" : "질문"}</button></div>
-            {ai && <div className="grid gap-2 rounded-2xl bg-[#f7f2ea] p-3 text-sm whitespace-pre-line"><p>{ai.answer}</p>{ai.sources.length > 0 && <ul className="grid gap-1 border-t border-line pt-2 text-xs">{ai.sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer" className="underline">출처: {s.title}</a></li>)}</ul>}</div>}
-          </KidCard>
-        ) }]}
+        }))}
       />
     </KidPage>
   );
