@@ -23,7 +23,7 @@ export default function ZoneLink({ zone, engine, onEngine, links = true, compact
         </p>
       </div>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="3대 성장엔진으로 가기">
-        {(z?.engines ?? (["energy", "space", "bio"] as Engine[])).map((e) => {
+        {(["energy", "space", "bio"] as Engine[]).map((e) => {
           const info = ENGINES[e];
           const on = engine === e;
           return (
