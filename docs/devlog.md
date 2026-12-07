@@ -1029,3 +1029,10 @@
 ## 2026-12-08 `SceneControls.tsx` `compassName` import 경로 수정
 - `compassName`의 실제 정의 위치가 `@/lib/now`가 아닌 `@/lib/scene`임을 확인하고 `SceneControls.tsx`의 import 경로를 수정했습니다.
 - 검증: `tsc --noEmit` 통과, `SceneControls.tsx` ESLint 오류·경고 없음, 로컬 `http://localhost:3100/map` HTTP 200 정상 응답 확인.
+
+## 2026-12-08 미래 연구소 배너·그림카드 확대
+- 미래 연구소 탭에 에너지·우주·바다·한라산·바이오 배너를 각 1920×640 WebP로 연결하고, 탭 아래 전체 너비(3:1)로 표시했습니다. 연구소 제목·질문 옆 마스코트 얼굴은 제거하고 기존 관측값·진행률·탐구 링크·주제 그림카드는 유지했습니다.
+- 주제 그림카드에 확대 아이콘과 원본 비율 라이트박스를 추가했습니다. 확대 그림을 다시 누르거나 X·배경·ESC로 닫을 수 있습니다. 기존 공통 확대 UI는 없어 `ArtCard`에 선택 기능으로 추가했습니다.
+- 새 이름의 그림 슬롯을 사용해 기존 배너 원본은 그대로 보존했습니다. 4개 WebP를 `web/public/art/`, `app/assets/art/` 및 통합 `image_replacement_reference.zip`(기존 178개 항목 유지, 8개 웹·앱 항목 추가)에 동일 반영하고 양쪽 매니페스트를 동기화했습니다.
+- 검증: TypeScript 통과, ESLint 오류 없음(기존 `src/lib/api.test.ts` 경고 4개), Vitest 38개 파일·195개 통과, 전체 production build 통과. ZIP 무결성·웹/앱 파일 일치 확인.
+- 브라우저: 기존 3100 서버에서 Chrome 1440×1100·390×844 캡처로 배너 표시, 3:1 비율, 이미지 로드를 확인했습니다. 단, 격리 Chrome에서 클라이언트 이벤트가 연결되지 않아 탭 전환 및 이미지 확대/닫기 조작은 확인하지 못했습니다. 서버를 재시작하지 않았습니다. 캡처는 세션 `files/research-banner-screens/`에 있습니다.

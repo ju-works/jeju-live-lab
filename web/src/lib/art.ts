@@ -22,6 +22,7 @@ export const ART_SLOTS: string[] = [
   ...CHAPTERS.map((c) => artSlot("wonder", c.id)),
   ...NOTE_SLOTS.map((n) => artSlot("note", n)),
   ...["bio", "energy", "playground", "space"].map((id) => `banner-${id}`),
+  ...["energy", "space", "earth", "bio"].map((id) => `banner-research-${id}`),
   ...["complete", "start"].map((id) => `challenge-${id}`),
   "challenge-sun-hat",
   ...["collection", "complete", "observe", "write"].map((id) => `diary-${id}`),
