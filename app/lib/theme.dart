@@ -5,8 +5,8 @@ class AppColors {
   static const bg = Color(0xFFF7F2EA); // 아이보리~베이지 바탕
   static const panel = Color(0xFFFFFFFF); // 큰 판
   static const side = Color(0xFFFFFDF9); // 나의 자리
-  static const orange = Color(0xFFFF8A3D);
-  static const orangeDeep = Color(0xFFE8621A);
+  static const orange = Color(0xFFF6B47F);
+  static const orangeDeep = Color(0xFFF0A36D);
   static const coral = Color(0xFFFF6F5B);
   static const peach = Color(0xFFFFE2CC);
   static const cream = Color(0xFFFFF3E6);

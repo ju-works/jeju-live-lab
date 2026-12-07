@@ -925,3 +925,8 @@
 - `IMAGE_MAPPING.md` 기준으로 에너지 8·우주 8·바다·산 2·바이오 2장을 `web/public/art/missions/`에 적용하고 Flutter가 사용하는 웹뷰 경로 및 공통 통합 ZIP(`image_replacement_reference.zip`)에도 동기화. `missions.ts`의 20개 활동 참조를 신규 WebP로 연결. 바람귤 원본 `/art/challenge-sun-hat.webp`와 오늘 제주 이야기 그림은 유지.
 - 20장 모두 Sharp 규격 확인 960×600(8:5). 웹 `tsc --noEmit` 통과, 관련 Vitest 2개 파일 9개 통과, Next production build 통과.
 - Flutter 오늘의 도전은 `/missions` 웹뷰로 연결됨. 네이티브 중복 화면 없음. 실제 앱 화면 캡처는 미실행.
+## 2026-12-07 — 기본 탐구 친구 및 주황색 UI 미세 조정
+- 웹·앱 신규 기기의 기본 탐구 친구를 우주(cosmos)로 통일. 기존 기기 저장값은 그대로 우선 적용.
+- 공통 Flutter 주황 토큰을 기본 `#F6B47F`, 강조 `#F0A36D`로 조정하고 웹 공통 tangerine 토큰을 `#F6B47F`로 조정. 분야별 데이터 색상은 유지.
+- 웹 나의 탐구 성향 카드 크기는 유지하고 차트를 약 5% 축소, 대표 분야 얼굴·글자를 소폭 축소.
+- 검증: 웹 TypeScript 및 ESLint 통과, Flutter theme/crew analyze 통과, `crew_test.dart` 3개 통과. 웹 전용 crew 테스트 파일은 없어 실행 불가.

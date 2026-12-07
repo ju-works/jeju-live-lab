@@ -40,7 +40,7 @@ export const CREW_OF_TOPIC: Record<string, CrewId> = {
 const MATE_KEY = "jejulivelab.mate.v1";
 export const PROFILE_KEY = "jeju_live_lab_profile";
 /** 처음 쓰는 기기의 기본 친구: 대표 안내 친구 우주 */
-export const DEFAULT_MATE: CrewId = "gyul";
+export const DEFAULT_MATE: CrewId = "cosmos";
 export const MATE_CHANGE = "jejulivelab:mate-change";
 let unsavedMate: CrewId | null = null;
 export function loadMate(): CrewId {

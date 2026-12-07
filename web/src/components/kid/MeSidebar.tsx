@@ -163,7 +163,7 @@ function InterestRadar({ progress, diary, playLog, onDetails }: { progress: Retu
   return <section className="grid gap-2 rounded-[28px] border border-[#f3e4cf]/60 bg-white/95 p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
     <h2 className="flex items-center gap-2 text-base font-extrabold"><Compass size={20} className="text-[#ff8a3d]" aria-hidden="true" />나의 탐구 성향</h2>
     <p className="text-sm text-muted">나는 무엇을 탐구하는 걸 좋아할까요?</p>
-    <div className="relative mx-auto h-64 w-full max-w-[250px] -my-2">
+    <div className="relative mx-auto h-60 w-full max-w-[238px]">
       <svg viewBox="0 0 220 220" className="h-full w-full" role="img" aria-label="실제 탐구 기록을 반영한 육각형 차트">
         <polygon points={points} fill="none" stroke="#d9cdbd" strokeWidth="1.2" />
         <polygon points="110,52 160,81 160,139 110,168 60,139 60,81" fill="none" stroke="#d9cdbd" strokeDasharray="3 3" />
@@ -173,7 +173,7 @@ function InterestRadar({ progress, diary, playLog, onDetails }: { progress: Retu
       {fields.map(([Icon, label], i) => <span key={label} className={`absolute text-xs font-bold leading-tight ${i === 0 ? "left-1/2 top-1 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap" : i === 3 ? "bottom-1 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap" : i === 1 ? "right-1 top-7 flex w-14 flex-col items-center gap-1 text-center whitespace-nowrap" : i === 5 ? "left-1 top-7 flex w-14 flex-col items-center gap-1 text-center whitespace-nowrap" : i === 2 ? "bottom-10 right-1 flex w-14 flex-col items-center gap-1 whitespace-pre-line text-center" : "bottom-10 left-1 flex w-14 flex-col items-center gap-1 whitespace-pre-line text-center"}`}><Icon size={30} className="shrink-0 text-[#55a7bd]" aria-hidden="true" />{label}</span>)}
     </div>
     <div className="rounded-2xl bg-[#fff6e9] p-3 text-center">
-      {representative.length ? <div className="flex flex-wrap justify-center gap-1">{representative.map(({ field }) => <span key={field} className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-bold" style={{ color: INTEREST_META[field].color }}><CrewAvatar id={INTEREST_META[field].crew} size={24} />{INTEREST_META[field].title}</span>)}</div> : <b className="text-sm">탐구 기록을 더 모아 봐요!</b>}
+      {representative.length ? <div className="flex flex-wrap justify-center gap-1">{representative.map(({ field }) => <span key={field} className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-bold" style={{ color: INTEREST_META[field].color }}><CrewAvatar id={INTEREST_META[field].crew} size={22} />{INTEREST_META[field].title}</span>)}</div> : <b className="text-sm">탐구 기록을 더 모아 봐요!</b>}
     </div>
     <button type="button" onClick={onDetails} className="flex items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#eadccc] px-3 py-2 text-sm font-bold text-[#725246] hover:bg-[#fff8ee]">자세히 보기 · 맞춤 추천 <ChevronRight size={16} /></button>
   </section>;

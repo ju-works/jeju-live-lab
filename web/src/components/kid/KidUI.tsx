@@ -4,14 +4,14 @@
 // KidPage: 넓은 화면은 왼쪽 "나" 칸 + 가운데 내용, 휴대폰은 위에 얇은 "나" 띠.
 import { Check, ChevronLeft, ChevronRight, House, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import CrewAvatar from "@/components/CrewAvatar";
 import type { CrewId } from "@/data/crew";
-import { BANDS, type Band } from "@/lib/ageBand";
+import { BANDS, type Band, contentBandForSelection } from "@/lib/ageBand";
 import MeSidebar from "./MeSidebar";
 
 export const KID = {
-  tangerine: "#ff8a3d",
+  tangerine: "#F6B47F",
   orange: "#ff9f2e",
   cream: "#fff4e2",
   peach: "#fff1e4",
@@ -200,42 +200,38 @@ export function WhereBar({ trail, back, big = false }: { trail: { label: string;
  * - 고학년(3~5학년, 5학년은 '한 걸음 더'): 탐구 흐름 띠(단계 번호) → 주제별로 묶은 한 줄 목록(번호 · 제목 · 질문 · 오늘 값 · 도장).
  * 고른 연령은 이 기기에만 저장되고, 다른 탭에서도 같은 연령으로 열려요.
  */
-export type AgeBand = "low" | "high";
-const AGE_KEY = "jejulivelab.age.v1";
-function readAge(): Band {
-  try {
-    const v = window.localStorage.getItem(AGE_KEY);
-    return v === "kid" || v === "high" ? v : "low";
-  } catch {
-    return "low"; // 못 읽으면 저학년
-  }
-}
-function subscribeAge(cb: () => void) {
-  window.addEventListener("jejulivelab-age", cb);
-  window.addEventListener("storage", cb);
-  return () => {
-    window.removeEventListener("jejulivelab-age", cb);
-    window.removeEventListener("storage", cb);
-  };
-}
-function saveAge(b: Band) {
-  try {
-    window.localStorage.setItem(AGE_KEY, b);
-  } catch {
-    /* 저장 못 해도 아래 알림으로 화면은 다시 읽어요 */
-  }
-  window.dispatchEvent(new Event("jejulivelab-age"));
-}
-/** 유아 · 저학년 · 고학년 중 고른 것 */
+export type AgeBand = "kid" | "low" | "high";
 export function useAge(): [Band, (b: Band) => void] {
-  return [useSyncExternalStore(subscribeAge, readAge, () => "low" as Band), saveAge];
+  const [age, setAgeState] = useState<Band>("all");
+  useEffect(() => {
+    try {
+      const qp = new URLSearchParams(window.location.search).get("age") as Band | null;
+      const v = (qp && BANDS.some((b) => b.id === qp))
+        ? qp
+        : ((localStorage.getItem("jeju.age.v1") ?? localStorage.getItem("jejulivelab.age.v1")) as Band | null);
+      if (v && BANDS.some((b) => b.id === v)) {
+        setAgeState(v);
+        if (qp) {
+          localStorage.setItem("jeju.age.v1", v);
+          localStorage.setItem("jejulivelab.age.v1", v);
+        }
+      }
+    } catch {}
+  }, []);
+  const set = (b: Band) => {
+    setAgeState(b);
+    try {
+      localStorage.setItem("jeju.age.v1", b);
+      localStorage.setItem("jejulivelab.age.v1", b);
+    } catch {}
+  };
+  return [age, set];
 }
-/** 화면 틀: 유아 · 저학년은 큰 카드(low), 고학년은 목록(high) */
 export function useAgeBand(): [AgeBand, (b: Band) => void] {
   const [age, set] = useAge();
-  return [age === "high" ? "high" : "low", set];
+  const content = contentBandForSelection(age);
+  return [content === "all" ? "low" : content, set];
 }
-
 export function AgeSwitch() {
   const [age, setAge] = useAge();
   return (

@@ -36,7 +36,7 @@ final orderedCrewList = newCrew.map(crewById).toList(growable: false);
 
 /// 고른 탐구 친구 id. 기기에 저장해서 앱을 다시 열어도 그대로(웹과 같은 키).
 const mateKey = 'jejulivelab.mate.v1';
-final crewPick = ValueNotifier<String>('gyul');
+final crewPick = ValueNotifier<String>('cosmos');
 
 Future<void> loadCrewPick() async {
   try {
@@ -51,20 +51,27 @@ void pickCrew(String id) {
 }
 
 /// 탐구 친구(나) 닉네임 — 기기에만 저장(웹과 같은 키), AI 로 보내지 않아요.
+/// 빈 문자열('')이면 현재 선택한 마스코트의 기본 이름을 표시합니다.
 const mateNameKey = 'jejulivelab.mateName.v1';
-const mateNameDefault = '우주';
-final mateName = ValueNotifier<String>(mateNameDefault);
+const mateNameDefault = '';
+final mateName = ValueNotifier<String>('');
+
+String displayMateName(String crewId, String customName) {
+  final t = customName.trim();
+  return t.isNotEmpty ? t : crewById(crewId).name;
+}
 
 Future<void> loadMateName() async {
   try {
     final v = (await SharedPreferences.getInstance()).getString(mateNameKey);
-    if (v != null && v.trim().isNotEmpty) mateName.value = v;
+    if (v != null && v.trim().isNotEmpty) mateName.value = v.trim();
   } catch (_) {}
 }
 
 void saveMateName(String v) {
-  mateName.value = v.trim().isEmpty ? mateNameDefault : v.trim();
-  SharedPreferences.getInstance().then((p) => p.setString(mateNameKey, mateName.value)).catchError((_) => false);
+  final trimmed = v.trim();
+  mateName.value = trimmed;
+  SharedPreferences.getInstance().then((p) => trimmed.isEmpty ? p.remove(mateNameKey) : p.setString(mateNameKey, trimmed)).catchError((_) => false);
 }
 
 Crew crewById(String id) => crewList.firstWhere((c) => c.id == id, orElse: () => crewList.first);
