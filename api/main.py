@@ -41,4 +41,4 @@ def status():
 app.include_router(now.router)  # /now
 app.include_router(space.router)  # /space/tle
 app.include_router(classroom.router)  # /class
-app.include_router(ai.router)  # /ai/polish
+app.include_router(ai.router)  # /ai/helper

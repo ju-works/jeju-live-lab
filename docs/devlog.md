@@ -942,3 +942,7 @@
 ## 2026-12-07 Vercel Preview 연령 모듈 빌드 오류 수정
 - 최신 커밋 `e45661d`에서 `KidUI.tsx`가 `contentBandForSelection`을 가져오지만 `ageBand.ts` 구현은 미커밋 상태라 Preview에서 내보내기 오류가 발생했습니다. 연령 선택 API와 웹 사용처를 함께 맞추고, 3~4학년·5학년을 한 고학년 콘텐츠로 보여 주도록 대상 연령 문구도 바로잡았습니다.
 - 검증: TypeScript, 연령·일기·도감 테스트 19개, 관련 ESLint, 실제 `npm run build` 통과. Vercel Preview 배포는 하지 않았습니다.
+
+## 2026-12-07 1-C 미사용 Gemini 경로 정리
+- 현재 웹·Flutter 호출이 없는 서버 `POST /ai/ask`, `POST /ai/polish`와 전용 서비스를 제거했습니다. `/ai/helper`, Gemini 키·모델 설정, `helper.py`의 숫자·금지어 검사는 유지했습니다.
+- 기존 helper 및 CORS 검증을 유지하고 구형 경로의 404 동작을 테스트했습니다. API pytest 56개와 웹 `npm run build`가 통과했습니다. Vercel 배포는 하지 않았습니다.

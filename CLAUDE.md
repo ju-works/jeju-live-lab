@@ -51,11 +51,11 @@ Claude 는 여기 적힌 결정을 다시 뒤집지 않습니다.
 ## 3. 비용과 AI 원칙
 - **무료 API 만.** Claude API 는 유료라 앱에서 안 씀 (Claude Code 는 개발할 때만)
 - AI 는 수업 자료 방식 그대로 **Gemini**(`google-genai`, 키 `GEMINI_API_KEY`, `api/.env`). 자세한 것은 `docs/ai.md`
-- **할루시네이션 금지:** AI 는 사실을 만들지 않음 — 숫자는 도구(`get_jeju_now`)로만, 과학 설명은 검토한 문장 사전(`web/src/data/eyelevel.json`) 카드 id 로만 고르고 말투만 다듬음. 서버가 AI 답 검사(JSON · 카드 id · 숫자 · 길이 · 금지어) → 실패하거나 키 없으면 **문장 사전으로 대신 답함**. "AI가 다듬은 말이에요" + 출처·관측 시각 표시. 아이 개인정보(닉네임 포함)는 AI 에 안 보냄. 모르는 주제는 "선생님께 물어보자"
+- **할루시네이션 금지:** 관측 숫자는 실시간 데이터로만 표시하고, Gemini 도우미(`/ai/helper`)에는 검토된 사실만 보냄. 서버가 JSON · 길이 · 금지어 · 숫자를 검사하고 실패하거나 키가 없으면 **정해진 도우미 카드로 대신 답함**. 아이 개인정보와 자유 질문은 보내지 않음.
 - 값이 없으면 지어내지 않고 빈칸·"—" 와 이유를 보여 줌
 
 ## 4. 지금 상태 (2026-12-02)
-- 서버 `api/`(FastAPI: `/now` · `/space/tle` · `/class` 학급 코드(SQLite `api/data/`) · `/ai/polish` Gemini 말투 다듬기) + 웹 `web/`(Next.js 16: 3D 제주(데이터 겹 · 시간 이동), 미션 20, 놀이, 교과서 12장, 데이터 일기 `/diary`, 선생님 학습지 · 학급 코드 `/teacher/class`, 큰 화면 수업 모드, 데모 모드)
+- 서버 `api/`(FastAPI: `/now` · `/space/tle` · `/class` 학급 코드(SQLite `api/data/`) · `/ai/helper` Gemini 도우미 카드) + 웹 `web/`(Next.js 16: 3D 제주(데이터 겹 · 시간 이동), 미션 20, 놀이, 교과서 12장, 데이터 일기 `/diary`, 선생님 학습지 · 학급 코드 `/teacher/class`, 큰 화면 수업 모드, 데모 모드)
 - 테스트: 서버 32개, 웹 94개 통과
 - **작업 PC 바뀜(2026-12-02):** 처음 교육용 PC 는 초기화됨. 지금 PC 의 저장소는 `C:\work\jeju\jeju-live-lab`. `api/.env` 가 없으면 새로 만듦(`docs/setup.md`)
 - **클라우드 세션은 GitHub 에 못 씀**(학교 계정이 GitHub 연결 · Remote Control 막음) → 클라우드 작업은 patch 로 받아 PC 에서 `git am` 후 push
