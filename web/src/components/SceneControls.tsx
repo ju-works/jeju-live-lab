@@ -4,7 +4,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { rainLine, waterFlow } from "@/lib/water";
-import { compassName, type JejuNow } from "@/lib/now";
+import type { JejuNow } from "@/lib/now";
+import { compassName } from "@/lib/scene";
 import { num } from "@/lib/format";
 import { PLACES, placeById } from "@/lib/places";
 import { northSouth, seaStations, seaTempColor } from "@/lib/seatemp";

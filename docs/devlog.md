@@ -1025,3 +1025,7 @@
 - **바람 (`SceneControls.tsx`)**: 풍속 카드를 제주 풍력발전기 + 바람 흐름 미니 SVG(`WindFlowIcon`)로 변경해 실제 풍속에 따라 날개 회전 속도와 바람 흐름 강도가 변하도록 구현했습니다. 풍향 나침반(`WindCompassIcon`)은 한글 동·서·남·북과 실제 풍향 이름(`compassName`)을 함께 표시합니다.
 - **위성 관측 (`SatelliteConceptSvg`)**: 짙은 네이비 우주 배경·별빛·블루 계열 지구·제주 관측 영역·인공위성·관측 방향을 표현하는 미니 SVG 개념도를 추가하고, "관측 개념도" 라벨로 실제 위성 영상과 구분했습니다.
 - **검증**: `SceneControls.tsx` ESLint 오류·경고 없음 (전체 테스트·빌드 반복 및 배포 생략).
+
+## 2026-12-08 `SceneControls.tsx` `compassName` import 경로 수정
+- `compassName`의 실제 정의 위치가 `@/lib/now`가 아닌 `@/lib/scene`임을 확인하고 `SceneControls.tsx`의 import 경로를 수정했습니다.
+- 검증: `tsc --noEmit` 통과, `SceneControls.tsx` ESLint 오류·경고 없음, 로컬 `http://localhost:3100/map` HTTP 200 정상 응답 확인.
