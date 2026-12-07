@@ -155,29 +155,6 @@ const _cheers = [
 class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
   String age = 'g34';
   int step = 0;
-  // AI 말투 다듬기(웹 오늘 제주 이야기와 같은 흐름): 켰을 때만 서버에 묻고, 아니면 검토한 문장 그대로.
-  bool useAi = false;
-  final Map<String, String?> _polished = {}; // 'age' → 다듬은 문장(null 이면 원래 문장)
-  String aiNote = '';
-
-  Future<void> _polish(Chapter c) async {
-    final key = age, text = c.story[age] ?? '';
-    if (!useAi || text.isEmpty || _polished.containsKey(key)) return;
-    String? out;
-    String note = '';
-    try {
-      final r = await AppScope.of(context).api.polishCards(age, [(id: '${c.id}-$age', text: text)]);
-      out = r.mode == 'ai' ? r.texts['${c.id}-$age'] : null;
-      if (r.mode != 'ai') note = 'AI를 쓸 수 없어서 검토한 문장 그대로 보여 줘요. (${r.reason.isEmpty ? '이유 모름' : r.reason})';
-    } catch (e) {
-      note = 'AI를 쓸 수 없어서 검토한 문장 그대로 보여 줘요. ($e)';
-    }
-    if (!mounted) return;
-    setState(() {
-      _polished[key] = out;
-      aiNote = note;
-    });
-  }
 
   Widget _body(Chapter c) {
     switch (step) {
@@ -192,26 +169,10 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
               value: age,
               onChanged: (v) {
                 setState(() => age = v);
-                _polish(c);
               },
             ),
             const SizedBox(height: 4),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              title: const Text('AI로 말투 다듬기', style: TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: const Text('검토한 문장을 말투만 바꿔요. 안 되면 원래 문장 그대로.'),
-              value: useAi,
-              onChanged: (v) {
-                setState(() => useAi = v);
-                _polish(c);
-              },
-            ),
-            Text((useAi ? _polished[age] : null) ?? c.story[age] ?? '', style: TextStyle(fontSize: age == 'k' ? 20 : 16, height: 1.6)),
-            if (useAi && _polished[age] != null)
-              const Padding(padding: EdgeInsets.only(top: 4), child: Text('🤖 AI가 다듬은 말이에요 · 내용은 검토한 문장 그대로', style: TextStyle(fontSize: 12, color: AppColors.muted))),
-            if (useAi && aiNote.isNotEmpty && _polished[age] == null)
-              Padding(padding: const EdgeInsets.only(top: 4), child: Text(aiNote, style: const TextStyle(fontSize: 12, color: AppColors.muted))),
+            Text(c.story[age] ?? '', style: TextStyle(fontSize: age == 'k' ? 20 : 16, height: 1.6)),
             if (age != 'k') ...[
               const SizedBox(height: 10),
               Container(

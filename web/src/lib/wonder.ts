@@ -1,6 +1,6 @@
 // 궁금증 카드 — 자유 챗봇이 아니라, 도감에 이미 있는(출처 확인 · 검토한) 이야기 안에서만 2줄로 답해요.
 // - 카드를 고르거나 짧게 물어보면(글자 40자까지) 낱말로 카드를 찾아요. 못 찾으면 "선생님께 물어보자".
-// - 아이가 쓴 글은 저장하지 않고, 서버나 AI 에 보내지 않아요. AI 말투 다듬기는 답 문장만 /ai/polish 로 보내요(켰을 때만).
+// - 아이가 쓴 글은 저장하지 않고, 서버나 AI 에 보내지 않아요.
 // - 앱(app/lib/models/wonder.dart)도 같은 규칙 · 같은 wonders.json 을 써요.
 import data from "@/data/wonders.json";
 import { CHAPTERS, type Chapter } from "@/data/jeju";

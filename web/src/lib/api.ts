@@ -112,10 +112,6 @@ export const fetchFamilyDiary = (code: string, nickname: string, invite: string)
 export const deleteClassEntry = (code: string, key: string, nickname: string, date: string) =>
   call<{ ok: true }>(`/class/${encodeURIComponent(code)}/diary/${encodeURIComponent(nickname)}/${date}`, { method: "DELETE", headers: { "X-Teacher-Key": key } });
 
-// ── AI 말투 다듬기 (서버가 Gemini 답을 검사하고, 키가 없거나 실패하면 원래 문장을 돌려줌) ──
-export type Polished = { mode: "ai" | "rule"; reason?: string; items: { id: string; text: string; polished: boolean }[] };
-export const polishCards = (age: string, items: { id: string; text: string }[]) => call<Polished>("/ai/polish", json("POST", { age, items }));
-
 /** AI 도우미 카드(채팅 아님). 서버 /ai/helper 가 facts 안에서만 {제목 · 설명 · 팁} 을 만들어요. */
 export type HelperKind = "note" | "book" | "wonder";
 export type HelperCardData = { mode: "ai" | "rule"; reason: string; title: string; body: string; tip: string };

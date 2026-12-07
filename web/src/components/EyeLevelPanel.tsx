@@ -2,10 +2,9 @@
 
 // 오늘 제주 이야기: 같은 실제 값을 나이에 맞는 말로 보여 줍니다.
 // 문장은 미리 검토한 눈높이 문장 사전(data/eyelevel.json)에서만 고르고, 숫자만 오늘 값으로 채웁니다.
-import { ChevronRight, Sparkles, Tag, Volume2, X } from "lucide-react";
+import { ChevronRight, Tag, Volume2, X } from "lucide-react";
 import { InlineIcon } from "@/components/kid/KidUI";
 import { useEffect, useState } from "react";
-import { DEMO_ONLY, polishCards } from "@/lib/api";
 import { AGES, factsFrom, speakable, stories, TOPICS, type Facts, type Story } from "@/lib/eyeLevel";
 import type { JejuNow } from "@/lib/now";
 
@@ -120,29 +119,7 @@ export default function EyeLevelPanel({
   }, []);
 
   const base = stories(data, age, sunAltitude).map((s) => ({ ...s, id: s.id })).filter((s) => !engine || s.engine === engine);
-  // AI 다듬기: 선생님이 켰을 때만. 서버가 검사한 문장만 바꿔 끼우고, 아니면 사전 문장 그대로.
-  const [useAi, setUseAi] = useState(false);
-  const [polished, setPolished] = useState<{ key: string; texts: Record<string, string>; mode: "ai" | "rule" } | null>(null);
-  const [aiNote, setAiNote] = useState("");
-  const polishKey = `${age}|${base.map((s) => `${s.id}:${s.text}`).join("|")}`;
-  useEffect(() => {
-    if (!useAi || polished?.key === polishKey) return;
-    let alive = true;
-    polishCards(age, base.map((s) => ({ id: s.id, text: s.text })))
-      .then((r) => {
-        if (!alive) return;
-        setPolished({ key: polishKey, mode: r.mode, texts: Object.fromEntries(r.items.filter((i) => i.polished).map((i) => [i.id, i.text])) });
-        setAiNote(r.mode === "ai" ? "" : `AI를 쓸 수 없어서 검토한 문장 그대로 보여 줘요. (${r.reason || "이유 모름"})`);
-      })
-      .catch((e) => alive && setAiNote(e instanceof Error ? e.message : String(e)));
-    return () => {
-      alive = false;
-    };
-    // base 는 polishKey 에 담겨 있어요.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [useAi, polishKey]);
-  const aiTexts = useAi && polished?.key === polishKey ? polished.texts : {};
-  const list = base.map((s) => (aiTexts[s.id] ? { ...s, text: aiTexts[s.id], ai: true } : { ...s, ai: false }));
+  const list = base;
   const plannedMissing = engine === "energy"
     ? ["windDirection", "windForecast", "solarPower"].filter((topic) => !list.some((story) => story.topic === topic))
     : [];
@@ -236,7 +213,6 @@ export default function EyeLevelPanel({
                   <Volume2 size={16} aria-hidden="true" /> 읽어 주기
                 </button>
               )}
-              {shown.ai && <p className="text-xs font-bold text-space">AI가 다듬은 말이에요 · 숫자는 오늘 관측값 그대로</p>}
               {!kinder && (
                 <p className="text-sm">
                   <span className="text-muted">
@@ -263,19 +239,8 @@ export default function EyeLevelPanel({
         </div>
       )}
 
-      {!DEMO_ONLY && (
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          <label className="flex items-center gap-1.5">
-            <input type="checkbox" checked={useAi} onChange={(e) => setUseAi(e.target.checked)} />
-            <InlineIcon icon={Sparkles} size={14} color="currentColor" />AI(Gemini)로 말투 다듬기
-          </label>
-          <span className="text-xs text-muted">사실·숫자는 바꾸지 않고 말투만. 서버가 검사해서 통과한 문장만 바뀌어요.</span>
-          {useAi && !aiNote && polished?.key !== polishKey && <span role="status" className="text-xs text-muted">AI가 다듬는 중… (30초쯤 걸릴 수 있어요)</span>}
-          {useAi && aiNote && <span role="status" className="text-xs">{aiNote}</span>}
-        </div>
-      )}
       <p className="text-xs text-muted">
-        문장은 미리 검토한 &lsquo;눈높이 문장 사전&rsquo;에서 고르고, 숫자만 오늘의 실제 관측값으로 채웠어요. {useAi ? "AI가 다듬은 카드는 따로 표시했어요." : "AI가 지어낸 문장이 아니에요."}
+        문장은 미리 검토한 &lsquo;눈높이 문장 사전&rsquo;에서 고르고, 숫자는 오늘의 실제 관측값을 보여 줘요.
         {voice && " 읽어 주기는 이 컴퓨터의 브라우저 음성을 써요(소리는 저장하지 않아요)."}
       </p>
     </section>

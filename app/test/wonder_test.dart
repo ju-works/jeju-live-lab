@@ -74,15 +74,15 @@ void main() {
     ),
   );
 
-  testWidgets('카드 고르기 · 짧게 묻기 · 모르는 질문 · AI 다듬기(서버 오류면 원래 문장)', (tester) async {
+  testWidgets('카드 고르기 · 짧게 묻기 · 모르는 질문 · 연령별 이야기', (tester) async {
     tester.view.physicalSize = const Size(420, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    var calls = 0;
+    var polishCalls = 0;
     final api = ApiClient(
       baseUrl: 'http://x',
       client: MockClient((req) async {
-        calls++;
+        if (req.url.path == '/ai/polish') polishCalls++;
         return http.Response.bytes(utf8.encode(jsonEncode({'mode': 'rule', 'reason': 'Gemini 오류 (ServerError)', 'items': []})), 200, headers: {'content-type': 'application/json'});
       }),
     );
@@ -103,12 +103,8 @@ void main() {
     expect(find.textContaining('제4장'), findsOneWidget);
     expect(find.text('돌담은 왜 안 무너져?'), findsNothing);
 
-    // AI 다듬기 켜기 → 서버가 rule 이면 원래 문장 + 이유
-    await tester.tap(find.byKey(const ValueKey('wonder-ai')));
-    await tester.pumpAndSettle();
-    expect(calls, 1);
-    expect(find.textContaining('Gemini 오류 (ServerError)'), findsOneWidget);
-    expect(find.textContaining('AI가 다듬은 말'), findsNothing);
+    expect(find.text('AI로 말투 다듬기'), findsNothing);
+    expect(polishCalls, 0);
 
     // 모르는 질문 → 선생님께
     await tester.enterText(find.byKey(const ValueKey('wonder-ask')), '공룡은 왜 사라졌어?');

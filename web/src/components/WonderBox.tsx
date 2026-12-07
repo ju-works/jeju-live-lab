@@ -2,18 +2,17 @@
 
 // 궁금증 카드 상자 — 카드를 고르거나(모든 나이) 짧게 물어보면(저학년 · 고학년, 40자까지) 도감 이야기 안에서 2줄로 답해요.
 // 자유 챗봇이 아니에요: 답은 lib/wonder.ts 가 도감(jeju.ts)의 검토한 문장에서만 골라요. 못 찾으면 "선생님께 물어보자".
-// 아이가 쓴 글은 저장하지 않고 어디에도 보내지 않아요. 'AI로 말투 다듬기'를 켜면 답 문장만 서버 /ai/polish 로(횟수 제한 · 본인 키 없음).
+// 아이가 쓴 글은 저장하지 않고 어디에도 보내지 않아요.
 import { ChevronRight, HelpCircle, Send } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import ArtCard from "@/components/ArtCard";
 import HelperCard from "@/components/HelperCard";
 import { SectionTitle, useAge } from "@/components/kid/KidUI";
 import CrewAvatar from "@/components/CrewAvatar";
 import { CREW, CREW_OF_CHAPTER } from "@/data/crew";
-import { polishCards } from "@/lib/api";
 import { APPROVED_TOPIC_ART, artSlot } from "@/lib/art";
-import { askWonder, chapterOf, MAX_ASK, STORY_KEY, WONDER_FALLBACK, WONDERS, wonderLines, type WonderCard } from "@/lib/wonder";
+import { askWonder, chapterOf, MAX_ASK, WONDER_FALLBACK, WONDERS, wonderLines, type WonderCard } from "@/lib/wonder";
 
 type Answer = { card: WonderCard | null; n: number };
 
@@ -21,8 +20,6 @@ export default function WonderBox({ first }: { first?: string }) {
   const [age] = useAge();
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [text, setText] = useState("");
-  const [useAi, setUseAi] = useState(false);
-  const [ai, setAi] = useState<{ key: string; lines: string[] | null; note: string } | null>(null);
 
   // 오늘의 한 장을 맨 앞에
   const cards = first ? [...WONDERS].sort((a, b) => Number(b.chapter === first) - Number(a.chapter === first)) : WONDERS;
@@ -36,26 +33,7 @@ export default function WonderBox({ first }: { first?: string }) {
 
   const card = answer?.card ?? null;
   const base = card ? wonderLines(card, age) : [...WONDER_FALLBACK];
-  const key = card ? `${card.chapter}|${age}` : "";
-  useEffect(() => {
-    if (!useAi || !card || ai?.key === key) return;
-    let alive = true;
-    const lines = wonderLines(card, age);
-    polishCards(STORY_KEY[age], lines.map((t, i) => ({ id: `${card.chapter}-${i}`, text: t })))
-      .then((r) => {
-        if (!alive) return;
-        const ok = r.mode === "ai" && r.items.some((i) => i.polished);
-        setAi({ key, lines: ok ? r.items.map((i) => i.text) : null, note: ok ? "" : `AI를 쓸 수 없어서 검토한 문장 그대로 보여 줘요. (${r.reason || "이유 모름"})` });
-      })
-      .catch((e) => alive && setAi({ key, lines: null, note: `AI를 쓸 수 없어서 검토한 문장 그대로 보여 줘요. (${e instanceof Error ? e.message : String(e)})` }));
-    return () => {
-      alive = false;
-    };
-    // card · age 는 key 에 담겨 있어요.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [useAi, key]);
-  const polished = useAi && ai?.key === key ? ai.lines : null;
-  const lines = polished ?? base;
+  const lines = base;
   const ch = card ? chapterOf(card) : undefined;
   const crew = CREW[(card && CREW_OF_CHAPTER[card.chapter]) || "sprout"];
 
@@ -127,18 +105,12 @@ export default function WonderBox({ first }: { first?: string }) {
               <Link href={`/jeju/${ch.id}`} className="flex items-center gap-0.5 font-bold text-[#e8621a] underline-offset-2 hover:underline">
                 도감에서 더 보기 <ChevronRight size={14} aria-hidden="true" />
               </Link>
-              <label className="flex items-center gap-1.5 text-muted">
-                <input type="checkbox" checked={useAi} onChange={(e) => setUseAi(e.target.checked)} />
-                AI로 말투 다듬기
-              </label>
-              {polished && <span className="text-muted">🤖 AI가 다듬은 말이에요 · 내용은 도감 문장 그대로</span>}
-              {useAi && !polished && ai?.key === key && ai.note && <span className="text-muted">{ai.note}</span>}
             </div>
           )}
           {card && ch && <HelperCard kind="wonder" mascot={crew.id} topic={ch.question} facts={[...base, `이름 붙이기: ${ch.science}`]} />}
         </div>
       )}
-      <p className="text-xs text-muted">물어본 글은 저장하지 않고, AI에도 보내지 않아요. 답은 도감의 출처 있는 이야기에서만 골라요.</p>
+      <p className="text-xs text-muted">물어본 글은 저장하지 않고, 답은 도감의 출처 있는 이야기에서만 골라요.</p>
     </section>
   );
 }
