@@ -218,6 +218,7 @@ class _BoardScreenState extends State<BoardScreen> {
   Future<void> _open(Map<String, dynamic> post) async {
     final comment = TextEditingController();
     List<dynamic> comments = [];
+    String replyTo = '';
     try {
       comments = await _api.fetchBoardComments(post['id'] as String);
     } catch (error) {
@@ -259,14 +260,40 @@ class _BoardScreenState extends State<BoardScreen> {
                       Text(post['body'] as String),
                       const Divider(height: 24),
                       for (final item in comments)
-                        ListTile(
-                          dense: true,
-                          title: Text(item['author_name'] as String? ?? '작성자'),
-                          subtitle: Text(item['body'] as String? ?? ''),
+                        Padding(
+                          padding: EdgeInsets.only(
+                            left: (item['parent_id'] as String? ?? '').isEmpty
+                                ? 0
+                                : 20,
+                          ),
+                          child: Card(
+                            child: ListTile(
+                              dense: true,
+                              title: Text(
+                                item['author_name'] as String? ?? '작성자',
+                              ),
+                              subtitle: Text(item['body'] as String? ?? ''),
+                              trailing: TextButton(
+                                onPressed: () => refresh(
+                                  () => replyTo = item['id'] as String,
+                                ),
+                                child: const Text('답글'),
+                              ),
+                            ),
+                          ),
                         ),
                     ],
                   ),
                 ),
+                if (replyTo.isNotEmpty)
+                  ListTile(
+                    dense: true,
+                    title: const Text('댓글에 답글을 씁니다.'),
+                    trailing: TextButton(
+                      onPressed: () => refresh(() => replyTo = ''),
+                      child: const Text('취소'),
+                    ),
+                  ),
                 Row(
                   children: [
                     Expanded(
@@ -282,12 +309,13 @@ class _BoardScreenState extends State<BoardScreen> {
                           await _api.addBoardComment(
                             post['id'] as String,
                             comment.text.trim(),
+                            parentId: replyTo,
                           );
                           comments = await _api.fetchBoardComments(
                             post['id'] as String,
                           );
                           comment.clear();
-                          refresh(() {});
+                          refresh(() => replyTo = '');
                         } catch (error) {
                           if (mounted) {
                             setState(() => _error = error.toString());

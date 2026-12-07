@@ -67,4 +67,22 @@ void main() {
     expect(request.url.queryParameters['category'], 'bug');
     expect(request.url.queryParameters['cursor'], 'next-page');
   });
+
+  test('대댓글에 부모 댓글 ID를 전송한다', () async {
+    final store = MemorySessionStore()..token = 'session-token';
+    late http.Request request;
+    final api = ApiClient(
+      baseUrl: 'http://api',
+      sessions: store,
+      client: MockClient((value) async {
+        request = value;
+        return http.Response.bytes(utf8.encode('{"id":"reply-1"}'), 200);
+      }),
+    );
+
+    await api.addBoardComment('post-1', '답글 내용', parentId: 'comment-1');
+    expect(request.url.path, '/board/posts/post-1/comments');
+    expect(request.headers['authorization'], 'Bearer session-token');
+    expect(jsonDecode(request.body), {'body': '답글 내용', 'parent_id': 'comment-1'});
+  });
 }

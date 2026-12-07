@@ -237,7 +237,6 @@ class _TopBar extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        const _CrewHero(),
       ],
     );
   }
@@ -989,131 +988,6 @@ class _EventAndBubble extends StatelessWidget {
   }
 }
 
-/// 위: 고른 친구 한 명(전신) + 2줄 말풍선. 아래: 친구 고르기 5개(하나만 강조, 이름은 여기만).
-class _CrewHero extends StatelessWidget {
-  const _CrewHero();
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder<String>(
-    valueListenable: crewPick,
-    builder: (context, id, _) => _buildHero(context, crewById(id)),
-  );
-
-  Widget _buildHero(BuildContext context, Crew c) {
-    final (id, color, line1, line2) = (c.id, c.color, c.line1, c.line2);
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFBF5EA),
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  color.withValues(alpha: 0.14),
-                  const Color(0xFFFFF6E6),
-                ],
-              ),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Image.asset(
-                  'assets/images/crew_$id.png',
-                  key: ValueKey(id),
-                  height: 140,
-                  width: 104,
-                  fit: BoxFit.contain,
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 36),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // 말풍선은 2줄: 한 줄씩 넘치면 글자를 살짝 줄여 맞춰요
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              line1,
-                              maxLines: 1,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                                height: 1.3,
-                              ),
-                            ),
-                          ),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              line2,
-                              maxLines: 1,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w300,
-                                height: 1.3,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            '누구랑 탐구할까?',
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: AppColors.muted,
-            ),
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(onPressed: () => editMateProfile(context), icon: const Icon(Icons.edit, size: 16), label: const Text('프로필 편집')),
-          const SizedBox(height: 4),
-          Text(
-            '${c.name} · ${c.role}',
-            key: const ValueKey('crew-role'),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: color,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// 친구 얼굴을 둥근 네모 카드에 맞춰 표시해요.
 class CrewFace extends StatelessWidget {
   const CrewFace({super.key, required this.id, required this.size, this.bg});
   final String id;
