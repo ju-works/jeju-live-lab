@@ -107,9 +107,8 @@ export function PageHead({ emoji, icon, title, sub, say, right, crew, theme }: {
     <header className={`flex flex-wrap items-center gap-3 print:hidden ${theme ? "rounded-2xl bg-white p-5 sm:p-6" : ""}`}>
       {themed && HeadIcon ? <span aria-hidden="true" className="shrink-0" style={{ color: themed.color }}><HeadIcon size={25} strokeWidth={1.8} /></span> : mate ? <CrewAvatar id={mate} size={48} className="shrink-0" /> : <span aria-hidden="true" className="h-12 w-12 shrink-0" />}
       <div className={`grid min-w-[200px] flex-1 content-center gap-2 ${theme ? "text-left" : ""}`}>
-        {theme && <h1 className="flex items-center gap-2 text-xl font-extrabold sm:text-2xl">{title}</h1>}
         <div className="grid gap-1">
-        <h1 className="flex items-center gap-2 text-lg font-bold sm:text-xl">
+        <h1 className={`flex items-center gap-2 font-bold ${theme ? "text-lg sm:text-xl" : "text-lg sm:text-xl"}`}>
           {!theme && icon && <IconDot icon={icon} size={30} />}
           {!theme && emoji && <span aria-hidden="true">{emoji}</span>}
           {title}
