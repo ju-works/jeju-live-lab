@@ -3,12 +3,12 @@
 // "나" 칸 — 어느 메뉴에서나 왼쪽에 붙어 있는 내 자리(초등 학습 서비스의 공통 구성).
 // 바람귤 · 내 별명(학급 코드로 들어왔을 때만) · 오늘 날짜 · 이번 달 나의 탐구 · 나의 탐구 노트.
 // 모든 값은 이 기기(브라우저)에만 있는 기록이에요. 서버로 보내지 않아요.
-import { BookOpen, CalendarDays, ChevronRight, Compass, Leaf, Mountain, NotebookPen, Orbit, Pencil, Sparkles, Sun, Target, Waves, Wind, X, type LucideIcon } from "lucide-react";
+import { BookOpen, CalendarDays, ChevronRight, Compass, Leaf, Mountain, NotebookPen, Pencil, Satellite, Sparkles, Sun, Target, Waves, Wind, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import MateName, { loadMateName } from "@/components/kid/MateName";
 import { useEffect, useMemo, useState } from "react";
 import CrewAvatar from "@/components/CrewAvatar";
-import { CREW, CREW_ORDER, faceImg, saveMate, type CrewId } from "@/data/crew";
+import { CREW, CREW_ORDER, saveMate, type CrewId } from "@/data/crew";
 import CrewPicker from "@/components/CrewPicker";
 import ProfileEditModal from "@/components/kid/ProfileEditModal";
 import { useProfileMate } from "@/hooks/useMate";
@@ -108,16 +108,16 @@ export default function MeSidebar() {
         </section>
 
         <section className="grid gap-2 rounded-[24px] border border-[#f3e4cf]/60 bg-white p-3 shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
-          <h2 className="text-xs font-bold text-[#78828a]">이번 달 나의 탐구</h2>
+          <h2 className="text-xs font-bold">이번 달 나의 탐구</h2>
           <div className="grid grid-cols-2 gap-2">
-            <div className="grid min-w-0 gap-0.5 rounded-2xl bg-[#fff0dc] px-2.5 py-2 text-xs"><span className="flex items-center gap-1 whitespace-nowrap font-medium text-[#78828a]"><NotebookPen size={14} className="shrink-0 text-[#9aa3ab]" aria-hidden="true" />데이터 일기</span><b className="text-lg text-[#e8621a]">{diary.length}일</b></div>
-            <div className="grid min-w-0 gap-0.5 rounded-2xl bg-[#e5f5fa] px-2.5 py-2 text-xs"><span className="flex items-center gap-1 whitespace-nowrap font-medium text-[#78828a]"><Wind size={14} className="shrink-0 text-[#9aa3ab]" aria-hidden="true" />바람 예측</span><b className="text-lg text-[#1f8aa6]">{hits}/{checks.length}</b></div>
+            <div className="grid min-w-0 gap-0.5 rounded-2xl bg-[#fff0dc] px-2.5 py-2 text-xs"><span className="flex items-center gap-1 whitespace-nowrap font-medium"><NotebookPen size={14} className="shrink-0 text-[#555555]" aria-hidden="true" />데이터 일기</span><b className="text-lg text-[#e8621a]">{diary.length}일</b></div>
+            <div className="grid min-w-0 gap-0.5 rounded-2xl bg-[#e5f5fa] px-2.5 py-2 text-xs"><span className="flex items-center gap-1 whitespace-nowrap font-medium"><Wind size={14} className="shrink-0 text-[#555555]" aria-hidden="true" />바람 예측</span><b className="text-lg text-[#1f8aa6]">{hits}/{checks.length}</b></div>
           </div>
           {rows.map(([Icon, k, v]) => (
             <div key={k} className="grid gap-1 px-1 text-xs">
             <p className="flex justify-between">
-              <span className="flex items-center gap-1.5 font-medium text-[#5a5148]">
-                <Icon size={14} className="text-[#9aa3ab]" aria-hidden="true" /> {k}
+              <span className="flex items-center gap-1.5 font-medium">
+                <Icon size={14} className="text-[#555555]" aria-hidden="true" /> {k}
               </span>
               <b>{v}</b>
             </p><span className="h-2 overflow-hidden rounded-full bg-[#eee5d9]"><span className="block h-full rounded-full" style={{ width: `${Math.min(100, (parseInt(v.split("/")[0], 10) / Math.max(1, parseInt(v.split("/")[1], 10))) * 100)}%`, background: k === "놀이터" ? "#9b77d4" : k === "자연 도감" ? "#71b84a" : "#ff8a3d" }} /></span></div>
@@ -129,7 +129,7 @@ export default function MeSidebar() {
         <div className="overflow-hidden rounded-[24px] border border-[#f3e4cf]/60 bg-white shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
         <Link href="/diary" className="flex min-h-11 items-center justify-between px-4 py-2 text-sm font-bold transition hover:bg-[#fff8ee]">
           <span className="flex items-center gap-2">
-            <NotebookPen size={16} className="text-[#9aa3ab]" aria-hidden="true" /> 나의 탐구 노트
+            <NotebookPen size={16} className="text-[#555555]" aria-hidden="true" /> 나의 탐구 노트
           </span>
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F6B47F] text-[#5a2a10]" aria-hidden="true">
             <ChevronRight size={18} />
@@ -162,7 +162,7 @@ const INTEREST_META: Record<InterestField, { label: string; title: string; crew:
   seaWater: { label: "바다·물", title: "바다 탐험가", crew: "sumbi", href: "/jeju/haenyeo-tide", color: "#2b9db8", Icon: Waves },
   life: { label: "생명", title: "생명 탐험가", crew: "sprout", href: "/jeju/gotjawal", color: "#69a84f", Icon: Leaf },
   nature: { label: "제주 자연", title: "제주 자연 탐험가", crew: "hallasan", href: "/jeju/oreum", color: "#7aab52", Icon: Mountain },
-  space: { label: "우주", title: "우주 탐험가", crew: "cosmos", href: "/play/iss", color: "#6553b8", Icon: Orbit },
+  space: { label: "우주", title: "우주 탐험가", crew: "cosmos", href: "/play/iss", color: "#6553b8", Icon: Satellite },
 };
 const FIELD_ORDER = INTEREST_FIELDS;
 const FIELD_LABEL_LINES: Record<InterestField, string[]> = {
@@ -202,7 +202,7 @@ function InterestRadar({ progress, diary, playLog, onDetails }: { progress: Retu
     return `${point.x},${point.y}`;
   }).join(" ");
   return <section className="grid gap-2 rounded-[28px] border border-[#f3e4cf]/60 bg-white p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
-    <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#5a5148]"><Compass size={18} className="text-[#9aa3ab]" aria-hidden="true" />나의 탐구 성향</h2>
+    <h2 className="flex items-center gap-2 text-sm font-extrabold"><Compass size={18} className="text-[#555555]" aria-hidden="true" />나의 탐구 성향</h2>
     <p className="text-xs text-muted">나는 무엇을 탐구하는 걸 좋아할까요?</p>
     <svg viewBox="0 0 220 270" preserveAspectRatio="xMidYMid meet" className="mx-auto block h-auto w-full max-w-[238px]" role="img" aria-label="실제 탐구 기록을 반영한 육각형 차트: 바람, 햇빛, 바다와 물, 생명, 제주 자연, 우주">
         <polygon points={radarPoints(RADAR_RADIUS)} fill="none" stroke="#d9cdbd" strokeWidth="1.2" />
