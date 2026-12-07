@@ -184,14 +184,13 @@ export default function PreviewHome() {
                       );
                     })}
                   </div>
-                  {/* 지금 값: 작은 반투명 칩 */}
-                  <div className="pointer-events-none absolute left-3 top-14 flex items-center gap-2 rounded-xl bg-black/40 px-3 py-1.5 text-white backdrop-blur-md">
-                    <span className="h-2 w-2 rounded-full" style={{ background: t.color, boxShadow: `0 0 0 3px ${t.color}55` }} />
-                    <span className="text-[11px] text-white/75">{b.title}</span>
-                    <b className="text-sm">{b.big}</b>
-                    <span className="hidden text-[11px] text-white/75 sm:inline">· {b.small}</span>
+                  {/* 지금 값: 우측 하단 작은 반투명 칩 */}
+                  <div className="pointer-events-none absolute bottom-3 right-3 flex max-w-[calc(100%-11.5rem)] items-center gap-2 rounded-xl bg-black/40 px-3 py-1.5 text-white backdrop-blur-md">
+                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: t.color, boxShadow: `0 0 0 3px ${t.color}55` }} />
+                    <span className="truncate text-[11px] text-white/75">{b.title}</span>
+                    <b className="shrink-0 text-sm">{b.big}</b>
+                    <span className="hidden truncate text-[11px] text-white/75 sm:inline">· {b.small}</span>
                   </div>
-                  <p className="pointer-events-none absolute bottom-3 right-3 max-w-[60%] rounded-xl bg-black/40 px-3 py-1.5 text-xs text-white backdrop-blur-md">🍊 {b.say}</p>
                   <Link href="/map" className="absolute bottom-3 left-3 rounded-full bg-black/40 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md hover:bg-black/55">
                     데이터 겹 · 시간 이동 →
                   </Link>
