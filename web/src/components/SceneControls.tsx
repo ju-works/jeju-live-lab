@@ -173,7 +173,7 @@ export default function SceneControls({ data, layer, onLayer, minutes, onMinutes
       {dataChoice === "space" && <SpaceObservationPanel at={astroAt} sunAltitude={sunAltitude} moonPhase={moonPhase} links={[["우주 연구소 탐구하기", "/labs/space"], ["우주 집 잡기", "/play/iss"], ["하늘 지도 살펴보기", "/play/stars"]]} />}
       {dataChoice === "satellite" && <SatelliteObservationPanel meta={satelliteMeta} error={satelliteError} />}
       {activeData === "base" && <ExplorationPanelV2 title="🌴 기본" body="제주 장면과 현재 바다·하늘을 함께 살펴봐요." links={[]} />}
-      {!dataChoice && layer === "wind" && <ExplorationPanelV2 title="🌬️ 바람" body="풍속과 풍향에 따라 풍차가 움직이는 모습을 살펴봐요." items={[["🌬️", "풍속", num(st.wind, " m/s")], ["🧭", "풍향", data.layers.coast?.wind_dir != null ? `${data.layers.coast.wind_dir}°` : "자료 없음"]]} links={[["에너지 연구소 탐구하기", "/labs/energy"], ["풍력 발전 살펴보기", "/jeju/offshore-wind"]]} />}
+      {!dataChoice && layer === "wind" && <ExplorationPanelV2 title="🌬️ 바람" body="풍속과 풍향에 따라 풍차가 움직이는 모습을 살펴봐요." items={[[<WindFlowIcon key="wind" />, "풍속", num(st.wind, " m/s")], [<WindCompassIcon key="dir" deg={data.layers.coast?.wind_dir ?? null} />, "풍향", data.layers.coast?.wind_dir != null ? `${data.layers.coast.wind_dir}°` : "자료 없음"]]} links={[["에너지 연구소 탐구하기", "/labs/energy"], ["풍력 발전 살펴보기", "/jeju/offshore-wind"]]} />}
       {!dataChoice && layer === "temp" && (
         <div className="grid gap-1 text-xs">
           {coastT != null && hallT != null ? (
@@ -352,8 +352,8 @@ function SpaceObservationPanel({ at, sunAltitude, moonPhase, links }: { at: Date
     <b className="text-lg text-[#3b4296]">🌙 우주 관측</b>
     <p>선택한 날짜와 시각의 제주 하늘을 관찰해 보세요.</p>
     <div className="grid grid-cols-2 gap-2">
-      <div className="rounded-xl border border-line p-3 text-center"><svg viewBox="0 0 64 64" className="mx-auto mb-2 h-14 w-14" role="img" aria-label="해"><defs><radialGradient id="sunGlow"><stop offset="0" stopColor="#fff7b0"/><stop offset="0.7" stopColor="#ffc43d"/><stop offset="1" stopColor="#f39a24"/></radialGradient></defs><circle cx="32" cy="32" r="22" fill="url(#sunGlow)"/><circle cx="32" cy="32" r="27" fill="#ffd86a" opacity=".18"/></svg><span className="block">해의 고도</span><b className="block text-lg">{sunAltitude > 0 ? `${Math.round(sunAltitude)}°` : "해가 졌어요"}</b></div>
-      <div className="rounded-xl border border-line p-3 text-center"><svg viewBox="-36 -36 72 72" className="mx-auto mb-2 h-14 w-14" role="img" aria-label={moonName}><circle r="30" fill="#f5f1df"/><path d={moonShape} fill="#263238" transform="rotate(180)"/></svg><span className="block">달의 모양</span><b className="block text-lg">{moonName}</b></div>
+      <div className="rounded-xl border border-line p-3 text-center"><SunAltitudeSvg altitude={sunAltitude} /><span className="block">해의 고도</span><b className="block text-lg">{sunAltitude > 0 ? `${Math.round(sunAltitude)}°` : "해가 졌어요"}</b></div>
+      <div className="rounded-xl border border-line p-3 text-center"><MoonPhaseSvg moonName={moonName} moonShape={moonShape} /><span className="block">달의 모양</span><b className="block text-lg">{moonName}</b></div>
     </div>
     <p className="text-muted">{formatKst(at)} 기준 · 천문 계산값</p>
     <div className="grid gap-2 border-t border-line pt-3"><b className="text-[#3b4296]">더 탐구해 볼까요?</b>{links.map(([label, href]) => <Link key={href} href={href} className="flex items-center justify-between rounded-lg border border-line px-3 py-3 text-[#3b4296]">{label}<span aria-hidden="true">→</span></Link>)}</div>
@@ -400,8 +400,74 @@ function formatKstParts(value: Date) {
   return { date: `${get("year")}.${get("month")}.${get("day")}`, time: `${get("hour").padStart(2, "0")}:${get("minute")}` };
 }
 
-function ExplorationPanelV2({ title, body, links, items = [] }: { title: string; body: string; links: [string, string][]; items?: [string, string, string][] }) {
-  return <div className="grid gap-3 rounded-xl border border-line bg-white p-4 text-sm"><b className="text-lg text-[#3b4296]">{title}</b><p>{body}</p>{items.length > 0 && <div className="grid grid-cols-2 gap-2">{items.map(([emoji, label, value]) => <div key={label} className="rounded-xl border border-line p-3 text-center"><span className="block text-3xl">{emoji}</span><span className="block">{label}</span><b className="block text-lg">{value}</b></div>)}</div>}{links.length > 0 && <div className="grid gap-2 border-t border-line pt-3"><b className="text-[#3b4296]">더 탐구해 볼까요?</b>{links.map(([label, href]) => <Link key={href} href={href} className="flex items-center justify-between rounded-lg border border-line px-3 py-3 text-[#3b4296]">{label}<span aria-hidden="true">→</span></Link>)}</div>}</div>;
+function WindFlowIcon() {
+  return (
+    <svg viewBox="0 0 64 64" className="mx-auto mb-2 h-14 w-14" role="img" aria-label="풍속">
+      <path d="M10 22 C20 15, 32 15, 42 22 C47 25, 53 23, 53 18 C53 14, 48 12, 45 15" fill="none" stroke="#3a9bd5" strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M8 33 C22 27, 36 39, 50 32 C54 30, 56 35, 52 38" fill="none" stroke="#55a7bd" strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M14 44 C25 39, 35 47, 45 43 C49 41, 51 46, 47 49" fill="none" stroke="#7cc2d6" strokeWidth="2.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function WindCompassIcon({ deg }: { deg: number | null }) {
+  return (
+    <svg viewBox="0 0 64 64" className="mx-auto mb-2 h-14 w-14" role="img" aria-label={deg != null ? `풍향 ${deg}도` : "풍향 자료 없음"}>
+      <circle cx="32" cy="32" r="24" fill="#f7f9fb" stroke="#d9cdbd" strokeWidth="1.6" />
+      <text x="32" y="14" textAnchor="middle" fontSize="8" fontWeight="700" fill="#5a5148">N</text>
+      <text x="51" y="35" textAnchor="middle" fontSize="8" fontWeight="700" fill="#8b7d70">E</text>
+      <text x="32" y="54" textAnchor="middle" fontSize="8" fontWeight="700" fill="#8b7d70">S</text>
+      <text x="13" y="35" textAnchor="middle" fontSize="8" fontWeight="700" fill="#8b7d70">W</text>
+      {deg != null && (
+        <g transform={`rotate(${deg} 32 32)`}>
+          <polygon points="32,16 36,33 32,30 28,33" fill="#ff8a3d" />
+          <polygon points="32,48 35,33 32,35 29,33" fill="#9aa3ab" />
+        </g>
+      )}
+      <circle cx="32" cy="32" r="2.5" fill="#3b4296" />
+    </svg>
+  );
+}
+
+function SunAltitudeSvg({ altitude }: { altitude: number }) {
+  const clamped = Math.max(-25, Math.min(90, altitude));
+  const rad = (clamped * Math.PI) / 180;
+  const r = 24;
+  const cx = 40 - Math.cos(rad) * r;
+  const cy = 42 - Math.sin(rad) * r;
+  const above = altitude >= 0;
+  return (
+    <svg viewBox="0 0 80 56" className="mx-auto mb-2 h-14 w-20" role="img" aria-label={`해의 고도 ${Math.round(altitude)}도`}>
+      <path d="M 16 42 A 24 24 0 0 1 64 42" fill="none" stroke="#d9cdbd" strokeWidth="1.5" strokeDasharray="3 3" />
+      <line x1="8" y1="42" x2="72" y2="42" stroke="#b9aa97" strokeWidth="1.5" strokeLinecap="round" />
+      {above && <line x1="40" y1="42" x2={cx} y2={cy} stroke="#f39a24" strokeWidth="1.2" strokeDasharray="2 2" opacity="0.7" />}
+      <circle cx={cx} cy={cy} r={above ? 6.5 : 5} fill={above ? "#ffc43d" : "#9aa3ab"} opacity={above ? 1 : 0.55} />
+      {above && <circle cx={cx} cy={cy} r="9.5" fill="#ffd86a" opacity="0.25" />}
+    </svg>
+  );
+}
+
+function MoonPhaseSvg({ moonName, moonShape }: { moonName: string; moonShape: string }) {
+  return (
+    <svg viewBox="-36 -36 72 72" className="mx-auto mb-2 h-14 w-14" role="img" aria-label={moonName}>
+      <defs>
+        <radialGradient id="moonSurface" cx="38%" cy="35%" r="68%">
+          <stop offset="0%" stopColor="#fffdf2" />
+          <stop offset="65%" stopColor="#f0ead2" />
+          <stop offset="100%" stopColor="#dcd3b6" />
+        </radialGradient>
+      </defs>
+      <circle r="30" fill="url(#moonSurface)" />
+      <circle cx="-9" cy="-8" r="4.5" fill="#d3c9aa" opacity="0.45" />
+      <circle cx="8" cy="6" r="6" fill="#d3c9aa" opacity="0.35" />
+      <circle cx="-4" cy="12" r="3" fill="#d3c9aa" opacity="0.4" />
+      <path d={moonShape} fill="#263238" opacity="0.88" transform="rotate(180)" />
+    </svg>
+  );
+}
+
+function ExplorationPanelV2({ title, body, links, items = [] }: { title: string; body: string; links: [string, string][]; items?: [React.ReactNode, string, string][] }) {
+  return <div className="grid gap-3 rounded-xl border border-line bg-white p-4 text-sm"><b className="text-lg text-[#3b4296]">{title}</b><p>{body}</p>{items.length > 0 && <div className="grid grid-cols-2 gap-2">{items.map(([icon, label, value]) => <div key={label} className="rounded-xl border border-line p-3 text-center"><span className="block text-3xl">{icon}</span><span className="block">{label}</span><b className="block text-lg">{value}</b></div>)}</div>}{links.length > 0 && <div className="grid gap-2 border-t border-line pt-3"><b className="text-[#3b4296]">더 탐구해 볼까요?</b>{links.map(([label, href]) => <Link key={href} href={href} className="flex items-center justify-between rounded-lg border border-line px-3 py-3 text-[#3b4296]">{label}<span aria-hidden="true">→</span></Link>)}</div>}</div>;
 }
 
 function RelatedLinks({ links }: { links: [string, string][] }) {
