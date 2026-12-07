@@ -84,6 +84,64 @@ const json = (method: string, data: unknown, headers: Record<string, string> = {
   body: JSON.stringify(data),
 });
 
+export type AdultSession = { role: "teacher" | "guardian" | "admin"; class_code?: string; nickname?: string; display_name: string };
+type SessionLogin = { ok: true; role: AdultSession["role"] };
+
+async function authCall<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`, { cache: "no-store", credentials: "include", ...init });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(typeof body.detail === "string" ? body.detail : `서버가 ${response.status} 로 답했어요.`);
+  return body as T;
+}
+
+export const startTeacherSession = (code: string, teacherKey: string) =>
+  authCall<SessionLogin>("/auth/teacher", json("POST", { code, teacher_key: teacherKey }));
+export const startGuardianSession = (code: string, nickname: string, invite: string) =>
+  authCall<SessionLogin>("/auth/guardian", json("POST", { code, nickname, invite }));
+export const startAdminSession = (secret: string) => authCall<SessionLogin>("/auth/admin", json("POST", { secret }));
+export const getAdultSession = () => authCall<AdultSession>("/auth/me");
+export const endAdultSession = () => authCall<{ ok: true }>("/auth/logout", { method: "POST" });
+
+export type BoardCategory = "feature" | "bug" | "content" | "other";
+export type BoardStatus = "received" | "reviewing" | "planned" | "done" | "declined";
+export type BoardVisibility = "public" | "private";
+export type BoardPost = {
+  id: string; title: string; body: string; category: BoardCategory; visibility: BoardVisibility; status: BoardStatus;
+  author_name: string; author_id?: string; created_at: string; updated_at: string; likes_count: number;
+  comments_count: number; liked_by_me: boolean; hidden: boolean; is_author: boolean;
+};
+export type BoardComment = {
+  id: string; post_id: string; parent_id: string | null; body: string; author_name: string;
+  author_id?: string; official: boolean; created_at: string; hidden: boolean; is_author: boolean;
+};
+export type BoardPage = { items: BoardPost[]; next_cursor: string | null };
+export async function fetchBoardPosts(filters: { q?: string; category?: string; status?: string; visibility?: string; limit?: number; cursor?: string } = {}) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) if (value !== undefined && value !== "") query.set(key, String(value));
+  return authCall<BoardPage>(`/board/posts?${query}`);
+}
+export const getBoardPost = (id: string) => authCall<BoardPost>(`/board/posts/${encodeURIComponent(id)}`);
+export const createBoardPost = (post: Pick<BoardPost, "title" | "body" | "category" | "visibility">) =>
+  authCall<BoardPost>("/board/posts", json("POST", post));
+export const updateBoardPost = (id: string, post: Pick<BoardPost, "title" | "body" | "category" | "visibility">) =>
+  authCall<BoardPost>(`/board/posts/${encodeURIComponent(id)}`, json("PATCH", post));
+export const deleteBoardPost = (id: string) => authCall<{ ok: true }>(`/board/posts/${encodeURIComponent(id)}`, { method: "DELETE" });
+export const fetchBoardComments = async (id: string) => (await authCall<{ items: BoardComment[] }>(`/board/posts/${encodeURIComponent(id)}/comments`)).items;
+export const addBoardComment = (id: string, body: string, parent_id = "") =>
+  authCall<BoardComment>(`/board/posts/${encodeURIComponent(id)}/comments`, json("POST", { body, parent_id }));
+export const setBoardLike = (id: string, liked: boolean) =>
+  authCall<{ liked: boolean; likes_count: number }>(`/board/posts/${encodeURIComponent(id)}/likes`, { method: liked ? "POST" : "DELETE" });
+export const setBoardStatus = (id: string, status: BoardStatus) =>
+  authCall<BoardPost>(`/board/admin/posts/${encodeURIComponent(id)}/status`, json("POST", { status }));
+export const setBoardPostHidden = (id: string, hidden: boolean) =>
+  authCall<BoardPost>(`/board/admin/posts/${encodeURIComponent(id)}/${hidden ? "hide" : "restore"}`, { method: "POST" });
+export const setBoardCommentHidden = (postId: string, commentId: string, hidden: boolean) =>
+  authCall<BoardComment>(`/board/admin/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(commentId)}/${hidden ? "hide" : "restore"}`, { method: "POST" });
+export const sendOfficialBoardAnswer = (id: string, body: string) =>
+  authCall<BoardComment>(`/board/admin/posts/${encodeURIComponent(id)}/official-answer`, json("POST", { body }));
+export const restrictBoardUser = (user_id: string, restricted: boolean) =>
+  authCall<{ ok: true; restricted: boolean }>(`/board/admin/users/${restricted ? "block" : "unblock"}`, json("POST", { user_id }));
+
 export const createClass = (name: string) => call<NewClass>("/class", json("POST", { name }));
 export const getClass = (code: string) => call<ClassInfo>(`/class/${encodeURIComponent(code)}`);
 export const submitClassDiary = (code: string, nickname: string, entry: DiaryEntry) =>

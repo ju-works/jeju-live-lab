@@ -151,6 +151,15 @@ export default function AdultPage() {
           ),
         }))}
       />
+      <KidCard className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+        <div>
+          <h2 className="font-extrabold">제안·요청 게시판</h2>
+          <p className="text-sm text-muted">서버에서 선생님 열쇠 또는 보호자 초대 코드로 확인해요.</p>
+        </div>
+        <Link href="/adult/board" className="flex min-h-11 items-center justify-center rounded-full bg-[#ff8a3d] px-5 font-bold text-white">
+          게시판 열기
+        </Link>
+      </KidCard>
     </KidPage>
   );
 }

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { aiHelper, HELPER_TIP, helperFallback, resolveApiUrl } from "./api";
+import { aiHelper, endAdultSession, getAdultSession, HELPER_TIP, helperFallback, resolveApiUrl, startTeacherSession } from "./api";
 
 describe("서버 주소", () => {
   it("PC 브라우저(localhost)는 그대로", () => {
@@ -32,5 +32,23 @@ describe("AI 도우미 카드(채팅 아님)", () => {
     expect(Object.keys(body).sort()).toEqual(["facts", "kind", "mascot", "topic"]);
     expect(body.facts).toHaveLength(4);
     expect(JSON.stringify(init)).not.toMatch(/GEMINI|api[_-]?key/i);
+  });
+});
+
+describe("어른 서버 세션", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it("로그인과 세션 요청에 보호 쿠키를 포함해요", async () => {
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
+      new Response(JSON.stringify({ ok: true, role: "teacher", class_code: "ABC123", display_name: "선생님" }), { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    await startTeacherSession("ABC123", "teacher-key");
+    expect(fetchMock.mock.calls[0][1]?.credentials).toBe("include");
+    expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/auth\/teacher$/);
+    await getAdultSession();
+    expect(fetchMock.mock.calls[1][1]?.credentials).toBe("include");
+    expect(String(fetchMock.mock.calls[1][0])).toMatch(/\/auth\/me$/);
+    await endAdultSession();
+    expect(String(fetchMock.mock.calls[2][0])).toMatch(/\/auth\/logout$/);
   });
 });
