@@ -49,9 +49,9 @@ export function loadMate(): CrewId {
     if (profile?.crewId && Object.prototype.hasOwnProperty.call(CREW, profile.crewId)) return profile.crewId as CrewId;
     const v = window.localStorage.getItem(MATE_KEY);
     if (v && Object.prototype.hasOwnProperty.call(CREW, v)) return unsavedMate ?? (v as CrewId);
-    const initial = randomCrewId();
+    const initial = unsavedMate ?? DEFAULT_MATE;
     window.localStorage.setItem(PROFILE_KEY, JSON.stringify({ crewId: initial }));
-    return unsavedMate ?? initial;
+    return initial;
   } catch {
     return unsavedMate ?? DEFAULT_MATE;
   }

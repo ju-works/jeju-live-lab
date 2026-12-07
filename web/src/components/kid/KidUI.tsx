@@ -201,31 +201,65 @@ export function WhereBar({ trail, back, big = false }: { trail: { label: string;
  * 고른 연령은 이 기기에만 저장되고, 다른 탭에서도 같은 연령으로 열려요.
  */
 export type AgeBand = "kid" | "low" | "high";
-export function useAge(): [Band, (b: Band) => void] {
-  const [age, setAgeState] = useState<Band>("all");
-  useEffect(() => {
-    try {
-      const qp = new URLSearchParams(window.location.search).get("age") as Band | null;
-      const v = (qp && BANDS.some((b) => b.id === qp))
-        ? qp
-        : ((localStorage.getItem("jeju.age.v1") ?? localStorage.getItem("jejulivelab.age.v1")) as Band | null);
-      if (v && BANDS.some((b) => b.id === v)) {
-        setAgeState(v);
-        if (qp) {
-          localStorage.setItem("jeju.age.v1", v);
-          localStorage.setItem("jejulivelab.age.v1", v);
-        }
-      }
-    } catch {}
-  }, []);
-  const set = (b: Band) => {
-    setAgeState(b);
-    try {
-      localStorage.setItem("jeju.age.v1", b);
-      localStorage.setItem("jejulivelab.age.v1", b);
-    } catch {}
+const AGE_KEY = "jeju.age.v1";
+const LEGACY_AGE_KEY = "jejulivelab.age.v1";
+const AGE_CHANGE = "jejulivelab-age";
+let selectedAge: Band | null = null;
+
+function isBand(value: string | null): value is Band {
+  return BANDS.some(({ id }) => id === value);
+}
+
+function readAge(): Band {
+  if (selectedAge) return selectedAge;
+  try {
+    const queryAge = new URLSearchParams(window.location.search).get("age");
+    if (isBand(queryAge)) return queryAge;
+    const storedAge = localStorage.getItem(AGE_KEY) ?? localStorage.getItem(LEGACY_AGE_KEY);
+    return isBand(storedAge) ? storedAge : "all";
+  } catch {
+    return "all";
+  }
+}
+
+function subscribeAge(callback: () => void) {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key && event.key !== AGE_KEY && event.key !== LEGACY_AGE_KEY) return;
+    selectedAge = null;
+    callback();
   };
-  return [age, set];
+  window.addEventListener(AGE_CHANGE, callback);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(AGE_CHANGE, callback);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function persistAge(age: Band) {
+  try {
+    localStorage.setItem(AGE_KEY, age);
+    localStorage.setItem(LEGACY_AGE_KEY, age);
+  } catch {}
+}
+
+function saveAge(age: Band) {
+  selectedAge = age;
+  persistAge(age);
+  window.dispatchEvent(new Event(AGE_CHANGE));
+}
+
+function getServerAge(): Band {
+  return "all";
+}
+
+export function useAge(): [Band, (b: Band) => void] {
+  const age = useSyncExternalStore(subscribeAge, readAge, getServerAge);
+  useEffect(() => {
+    const queryAge = new URLSearchParams(window.location.search).get("age");
+    if (isBand(queryAge)) persistAge(queryAge);
+  }, []);
+  return [age, saveAge];
 }
 export function useAgeBand(): [AgeBand, (b: Band) => void] {
   const [age, set] = useAge();

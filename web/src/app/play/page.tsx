@@ -9,7 +9,7 @@ import ArtCard from "@/components/ArtCard";
 import TopicCardCatalog from "@/components/TopicCardCatalog";
 import { artSrc } from "@/lib/art";
 import { CREW, type CrewId } from "@/data/crew";
-import { AgeSwitch, FlowSteps, KidCard, KidPage, KidTabs, PageHead, SectionTitle, Stamp, useAgeBand, WhereBar } from "@/components/kid/KidUI";
+import { AgeSwitch, FlowSteps, KidCard, KidPage, KidTabs, PageHead, SectionTitle, Stamp, type AgeBand, useAgeBand, WhereBar } from "@/components/kid/KidUI";
 import { useNow } from "@/hooks/useNow";
 import { useProgress } from "@/hooks/useProgress";
 import { num } from "@/lib/format";
@@ -283,9 +283,9 @@ const PLAY_CREW: Record<Game["id"], CrewId> = {
   sky: "banjjak", diary: "camellia", missions: "cosmos", labs: "sprout",
 };
 
-function GameList({ band, games, done }: { band: "low" | "high"; games: readonly Game[]; done: Record<string, unknown> }) {
-  return band === "low" ? (
-        /* 저학년: 그림 카드 · 말 한 줄 · 시작 단추(2~3열, 한 화면에) */
+function GameList({ band, games, done }: { band: AgeBand; games: readonly Game[]; done: Record<string, unknown> }) {
+  return band !== "high" ? (
+        /* 유아·저학년: 그림 카드 · 말 한 줄 · 시작 단추(2~3열, 한 화면에) */
         <div className="grid gap-3">
           <p className="text-xs font-bold text-muted">활동 방법: 카드를 골라 직접 해 본 뒤, 오늘의 실제 제주 값과 비교해 봐요.</p>
           <ul className="grid gap-3 sm:grid-cols-3">
