@@ -24,7 +24,7 @@ export const BG = "bg-[radial-gradient(circle_at_20%_0%,#fff3dc_0,#fef8ef_35%,#e
 export function KidPage({ children, me = true, wide = false }: { children: React.ReactNode; me?: boolean; wide?: boolean }) {
   return (
     <main className={`min-h-screen ${BG} px-4 py-5 print:bg-none print:p-0`}>
-      <div className={`mx-auto grid gap-4 ${wide ? "max-w-7xl" : "max-w-6xl"} ${me ? "lg:grid-cols-[230px_minmax(0,1fr)]" : ""} print:block`}>
+      <div className={`mx-auto grid items-start gap-4 ${wide ? "max-w-7xl" : "max-w-6xl"} ${me ? "lg:grid-cols-[230px_minmax(0,1fr)]" : ""} print:block`}>
         {me && <MeSidebar />}
         <div className="grid min-w-0 content-start gap-4">{children}</div>
       </div>
@@ -34,7 +34,7 @@ export function KidPage({ children, me = true, wide = false }: { children: React
 
 export function KidCard({ children, className = "", as: Tag = "section", ...rest }: { children: React.ReactNode; className?: string; as?: "section" | "div" | "article" | "li" } & React.HTMLAttributes<HTMLElement>) {
   return (
-    <Tag className={`rounded-[28px] border border-[#f3e4cf]/60 bg-white/95 p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)] sm:p-5 ${className}`} {...rest}>
+    <Tag className={`rounded-[28px] border border-[#f3e4cf]/60 bg-white p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)] sm:p-5 ${className}`} {...rest}>
       {children}
     </Tag>
   );
@@ -60,7 +60,7 @@ export function KidTabs({ tabs, label, value, onChange, initial = 0, activeColor
         ))}
       </div>
       {tabs.map((t, i) => (
-        <div key={t.id} role="tabpanel" aria-label={t.label} className={`min-w-0 content-start gap-4 print:grid ${tab === i ? "grid swap-in" : "hidden"}`}>
+        <div key={t.id} role="tabpanel" aria-label={t.label} className={`min-w-0 content-start gap-4 print:grid ${tab === i ? "grid" : "hidden"}`}>
           {t.panel}
         </div>
       ))}

@@ -25,7 +25,7 @@ export default function ProfileSettingsPanel() {
     setName(loadMateName());
     setError("");
   };
-  return <section className="grid gap-3 rounded-[28px] bg-white/95 p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)]" aria-labelledby="profile-settings-title">
+  return <section className="grid gap-3 rounded-[28px] bg-white p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)]" aria-labelledby="profile-settings-title">
     <div className="flex items-center justify-between"><h2 id="profile-settings-title" className="text-lg font-extrabold">프로필 설정</h2><button type="button" onClick={() => setMate(randomCrewId())} className="rounded-full bg-[#fff3e6] px-3 py-1.5 text-xs font-bold text-[#c0531a]">랜덤 다시 고르기</button></div>
     <div className="flex items-center gap-3 rounded-2xl bg-[#fff3e6] p-3"><CrewAvatar id={mate} size={64} /><div><b className="block text-lg">{CREW[mate].name}</b><span className="text-sm text-muted">{CREW[mate].role}</span></div></div>
     <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">{CREW_ORDER.map((id) => <button key={id} type="button" onClick={() => setMate(id)} aria-pressed={mate === id} className={`grid justify-items-center gap-1 rounded-2xl p-2 text-xs font-bold ${mate === id ? "bg-white shadow-[0_0_0_3px_#ff8a3d]" : "bg-[#f7f2ea]"}`}><CrewAvatar id={id} size={52} /><span>{CREW[id].name}</span></button>)}</div>
