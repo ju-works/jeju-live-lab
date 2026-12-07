@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 
+import 'adult_session.dart';
 import '../config.dart';
 import '../models/diary.dart';
 import '../models/now.dart';
@@ -38,11 +39,13 @@ class ApiClient {
   final http.Client _client;
   final String baseUrl;
   final Future<String> Function(String path) _loadAsset;
+  final AdultSessionStore _sessions;
 
-  ApiClient({http.Client? client, String? baseUrl, Future<String> Function(String path)? loadAsset})
+  ApiClient({http.Client? client, String? baseUrl, Future<String> Function(String path)? loadAsset, AdultSessionStore? sessions})
     : _client = client ?? http.Client(),
       baseUrl = baseUrl ?? Config.apiUrl,
-      _loadAsset = loadAsset ?? rootBundle.loadString;
+      _loadAsset = loadAsset ?? rootBundle.loadString,
+      _sessions = sessions ?? const SecureAdultSessionStore();
 
   /// 지금의 제주(서버가 공공데이터 7곳을 모은 값).
   Future<JejuNow> getNow() async => JejuNow.fromJson(await _send('GET', '/now') as Map<String, dynamic>);
@@ -66,13 +69,170 @@ class ApiClient {
   Future<void> submitDiary(String code, String nickname, DiaryEntry entry) =>
       _send('POST', '/class/${Uri.encodeComponent(code)}/diary', body: {'nickname': nickname, 'entry': entry.toJson()});
 
-  Future<Object?> _send(String method, String path, {Object? body}) async {
+  Future<void> loginTeacher(String code, String teacherKey) =>
+      _loginSession('/auth/teacher', {'code': code, 'teacher_key': teacherKey});
+
+  Future<void> loginGuardian(String code, String nickname, String invite) =>
+      _loginSession('/auth/guardian', {
+        'code': code,
+        'nickname': nickname,
+        'invite': invite,
+      });
+
+  Future<void> loginAdmin(String secret) =>
+      _loginSession('/auth/admin', {'secret': secret});
+
+  Future<void> _loginSession(String path, Map<String, String> body) async {
+    final result = await _send(
+      'POST',
+      path,
+      body: body,
+      headers: const {'X-Session-Client': 'flutter'},
+    );
+    final token = result is Map<String, dynamic>
+        ? result['access_token'] as String?
+        : null;
+    if (token == null || token.isEmpty) {
+      throw const ApiException('서버가 로그인 토큰을 주지 않았어요.');
+    }
+    await _sessions.write(token);
+  }
+
+  Future<Map<String, dynamic>> getAdultSession() async {
+    final token = await _sessions.read();
+    if (token == null || token.isEmpty) {
+      throw const ApiException('로그인이 필요합니다.', statusCode: 401);
+    }
+    final result = await _send(
+      'GET',
+      '/auth/me',
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    if (result is! Map<String, dynamic>) {
+      throw const ApiException('로그인 정보를 확인하지 못했어요.');
+    }
+    return result;
+  }
+
+  Future<void> logoutAdult() async {
+    final token = await _sessions.read();
+    if (token == null || token.isEmpty) return;
+    try {
+      await _send(
+        'POST',
+        '/auth/logout',
+        headers: {'Authorization': 'Bearer $token'},
+      );
+    } finally {
+      await _sessions.clear();
+    }
+  }
+
+  Future<Map<String, dynamic>> _adultRequest(
+    String method,
+    String path, {
+    Object? body,
+  }) async {
+    final token = await _sessions.read();
+    if (token == null || token.isEmpty) {
+      throw const ApiException('로그인이 필요합니다.', statusCode: 401);
+    }
+    final result = await _send(
+      method,
+      path,
+      body: body,
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    if (result is! Map<String, dynamic>) {
+      throw const ApiException('게시판 응답을 확인하지 못했어요.');
+    }
+    return result;
+  }
+
+  Future<Map<String, dynamic>> fetchBoardPosts({
+    String query = '',
+    String category = '',
+    int limit = 20,
+    String cursor = '',
+  }) {
+    final params = <String, String>{'limit': '$limit'};
+    if (query.isNotEmpty) params['q'] = query;
+    if (category.isNotEmpty) params['category'] = category;
+    if (cursor.isNotEmpty) params['cursor'] = cursor;
+    return _adultRequest(
+      'GET',
+      '/board/posts?${Uri(queryParameters: params).query}',
+    );
+  }
+
+  Future<Map<String, dynamic>> createBoardPost(
+    String title,
+    String body,
+    String category,
+    String visibility,
+  ) => _adultRequest(
+    'POST',
+    '/board/posts',
+    body: {
+      'title': title,
+      'body': body,
+      'category': category,
+      'visibility': visibility,
+    },
+  );
+
+  Future<List<dynamic>> fetchBoardComments(String postId) async =>
+      (await _adultRequest(
+            'GET',
+            '/board/posts/${Uri.encodeComponent(postId)}/comments',
+          ))['items']
+          as List<dynamic>;
+
+  Future<Map<String, dynamic>> addBoardComment(
+    String postId,
+    String body, {
+    String parentId = '',
+  }) => _adultRequest(
+    'POST',
+    '/board/posts/${Uri.encodeComponent(postId)}/comments',
+    body: {'body': body, 'parent_id': parentId},
+  );
+
+  Future<Map<String, dynamic>> setBoardLike(String postId, bool liked) =>
+      _adultRequest(
+        liked ? 'POST' : 'DELETE',
+        '/board/posts/${Uri.encodeComponent(postId)}/likes',
+      );
+
+  Future<Object?> _send(
+    String method,
+    String path, {
+    Object? body,
+    Map<String, String> headers = const {},
+  }) async {
     final uri = Uri.parse('$baseUrl$path');
     http.Response res;
     try {
-      res = method == 'GET'
-          ? await _client.get(uri).timeout(const Duration(seconds: 15))
-          : await _client.post(uri, headers: {'Content-Type': 'application/json'}, body: jsonEncode(body)).timeout(const Duration(seconds: 15));
+      final requestHeaders = body == null
+          ? headers
+          : {'Content-Type': 'application/json', ...headers};
+      if (method == 'GET') {
+        res = await _client
+            .get(uri, headers: requestHeaders)
+            .timeout(const Duration(seconds: 15));
+      } else if (method == 'DELETE') {
+        res = await _client
+            .delete(uri, headers: requestHeaders)
+            .timeout(const Duration(seconds: 15));
+      } else {
+        res = await _client
+            .post(
+              uri,
+              headers: requestHeaders,
+              body: body == null ? null : jsonEncode(body),
+            )
+            .timeout(const Duration(seconds: 15));
+      }
     } catch (_) {
       throw const ApiException('서버에 닿지 못했어요. 서버가 켜져 있는지 선생님께 여쭤봐요.');
     }
@@ -82,7 +242,10 @@ class ApiClient {
     } catch (_) {}
     if (res.statusCode >= 400) {
       final detail = data is Map ? data['detail'] : null;
-      throw ApiException(detail is String ? detail : '서버가 ${res.statusCode} 로 답했어요.', statusCode: res.statusCode);
+      throw ApiException(
+        detail is String ? detail : '서버가 ${res.statusCode} 로 답했어요.',
+        statusCode: res.statusCode,
+      );
     }
     return data;
   }

@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../config.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'board_screen.dart';
 
 /// 선생님 자리 — 인쇄용 학습지 · 학급 코드 · 큰 화면 수업은 교실 컴퓨터(웹)에서 하는 일이라, 웹 화면으로 연결합니다.
 class TeacherScreen extends StatelessWidget {
@@ -23,6 +24,52 @@ class TeacherScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
           const PageHeader(title: '선생님 자리', sub: '수업 준비는 교실 컴퓨터의 웹 화면에서 해요'),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const BoardScreen()),
+              ),
+              child: const SoftCard(
+                padding: EdgeInsets.all(14),
+                child: Row(
+                  children: [
+                    IconDot(
+                      icon: Icons.forum_outlined,
+                      color: AppColors.teacher,
+                      size: 52,
+                    ),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '제안·요청 게시판',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.teacher,
+                            ),
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            '선생님과 보호자가 함께 의견을 나눠요.',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColors.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.chevron_right, color: AppColors.teacher),
+                  ],
+                ),
+              ),
+            ),
+          ),
           for (final l in links)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
