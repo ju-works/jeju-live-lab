@@ -70,7 +70,7 @@ export default function MeSidebar() {
         <Link href="/treasure" aria-label="내 보물 상자" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#fff3e6] text-base transition hover:bg-[#ffe2cc]">
           🍊
         </Link>
-        <Link href="/diary" className="inline-flex min-h-10 shrink-0 items-center rounded-full bg-[#ff8a3d] px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#e8621a]">
+        <Link href="/diary" className="inline-flex min-h-10 shrink-0 items-center rounded-full bg-[#F6B47F] px-3.5 py-1.5 text-xs font-bold text-[#5a2a10] shadow-sm transition hover:bg-[#efb479]">
           탐구 노트
         </Link>
       </div>
@@ -98,7 +98,7 @@ export default function MeSidebar() {
           ) : (
             <>
               <div className="flex min-w-0 items-center gap-1"><MateName className="truncate text-base" /></div>
-              <Link href="/diary" aria-label="학급 코드로 들어가기" className="inline-flex min-h-7 w-fit items-center gap-1 rounded-full bg-[#ff9f2e] px-2.5 py-0.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#e8621a]">
+              <Link href="/diary" aria-label="학급 코드로 들어가기" className="inline-flex min-h-7 w-fit items-center gap-1 rounded-full bg-[#F6B47F] px-2.5 py-0.5 text-xs font-bold text-[#5a2a10] shadow-sm transition hover:bg-[#efb479]">
                 학급 코드 <ChevronRight size={13} aria-hidden="true" />
               </Link>
             </>
@@ -131,13 +131,13 @@ export default function MeSidebar() {
           <span className="flex items-center gap-2">
             <NotebookPen size={18} className="text-[#ff8a3d]" aria-hidden="true" /> 나의 탐구 노트
           </span>
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#ff8a3d] text-white" aria-hidden="true">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F6B47F] text-[#5a2a10]" aria-hidden="true">
             <ChevronRight size={18} />
           </span>
         </Link>
         <Link href="/treasure" className="flex min-h-11 items-center justify-between border-t border-[#f3e4cf]/60 px-4 py-2 font-bold transition hover:bg-[#fff8ee]">
           <span className="flex items-center gap-2">🍊 내 보물 상자</span>
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#ff8a3d] text-white" aria-hidden="true">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F6B47F] text-[#5a2a10]" aria-hidden="true">
             <ChevronRight size={18} />
           </span>
         </Link>

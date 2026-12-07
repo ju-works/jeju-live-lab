@@ -40,7 +40,7 @@ import type { LayerId } from "@/lib/timeline";
 const C = {
   bg: "#f7f2ea", // 아이보리~베이지 사이 연한 바탕
   panel: "#ffffff",
-  orange: "#ff8a3d",
+  orange: "#F6B47F",
   orangeDeep: "#e8621a",
   peach: "#ffe2cc",
   cream: "#fff3e6",
@@ -67,7 +67,7 @@ function bubble(topic: TopicId, d: JejuNow | null): { title: string; big: string
   const iss = d?.layers.space?.iss;
   switch (topic) {
     case "wind":
-      return { title: "지금 제주 바람", big: num(c?.wind, " m/s"), small: `${c?.wind_dir != null ? compassName(c.wind_dir) : "—"}쪽에서 불어와요`, say: (c?.wind ?? 0) >= 4 ? "풍력발전기가 힘차게 돌 바람이야!" : "살랑살랑, 풍차가 쉬엄쉬엄 돌아." };
+      return { title: "지금 제주 바람", big: num(c?.wind, " m/s"), small: `${c?.wind_dir != null ? compassName(c.wind_dir) : "—"}쪽에서 불어와요`, say: c?.wind_dir != null ? `바람이 ${compassName(c.wind_dir)}쪽에서 불어와요.` : "바람 방향 자료를 기다리고 있어요." };
     case "sun": {
       const alt = d ? sunAltitudeAt(d.updated_at) : null;
       return { title: "오늘의 해", big: alt != null ? `${Math.round(alt)}°` : "—", small: `뜸 ${sky?.sunrise ?? "—"} · 짐 ${sky?.sunset ?? "—"}`, say: "해가 높을수록 햇빛 전기가 많이 생겨!" };

@@ -12,7 +12,7 @@ import MeSidebar from "./MeSidebar";
 
 export const KID = {
   tangerine: "#F6B47F",
-  orange: "#ff9f2e",
+  orange: "#F6B47F",
   cream: "#fff4e2",
   peach: "#fff1e4",
   cocoa: "#5a2a10",
@@ -54,7 +54,7 @@ export function KidTabs({ tabs, label, value, onChange, initial = 0, activeColor
     <>
       <div role="tablist" aria-label={label} className="no-scrollbar flex gap-1 overflow-x-auto rounded-full border border-[#f3e4cf]/70 bg-white p-1 shadow-sm print:hidden">
         {tabs.map((t, i) => (
-          <button key={t.id} type="button" role="tab" aria-selected={tab === i} onClick={() => pick(i)} style={tab === i && activeColors?.[i] ? { background: activeColors[i] } : undefined} className={`flex min-h-11 min-w-[4.25rem] flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-bold transition ${tab === i ? `${activeColors?.[i] ? "" : "bg-[#ff8a3d]"} text-white shadow-sm` : "text-muted hover:bg-[#fff8ee] hover:text-ink"}`}>
+          <button key={t.id} type="button" role="tab" aria-selected={tab === i} onClick={() => pick(i)} style={tab === i && activeColors?.[i] ? { background: activeColors[i] } : undefined} className={`flex min-h-11 min-w-[4.25rem] flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-bold transition ${tab === i ? `${activeColors?.[i] ? "text-white" : "bg-[#F6B47F] text-[#5a2a10]"} shadow-sm` : "text-muted hover:bg-[#fff8ee] hover:text-ink"}`}>
             {t.emoji && <span aria-hidden="true">{t.emoji}</span>} {t.label}
           </button>
         ))}
@@ -96,14 +96,14 @@ export function PageHead({ emoji, icon, title, sub, say, right, crew }: { emoji?
     // 폰에서는 낮게(세로로 길어지지 않게): 탐구 친구 작게, 설명은 한 줄로 줄임
     <header className="flex flex-wrap items-center gap-2 sm:gap-3 print:hidden">
       {mate ? <CrewAvatar id={mate} size={48} className="shrink-0" /> : <span aria-hidden="true" className="h-12 w-12 shrink-0" />}
-      <div className="grid min-w-[200px] flex-1 gap-0.5 sm:gap-1">
-        <p className="w-fit rounded-2xl rounded-bl-sm bg-[#fff4e2] px-3 py-0.5 text-xs sm:py-1 sm:text-sm">{say}</p>
+      <div className="grid min-w-[200px] flex-1 gap-1">
         <h1 className="flex items-center gap-2 text-xl font-extrabold sm:text-2xl">
           {icon && <IconDot icon={icon} size={30} />}
           {emoji && <span aria-hidden="true">{emoji}</span>}
           {title}
         </h1>
         {sub && <p className="line-clamp-1 text-sm text-muted sm:line-clamp-none">{sub}</p>}
+        <p className="mt-0.5 w-fit rounded-2xl rounded-tl-sm bg-[#fff4e2] px-3 py-1 text-xs sm:text-sm">{say}</p>
       </div>
       {right}
     </header>
@@ -131,7 +131,7 @@ export function Pill({ on, onClick, children, color = KID.tangerine, role, ...re
 /** 감귤색 주 단추(링크) */
 export function MainLink({ href, children, dark = false }: { href: string; children: React.ReactNode; dark?: boolean }) {
   return (
-    <Link href={href} className={`inline-flex min-h-11 w-fit items-center justify-center gap-1.5 rounded-full px-5 py-2 text-sm font-bold text-white shadow-sm transition active:scale-[0.98] ${dark ? "bg-[#5a2a10] hover:bg-[#46200c]" : "bg-[#ff8a3d] hover:bg-[#e8621a]"}`}>
+    <Link href={href} className={`inline-flex min-h-11 w-fit items-center justify-center gap-1.5 rounded-full px-5 py-2 text-sm font-bold shadow-sm transition active:scale-[0.98] ${dark ? "bg-[#5a2a10] text-white hover:bg-[#46200c]" : "bg-[#F6B47F] text-[#5a2a10] hover:bg-[#efb479]"}`}>
       {children}
     </Link>
   );
@@ -141,7 +141,7 @@ export function MainLink({ href, children, dark = false }: { href: string; child
 export function Stamp({ done, small = false }: { done: boolean; small?: boolean }) {
   if (!done) return null;
   return (
-    <span className={`inline-flex items-center justify-center rounded-full bg-[#ff8a3d] font-bold text-white ${small ? "h-5 w-5 text-[10px]" : "h-7 w-7 text-xs"}`} title="해 봤어요" aria-label="해 봤어요">
+    <span className={`inline-flex items-center justify-center rounded-full bg-[#F6B47F] font-bold text-[#5a2a10] ${small ? "h-5 w-5 text-[10px]" : "h-7 w-7 text-xs"}`} title="해 봤어요" aria-label="해 봤어요">
       <Check size={small ? 12 : 16} strokeWidth={3} aria-hidden="true" />
     </span>
   );
@@ -166,7 +166,7 @@ export function WhereBar({ trail, back, big = false }: { trail: { label: string;
         <ChevronLeft size={big ? 22 : 18} className="text-[#ff8a3d]" aria-hidden="true" /> 뒤로
       </Link>
       {big ? (
-        <Link href="/" className={`flex items-center gap-1.5 rounded-full bg-[#ff8a3d] font-bold text-white shadow-sm transition hover:bg-[#e8621a] ${btn}`}>
+        <Link href="/" className={`flex items-center gap-1.5 rounded-full bg-[#F6B47F] font-bold text-[#5a2a10] shadow-sm transition hover:bg-[#efb479] ${btn}`}>
           <House size={20} aria-hidden="true" /> 처음으로
         </Link>
       ) : (

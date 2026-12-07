@@ -42,7 +42,7 @@ export default function SiteNav() {
                     <Link
                       href={item.href}
                       aria-current={on ? "page" : undefined}
-                      className={`flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-pill px-3.5 py-1.5 text-sm transition ${on ? "bg-[#ff8a3d] font-bold text-white shadow-sm" : "font-medium text-ink hover:bg-[#fff1e4]"}`}
+                      className={`flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-pill px-3.5 py-1.5 text-sm transition ${on ? "bg-[#F6B47F] font-bold text-[#5a2a10] shadow-sm" : "font-medium text-ink hover:bg-[#fff1e4]"}`}
                     >
                       <item.icon size={16} aria-hidden="true" className={on ? "" : "text-[#ff8a3d]"} /> {item.label}
                     </Link>
