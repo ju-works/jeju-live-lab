@@ -9,7 +9,7 @@ import { Target } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import DemoBanner from "@/components/DemoBanner";
-import { KidCard, KidPage, KidTabs, PageHead, Pill, Stamp } from "@/components/kid/KidUI";
+import { KidCard, KidPage, KidTabs, PageHead, Pill, Stamp, WhereBar } from "@/components/kid/KidUI";
 import { LAB_COLOR } from "@/components/MissionCard";
 import { MISSIONS, type Lab } from "@/data/missions";
 import { BAND_LABEL, BANDS, bandOf, contentBandForSelection, bandText, type Band } from "@/lib/ageBand";
@@ -45,6 +45,7 @@ export default function MissionsPage() {
 
   return (
     <KidPage>
+      <div className="flex flex-wrap items-center justify-between gap-2 print:hidden"><WhereBar trail={[]} back="/" /><div className="no-scrollbar flex gap-2 overflow-x-auto" role="group" aria-label="연령 고르기">{AGES.map((a) => <Pill key={a} on={age === a} onClick={() => setAge(a)}>{a === "all" ? "모든 연령" : BAND_LABEL[a]}</Pill>)}</div></div>
       <PageHead icon={Target} crew={crewOfMission(today.id)} theme="missions" title="오늘의 도전" sub="예측하고 실제 제주 값으로 확인해요." say="예측이 맞았는지는 오늘 제주가 알려 줘!" mood="think" />
       <DemoBanner data={data} />
 
@@ -104,13 +105,6 @@ export default function MissionsPage() {
                     <p className="text-sm text-muted">
                       {list.length}개 중 <b className="text-ink">{done}개</b> 해 봤어요
                     </p>
-                  </div>
-                  <div className="no-scrollbar flex gap-2 overflow-x-auto" role="group" aria-label="연령 고르기">
-                    {AGES.map((a) => (
-                      <Pill key={a} on={age === a} onClick={() => setAge(a)}>
-                        {a === "all" ? "모든 연령" : BAND_LABEL[a]}
-                      </Pill>
-                    ))}
                   </div>
                   <p className="text-sm text-muted" aria-live="polite">
                     {shown.length}개의 도전

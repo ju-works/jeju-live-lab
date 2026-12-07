@@ -103,20 +103,31 @@ export function PageHead({ emoji, icon, title, sub, say, right, crew, theme }: {
   const themed = theme ? PAGE_HEAD_THEMES[theme] : null;
   const HeadIcon = themed?.icon;
   return (
-    // 폰에서는 낮게(세로로 길어지지 않게): 탐구 친구 작게, 설명은 한 줄로 줄임
-    <header className={`flex flex-wrap items-center gap-3 print:hidden ${theme ? "rounded-2xl bg-white p-5 sm:p-6" : ""}`}>
-      {themed && HeadIcon ? <span aria-hidden="true" className="shrink-0" style={{ color: themed.color }}><HeadIcon size={25} strokeWidth={1.8} /></span> : mate ? <CrewAvatar id={mate} size={48} className="shrink-0" /> : <span aria-hidden="true" className="h-12 w-12 shrink-0" />}
-      <div className={`grid min-w-[200px] flex-1 content-center gap-2 ${theme ? "text-left" : ""}`}>
+    // 오늘의 제주 제목 기준과 맞춰 페이지 배경 위에 간결하게 배치
+    <header className="flex flex-wrap items-start gap-3 print:hidden">
+      {themed && HeadIcon ? (
+        <div className="grid min-w-[200px] flex-1 gap-1 text-left">
+          <div className="flex items-center gap-2">
+            <span aria-hidden="true" className="shrink-0" style={{ color: themed.color }}><HeadIcon size={25} strokeWidth={1.8} /></span>
+            <h1 className="text-lg font-extrabold">{title}</h1>
+          </div>
+          {sub && <p className="line-clamp-1 text-sm text-muted sm:line-clamp-none">{sub}</p>}
+          <p className="w-fit text-xs text-[#c87942] sm:text-sm">{say}</p>
+        </div>
+      ) : <>
+      {mate ? <CrewAvatar id={mate} size={48} className="shrink-0" /> : <span aria-hidden="true" className="h-12 w-12 shrink-0" />}
+      <div className="grid min-w-[200px] flex-1 content-center gap-2 text-left">
         <div className="grid gap-1">
-        <h1 className={`flex items-center gap-2 font-bold ${theme ? "text-lg sm:text-xl" : "text-lg sm:text-xl"}`}>
-          {!theme && icon && <IconDot icon={icon} size={30} />}
-          {!theme && emoji && <span aria-hidden="true">{emoji}</span>}
+        <h1 className="flex items-center gap-2 text-lg font-extrabold">
+          {icon && <IconDot icon={icon} size={30} />}
+          {emoji && <span aria-hidden="true">{emoji}</span>}
           {title}
         </h1>
         {sub && <p className="line-clamp-1 text-sm text-muted sm:line-clamp-none">{sub}</p>}
-        <p className={`w-fit rounded-2xl px-3 py-1 text-xs sm:text-sm ${theme ? "bg-transparent px-0 text-[#c87942]" : "bg-[#fff4e2]"}`}>{say}</p>
+        <p className="w-fit rounded-2xl bg-[#fff4e2] px-3 py-1 text-xs sm:text-sm">{say}</p>
         </div>
       </div>
+      </>}
       {right}
     </header>
   );
@@ -177,31 +188,9 @@ export function WhereBar({ trail, back, big = false }: { trail: { label: string;
       <Link href={parent} className={`flex items-center gap-1 rounded-full border border-[#f1e6d8] bg-white font-bold text-ink shadow-sm transition hover:bg-[#fff3e6] ${btn}`}>
         <ChevronLeft size={big ? 22 : 18} className="text-[#ff8a3d]" aria-hidden="true" /> 뒤로
       </Link>
-      {big ? (
-        <Link href="/" className={`flex items-center gap-1.5 rounded-full bg-[#F6B47F] font-bold text-[#5a2a10] shadow-sm transition hover:bg-[#efb479] ${btn}`}>
-          <House size={20} aria-hidden="true" /> 처음으로
-        </Link>
-      ) : (
-        <Link href="/" aria-label="처음 화면(오늘의 제주)" className="grid h-11 w-11 place-items-center rounded-full border border-[#f1e6d8] bg-white shadow-sm transition hover:bg-[#fff3e6]">
-          <House size={18} className="text-[#ff8a3d]" aria-hidden="true" />
-        </Link>
-      )}
-      {trail.length > 0 && <span className={`flex min-w-0 flex-wrap items-center gap-1 rounded-full bg-[#fff3e6] text-muted ${big ? "px-3 py-2" : "px-3 py-1.5"}`}>
-        <span className="hidden text-xs font-bold text-[#e8621a] sm:inline">지금 여기</span>
-        {trail.map((t, i) => (
-          <span key={t.label} className="flex min-w-0 items-center gap-1">
-            {i > 0 && <ChevronRight size={14} aria-hidden="true" />}
-            {t.icon && <t.icon size={14} aria-hidden="true" />}
-            {t.href ? (
-              <Link href={t.href} className="truncate underline-offset-2 hover:underline">
-                {t.label}
-              </Link>
-            ) : (
-              <b className="truncate text-ink">{t.label}</b>
-            )}
-          </span>
-        ))}
-      </span>}
+      <Link href="/" aria-label="처음으로" className={`flex items-center gap-1.5 rounded-full bg-[#F6B47F] font-bold text-[#5a2a10] shadow-sm transition hover:bg-[#efb479] ${btn}`}>
+        <House size={20} aria-hidden="true" /> 처음으로
+      </Link>
     </nav>
   );
 }

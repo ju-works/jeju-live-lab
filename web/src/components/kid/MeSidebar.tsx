@@ -98,9 +98,6 @@ export default function MeSidebar() {
           ) : (
             <>
               <div className="flex min-w-0 items-center gap-1"><MateName className="truncate text-base" /></div>
-              <Link href="/diary" aria-label="학급 코드로 들어가기" className="inline-flex min-h-7 w-fit items-center gap-1 rounded-full bg-[#F6B47F] px-2.5 py-0.5 text-xs font-bold text-[#5a2a10] shadow-sm transition hover:bg-[#efb479]">
-                학급 코드 <ChevronRight size={13} aria-hidden="true" />
-              </Link>
             </>
           )}
           {today && <p className="flex items-center gap-1 truncate text-[11px] text-muted"><CalendarDays size={13} className="shrink-0" aria-hidden="true" />오늘은 {today}</p>}

@@ -5,7 +5,7 @@ import ArtCard from "@/components/ArtCard";
 import { ChevronRight, FlaskConical } from "lucide-react";
 import Link from "next/link";
 import DemoBanner from "@/components/DemoBanner";
-import { KidPage, KidTabs, PageHead } from "@/components/kid/KidUI";
+import { KidPage, KidTabs, PageHead, WhereBar, AgeSwitch } from "@/components/kid/KidUI";
 import TopicCardCatalog from "@/components/TopicCardCatalog";
 
 import { useNow } from "@/hooks/useNow";
@@ -29,6 +29,7 @@ export default function LabsPage() {
 
   return (
     <KidPage>
+      <div className="flex flex-wrap items-center justify-between gap-2 print:hidden"><WhereBar trail={[]} back="/" /><AgeSwitch /></div>
       <PageHead icon={FlaskConical} crew={null} theme="labs" title="미래 연구소" sub="제주의 미래를 만드는 세 가지 성장엔진(에너지 · 우주 · 바이오)과 바다·한라산 과학. 어디부터 탐구할까요?" say="오늘은 어느 연구소의 연구원이 되어 볼까?" />
       <DemoBanner data={data} />
       <KidTabs
