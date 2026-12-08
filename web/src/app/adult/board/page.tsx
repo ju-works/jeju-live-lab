@@ -228,13 +228,16 @@ export default function AdultBoardPage() {
           </div>
         )}
         <KidCard className="mx-auto grid w-full max-w-xl gap-4">
-          <h2 className="text-lg font-extrabold">서버 로그인</h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-extrabold">서버 로그인</h2>
+            <span className="text-xs font-normal text-muted">시연용 PIN = 0000</span>
+          </div>
           <p className="text-sm text-muted">어른 메뉴에서 고른 역할만으로는 게시판 권한이 생기지 않아요.</p>
           <div className="flex gap-2">
             {(["teacher", "guardian", "admin"] as const).map((value) => <button key={value} type="button" onClick={() => setRole(value)} className={`min-h-11 flex-1 rounded-full font-bold ${role === value ? "bg-[#ff8a3d] text-white" : "bg-[#fff3e6]"}`}>{value === "teacher" ? "선생님" : value === "guardian" ? "보호자" : "관리자"}</button>)}
           </div>
           <form onSubmit={login} className="grid gap-3">
-            {role !== "admin" && <label className="grid gap-1 text-sm font-bold">학급 코드<input className={fieldClass} value={code} onChange={(event) => setCode(event.target.value)} autoComplete="off" required /></label>}
+            {role !== "admin" && <label className="grid gap-1 text-sm font-bold">{role === "guardian" ? "학급 코드 (선택)" : "학급 코드"}<input className={fieldClass} value={code} onChange={(event) => setCode(event.target.value)} autoComplete="off" required={role === "teacher"} /></label>}
             {role === "admin" ? (
               <label className="grid gap-1 text-sm font-bold">관리자 인증<input className={fieldClass} type="password" value={adminSecret} onChange={(event) => setAdminSecret(event.target.value)} autoComplete="current-password" required /></label>
             ) : role === "teacher" ? (

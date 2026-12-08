@@ -269,9 +269,23 @@ def _class_or_404(store, code, msg="그런 학급 코드가 없어요."):
     return row
 
 
+def _demo_key() -> str:
+    """시연용 간단 열쇠(예: 0000). 환경변수 DEMO_SIMPLE_KEY 를 켠 서버에서만, 그 뒤에 만든 학급에만 적용됩니다. 기본은 꺼짐."""
+    return os.environ.get("DEMO_SIMPLE_KEY", "").strip()
+
+
+DEMO_CODE = "JEJU22"  # 시연 모드에서 보호자가 학급 코드를 비워 두면 쓰는 시연 학급
+
+
+def _ensure_demo_class(store) -> str:
+    """시연 모드(DEMO_SIMPLE_KEY)일 때만: 시연 학급을 없으면 만들어 둡니다(이미 있으면 그대로)."""
+    store.add_class(DEMO_CODE, "시연 학급", _hash(_demo_key()))
+    return DEMO_CODE
+
+
 def create_class(name: str, path: Path | None = None) -> dict:
     name = re.sub(r"\s+", " ", (name or "")).strip()[:CLASS_NAME_MAX] or "우리 반"
-    key = secrets.token_urlsafe(24)
+    key = _demo_key() or secrets.token_urlsafe(24)
     store = _store(path)
     for _ in range(20):
         code = "".join(secrets.choice(CODE_CHARS) for _ in range(CODE_LEN))
@@ -337,6 +351,10 @@ INVITE_LEN = 8
 def _invite_for(key_hash: str, code: str, nick: str) -> str:
     import hmac
 
+    demo = _demo_key()
+    if demo and key_hash == _hash(demo):  # 시연용 열쇠로 만든 학급: 보호자 초대 코드도 같은 간단한 값
+        return demo
+
     digest = hmac.new(key_hash.encode(), f"family|{code}|{nick}".encode(), hashlib.sha256).digest()
     chars = "".join(CODE_CHARS[b % len(CODE_CHARS)] for b in digest[:INVITE_LEN])
     return f"{chars[:4]}-{chars[4:]}"
@@ -351,6 +369,8 @@ def family_invite(code: str, teacher_key: str, nickname: str, path: Path | None 
 
 
 def _family_ok(store, code: str, nickname: str, invite: str) -> tuple[str, str, str]:
+    if not (code or "").strip() and _demo_key():  # 시연 모드: 보호자는 학급 코드를 비워도 시연 학급으로 들어가요
+        code = _ensure_demo_class(store)
     code = normalize_code(code)
     nick = clean_nickname(nickname)
     given = (invite or "").strip().upper().replace(" ", "")
