@@ -85,13 +85,20 @@ void main() {
     expect(find.byKey(const Key('adult-pin')), findsOneWidget);
   });
 
-  test('설정이 없으면 기본 0000, 지정하면 그 값이 우선', () {
-    expect(pinMatches('0000', effectivePinHash('')), isTrue);
-    expect(pinMatches('0000', effectivePinHash(testHash)), isFalse);
-    expect(pinMatches('test-only-pin', effectivePinHash(testHash)), isTrue);
+  test('개발 빌드만 기본 0000을 쓰고 release는 설정 없으면 막아요', () {
+    final demoHash = effectivePinHash('', isRelease: false)!;
+    expect(pinMatches('0000', demoHash), isTrue);
+    expect(effectivePinHash('', isRelease: true), isNull);
+    expect(effectivePinHash('invalid', isRelease: true), isNull);
+    expect(
+      pinMatches('0000', effectivePinHash('', isRelease: true) ?? ''),
+      isFalse,
+    );
+    expect(effectivePinHash(testHash, isRelease: true), testHash);
+    expect(pinMatches('test-only-pin', effectivePinHash(testHash)!), isTrue);
   });
 
-  testWidgets('설정이 없으면 0000 으로 통과', (tester) async {
+  testWidgets('개발용 빈 설정은 데모 0000 으로 통과', (tester) async {
     await tester.pumpWidget(gate(FakeAuth(bio: false), hash: ''));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('adult-pin')), '0000');

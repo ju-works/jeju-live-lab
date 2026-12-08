@@ -1109,6 +1109,12 @@
 - 검증: `flutter analyze lib test` 통과, 전체 `flutter test` 46개 통과, `flutter build apk --release` 성공. APK: `app/build/app/outputs/flutter-apk/app-release.apk` (76.8 MB). API `/health`와 로컬 웹 응답은 200이었습니다.
 - 미확인·남은 일: 호스트에서 `/now` 직접 요청은 30초 안에 응답하지 않았으나, 에뮬레이터 화면에는 `실제 관측 · 10:57`과 값이 표시됐습니다. 실시간 API 안정성은 별도 확인이 필요합니다. 게시판 인증 후 운영 동작은 실제 교사·관리자 자격 정보가 없어 기기에서 확인하지 않았고, 운영 도메인 웹뷰는 배포 금지로 확인하지 않았습니다. WebView는 웹의 자체 프로필 저장소를 사용하므로 Flutter에서 고른 마스코트와 별도로 표시될 수 있습니다. Flutter 관리자 Gemini 초안 UI는 기존 범위 결정대로 미구현입니다.
 
+## 2026-12-08 Flutter release 성인 PIN fail-closed
+- `adult_gate.dart`에서 유효한 `ADULT_PIN_SHA256`이 없을 때 `0000` 해시로 대체하지 않도록 변경했습니다. 개발 빌드에서만 데모 PIN을 허용하며, release에서 해시가 비었거나 형식이 잘못되면 PIN 입력·진입을 비활성화하고 설정 안내를 표시합니다. 지문 확인과 어린이 홈 이동은 유지했습니다.
+- 어른 확인 문은 기기 안의 화면 잠금일 뿐 서버 권한을 만들지 않습니다. 교사·보호자·운영자 기능은 기존 서버 세션 인증을 계속 사용합니다. `app/README.md`에 무시되는 `env.json`을 이용한 release 빌드 방법과, APK에서 해시를 추출할 수 있다는 주의를 추가했습니다. 실제 PIN·해시 값은 생성·출력·커밋하지 않았습니다.
+- 테스트 helper 문법 오류를 수정한 뒤 최종 재검증: `flutter analyze lib test`, 전체 `flutter test` 46개, release APK 빌드 통과. 해시 미설정 release APK를 에뮬레이터에 설치해 cold start와 화면 진입을 확인했습니다. 미설정 상태에서 `0000` 입력·진입이 불가능하고 어린이 홈 이동이 유지됨을 앞선 기기 확인에서 검증했습니다. APK: `app/build/app/outputs/flutter-apk/app-release.apk` (76.8 MB).
+- 미확인: 실제 운영 해시를 넣은 release APK와 교사·보호자 서버 로그인은 비밀값·자격정보가 없어 시험하지 않았습니다. 운영에서는 개인이 보관하는 `app/env.json`을 설정한 뒤 README의 명령으로 다시 빌드해야 합니다.
+
 ## 2026-12-08 로그인 시도 제한 설계 수정 — 막힌 동안은 정답도 429
 - 직전 추가 보안 점검에서 발견한 한계를 고쳤습니다: 기존 구조는 "틀릴 때만 세고, 한도를 넘겨도 다음 요청이 정답이면 바로 통과"였는데, 이러면 제한 시간(15분) 안에 정답을 알아낸 공격자가 그대로 들어올 수 있었습니다.
 - `api/services/auth.py`: `register_login_failure`가 더 이상 "막아야 하는지"를 반환하지 않고 실패만 셉니다. 새 `login_blocked(scope, identifier)`가 Redis를 비파괴적으로 `GET`해 한도(10회/15분) 도달 여부만 확인합니다(Redis 장애 시 `False`로 건너뜀 — fail-open).

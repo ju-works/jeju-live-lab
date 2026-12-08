@@ -79,6 +79,15 @@ flutter analyze
 flutter test
 ```
 
+## Release APK의 어른 PIN
+- 개발 빌드에서만 설정이 비어 있을 때 데모 PIN `0000`을 허용합니다. Release 빌드에서는 `ADULT_PIN_SHA256`이 유효한 64자리 SHA-256 값이 아니면 PIN 확인을 비활성화합니다.
+- Release APK를 만들려면 `env.example.json`을 `env.json`으로 복사하고, `ADULT_PIN_SHA256`에 선택한 PIN의 SHA-256 값을 직접 넣은 뒤 아래 명령을 사용합니다. `env.json`은 Git에서 제외됩니다.
+  ```
+  cd app
+  flutter build apk --release --dart-define-from-file=env.json
+  ```
+- PIN과 해시는 저장소에 올리거나 채팅·로그에 복사하지 마세요. 해시는 APK에서 추출할 수 있고 낮은 엔트로피 PIN은 오프라인으로 추측될 수 있습니다. 이 잠금은 화면 진입 편의 기능일 뿐 서버 권한 인증이 아닙니다. 교사·보호자·운영자 기능은 기존 서버 세션 인증을 계속 사용해야 합니다.
+
 ## 문제가 생기면
 | 보이는 것 | 이유와 해결 |
 |---|---|
