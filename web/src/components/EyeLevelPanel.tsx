@@ -2,11 +2,12 @@
 
 // 오늘 제주 이야기: 같은 실제 값을 나이에 맞는 말로 보여 줍니다.
 // 문장은 미리 검토한 눈높이 문장 사전(data/eyelevel.json)에서만 고르고, 숫자만 오늘 값으로 채웁니다.
-import { ChevronRight, Tag, Volume2, X } from "lucide-react";
+import { ChevronRight, Square, Tag, Volume2, X } from "lucide-react";
 import { InlineIcon } from "@/components/kid/KidUI";
 import { useEffect, useState } from "react";
 import { AGES, factsFrom, speakable, stories, TOPICS, type Facts, type Story } from "@/lib/eyeLevel";
 import type { JejuNow } from "@/lib/now";
+import { canSpeak, useReadAloud } from "@/lib/speech";
 
 const ENGINE: Record<Story["engine"], { label: string; color: string }> = {
   energy: { label: "에너지", color: "var(--color-energy)" },
@@ -80,19 +81,6 @@ function StoryImage({ topic, wide = false }: { topic: string; wide?: boolean }) 
   );
 }
 
-function canSpeak() {
-  return typeof window !== "undefined" && "speechSynthesis" in window;
-}
-
-function speak(text: string) {
-  if (!canSpeak()) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(speakable(text));
-  u.lang = "ko-KR";
-  u.rate = 0.9;
-  window.speechSynthesis.speak(u);
-}
-
 export default function EyeLevelPanel({
   data,
   sunAltitude,
@@ -109,14 +97,13 @@ export default function EyeLevelPanel({
   // 다른 메뉴의 연령 선택이나 기기 저장 상태와 연결하지 않습니다.
   const age = (() => "g12" as "k" | "g12")();
   const [voice, setVoice] = useState(false);
+  const read = useReadAloud();
   useEffect(() => {
     // 읽어 주기는 브라우저 기능이라 화면이 뜬 뒤에 확인합니다. 소리는 저장하거나 보내지 않습니다.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setVoice(canSpeak());
-    return () => {
-      if (canSpeak()) window.speechSynthesis.cancel();
-    };
-  }, []);
+    return () => read.stop();
+  }, [read]);
 
   const base = stories(data, age, sunAltitude).map((s) => ({ ...s, id: s.id })).filter((s) => !engine || s.engine === engine);
   const list = base;
@@ -169,8 +156,13 @@ export default function EyeLevelPanel({
                 </span>
               </button>
               {voice && (
-                <button type="button" onClick={() => speak(s.text)} aria-label={`${s.title} 읽어 주기`} className="absolute bottom-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-white text-[#e8621a] shadow-sm">
-                  <Volume2 size={18} aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={() => read.toggle(s.id, speakable(s.text))}
+                  aria-label={read.speakingId === s.id ? `${s.title} 그만 읽기` : `${s.title} 읽어 주기`}
+                  className="absolute bottom-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-white text-[#e8621a] shadow-sm"
+                >
+                  {read.speakingId === s.id ? <Square size={16} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
                 </button>
               )}
             </li>
@@ -189,7 +181,16 @@ export default function EyeLevelPanel({
       )}
 
       {shown && (
-        <div role="dialog" aria-modal="true" aria-label={`${shown.title} 자세히`} className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={() => setOpen(null)}>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${shown.title} 자세히`}
+          className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4"
+          onClick={() => {
+            read.stop();
+            setOpen(null);
+          }}
+        >
           <div className="grid max-h-[90vh] w-full max-w-lg overflow-auto rounded-[28px] bg-white" onClick={(e) => e.stopPropagation()}>
             <StoryImage topic={shown.topic} wide />
             <div className="grid gap-3 p-5">
@@ -200,7 +201,15 @@ export default function EyeLevelPanel({
                   </span>
                   <h3 className="text-2xl font-bold">{shown.title}</h3>
                 </div>
-                <button type="button" onClick={() => setOpen(null)} aria-label="닫기" className="grid h-11 w-11 place-items-center rounded-full bg-[#f7f2ea]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    read.stop();
+                    setOpen(null);
+                  }}
+                  aria-label="닫기"
+                  className="grid h-11 w-11 place-items-center rounded-full bg-[#f7f2ea]"
+                >
                   <X size={20} aria-hidden="true" />
                 </button>
               </div>
@@ -209,8 +218,20 @@ export default function EyeLevelPanel({
               </p>
               <p className={kinder ? "text-xl leading-relaxed" : "text-lg font-light leading-relaxed"}>{shown.text}</p>
               {voice && (
-                <button type="button" onClick={() => speak(shown.text)} className="flex min-h-11 w-fit items-center gap-1.5 rounded-full bg-[#ff8a3d] px-4 text-sm font-bold text-white">
-                  <Volume2 size={16} aria-hidden="true" /> 읽어 주기
+                <button
+                  type="button"
+                  onClick={() => read.toggle(shown.id, speakable(shown.text))}
+                  className="flex min-h-11 w-fit items-center gap-1.5 rounded-full bg-[#ff8a3d] px-4 text-sm font-bold text-white"
+                >
+                  {read.speakingId === shown.id ? (
+                    <>
+                      <Square size={14} aria-hidden="true" /> 정지
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 size={16} aria-hidden="true" /> 읽어 주기
+                    </>
+                  )}
                 </button>
               )}
               {!kinder && (

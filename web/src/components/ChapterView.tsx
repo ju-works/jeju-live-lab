@@ -8,10 +8,11 @@ import ArtCard from "@/components/ArtCard";
 import HelperCard from "@/components/HelperCard";
 import { CREW_OF_CHAPTER } from "@/data/crew";
 import { APPROVED_TOPIC_ART, artSlot } from "@/lib/art";
-import { ArrowLeft, ArrowRight, BookOpen, Hand, Lightbulb, MonitorPlay, Plane, Rocket, Tag, Volume2, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Hand, Lightbulb, MonitorPlay, Plane, Rocket, Square, Tag, Volume2, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { PLACES } from "@/lib/places";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useReadAloud } from "@/lib/speech";
 import DemoBanner from "@/components/DemoBanner";
 import { Cheer, KidCard, WhereBar } from "@/components/kid/KidUI";
 import { LAB_COLOR } from "@/components/MissionCard";
@@ -67,14 +68,12 @@ export default function ChapterView({ id }: { id: string }) {
     setStep(n);
   };
 
-  const speak = (text: string) => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(speakable(text));
-    u.lang = "ko-KR";
-    u.rate = 0.9;
-    window.speechSynthesis.speak(u);
-  };
+  const read = useReadAloud();
+  // read 객체 전체를 넣으면 말하기 시작한 직후 상태가 바뀌며 바로 멈춰 버려 read.stop만 넣습니다.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => read.stop(), [step, age, read.stop]); // 단계 · 나이가 바뀌면 읽던 소리도 멈춰요
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => () => read.stop(), [read.stop]); // 화면을 나가면 멈춰요
 
   return (
     <main className="min-h-screen bg-[#f7f2ea] px-4 py-5">
@@ -163,8 +162,20 @@ export default function ChapterView({ id }: { id: string }) {
               </div>
               <p className="text-xs font-bold text-[#e8621a]">탐구 질문 · {c.question}</p>
               <p className={age === "k" ? "text-xl leading-relaxed" : "text-lg leading-relaxed"}>{c.story[age]}</p>
-              <button type="button" onClick={() => speak(c.story[age])} className="flex w-fit items-center gap-1.5 rounded-full bg-[#fff3e6] px-3 py-1 text-xs font-bold">
-                <Volume2 size={14} aria-hidden="true" /> 읽어 주기
+              <button
+                type="button"
+                onClick={() => read.toggle("story", speakable(c.story[age]))}
+                className="flex w-fit items-center gap-1.5 rounded-full bg-[#fff3e6] px-3 py-1 text-xs font-bold"
+              >
+                {read.speakingId === "story" ? (
+                  <>
+                    <Square size={14} aria-hidden="true" /> 정지
+                  </>
+                ) : (
+                  <>
+                    <Volume2 size={14} aria-hidden="true" /> 읽어 주기
+                  </>
+                )}
               </button>
               {age !== "k" && (
                 <div className="grid gap-0.5 rounded-2xl bg-[#fff3e6] p-3 text-sm">

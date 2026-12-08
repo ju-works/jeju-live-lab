@@ -2,21 +2,30 @@
 
 // 선생님 큰 화면 수업 모드. 한 화면에 한 단계, 글자를 크게. ← → (또는 스페이스) 로 넘기고, Esc 로 나가요.
 // 투표 수와 타이머는 이 화면 안에서만 쓰고 저장하지 않습니다.
-import { ChevronLeft, ChevronRight, House, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, House, Square, Volume2, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import CrewAvatar from "@/components/CrewAvatar";
 import Spark from "@/components/Spark";
 import { speakable } from "@/lib/eyeLevel";
 import { bump, clock, STEP_TITLE, type Step } from "@/lib/lesson";
+import { useReadAloud } from "@/lib/speech";
 
-function speak(text: string) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(speakable(text));
-  u.lang = "ko-KR";
-  u.rate = 0.9;
-  window.speechSynthesis.speak(u);
+function ReadAloudButton({ text, read }: { text: string; read: ReturnType<typeof useReadAloud> }) {
+  const speaking = read.speakingId === "step";
+  return (
+    <button type="button" onClick={() => read.toggle("step", speakable(text))} className="rounded-pill border border-white/40 px-4 py-2">
+      {speaking ? (
+        <>
+          <Square size={14} className="mr-1 inline" aria-hidden="true" /> 정지
+        </>
+      ) : (
+        <>
+          <Volume2 size={14} className="mr-1 inline" aria-hidden="true" /> 읽어 주기
+        </>
+      )}
+    </button>
+  );
 }
 
 function Timer({ seconds }: { seconds: number }) {
@@ -79,7 +88,7 @@ function Vote({ options }: { options: string[] }) {
   );
 }
 
-function StepBody({ step }: { step: Step }) {
+function StepBody({ step, read }: { step: Step; read: ReturnType<typeof useReadAloud> }) {
   switch (step.kind) {
     case "question":
       return (
@@ -91,9 +100,7 @@ function StepBody({ step }: { step: Step }) {
           )}
           <p className="text-2xl opacity-80">{step.title}</p>
           <p className="max-w-4xl text-4xl font-bold leading-snug md:text-5xl">{step.question}</p>
-          <button type="button" onClick={() => speak(step.question)} className="rounded-pill border border-white/40 px-4 py-2">
-            🔊 읽어 주기
-          </button>
+          <ReadAloudButton text={step.question} read={read} />
         </div>
       );
     case "vote":
@@ -130,9 +137,7 @@ function StepBody({ step }: { step: Step }) {
       return (
         <div className="grid justify-items-center gap-5 text-center">
           <p className="max-w-4xl text-4xl leading-relaxed">{step.text}</p>
-          <button type="button" onClick={() => speak(step.text)} className="rounded-pill border border-white/40 px-4 py-2">
-            🔊 읽어 주기
-          </button>
+          <ReadAloudButton text={step.text} read={read} />
         </div>
       );
     case "facts":
@@ -175,6 +180,13 @@ function StepBody({ step }: { step: Step }) {
 export default function LessonPlayer({ title, steps, backHref, demo, extra }: { title: string; steps: Step[]; backHref: string; demo: boolean; extra?: React.ReactNode }) {
   const [i, setI] = useState(0);
   const go = useCallback((d: number) => setI((n) => Math.min(steps.length - 1, Math.max(0, n + d))), [steps.length]);
+  const read = useReadAloud();
+
+  // read 객체 전체를 넣으면 말하기 시작한 직후 상태가 바뀌며 바로 멈춰 버려 read.stop만 넣습니다.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => read.stop(), [i, read.stop]); // 단계가 바뀌면 읽던 소리도 멈춰요
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => () => read.stop(), [read.stop]); // 화면을 나가면 멈춰요
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -240,7 +252,7 @@ export default function LessonPlayer({ title, steps, backHref, demo, extra }: { 
         {/* 단계가 바뀌면 말랑하게 튀어나오고(key), 투표·타이머도 새로 시작해요. */}
         <div ref={card} className="tilt-3d w-full max-w-5xl">
           <div key={i} className="squish-in grid justify-items-center rounded-[36px] bg-white/[0.07] px-6 py-8 shadow-[0_30px_60px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.15)]">
-            <StepBody step={step} />
+            <StepBody step={step} read={read} />
           </div>
         </div>
         {/* 바람귤: 단계가 바뀔 때마다 콩 하고 뛰어요(캐릭터 자리 그대로) */}
