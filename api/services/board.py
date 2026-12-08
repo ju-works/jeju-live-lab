@@ -14,6 +14,64 @@ STATUSES = {"received", "reviewing", "planned", "done", "declined"}
 VISIBILITIES = {"public", "private"}
 POSTS_KEY = "board:posts"
 CATEGORY_LABEL = {"feature": "기능 제안", "bug": "오류 신고", "content": "콘텐츠 요청", "other": "기타"}
+# 초기 공식 게시글 시드 버전 키 (Redis). 같은 버전이 이미 있으면 중복 생성하지 않습니다.
+SEED_KEY = "board:seed_v2"
+
+# 초기 공식 게시글 3개 — 운영팀이 /board/admin/seed 를 호출할 때만 등록됩니다.
+OFFICIAL_SEED_POSTS = [
+    {
+        "title": "📋 제주 라이브랩 게시판 이용 안내",
+        "body": (
+            "제주 라이브랩 게시판에 오신 것을 환영합니다!\n\n"
+            "이 게시판은 선생님과 보호자 여러분이 서비스 이용 중 불편한 점, 개선 아이디어, "
+            "콘텐츠 요청을 남기는 공간입니다.\n\n"
+            "■ 이용 규칙\n"
+            "· 아이의 이름, 전화번호, 이메일 등 개인정보를 작성하지 마세요.\n"
+            "· 욕설·비방·광고 게시글은 운영팀이 숨김 처리합니다.\n"
+            "· 비공개 설정 시 작성자와 운영팀만 볼 수 있습니다.\n\n"
+            "■ 답변 안내\n"
+            "운영팀이 순서대로 확인하고 공식 답변을 등록합니다. 답변까지 며칠이 걸릴 수 있습니다.\n\n"
+            "감사합니다. — 제주 라이브랩 운영팀"
+        ),
+        "category": "other",
+    },
+    {
+        "title": "👩‍🏫 교사·보호자 서비스 이용 안내",
+        "body": (
+            "제주 라이브랩의 어른 메뉴를 이용하시는 분들께 안내드립니다.\n\n"
+            "■ 선생님 계정\n"
+            "· 학급 코드와 선생님 열쇠는 코드를 만든 브라우저에만 저장됩니다.\n"
+            "· 선생님 열쇠를 잃어버리면 복구가 어려우니 안전하게 보관해 주세요.\n"
+            "· 큰 화면 수업 모드에서는 오늘의 실제 제주 데이터가 함께 표시됩니다.\n\n"
+            "■ 보호자 계정\n"
+            "· 보호자 초대 코드는 선생님에게 받으세요.\n"
+            "· 아이의 탐구 기록을 함께 볼 수 있습니다.\n\n"
+            "■ 개인정보 원칙\n"
+            "· 아이는 닉네임만 사용합니다. 실명·위치·기기 정보를 수집하지 않습니다.\n"
+            "· 아이 기록은 AI에 전달되지 않습니다.\n\n"
+            "— 제주 라이브랩 운영팀"
+        ),
+        "category": "other",
+    },
+    {
+        "title": "🤖 AI 답변 초안 및 운영팀 검토 절차 안내",
+        "body": (
+            "운영팀이 게시글에 공식 답변을 등록하는 절차를 안내드립니다.\n\n"
+            "■ AI 답변 초안(Gemini)\n"
+            "· 운영팀이 'Gemini 초안 생성' 버튼을 누르면 AI가 답변 초안을 작성합니다.\n"
+            "· 초안은 게시글의 제목과 내용만 참고하며, 작성자 정보는 AI에 전달되지 않습니다.\n"
+            "· 전화번호·이메일 등 개인정보는 AI로 전달되기 전에 자동으로 가려집니다.\n\n"
+            "■ 운영팀 검토\n"
+            "· AI 초안을 그대로 등록하지 않습니다. 운영팀이 반드시 내용을 확인하고 수정합니다.\n"
+            "· 사실과 다르거나 약속하기 어려운 내용은 운영팀이 삭제하거나 수정합니다.\n"
+            "· 최종 공식 답변만 게시글에 표시됩니다.\n\n"
+            "■ 일일 사용 한도\n"
+            "AI 초안 생성은 하루 30회로 제한됩니다. 한도 초과 시 운영팀이 직접 작성합니다.\n\n"
+            "— 제주 라이브랩 운영팀"
+        ),
+        "category": "other",
+    },
+]
 
 # 운영자가 요청할 때만 쓰는 공식 답변 초안 도우미(CLAUDE.md 3장: 사실만, 숫자는 문의에 있는 것만)
 AI_DRAFT_SYSTEM = (
@@ -74,6 +132,16 @@ def _load_post(post_id: str) -> dict:
     return post
 
 
+def _is_public_notice(post: dict) -> bool:
+    """미로그인 접근 허용 조건: 공식 게시글 + 공개 + 고정 + 숨김 아님."""
+    return (
+        bool(post.get("official_post"))
+        and bool(post.get("pinned"))
+        and post.get("visibility") == "public"
+        and not post.get("hidden")
+    )
+
+
 def _can_view(post: dict, session: dict) -> bool:
     return session["role"] == "admin" or (
         not post.get("hidden") and (post["visibility"] == "public" or post["author_id"] == session["user_id"])
@@ -83,10 +151,30 @@ def _can_view(post: dict, session: dict) -> bool:
 def _public_post(post: dict, session: dict) -> dict:
     result = {k: v for k, v in post.items() if k != "author_id"}
     result["is_author"] = post["author_id"] == session["user_id"]
+    result.setdefault("pinned", False)
+    result.setdefault("official_post", False)
     if session["role"] == "admin":
         result["author_id"] = post["author_id"]
     result["liked_by_me"] = bool(_redis()._cmd("SISMEMBER", f"board:likes:{post['id']}", session["user_id"]))
     return result
+
+
+def _safe_notice(post: dict) -> dict:
+    """미로그인용 공개 공지 — 개인정보·내부 식별자 제거."""
+    return {
+        "id": post["id"],
+        "title": post["title"],
+        "body": post["body"],
+        "category": post["category"],
+        "author_name": post["author_name"],
+        "created_at": post["created_at"],
+        "updated_at": post["updated_at"],
+        "likes_count": post.get("likes_count", 0),
+        "comments_count": post.get("comments_count", 0),
+        "pinned": True,
+        "official_post": True,
+        "visibility": "public",
+    }
 
 
 def _public_comment(comment: dict, session: dict) -> dict:
@@ -114,7 +202,8 @@ def create_post(session: dict, title: str, body: str, category: str, visibility:
     post = {
         "id": post_id, "title": title, "body": body, "category": category, "visibility": visibility,
         "status": "received", "author_id": session["user_id"], "author_name": _author(session),
-        "created_at": now, "updated_at": now, "likes_count": 0, "comments_count": 0, "hidden": False,
+        "created_at": now, "updated_at": now, "likes_count": 0, "comments_count": 0,
+        "hidden": False, "pinned": False, "official_post": False,
     }
     _redis()._cmd("HSET", POSTS_KEY, post_id, json.dumps(post, ensure_ascii=False))
     return _public_post(post, session)
@@ -161,17 +250,47 @@ def list_posts(session: dict, *, query: str = "", category: str = "", status: st
         if after and sort_key >= after:
             continue
         posts.append(post)
-    posts.sort(key=lambda post: (post["created_at"], post["id"]), reverse=True)
+    # 고정 게시글을 최상단에 배치하고, 나머지는 최신순
+    posts.sort(key=lambda p: (not p.get("pinned", False), p["created_at"], p["id"]), reverse=False)
+    posts.sort(key=lambda p: (not p.get("pinned", False),))
+    # pinned 먼저(False=0 < True=1 이므로 역순), 나머지 최신순
+    pinned_posts = [p for p in posts if p.get("pinned")]
+    normal_posts = sorted([p for p in posts if not p.get("pinned")], key=lambda p: (p["created_at"], p["id"]), reverse=True)
+    posts = pinned_posts + normal_posts
+
+    # 커서 페이지네이션 적용 (고정 게시글 수를 고려한 offset 방식)
+    # cursor는 normal_posts 기준으로 적용
+    if after:
+        normal_posts = [p for p in normal_posts if (p["created_at"], p["id"]) < after]
+        posts = pinned_posts + normal_posts
+
     page = posts[: limit + 1]
     has_more = len(page) > limit
     items = [_public_post(post, session) for post in page[:limit]]
     next_cursor = ""
     if has_more and items:
-        last = page[limit - 1]
-        next_cursor = base64.urlsafe_b64encode(
-            json.dumps({"filter": filter_hash, "created_at": last["created_at"], "id": last["id"]}, separators=(",", ":")).encode()
-        ).decode().rstrip("=")
+        # 커서는 마지막 normal post 기준 (pinned는 항상 포함)
+        last_normal = next((p for p in reversed(page[:limit]) if not p.get("pinned")), None)
+        if last_normal:
+            next_cursor = base64.urlsafe_b64encode(
+                json.dumps({"filter": filter_hash, "created_at": last_normal["created_at"], "id": last_normal["id"]}, separators=(",", ":")).encode()
+            ).decode().rstrip("=")
     return {"items": items, "next_cursor": next_cursor or None}
+
+
+def list_public_notices() -> list[dict]:
+    """미로그인 접근용. 공식·공개·고정·숨김 없음 게시글만 반환. 개인정보 필드 제거."""
+    raw = _redis()._cmd("HGETALL", POSTS_KEY) or []
+    notices = []
+    for index in range(0, len(raw) - 1, 2):
+        try:
+            post = json.loads(raw[index + 1])
+        except (TypeError, json.JSONDecodeError):
+            continue
+        if isinstance(post, dict) and _is_public_notice(post):
+            notices.append(_safe_notice(post))
+    notices.sort(key=lambda p: p["created_at"])
+    return notices
 
 
 def get_post(session: dict, post_id: str) -> dict:
@@ -255,6 +374,48 @@ def like_post(session: dict, post_id: str, liked: bool) -> dict:
         post["updated_at"] = _now()
         _redis()._cmd("HSET", POSTS_KEY, post_id, json.dumps(post, ensure_ascii=False))
     return {"liked": liked, "likes_count": post["likes_count"]}
+
+
+def pin_post(session: dict, post_id: str, pinned: bool) -> dict:
+    """고정/해제 — 관리자 전용."""
+    _admin(session)
+    post = _load_post(post_id)
+    post.update(pinned=pinned, updated_at=_now())
+    _redis()._cmd("HSET", POSTS_KEY, post_id, json.dumps(post, ensure_ascii=False))
+    return _public_post(post, session)
+
+
+def seed_official_posts(session: dict) -> dict:
+    """초기 공식 게시글 등록 — 관리자 전용. SEED_KEY 가 이미 있으면 중복 생성하지 않습니다.
+    Redis SETNX(SET … NX)로 원자적으로 중복 방지하여 동시 호출에도 안전합니다."""
+    _admin(session)
+    result = _redis()._cmd("SET", SEED_KEY, "1", "NX")
+    if result != "OK":
+        return {"seeded": False, "reason": "이미 초기 게시글이 등록되어 있습니다."}
+    admin_session = {"role": "admin", "user_id": "admin:system", "display_name": "운영팀"}
+    created_ids = []
+    for seed in OFFICIAL_SEED_POSTS:
+        post_id, now = uuid.uuid4().hex, _now()
+        post = {
+            "id": post_id,
+            "title": seed["title"],
+            "body": seed["body"],
+            "category": seed["category"],
+            "visibility": "public",
+            "status": "done",
+            "author_id": "admin:system",
+            "author_name": "제주 라이브랩 운영팀",
+            "created_at": now,
+            "updated_at": now,
+            "likes_count": 0,
+            "comments_count": 0,
+            "hidden": False,
+            "pinned": True,
+            "official_post": True,
+        }
+        _redis()._cmd("HSET", POSTS_KEY, post_id, json.dumps(post, ensure_ascii=False))
+        created_ids.append(post_id)
+    return {"seeded": True, "count": len(created_ids), "ids": created_ids}
 
 
 def _admin(session: dict) -> None:

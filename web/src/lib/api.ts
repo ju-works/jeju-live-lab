@@ -107,6 +107,7 @@ export type BoardStatus = "received" | "reviewing" | "planned" | "done" | "decli
 export type BoardVisibility = "public" | "private";
 export type BoardPost = {
   id: string; title: string; body: string; category: BoardCategory; visibility: BoardVisibility; status: BoardStatus;
+  pinned?: boolean; official_post?: boolean;
   author_name: string; author_id?: string; created_at: string; updated_at: string; likes_count: number;
   comments_count: number; liked_by_me: boolean; hidden: boolean; is_author: boolean;
 };
@@ -144,6 +145,20 @@ export const draftOfficialBoardAnswer = (id: string) =>
   authCall<OfficialAnswerDraft>(`/board/admin/posts/${encodeURIComponent(id)}/official-answer/draft`, { method: "POST" });
 export const restrictBoardUser = (user_id: string, restricted: boolean) =>
   authCall<{ ok: true; restricted: boolean }>(`/board/admin/users/${restricted ? "block" : "unblock"}`, json("POST", { user_id }));
+export const pinBoardPost = (id: string, pinned: boolean) =>
+  authCall<BoardPost>(`/board/admin/posts/${encodeURIComponent(id)}/${pinned ? "pin" : "unpin"}`, { method: "POST" });
+export const seedBoardPosts = () =>
+  authCall<{ seeded: boolean; reason?: string; count?: number }>("/board/admin/seed", { method: "POST" });
+export async function fetchBoardNotices(): Promise<Pick<BoardPost, "id" | "title" | "body" | "category" | "author_name" | "created_at" | "likes_count" | "comments_count">[]> {
+  if (DEMO_ONLY) return [];
+  try {
+    const res = await fetch(`${API_URL}/board/notices`, { cache: "no-store" });
+    if (!res.ok) return [];
+    return res.json();
+  } catch {
+    return [];
+  }
+}
 
 export const createClass = (name: string) => call<NewClass>("/class", json("POST", { name }));
 export const getClass = (code: string) => call<ClassInfo>(`/class/${encodeURIComponent(code)}`);

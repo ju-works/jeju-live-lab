@@ -6,9 +6,9 @@ import { KidCard, KidPage, PageHead, WhereBar } from "@/components/kid/KidUI";
 import {
   addBoardComment, AdultSession, BoardCategory, BoardComment, BoardPost, BoardStatus, BoardVisibility,
   createBoardPost, deleteBoardPost, draftOfficialBoardAnswer, endAdultSession, fetchBoardComments, fetchBoardPosts,
-  getAdultSession, restrictBoardUser, sendOfficialBoardAnswer, setBoardCommentHidden,
-  setBoardLike, setBoardPostHidden, setBoardStatus, startAdminSession, startGuardianSession, startTeacherSession,
-  updateBoardPost,
+  fetchBoardNotices, getAdultSession, pinBoardPost, seedBoardPosts, restrictBoardUser, sendOfficialBoardAnswer,
+  setBoardCommentHidden, setBoardLike, setBoardPostHidden, setBoardStatus, startAdminSession,
+  startGuardianSession, startTeacherSession, updateBoardPost,
 } from "@/lib/api";
 
 const CATEGORIES: { id: BoardCategory; label: string }[] = [
@@ -35,6 +35,10 @@ export default function AdultBoardPage() {
   const [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [notices, setNotices] = useState<Pick<BoardPost, "id" | "title" | "body" | "category" | "author_name" | "created_at" | "likes_count" | "comments_count">[]>([]);
+  const [openNoticeId, setOpenNoticeId] = useState<string | null>(null);
+  const [seedBusy, setSeedBusy] = useState(false);
+  const [seedMsg, setSeedMsg] = useState("");
   const [posts, setPosts] = useState<BoardPost[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -85,6 +89,10 @@ export default function AdultBoardPage() {
     const timer = window.setTimeout(() => { void checkSession(); }, 0);
     return () => window.clearTimeout(timer);
   }, [checkSession]);
+
+  useEffect(() => {
+    void fetchBoardNotices().then(setNotices);
+  }, []);
 
   async function login(event: FormEvent) {
     event.preventDefault();
@@ -202,6 +210,23 @@ export default function AdultBoardPage() {
       <PageHead title="제안·요청 게시판" sub="선생님과 보호자가 함께 의견을 나눠요." say="소중한 의견을 남겨 주세요!" mood="hi" />
       {error && <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error} <button type="button" className="ml-2 underline" onClick={() => session ? void loadPosts() : void checkSession()}>다시 시도</button></div>}
       {checking ? <KidCard role="status">서버 인증을 확인하고 있어요…</KidCard> : !session ? (
+        <>
+        {notices.length > 0 && (
+          <div className="grid gap-2">
+            <p className="flex items-center gap-1 text-xs font-bold text-[#b45309]"><span>📌</span> 공식 공지</p>
+            {notices.map((n) => (
+              <KidCard key={n.id} className="grid gap-1 border border-[#fde68a] bg-[#fffbeb]">
+                <button type="button" className="grid w-full gap-1 text-left" onClick={() => setOpenNoticeId(openNoticeId === n.id ? null : n.id)}>
+                  <span className="flex items-center gap-2 text-sm font-bold text-[#92400e]">
+                    <span className="rounded-full bg-[#fde68a] px-2 py-0.5 text-xs">공식 안내</span>{n.title}
+                  </span>
+                  <span className="text-xs text-muted">{n.author_name} · {dateOf(n.created_at)}</span>
+                </button>
+                {openNoticeId === n.id && <p className="whitespace-pre-wrap border-t border-[#fde68a] pt-2 text-sm leading-7">{n.body}</p>}
+              </KidCard>
+            ))}
+          </div>
+        )}
         <KidCard className="mx-auto grid w-full max-w-xl gap-4">
           <h2 className="text-lg font-extrabold">서버 로그인</h2>
           <p className="text-sm text-muted">어른 메뉴에서 고른 역할만으로는 게시판 권한이 생기지 않아요.</p>
@@ -223,6 +248,7 @@ export default function AdultBoardPage() {
             <button className={buttonClass} disabled={busy}>{busy ? "확인하고 있어요…" : "서버에서 확인하고 입장"}</button>
           </form>
         </KidCard>
+        </>
       ) : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.9fr)]">
           <section className="grid min-w-0 content-start gap-3">
@@ -237,14 +263,24 @@ export default function AdultBoardPage() {
                 <select className={fieldClass} value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="상태 필터"><option value="">모든 상태</option>{STATUSES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select>
                 <button className={`${buttonClass} sm:col-span-3`} disabled={busy}>검색</button>
               </form>
-              <button type="button" className={buttonClass} onClick={() => { setSelected(null); setEditing(false); setShowComposer((value) => !value); }}>{showComposer ? "작성 닫기" : "새 제안·요청 쓰기"}</button>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className={buttonClass} onClick={() => { setSelected(null); setEditing(false); setShowComposer((value) => !value); }}>{showComposer ? "작성 닫기" : "새 제안·요청 쓰기"}</button>
+                {session.role === "admin" && (
+                  <button type="button" className="min-h-11 rounded-full bg-[#fde68a] px-4 py-2 text-sm font-bold text-[#92400e] disabled:opacity-50" disabled={seedBusy} onClick={async () => { setSeedBusy(true); setSeedMsg(""); try { const r = await seedBoardPosts(); setSeedMsg(r.seeded ? `초기 게시글 ${r.count}개 등록 완료` : (r.reason ?? "이미 등록됨")); await loadPosts(); } catch (e) { setSeedMsg(e instanceof Error ? e.message : "오류"); } finally { setSeedBusy(false); } }}>{seedBusy ? "등록 중…" : "📋 초기 공식 게시글 등록"}</button>
+                )}
+              </div>
+              {seedMsg && <p className="text-xs text-muted">{seedMsg}</p>}
               {showComposer && <PostForm {...{ draftTitle, setDraftTitle, draftBody, setDraftBody, draftCategory, setDraftCategory, draftVisibility, setDraftVisibility, savePost, busy }} />}
               {busy && posts.length === 0 && <p role="status" className="py-8 text-center text-muted">게시글을 불러오고 있어요…</p>}
               {!busy && posts.length === 0 && <p className="py-8 text-center text-muted">아직 게시글이 없어요. 첫 의견을 남겨 주세요.</p>}
               <div className="grid gap-2">
-                {posts.map((post) => <article key={post.id} className="rounded-2xl bg-[#fffaf4] p-4">
+                {posts.map((post) => <article key={post.id} className={`rounded-2xl p-4 ${post.pinned ? "border border-[#fde68a] bg-[#fffbeb]" : "bg-[#fffaf4]"}`}>
                   <button type="button" onClick={() => void openPost(post)} className="grid w-full gap-1 text-left">
-                    <span className="flex flex-wrap gap-2 text-xs text-muted"><span>{CATEGORIES.find((item) => item.id === post.category)?.label}</span><span>·</span><span>{STATUSES.find((item) => item.id === post.status)?.label}</span><span>·</span><span>{post.visibility === "private" ? "비공개" : "공개"}</span></span>
+                    <span className="flex flex-wrap items-center gap-2 text-xs text-muted">
+                      {post.pinned && <span className="rounded-full bg-[#fde68a] px-2 py-0.5 text-[#92400e] font-bold">📌 고정</span>}
+                      {post.official_post && <span className="rounded-full bg-[#e9d5ff] px-2 py-0.5 text-[#6b21a8] font-bold">공식 안내</span>}
+                      <span>{CATEGORIES.find((item) => item.id === post.category)?.label}</span><span>·</span><span>{STATUSES.find((item) => item.id === post.status)?.label}</span><span>·</span><span>{post.visibility === "private" ? "비공개" : "공개"}</span>
+                    </span>
                     <b className="text-base">{post.title}</b><span className="line-clamp-2 text-sm text-muted">{post.body}</span>
                     <span className="text-xs text-muted">{post.author_name} · {dateOf(post.created_at)} · 댓글 {post.comments_count}</span>
                   </button>
@@ -264,6 +300,7 @@ export default function AdultBoardPage() {
                   <label className="grid gap-1 text-sm font-bold">상태<select className={fieldClass} value={selected.status} onChange={(event) => void adminAction(async () => { const updated = await setBoardStatus(selected.id, event.target.value as BoardStatus); setSelected(updated); })}>{STATUSES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
                   <div className="flex flex-wrap gap-2">
                     <button className="min-h-10 rounded-full bg-white px-3 text-sm font-bold" onClick={() => void adminAction(async () => { const updated = await setBoardPostHidden(selected.id, !selected.hidden); setSelected(updated); })}>{selected.hidden ? "게시글 복원" : "게시글 숨기기"}</button>
+                    <button className="min-h-10 rounded-full bg-[#fde68a] px-3 text-sm font-bold text-[#92400e]" onClick={() => void adminAction(async () => { const updated = await pinBoardPost(selected.id, !selected.pinned); setSelected(updated); setPosts((prev) => prev.map((p) => p.id === updated.id ? updated : p)); })}>{selected.pinned ? "📌 고정 해제" : "📌 고정하기"}</button>
                     {selected.author_id && <button className="min-h-10 rounded-full bg-white px-3 text-sm font-bold" onClick={() => void adminAction(() => restrictBoardUser(selected.author_id!, true))}>작성 제한</button>}
                   </div>
                   <form className="grid gap-2" onSubmit={(event) => { event.preventDefault(); void adminAction(async () => { await sendOfficialBoardAnswer(selected.id, officialDraft); setOfficialDraft(""); setDraftNotice(""); }); }}>

@@ -50,6 +50,12 @@ def _session(request: Request, roles: set[str] | None = None) -> dict:
     return auth.require_session(request, roles)
 
 
+@router.get("/notices")
+def notices():
+    """미로그인 접근 가능. 공식·공개·고정 게시글만 반환. 개인정보 없음."""
+    return _call(board.list_public_notices)
+
+
 @router.get("/posts")
 def posts(
     request: Request,
@@ -101,6 +107,22 @@ def like(post_id: str, request: Request):
 @router.delete("/posts/{post_id}/likes")
 def unlike(post_id: str, request: Request):
     return _call(board.like_post, _session(request), post_id, False)
+
+
+@router.post("/admin/posts/{post_id}/pin")
+def pin_post(post_id: str, request: Request):
+    return _call(board.pin_post, _session(request, {"admin"}), post_id, True)
+
+
+@router.post("/admin/posts/{post_id}/unpin")
+def unpin_post(post_id: str, request: Request):
+    return _call(board.pin_post, _session(request, {"admin"}), post_id, False)
+
+
+@router.post("/admin/seed")
+def seed(request: Request):
+    """초기 공식 게시글 등록 — 관리자 전용. 중복 호출 시 아무것도 추가하지 않습니다."""
+    return _call(board.seed_official_posts, _session(request, {"admin"}))
 
 
 @router.post("/admin/posts/{post_id}/status")
