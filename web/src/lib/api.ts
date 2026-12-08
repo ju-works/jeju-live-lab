@@ -139,6 +139,9 @@ export const setBoardCommentHidden = (postId: string, commentId: string, hidden:
   authCall<BoardComment>(`/board/admin/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(commentId)}/${hidden ? "hide" : "restore"}`, { method: "POST" });
 export const sendOfficialBoardAnswer = (id: string, body: string) =>
   authCall<BoardComment>(`/board/admin/posts/${encodeURIComponent(id)}/official-answer`, json("POST", { body }));
+export type OfficialAnswerDraft = { mode: "ai" | "rule"; reason: string; draft: string };
+export const draftOfficialBoardAnswer = (id: string) =>
+  authCall<OfficialAnswerDraft>(`/board/admin/posts/${encodeURIComponent(id)}/official-answer/draft`, { method: "POST" });
 export const restrictBoardUser = (user_id: string, restricted: boolean) =>
   authCall<{ ok: true; restricted: boolean }>(`/board/admin/users/${restricted ? "block" : "unblock"}`, json("POST", { user_id }));
 

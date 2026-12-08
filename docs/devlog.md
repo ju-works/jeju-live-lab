@@ -1061,3 +1061,13 @@
 - ?? ZIP? 01? ??(2172?724)? ????? ?? 1920?640 ??? ????? `web/public/art/banner-diary.webp`, `app/assets/art/banner-diary.webp`? ??????. ?? ?? ????? ??, ? ?? ?? 3:1 ?? ???? ??????.
 - ?? 6? PNG? ?? `backup/images/`? ???? ?? `image_replacement_reference.zip`? ?? ?? ??? ??? ???????.
 - ??: ? WebP 1920?640??? ??, ? art manifest ?? ??, ZIP ?? ?? ?? ??. ? ?? ?? ? ?? ?? ???? ??? ???.
+
+## 2026-12-08 운영자 게시판 공식 답변 — Gemini 초안 생성 기능
+- 기존 운영자 전용 공식 답변(`official_answer`, `/board/admin/posts/{id}/official-answer`)은 그대로 두고, 운영자가 누를 때만 Gemini 초안 하나를 만들어 주는 `POST /board/admin/posts/{id}/official-answer/draft`를 추가했습니다(`api/services/board.py`, `api/routers/board.py`).
+- 보낸 내용은 문의 분류·제목·내용뿐이며 작성자 식별값·닉네임·학급 코드·세션 정보는 보내지 않습니다(테스트로 프롬프트에 없음을 확인).
+- 관리자 권한만 호출 가능(그 외 403), 하루 호출 한도(`AI_DRAFT_DAILY_MAX=30`, Redis `INCR`+`EXPIRE`)를 넘으면 403으로 막습니다. 키가 없거나 Gemini 호출이 실패·형식 오류·금지어·새 숫자를 포함하면 정해진 문장(초안 없이도 쓸 수 있는 기본 문구)으로 대신합니다. 어느 경우든 등록은 직접 하지 않고 운영자가 고쳐서 기존 공식 답변 등록으로 눌러야 반영됩니다.
+- `api/services/helper.py`의 `gemini_call`에 `system` 매개변수를 추가해(기존 호출은 그대로 동작) 같은 Gemini 클라이언트 설정을 재사용했습니다.
+- 웹 운영자 화면(`web/src/app/adult/board/page.tsx`, `web/src/lib/api.ts`)에 "Gemini 초안 생성" 버튼과 안내 문구를 추가했습니다. 직접 입력해서 등록하는 기존 방식은 그대로 유지됩니다.
+- 기존 운영자 상태 변경·숨김/복원·이용 제한·검색/필터·커서 페이지네이션·공식 답변 등록·회색 J 아이콘은 이미 구현되어 있어 다시 만들지 않았습니다. 게시판에 예시/샘플 게시글이나 시드 데이터는 저장소에 없어 중복 여부를 확인할 대상이 없었습니다.
+- 검증: 서버 `pytest` 68개(신규 4개 포함) 통과, 웹 `tsc --noEmit`·변경 파일 `eslint` 통과, `vitest run` 195개 중 194개 통과(`wonder.test.ts`의 `banner-diary` 자산 누락 실패 1개는 이전 세션에서 이미 깨져 있던 것으로 이번 작업과 무관, 손대지 않음), `npm run build` 통과.
+- 미확인: 강사 D6-1·D6-2 요구사항 문서가 저장소 안에 없어 항목별 충족 여부를 직접 대조하지 못했습니다(기능 명세 원문 필요). 실제 브라우저에서 "Gemini 초안 생성" 버튼 클릭 후 화면 동작은 로컬 서버 미실행으로 확인하지 못했습니다.

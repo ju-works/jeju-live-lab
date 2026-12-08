@@ -112,8 +112,8 @@ def check(reply: str, topic: str, facts: list[str]) -> dict | None:
     return out
 
 
-def gemini_call(api_key: str, model: str, timeout_ms: int = 15_000, max_tokens: int = 160):
-    """실제 Gemini 를 부르는 함수(테스트에서는 가짜 함수로 바꿉니다)."""
+def gemini_call(api_key: str, model: str, timeout_ms: int = 15_000, max_tokens: int = 160, system: str = SYSTEM):
+    """실제 Gemini 를 부르는 함수(테스트에서는 가짜 함수로 바꿉니다). system 을 바꾸면 다른 지시문으로도 씁니다."""
 
     def call(prompt: str) -> str:
         from google import genai
@@ -127,7 +127,7 @@ def gemini_call(api_key: str, model: str, timeout_ms: int = 15_000, max_tokens: 
             model=model,
             contents=prompt,
             config=types.GenerateContentConfig(
-                system_instruction=SYSTEM,
+                system_instruction=system,
                 temperature=0.3,
                 max_output_tokens=max_tokens,
                 response_mime_type="application/json",

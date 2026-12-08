@@ -3,15 +3,27 @@
 import base64
 import hashlib
 import json
+import re
 import uuid
 from datetime import datetime, timezone
 
-from services import classroom
+from services import classroom, helper
 
 CATEGORIES = {"feature", "bug", "content", "other"}
 STATUSES = {"received", "reviewing", "planned", "done", "declined"}
 VISIBILITIES = {"public", "private"}
 POSTS_KEY = "board:posts"
+CATEGORY_LABEL = {"feature": "기능 제안", "bug": "오류 신고", "content": "콘텐츠 요청", "other": "기타"}
+
+# 운영자가 요청할 때만 쓰는 공식 답변 초안 도우미(CLAUDE.md 3장: 사실만, 숫자는 문의에 있는 것만)
+AI_DRAFT_SYSTEM = (
+    "너는 제주 라이브랩 운영팀 담당자의 답변 초안을 돕는 도우미야. 아래 '문의'만 보고 정중하고 짧은 한국어 답변 초안을 써. "
+    "문의에 없는 사실 · 숫자 · 일정 · 약속을 새로 만들지 마. 이 글은 운영팀이 검토하고 고쳐서 등록할 초안임을 알고 자연스럽게 써. "
+    "광고 · 할인 · 구매 권유, 외부 링크, 개인정보 요청은 쓰지 마. "
+    '답은 JSON 하나만: {"draft": "400자 이내 답변 초안"}'
+)
+AI_DRAFT_LIMIT = 400
+AI_DRAFT_DAILY_MAX = 30
 
 
 def _redis():
@@ -284,6 +296,60 @@ def official_answer(session: dict, post_id: str, body: str) -> dict:
     post["updated_at"] = _now()
     _redis()._cmd("HSET", POSTS_KEY, post_id, json.dumps(post, ensure_ascii=False))
     return {k: v for k, v in comment.items() if k != "author_id"}
+
+
+def _ai_draft_quota_ok() -> bool:
+    key = f"board:ai_draft:{datetime.now(timezone.utc).date().isoformat()}"
+    count = int(_redis()._cmd("INCR", key) or 0)
+    if count == 1:
+        _redis()._cmd("EXPIRE", key, 90_000)
+    return count <= AI_DRAFT_DAILY_MAX
+
+
+def _rule_draft(post: dict) -> str:
+    return f"문의하신 '{post['title']}' 내용을 확인했습니다. (운영팀이 자세한 안내를 이어서 적어 주세요.)"
+
+
+def _check_ai_draft(reply: str, post: dict) -> str | None:
+    match = re.search(r"\{.*\}", reply or "", re.S)
+    if not match:
+        return None
+    try:
+        data = json.loads(match.group(0))
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(data, dict):
+        return None
+    text = data.get("draft")
+    if not isinstance(text, str) or not text.strip() or len(text.strip()) > AI_DRAFT_LIMIT:
+        return None
+    text = text.strip()
+    if any(word in text for word in (*helper.BANNED, *helper.NO_TRIP)):
+        return None
+    allowed = set(helper.numbers(f"{post['title']} {post['body']}"))
+    if not set(helper.numbers(text)) <= allowed:
+        return None
+    return text
+
+
+def draft_official_answer(session: dict, post_id: str, call=None) -> dict:
+    """운영자가 요청할 때만 Gemini 초안 하나를 만듭니다. 바로 등록하지 않고 운영자가 고쳐서 등록합니다.
+    문의 제목·내용·분류만 보내고, 작성자 식별값·닉네임·학급 코드는 보내지 않습니다."""
+    _admin(session)
+    post = _load_post(post_id)
+    if not call:
+        return {"mode": "rule", "reason": "키가 없어요", "draft": _rule_draft(post)}
+    if not _ai_draft_quota_ok():
+        raise PermissionError("오늘 AI 초안 생성 횟수를 모두 사용했습니다.")
+    prompt = f"문의 분류: {CATEGORY_LABEL.get(post['category'], post['category'])}\n제목: {post['title']}\n내용: {post['body']}"
+    try:
+        reply = call(prompt)
+    except Exception as error:  # 시간 초과 · 키 오류 · 한도 초과 → 정해진 문장(키 값은 찍지 않음)
+        return {"mode": "rule", "reason": f"Gemini 오류 ({type(error).__name__})", "draft": _rule_draft(post)}
+    draft = _check_ai_draft(reply, post)
+    if not draft:
+        return {"mode": "rule", "reason": "AI 답이 규칙에 맞지 않았어요", "draft": _rule_draft(post)}
+    return {"mode": "ai", "reason": "", "draft": draft}
 
 
 def restrict_user(session: dict, user_id: str, restricted: bool) -> dict:

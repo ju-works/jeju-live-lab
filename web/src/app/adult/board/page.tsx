@@ -5,7 +5,7 @@ import Link from "next/link";
 import { KidCard, KidPage, PageHead, WhereBar } from "@/components/kid/KidUI";
 import {
   addBoardComment, AdultSession, BoardCategory, BoardComment, BoardPost, BoardStatus, BoardVisibility,
-  createBoardPost, deleteBoardPost, endAdultSession, fetchBoardComments, fetchBoardPosts,
+  createBoardPost, deleteBoardPost, draftOfficialBoardAnswer, endAdultSession, fetchBoardComments, fetchBoardPosts,
   getAdultSession, restrictBoardUser, sendOfficialBoardAnswer, setBoardCommentHidden,
   setBoardLike, setBoardPostHidden, setBoardStatus, startAdminSession, startGuardianSession, startTeacherSession,
   updateBoardPost,
@@ -50,6 +50,7 @@ export default function AdultBoardPage() {
   const [draftVisibility, setDraftVisibility] = useState<BoardVisibility>("public");
   const [editing, setEditing] = useState(false);
   const [officialDraft, setOfficialDraft] = useState("");
+  const [draftNotice, setDraftNotice] = useState("");
   const [showComposer, setShowComposer] = useState(false);
 
   const loadPosts = useCallback(async (append = false, next = "") => {
@@ -124,6 +125,8 @@ export default function AdultBoardPage() {
   async function openPost(post: BoardPost) {
     setSelected(post);
     setError("");
+    setOfficialDraft("");
+    setDraftNotice("");
     try { setComments(await fetchBoardComments(post.id)); }
     catch (reason) { setError(messageOf(reason)); }
   }
@@ -169,6 +172,18 @@ export default function AdultBoardPage() {
       const updated = { ...post, liked_by_me: result.liked, likes_count: result.likes_count };
       setPosts((previous) => previous.map((item) => item.id === post.id ? updated : item));
       if (selected?.id === post.id) setSelected(updated);
+    } catch (reason) { setError(messageOf(reason)); }
+    finally { setBusy(false); }
+  }
+
+  async function generateOfficialDraft() {
+    if (!selected) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await draftOfficialBoardAnswer(selected.id);
+      setOfficialDraft(result.draft);
+      setDraftNotice(result.mode === "ai" ? "Gemini 초안이에요. 내용을 확인하고 고쳐서 등록하세요." : `초안을 만들지 못해 기본 문장을 넣었어요(${result.reason}). 이어서 직접 적어 주세요.`);
     } catch (reason) { setError(messageOf(reason)); }
     finally { setBusy(false); }
   }
@@ -251,7 +266,12 @@ export default function AdultBoardPage() {
                     <button className="min-h-10 rounded-full bg-white px-3 text-sm font-bold" onClick={() => void adminAction(async () => { const updated = await setBoardPostHidden(selected.id, !selected.hidden); setSelected(updated); })}>{selected.hidden ? "게시글 복원" : "게시글 숨기기"}</button>
                     {selected.author_id && <button className="min-h-10 rounded-full bg-white px-3 text-sm font-bold" onClick={() => void adminAction(() => restrictBoardUser(selected.author_id!, true))}>작성 제한</button>}
                   </div>
-                  <form className="grid gap-2" onSubmit={(event) => { event.preventDefault(); void adminAction(async () => { await sendOfficialBoardAnswer(selected.id, officialDraft); setOfficialDraft(""); }); }}><textarea className={fieldClass} value={officialDraft} onChange={(event) => setOfficialDraft(event.target.value)} placeholder="운영팀 공식 답변" required /><button className={buttonClass}>공식 답변 등록</button></form>
+                  <form className="grid gap-2" onSubmit={(event) => { event.preventDefault(); void adminAction(async () => { await sendOfficialBoardAnswer(selected.id, officialDraft); setOfficialDraft(""); setDraftNotice(""); }); }}>
+                    <div className="flex items-center justify-between gap-2"><span className="text-sm font-bold">운영팀 공식 답변</span><button type="button" className="min-h-9 rounded-full bg-white px-3 text-xs font-bold" disabled={busy} onClick={() => void generateOfficialDraft()}>Gemini 초안 생성</button></div>
+                    {draftNotice && <p className="text-xs text-muted">{draftNotice}</p>}
+                    <textarea className={fieldClass} value={officialDraft} onChange={(event) => setOfficialDraft(event.target.value)} placeholder="운영팀 공식 답변" required />
+                    <button className={buttonClass} disabled={busy}>공식 답변 등록</button>
+                  </form>
                 </div>}
                 <div className="grid gap-2 border-t border-[#eee5db] pt-3">
                   <h3 className="font-extrabold">댓글 · 답글</h3>

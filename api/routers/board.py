@@ -3,7 +3,8 @@
 from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel
 
-from services import auth, board
+from config import settings
+from services import auth, board, helper
 
 router = APIRouter(prefix="/board", tags=["제안 게시판"])
 
@@ -130,6 +131,17 @@ def restore_comment(post_id: str, comment_id: str, request: Request):
 @router.post("/admin/posts/{post_id}/official-answer")
 def official_answer(post_id: str, body: TextBody, request: Request):
     return _call(board.official_answer, _session(request, {"admin"}), post_id, body.body)
+
+
+@router.post("/admin/posts/{post_id}/official-answer/draft")
+def official_answer_draft(post_id: str, request: Request):
+    """운영자가 누를 때만 Gemini 초안 하나를 만듭니다(채팅 아님). 등록은 하지 않고, 고쳐서 등록은 기존 official-answer 로 합니다."""
+    call = (
+        helper.gemini_call(settings.gemini_api_key, settings.gemini_model, system=board.AI_DRAFT_SYSTEM, max_tokens=240)
+        if settings.gemini_api_key
+        else None
+    )
+    return _call(board.draft_official_answer, _session(request, {"admin"}), post_id, call)
 
 
 @router.post("/admin/users/block")

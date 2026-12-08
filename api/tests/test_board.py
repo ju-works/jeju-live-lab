@@ -20,6 +20,11 @@ class FakeRedis:
         if command == "SET":
             self.strings[key] = args[2]
             return "OK"
+        if command == "INCR":
+            self.strings[key] = str(int(self.strings.get(key, "0")) + 1)
+            return int(self.strings[key])
+        if command == "EXPIRE":
+            return 1
         if command == "DEL":
             removed = self.strings.pop(key, None) is not None
             removed = self.hashes.pop(key, None) is not None or removed
@@ -147,3 +152,69 @@ def test_comments_likes_admin_controls_and_self_block(board_client):
     assert admin.post("/board/admin/users/block", headers=admin_headers, json={"user_id": user_id}).status_code == 200
     assert teacher.post(f"/board/posts/{post['id']}/comments", headers=teacher_headers, json={"body": "다시 씁니다."}).status_code == 403
     assert admin.post("/board/admin/users/unblock", headers=admin_headers, json={"user_id": user_id}).status_code == 200
+
+
+def test_official_answer_draft_requires_admin_and_falls_back_without_key(board_client, monkeypatch):
+    teacher, teacher_headers = board_client("teacher")
+    admin, admin_headers = board_client("admin")
+    post = teacher.post(
+        "/board/posts", headers=teacher_headers,
+        json={"title": "밤하늘 지도가 안 보여요", "body": "별자리 탭을 누르면 하얗게 나와요.", "category": "bug", "visibility": "public"},
+    ).json()
+    url = f"/board/admin/posts/{post['id']}/official-answer/draft"
+    assert teacher.post(url, headers=teacher_headers).status_code == 403
+    import main
+    monkeypatch.setattr(main.settings, "gemini_api_key", "")
+    r = admin.post(url, headers=admin_headers)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["mode"] == "rule" and "밤하늘 지도가 안 보여요" in body["draft"]
+
+
+def test_official_answer_draft_uses_ai_without_sending_identity(board_client, monkeypatch):
+    from services import helper
+
+    teacher, teacher_headers = board_client("teacher")
+    admin, admin_headers = board_client("admin")
+    post = teacher.post(
+        "/board/posts", headers=teacher_headers,
+        json={"title": "바람 표가 비어요", "body": "오늘 풍속이 숫자 없이 나와요.", "category": "bug", "visibility": "public"},
+    ).json()
+    calls = []
+
+    def fake_call(prompt):
+        calls.append(prompt)
+        return json.dumps({"draft": "확인했습니다. 풍속 표시 문제를 살펴보고 안내드리겠습니다."}, ensure_ascii=False)
+
+    monkeypatch.setattr(helper, "gemini_call", lambda *a, **k: fake_call)
+    import main
+    monkeypatch.setattr(main.settings, "gemini_api_key", "fake-key")
+    r = admin.post(f"/board/admin/posts/{post['id']}/official-answer/draft", headers=admin_headers)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["mode"] == "ai" and "풍속 표시 문제" in body["draft"]
+    assert len(calls) == 1
+    assert "admin" not in calls[0] and "teacher" not in calls[0] and post["author_name"] not in calls[0]
+
+
+def test_official_answer_draft_daily_limit(board_client, monkeypatch):
+    from services import helper
+
+    admin, admin_headers = board_client("admin")
+    post = admin.post(
+        "/board/posts", headers=admin_headers,
+        json={"title": "문의", "body": "확인 부탁드립니다.", "category": "other", "visibility": "public"},
+    ).json()
+
+    def fake_call(prompt):
+        return json.dumps({"draft": "운영팀이 확인하고 있어요."}, ensure_ascii=False)
+
+    monkeypatch.setattr(helper, "gemini_call", lambda *a, **k: fake_call)
+    import main
+    monkeypatch.setattr(main.settings, "gemini_api_key", "fake-key")
+    from services import board as board_service
+    monkeypatch.setattr(board_service, "AI_DRAFT_DAILY_MAX", 2)
+    url = f"/board/admin/posts/{post['id']}/official-answer/draft"
+    assert admin.post(url, headers=admin_headers).json()["mode"] == "ai"
+    assert admin.post(url, headers=admin_headers).json()["mode"] == "ai"
+    assert admin.post(url, headers=admin_headers).status_code == 403
