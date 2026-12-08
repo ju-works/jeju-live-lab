@@ -215,6 +215,7 @@ export default function DiaryPage() {
         }
       />
       <DemoBanner data={data} />
+      <ArtCard slot="banner-diary" alt="나의 탐구 노트" className="aspect-[3/1] w-full rounded-2xl" />
 
       <KidTabs
         label="탐구 노트 칸"
