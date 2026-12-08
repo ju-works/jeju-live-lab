@@ -66,9 +66,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('놀이터와 탐구 노트는 각각 최신 전체 화면만 연결해요', (
-    tester,
-  ) async {
+  testWidgets('놀이터와 탐구 노트는 각각 최신 전체 화면만 연결해요', (tester) async {
     tester.view.physicalSize = const Size(430, 820);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -147,10 +145,13 @@ void main() {
     expect(find.textContaining('데모 화면'), findsOneWidget);
     expect(find.byKey(const ValueKey('playground-webview')), findsNothing);
     expect(find.byKey(const ValueKey('diary-webview')), findsNothing);
-    expect(
-      HomeShell.tabs.map((t) => t.label).toList(),
-      ['오늘 제주', '자연 도감', '놀이터', '탐구 노트', '어른 메뉴'],
-    );
+    expect(HomeShell.tabs.map((t) => t.label).toList(), [
+      '오늘 제주',
+      '자연 도감',
+      '놀이터',
+      '탐구 노트',
+      '어른 메뉴',
+    ]);
     for (final t in HomeShell.tabs.map((t) => t.label)) {
       expect(find.text(t), findsWidgets);
     }
@@ -174,19 +175,30 @@ void main() {
 
     final englishLogo = find.text(Brand.englishName);
     final koreanLogo = find.text(Brand.name);
-    expect(tester.getTopLeft(englishLogo).dy, lessThan(tester.getTopLeft(koreanLogo).dy));
+    expect(
+      tester.getTopLeft(koreanLogo).dy,
+      lessThan(tester.getTopLeft(englishLogo).dy),
+    );
+    expect(
+      tester.widget<Text>(englishLogo).style!.fontSize!,
+      greaterThan(tester.widget<Text>(koreanLogo).style!.fontSize!),
+    );
     expect(find.byKey(const ValueKey('mate-profile-edit')), findsNothing);
     expect(find.byKey(const ValueKey('profile-settings')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('profile-settings')));
     await tester.pumpAndSettle();
-    expect(find.text('프로필 편집'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('프로필 편집'),
+      ),
+      findsOneWidget,
+    );
     expect(find.byKey(const ValueKey('crew-picker')), findsOneWidget);
     expect(find.byKey(const ValueKey('crew-byeori')), findsOneWidget);
   });
 
-  testWidgets('프로필에서 탐구 친구를 바꿔도 사용자 닉네임은 유지해요', (
-    tester,
-  ) async {
+  testWidgets('프로필에서 탐구 친구를 바꿔도 사용자 닉네임은 유지해요', (tester) async {
     tester.view.physicalSize = const Size(420, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

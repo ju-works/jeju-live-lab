@@ -149,7 +149,7 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 const _TopBar(),
                 const SizedBox(height: 10),
-                DemoBanner(data: data),
+                DemoBanner(data: data, showClock: true),
                 const _MySpot(),
                 const SizedBox(height: 8),
                 const _InterestSummary(),
@@ -222,29 +222,36 @@ class _TopBar extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  Brand.englishName,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.1,
-                    color: AppColors.orangeDeep,
+            const Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        Brand.name,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.ink,
+                        ),
+                      ),
+                      Text(
+                        Brand.englishName,
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1.2,
+                          color: AppColors.muted,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                Text(
-                  Brand.name,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.ink,
-                  ),
-                ),
-              ],
+              ),
             ),
-            const Spacer(),
             _RoundIcon(icon: Icons.menu_rounded, onTap: () => tab.value = 4),
           ],
         ),
@@ -304,7 +311,23 @@ class _MySpot extends StatelessWidget {
         children: [
           Row(
             children: [
-              const ActiveCrewTile(size: 92, showBackground: false),
+              const Expanded(
+                child: Text(
+                  '나의 탐구 친구',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                ),
+              ),
+              TextButton.icon(
+                key: const ValueKey('profile-settings'),
+                onPressed: () => editMateProfile(context),
+                icon: const Icon(Icons.edit_outlined, size: 15),
+                label: const Text('프로필 편집', style: TextStyle(fontSize: 11)),
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              const ActiveCrewTile(size: 56, showBackground: false),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -364,7 +387,7 @@ class _MySpot extends StatelessWidget {
                 onTap: () => TreasureScreen.open(context),
                 child: Column(
                   children: [
-                    const Text('🍊', style: TextStyle(fontSize: 26)),
+                    const Text('🍊', style: TextStyle(fontSize: 19)),
                     const Text(
                       '모은 귤',
                       style: TextStyle(fontSize: 11, color: AppColors.muted),
@@ -385,6 +408,36 @@ class _MySpot extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 10),
+          ValueListenableBuilder<String>(
+            valueListenable: crewPick,
+            builder: (_, id, _) {
+              final crew = crewById(id);
+              return Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 9,
+                ),
+                decoration: BoxDecoration(
+                  color: crew.color.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Text.rich(
+                  TextSpan(
+                    style: const TextStyle(fontSize: 12, color: AppColors.ink),
+                    children: [
+                      TextSpan(
+                        text: crew.line1,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      TextSpan(text: '\n${crew.line2}'),
+                    ],
+                  ),
+                ),
+              );
+            },
           ),
           const SizedBox(height: 14),
           Container(
@@ -468,19 +521,6 @@ class _MySpot extends StatelessWidget {
               ),
             ),
           ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              key: const ValueKey('profile-settings'),
-              onPressed: () => editMateProfile(context),
-              icon: const Icon(Icons.settings_outlined, size: 18),
-              label: const Text('설정'),
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                minimumSize: const Size(0, 38),
-              ),
-            ),
-          ),
         ],
       ),
     );
@@ -508,9 +548,23 @@ class _InterestSummary extends StatelessWidget {
             '나의 탐구 성향',
             style: TextStyle(fontWeight: FontWeight.w900),
           ),
-          subtitle: const Text(
-            '나는 무엇을 탐구하는 걸 좋아할까요?',
-            style: TextStyle(fontSize: 12, color: AppColors.muted),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 6, bottom: 3),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final field in InterestField.values)
+                  Tooltip(
+                    message: interestInfo[field]!.label,
+                    child: Icon(
+                      _interestIcons[field],
+                      size: 17,
+                      color: Color(interestInfo[field]!.color),
+                    ),
+                  ),
+              ],
+            ),
           ),
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
           children: [
@@ -533,11 +587,13 @@ class _InterestSummary extends StatelessWidget {
                       ),
                       for (var i = 0; i < InterestField.values.length; i++)
                         Positioned(
-                          left: center.dx +
+                          left:
+                              center.dx +
                               iconRadius *
                                   math.cos((-90 + i * 60) * math.pi / 180) -
                               iconSize / 2,
-                          top: center.dy +
+                          top:
+                              center.dy +
                               iconRadius *
                                   math.sin((-90 + i * 60) * math.pi / 180) -
                               iconSize / 2,
@@ -847,14 +903,31 @@ class _NowPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionTitle(
-            title: '지금, 제주',
-            sub: '오늘의 실제 데이터로 움직이는 3D',
-            trailing: Tag(
-              data != null
-                  ? '${data!.isDemo ? '데모' : '실제 관측'} · ${data!.clock}'
-                  : '불러오는 중',
-              bg: AppColors.cream,
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  '지금, 제주',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: () => WebPageScreen.open(
+                  context,
+                  title: '제주 지도 · 시간 여행',
+                  url: '${Config.webUrl}/map',
+                  hideAppBarTitle: true,
+                ),
+                icon: const Icon(Icons.open_in_new, size: 15),
+                label: const Text('3D 지도 보기', style: TextStyle(fontSize: 12)),
+              ),
+            ],
+          ),
+          const Padding(
+            padding: EdgeInsets.only(bottom: 8),
+            child: Text(
+              '제주 관측 자료를 3D 지도로 살펴봐요.',
+              style: TextStyle(fontSize: 12, color: AppColors.muted),
             ),
           ),
           ClipRRect(
@@ -865,13 +938,14 @@ class _NowPanel extends StatelessWidget {
                 children: [
                   Positioned.fill(
                     child: WebFrame(
-                      url: '${Config.webUrl}/embed/jeju3d?topic=$topic&panel=0&q=low',
+                      url:
+                          '${Config.webUrl}/embed/jeju3d?topic=$topic&panel=0&q=low',
                     ),
                   ),
                   Positioned(
                     top: 10,
                     left: 10,
-                    right: 52,
+                    right: 10,
                     child: Center(
                       child: Container(
                         padding: const EdgeInsets.all(4),
@@ -930,70 +1004,94 @@ class _NowPanel extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (windDirection != null)
-                    Positioned(
-                      bottom: 10,
-                      right: 10,
-                      child: IgnorePointer(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.42),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 6,
-                            ),
-                            child: Text(
-                              windDirection,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
                   Positioned(
-                    bottom: 8,
                     left: 8,
-                    child: FilledButton.tonalIcon(
-                      onPressed: () => WebPageScreen.open(
-                        context,
-                        title: '제주 지도 · 시간 여행',
-                        url: '${Config.webUrl}/map',
-                        hideSiteNavigation: true,
-                        hideAppBarTitle: true,
-                      ),
-                      icon: const Icon(Icons.layers_outlined, size: 16),
-                      label: const Text('데이터 겹 · 시간 이동'),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 36),
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        backgroundColor: Colors.black.withValues(alpha: 0.48),
-                        foregroundColor: Colors.white,
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    top: 8,
                     right: 8,
-                    child: IconButton.filledTonal(
-                      tooltip: '지도 펼치기',
-                      onPressed: () => WebPageScreen.open(
-                        context,
-                        title: '제주 지도 · 시간 여행',
-                        url: '${Config.webUrl}/map',
-                        hideSiteNavigation: true,
-                        hideAppBarTitle: true,
+                    bottom: 8,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.76),
+                        borderRadius: BorderRadius.circular(16),
                       ),
-                      icon: const Icon(Icons.fullscreen),
-                      style: IconButton.styleFrom(
-                        backgroundColor: Colors.black.withValues(alpha: 0.48),
-                        foregroundColor: Colors.white,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Row(
+                              children: [
+                                CrewTile(
+                                  id: 'gyul',
+                                  size: 28,
+                                  showBackground: false,
+                                ),
+                                SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    '바다 · 땅 · 한라산 꼭대기를 눌러 봐!',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              spacing: 6,
+                              children: [
+                                for (final item in [
+                                  (
+                                    label: '에너지',
+                                    path: '/labs/energy',
+                                    color: AppColors.wind,
+                                  ),
+                                  (
+                                    label: '우주',
+                                    path: '/labs/space',
+                                    color: AppColors.space,
+                                  ),
+                                  (
+                                    label: '바이오',
+                                    path: '/labs/bio',
+                                    color: AppColors.sea,
+                                  ),
+                                ])
+                                  OutlinedButton(
+                                    onPressed: () => WebPageScreen.open(
+                                      context,
+                                      title: item.label,
+                                      url: '${Config.webUrl}${item.path}',
+                                      hideSiteNavigation: true,
+                                      hideAppBarTitle: true,
+                                    ),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: item.color,
+                                      backgroundColor: AppColors.surface,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                      ),
+                                      textStyle: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                      side: BorderSide(
+                                        color: item.color.withValues(
+                                          alpha: 0.5,
+                                        ),
+                                      ),
+                                    ),
+                                    child: Text(item.label),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -1001,49 +1099,15 @@ class _NowPanel extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 10),
-          SoftCard(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              children: [
-                const CrewSay(
-                  id: 'gyul',
-                  lines: (
-                    '바다 · 땅 · 한라산 꼭대기를 눌러 봐!',
-                    '에너지 · 우주 · 바이오로도 갈 수 있어.',
-                  ),
-                  height: 58,
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  children: [
-                    for (final item in [
-                      (label: '에너지', path: '/labs/energy', color: AppColors.wind),
-                      (label: '우주', path: '/labs/space', color: AppColors.space),
-                      (label: '바이오', path: '/labs/bio', color: AppColors.sea),
-                    ])
-                      OutlinedButton(
-                        onPressed: () => WebPageScreen.open(
-                          context,
-                          title: item.label,
-                          url: '${Config.webUrl}${item.path}',
-                          hideSiteNavigation: true,
-                          hideAppBarTitle: true,
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: item.color,
-                          side: BorderSide(color: item.color.withValues(alpha: 0.5)),
-                        ),
-                        child: Text(item.label),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
           const SizedBox(height: 14),
+          if (windDirection != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                '바람 방향 · $windDirection',
+                style: const TextStyle(fontSize: 12, color: AppColors.muted),
+              ),
+            ),
           const Text('지금 제주는', style: TextStyle(fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           GridView.count(
@@ -1504,12 +1568,12 @@ Future<void> editMateProfile(BuildContext context) async {
   await showDialog<void>(
     context: context,
     builder: (context) => StatefulBuilder(
-    builder: (context, setLocal) => AlertDialog(
-      backgroundColor: Colors.white,
-      surfaceTintColor: Colors.transparent,
+      builder: (context, setLocal) => AlertDialog(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
         title: const Text('프로필 편집'),
         content: SizedBox(
-        width: math.min(MediaQuery.sizeOf(context).width - 48, 420),
+          width: math.min(MediaQuery.sizeOf(context).width - 48, 420),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,

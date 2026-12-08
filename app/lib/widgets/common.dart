@@ -131,8 +131,9 @@ class PageHeader extends StatelessWidget {
 
 /// 데모 데이터일 때 작게 알립니다(지금 값처럼 보이지 않게).
 class DemoBanner extends StatelessWidget {
-  const DemoBanner({super.key, required this.data});
+  const DemoBanner({super.key, required this.data, this.showClock = false});
   final JejuNow? data;
+  final bool showClock;
 
   @override
   Widget build(BuildContext context) {
@@ -146,7 +147,10 @@ class DemoBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0x66E8621A)),
       ),
-      child: Text('※ 데모 화면: ${d.demoRecorded} 에 실제로 받은 공공데이터를 다시 보여 주고 있어요. 지금 제주의 값이 아니에요.', style: const TextStyle(fontSize: 12, color: AppColors.brown, fontWeight: FontWeight.w600)),
+      child: Text(
+        '※ 데모 화면: ${d.demoRecorded}${showClock && d.clock.isNotEmpty ? ' ${d.clock}' : ''} 관측 자료를 다시 보여 줘요. 지금 제주의 값이 아니에요.',
+        style: const TextStyle(fontSize: 12, color: AppColors.brown, fontWeight: FontWeight.w600),
+      ),
     );
   }
 }
@@ -174,11 +178,10 @@ class ValueRow extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(label, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.ink),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(value, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.ink)),
               ),
             ],
           ),
