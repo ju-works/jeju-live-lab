@@ -303,6 +303,7 @@ function PostForm(props: {
   setDraftVisibility: (value: BoardVisibility) => void; savePost: (event: FormEvent) => void; busy: boolean;
 }) {
   return <form className="grid gap-2 rounded-2xl bg-[#fffaf4] p-3" onSubmit={props.savePost}>
+    <p className="text-xs text-muted">전화번호 · 이메일 같은 개인정보는 적지 마세요.</p>
     <input className={fieldClass} value={props.draftTitle} onChange={(event) => props.setDraftTitle(event.target.value)} placeholder="제목" maxLength={100} required />
     <textarea className={fieldClass} value={props.draftBody} onChange={(event) => props.setDraftBody(event.target.value)} placeholder="내용" maxLength={3000} rows={4} required />
     <div className="grid gap-2 sm:grid-cols-2">

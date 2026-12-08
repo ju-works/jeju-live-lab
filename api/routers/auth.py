@@ -54,31 +54,43 @@ def _login_error(error: Exception):
     raise error
 
 
+def _client_id(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    return forwarded or (request.client.host if request.client else "unknown")
+
+
+def _guarded(scope: str, identifier: str, attempt):
+    """attempt() 를 부르고, 틀렸으면 횟수를 센 뒤 429 또는 원래 오류로 답합니다."""
+    try:
+        identity = attempt()
+    except RuntimeError as error:
+        _login_error(error)  # 서비스 자체 문제는 시도 횟수에 넣지 않음
+        return
+    except (classroom.ClassError, LookupError, PermissionError) as error:
+        if auth.register_login_failure(scope, identifier):
+            raise HTTPException(status_code=429, detail="로그인 시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.") from error
+        _login_error(error)
+        return
+    auth.clear_login_failures(scope, identifier)
+    return identity
+
+
 @router.post("/teacher")
 def teacher(body: TeacherLogin, request: Request, response: Response, x_session_client: str = Header(default="")):
-    try:
-        identity = auth.teacher_identity(body.code, body.teacher_key)
-        return _start_session(identity, request, response, x_session_client)
-    except (classroom.ClassError, LookupError, PermissionError, RuntimeError) as error:
-        _login_error(error)
+    identity = _guarded("teacher", f"{_client_id(request)}:{body.code}", lambda: auth.teacher_identity(body.code, body.teacher_key))
+    return _start_session(identity, request, response, x_session_client)
 
 
 @router.post("/guardian")
 def guardian(body: GuardianLogin, request: Request, response: Response, x_session_client: str = Header(default="")):
-    try:
-        identity = auth.guardian_identity(body.code, body.nickname, body.invite)
-        return _start_session(identity, request, response, x_session_client)
-    except (classroom.ClassError, LookupError, PermissionError, RuntimeError) as error:
-        _login_error(error)
+    identity = _guarded("guardian", f"{_client_id(request)}:{body.code}", lambda: auth.guardian_identity(body.code, body.nickname, body.invite))
+    return _start_session(identity, request, response, x_session_client)
 
 
 @router.post("/admin")
 def admin(body: AdminLogin, request: Request, response: Response, x_session_client: str = Header(default="")):
-    try:
-        identity = auth.admin_identity(body.secret)
-        return _start_session(identity, request, response, x_session_client)
-    except (LookupError, PermissionError, RuntimeError) as error:
-        _login_error(error)
+    identity = _guarded("admin", _client_id(request), lambda: auth.admin_identity(body.secret))
+    return _start_session(identity, request, response, x_session_client)
 
 
 @router.get("/me")

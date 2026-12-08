@@ -13,6 +13,35 @@ SESSION_TTL = 12 * 60 * 60
 SESSION_PREFIX = "auth:session:"
 SESSION_ROLES = {"teacher", "guardian", "admin"}
 
+# 로그인 시도 횟수 제한(무차별 대입 방지). Redis 를 쓸 수 없으면 횟수 제한만 건너뛰고,
+# 비밀번호 확인 자체는 그대로 막습니다(실패로 열리지 않음).
+LOGIN_ATTEMPT_LIMIT = 10
+LOGIN_ATTEMPT_WINDOW = 15 * 60
+ATTEMPT_PREFIX = "auth:attempts:"
+
+
+def _attempt_key(scope: str, identifier: str) -> str:
+    return f"{ATTEMPT_PREFIX}{scope}:{hashlib.sha256(identifier.encode()).hexdigest()}"
+
+
+def register_login_failure(scope: str, identifier: str) -> bool:
+    """로그인 실패를 하나 세고, 정해진 시간 안에 너무 많이 틀렸으면 True(막아야 함)."""
+    try:
+        key = _attempt_key(scope, identifier)
+        count = int(_redis()._cmd("INCR", key) or 0)
+        if count == 1:
+            _redis()._cmd("EXPIRE", key, LOGIN_ATTEMPT_WINDOW)
+    except RuntimeError:
+        return False
+    return count > LOGIN_ATTEMPT_LIMIT
+
+
+def clear_login_failures(scope: str, identifier: str) -> None:
+    try:
+        _redis()._cmd("DEL", _attempt_key(scope, identifier))
+    except RuntimeError:
+        return
+
 
 def _redis():
     return classroom.redis_store()

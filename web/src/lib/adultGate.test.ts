@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkPin } from "./adultGate";
-import { expectedHash, pinMatches, sha256Hex } from "./adultPin";
+import { expectedHash, isProductionEnv, pinIsConfigured, pinMatches, sha256Hex } from "./adultPin";
 
 describe("어른 메뉴 비밀번호", () => {
   it("환경변수가 없으면 기본 비밀번호 0000", () => {
@@ -25,5 +25,18 @@ describe("어른 메뉴 비밀번호", () => {
       throw new Error("x");
     }) as unknown as typeof fetch;
     expect(await checkPin("1", fail)).toBe("offline");
+  });
+  it("비밀번호가 정해졌는지 확인해요(기본 0000 은 '정함'이 아님)", () => {
+    expect(pinIsConfigured({})).toBe(false);
+    expect(pinIsConfigured({ ADULT_PIN: "  " })).toBe(false);
+    expect(pinIsConfigured({ ADULT_PIN: "test-1234" })).toBe(true);
+    expect(pinIsConfigured({ ADULT_PIN_SHA256: sha256Hex("x") })).toBe(true);
+  });
+  it("운영(Vercel production) 인지 판단해요", () => {
+    expect(isProductionEnv({})).toBe(false);
+    expect(isProductionEnv({ NODE_ENV: "development" })).toBe(false);
+    expect(isProductionEnv({ NODE_ENV: "production" })).toBe(true);
+    expect(isProductionEnv({ NODE_ENV: "production", VERCEL_ENV: "preview" })).toBe(false); // 미리보기 배포는 운영 아님
+    expect(isProductionEnv({ VERCEL_ENV: "production" })).toBe(true);
   });
 });

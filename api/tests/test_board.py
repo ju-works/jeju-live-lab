@@ -197,6 +197,35 @@ def test_official_answer_draft_uses_ai_without_sending_identity(board_client, mo
     assert "admin" not in calls[0] and "teacher" not in calls[0] and post["author_name"] not in calls[0]
 
 
+def test_official_answer_draft_masks_phone_and_email_before_sending(board_client, monkeypatch):
+    from services import helper
+
+    teacher, teacher_headers = board_client("teacher")
+    admin, admin_headers = board_client("admin")
+    post = teacher.post(
+        "/board/posts", headers=teacher_headers,
+        json={
+            "title": "연락 부탁드려요 010-1234-5678로 해주세요",
+            "body": "급해요! test.user@example.com 으로도 답 주세요. 064-123-4567 로 전화도 괜찮아요.",
+            "category": "other", "visibility": "public",
+        },
+    ).json()
+    calls = []
+
+    def fake_call(prompt):
+        calls.append(prompt)
+        return json.dumps({"draft": "확인했습니다. 담당자가 곧 안내드리겠습니다."}, ensure_ascii=False)
+
+    monkeypatch.setattr(helper, "gemini_call", lambda *a, **k: fake_call)
+    import main
+    monkeypatch.setattr(main.settings, "gemini_api_key", "fake-key")
+    r = admin.post(f"/board/admin/posts/{post['id']}/official-answer/draft", headers=admin_headers)
+    assert r.status_code == 200 and r.json()["mode"] == "ai"
+    sent = calls[0]
+    assert "010-1234-5678" not in sent and "test.user@example.com" not in sent and "064-123-4567" not in sent
+    assert "[개인정보 가림]" in sent
+
+
 def test_official_answer_draft_daily_limit(board_client, monkeypatch):
     from services import helper
 

@@ -25,6 +25,20 @@ AI_DRAFT_SYSTEM = (
 AI_DRAFT_LIMIT = 400
 AI_DRAFT_DAILY_MAX = 30
 
+# Gemini 로 보내기 전에 문의 제목·내용에서 가리는 개인정보 패턴(전화번호 · 이메일). 저장된 글 자체는 바꾸지 않습니다.
+PII_PATTERNS = (
+    # \b 는 한글도 '단어 글자'로 보여 숫자 바로 뒤에 한글 조사가 붙으면 못 끊어서, 숫자 앞뒤인지만 봅니다.
+    re.compile(r"(?<!\d)01[016789][-.\s]?\d{3,4}[-.\s]?\d{4}(?!\d)"),  # 휴대전화
+    re.compile(r"(?<!\d)0\d{1,3}[-.]\d{3,4}[-.]\d{4}(?!\d)"),  # 지역번호 유선전화 · 안심번호(하이픈 · 점 필수)
+    re.compile(r"[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}"),  # 이메일
+)
+
+
+def _mask_pii(text: str) -> str:
+    for pattern in PII_PATTERNS:
+        text = pattern.sub("[개인정보 가림]", text)
+    return text
+
 
 def _redis():
     return classroom.redis_store()
@@ -326,7 +340,7 @@ def _check_ai_draft(reply: str, post: dict) -> str | None:
     text = text.strip()
     if any(word in text for word in (*helper.BANNED, *helper.NO_TRIP)):
         return None
-    allowed = set(helper.numbers(f"{post['title']} {post['body']}"))
+    allowed = set(helper.numbers(_mask_pii(f"{post['title']} {post['body']}")))
     if not set(helper.numbers(text)) <= allowed:
         return None
     return text
@@ -341,7 +355,7 @@ def draft_official_answer(session: dict, post_id: str, call=None) -> dict:
         return {"mode": "rule", "reason": "키가 없어요", "draft": _rule_draft(post)}
     if not _ai_draft_quota_ok():
         raise PermissionError("오늘 AI 초안 생성 횟수를 모두 사용했습니다.")
-    prompt = f"문의 분류: {CATEGORY_LABEL.get(post['category'], post['category'])}\n제목: {post['title']}\n내용: {post['body']}"
+    prompt = f"문의 분류: {CATEGORY_LABEL.get(post['category'], post['category'])}\n제목: {_mask_pii(post['title'])}\n내용: {_mask_pii(post['body'])}"
     try:
         reply = call(prompt)
     except Exception as error:  # 시간 초과 · 키 오류 · 한도 초과 → 정해진 문장(키 값은 찍지 않음)
