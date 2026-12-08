@@ -1195,6 +1195,15 @@
 - 상단 세 바로가기에 지도 레이어·플라스크·도전 픽토그램을 주황색으로 표시했습니다. 기존 바로가기 너비와 화면 연결을 사용합니다.
 - Flutter 분석 지적 0건, 홈·프로필 관련 테스트 9개 통과. Hot Restart 후 Android 에뮬레이터에서 홈의 얼굴 크기·픽토그램 한 줄 배치와 설정 버튼으로 열리는 프로필 팝업을 확인했습니다.
 
+## 2026-12-08 — 최종 소스 통합 및 웹·API 배포
+- 로컬 my-jeju(`a31cb90`) → origin/my-jeju fast-forward pull(`529130f`, 68파일, Flutter·웹·API 개선 포함)
+- origin/main(포트폴리오·영상·devlog)을 my-jeju에 충돌 없이 머지(`7045b1b`) 후 origin/my-jeju·main 모두 push
+- Vercel 웹(`jeju-live-lab.vercel.app`)·API(`jeju-live-lab-api.vercel.app`) 자동 재배포 완료
+- 배포 검증: 웹 8개 주요 페이지 200, API /now·/now/history·/space/tle·/space/satellite·/sea/tide-week·/class(Redis) 모두 정상
+- 로컬 테스트: 웹 Vitest 199/199 통과, API pytest 68/76 (8개 classroom 로컬 한정 실패 — `.env.local` KV_REST_API_URL로 SQLite 모의 무효화, 배포에 무관)
+- Flutter 소스 통합 완료(실행 검증·APK 빌드는 교육용 PC에서 별도 진행)
+- 스태시(`stash@{0}: home-pc-backup-2026-12-07`) 보존 — 미적용
+
 ## 2026-12-08 소개영상 최종본
 - 운영 웹 재녹화 → `portfolio/jeju_live_lab_intro.mp4`(2:29, 1080p) 업로드, `portfolio/README.md` 1번 줄에 링크.
 - 영상 제작 스크립트(narr2·record2·build2)와 녹화 원본은 저장소 밖 `C:\Users\user\jll_video_work` 에 있음(용량 때문에 커밋 안 함). 다른 PC 에서 이어가려면 따로 복사 필요.
