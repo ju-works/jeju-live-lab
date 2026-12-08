@@ -103,6 +103,30 @@ void main() {
     expect(chapterOfDay(list, DateTime.utc(2026, 12, 2)).id, isNotEmpty);
   });
 
+  testWidgets('홈 지도 바로가기는 같은 화면의 전체 웹 지도로 이동해요', (tester) async {
+    tester.view.physicalSize = const Size(375, 667);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final api = ApiClient(
+      client: MockClient((_) async => throw Exception('꺼짐')),
+      baseUrl: 'http://x',
+      loadAsset: (_) async =>
+          File('assets/data/demo_now.json').readAsStringSync(),
+    );
+    await tester.pumpWidget(LiveLabApp(api: api, chapters: chapters()));
+    await tester.pumpAndSettle();
+    expect(find.text('자세히 보기 · 맞춤 추천'), findsNothing);
+    final shortcut = find.widgetWithText(OutlinedButton, '지금, 제주');
+    await tester.tap(shortcut);
+    await tester.pumpAndSettle();
+    final frame = tester.widget<WebFrame>(find.byType(WebFrame));
+    expect(Uri.parse(frame.url).path, '/map');
+    expect(find.byType(WebPageScreen), findsNothing);
+    final title = find.text('오늘의 실제 데이터');
+    expect(tester.getTopLeft(title).dy, inInclusiveRange(0, 150));
+    expect(tester.takeException(), isNull);
+  });
+
   test('말풍선: 값이 없으면 지어내지 않고 —', () {
     final b = bubbleFor('sea', null);
     expect(b.big, '—');
@@ -231,5 +255,20 @@ void main() {
       find.byKey(const ValueKey('profile-name-field')),
     );
     expect(profileName.controller!.text, '내 별명');
+    final dialog = find.byType(AlertDialog);
+    expect(
+      find.descendant(of: dialog, matching: find.text('12 / 12')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byTooltip('다음 캐릭터'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: dialog, matching: find.text('1 / 12')),
+      findsOneWidget,
+    );
+    await tester.tap(find.widgetWithText(TextButton, '닫기'));
+    await tester.pumpAndSettle();
+    expect(crewPick.value, 'cosmos');
+    expect(mateName.value, '내 별명');
   });
 }

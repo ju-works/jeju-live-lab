@@ -297,6 +297,7 @@ class _WebFrameState extends State<WebFrame> {
         decoded['diary'] as String?,
       );
       final profileChanged = await _syncMateProfile(controller, decoded);
+      final classChanged = await _applyProfileClass(controller);
 
       final writes = <String>[];
       if (decoded['progress'] != activity.progressJson) {
@@ -335,13 +336,42 @@ class _WebFrameState extends State<WebFrame> {
       }
       if (!_storageInitialized) {
         _storageInitialized = true;
-        if (writes.isNotEmpty || profileChanged) await controller.reload();
+        if (writes.isNotEmpty || profileChanged || classChanged) {
+          await controller.reload();
+        }
+      } else if (classChanged) {
+        await controller.reload();
       }
     } catch (_) {
       debugPrint('WebView activity sync failed.');
     } finally {
       _syncing = false;
     }
+  }
+
+  Future<bool> _applyProfileClass(WebViewController controller) async {
+    final diary = _diary;
+    if (diary == null || Uri.parse(widget.url).path != '/diary') return false;
+    final values = await diary.pendingProfileClass();
+    if (values == null || values.length != 3 || !mounted || !_visible) {
+      return false;
+    }
+    final origin = jsonEncode(Uri.parse(Config.webUrl).origin);
+    final student = jsonEncode({
+      'code': values[0],
+      'name': values[1],
+      'nickname': values[2],
+    });
+    final applied = await controller.runJavaScriptReturningResult('''
+      (() => {
+        if (location.origin !== $origin || location.pathname !== '/diary') return false;
+        localStorage.setItem('${DiaryController.studentKey}', ${jsonEncode(student)});
+        return true;
+      })();
+    ''');
+    if (applied != true && applied != 'true') return false;
+    await diary.clearPendingProfileClass(values);
+    return true;
   }
 
   Future<void> _installProfileSync(WebViewController controller) async {

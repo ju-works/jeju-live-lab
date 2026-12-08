@@ -12,12 +12,37 @@ class DiaryController extends ChangeNotifier {
 
   static const diaryKey = 'jll-diary-v1';
   static const studentKey = 'jll-class-student-v1';
+  static const profileClassPendingKey = 'jll-profile-class-pending-v1';
 
   List<DiaryEntry> entries = [];
   ({String code, String name, String nickname})? student;
   String message = '';
   bool busy = false;
   bool _loaded = false;
+
+  /// Transfers only an explicit profile save to this installation's diary WebView.
+  Future<void> saveProfileClass(String code, String nickname) async {
+    final existing = student;
+    final name = existing?.code == code
+        ? existing!.name
+        : (await api.getClass(code)).name;
+    final prefs = await SharedPreferences.getInstance();
+    final fields = [code, name, nickname];
+    await prefs.setStringList(studentKey, fields);
+    await prefs.setStringList(profileClassPendingKey, fields);
+    student = (code: code, name: name, nickname: nickname);
+    notifyListeners();
+  }
+
+  Future<List<String>?> pendingProfileClass() async =>
+      (await SharedPreferences.getInstance()).getStringList(profileClassPendingKey);
+
+  Future<void> clearPendingProfileClass(List<String> sent) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (listEquals(prefs.getStringList(profileClassPendingKey), sent)) {
+      await prefs.remove(profileClassPendingKey);
+    }
+  }
 
   Future<void> load() async {
     if (_loaded) return;
