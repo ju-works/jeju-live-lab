@@ -41,18 +41,90 @@ class PlayScreen extends StatelessWidget {
   };
 
   static const games = [
-    (id: 'windmill', path: '/play/windmill', title: '후~ 불어서 풍차 돌리기', who: '4~6세 ~ 2학년 · 5분', color: AppColors.wind),
-    (id: 'iss', path: '/play/iss', title: '우주 집 잡기', who: '4~6세 ~ 5학년 · 5분', color: AppColors.space),
-    (id: 'sky', path: '/play/sky', title: '오늘 밤 제주 하늘', who: '1 ~ 5학년 · 5분 · 지금 시각 별자리', color: AppColors.space),
-    (id: 'tide', path: '/play/tide', title: '밀물·썰물 하루 그래프', who: '1 ~ 5학년 · 5분 · 오늘 물 높이 예측하기', color: AppColors.sea),
-    (id: 'sat', path: '/play/sat', title: '우주에서 본 오늘의 제주', who: '1 ~ 5학년 · 5분 · 위성 사진과 하늘 비교', color: AppColors.space),
-    (id: 'diary', path: '', title: '탐구 노트', who: '1 ~ 5학년 · 5분', color: AppColors.orangeDeep),
-    (id: 'missions', path: '/missions', title: '오늘의 도전', who: '예측 → 관찰 → 놀람 → 이름 붙이기', color: Color(0xFFD64545)),
-    (id: 'labs', path: '/labs', title: '미래 연구소', who: '에너지 · 우주 · 바다와 한라산 · 바이오', color: AppColors.sea),
-    (id: 'pair', path: '/play/pair', title: '짝 퀴즈', who: '2학년 ~ 5학년 · 5분 · 오늘 값으로 문제 내기', color: Color(0xFFE0661A)),
-    (id: 'move', path: '/play/move', title: '몸 놀이 큰 화면', who: '4~6세 · 저학년 · 5분', color: AppColors.wind),
-    (id: 'water', path: '/play/water', title: '물방울 여행', who: '1 ~ 5학년 · 5분 · 한라산에서 바다까지', color: Color(0xFF1F8AA6)),
-    (id: 'bio', path: '/play/bio', title: '자연 건강 실험실', who: '1 ~ 5학년 · 5분 · 준비물 없이', color: AppColors.orangeDeep),
+    (
+      id: 'windmill',
+      path: '/play/windmill',
+      title: '후~ 불어서 풍차 돌리기',
+      who: '4~6세 ~ 2학년 · 5분',
+      color: AppColors.wind,
+    ),
+    (
+      id: 'iss',
+      path: '/play/iss',
+      title: '우주 집 잡기',
+      who: '4~6세 ~ 5학년 · 5분',
+      color: AppColors.space,
+    ),
+    (
+      id: 'sky',
+      path: '/play/sky',
+      title: '오늘 밤 제주 하늘',
+      who: '1 ~ 5학년 · 5분 · 지금 시각 별자리',
+      color: AppColors.space,
+    ),
+    (
+      id: 'tide',
+      path: '/play/tide',
+      title: '밀물·썰물 하루 그래프',
+      who: '1 ~ 5학년 · 5분 · 오늘 물 높이 예측하기',
+      color: AppColors.sea,
+    ),
+    (
+      id: 'sat',
+      path: '/play/sat',
+      title: '우주에서 본 오늘의 제주',
+      who: '1 ~ 5학년 · 5분 · 위성 사진과 하늘 비교',
+      color: AppColors.space,
+    ),
+    (
+      id: 'diary',
+      path: '',
+      title: '탐구 노트',
+      who: '1 ~ 5학년 · 5분',
+      color: AppColors.orangeDeep,
+    ),
+    (
+      id: 'missions',
+      path: '/missions',
+      title: '오늘의 도전',
+      who: '예측 → 관찰 → 놀람 → 이름 붙이기',
+      color: Color(0xFFD64545),
+    ),
+    (
+      id: 'labs',
+      path: '/labs',
+      title: '미래 연구소',
+      who: '에너지 · 우주 · 바다와 한라산 · 바이오',
+      color: AppColors.sea,
+    ),
+    (
+      id: 'pair',
+      path: '/play/pair',
+      title: '짝 퀴즈',
+      who: '2학년 ~ 5학년 · 5분 · 오늘 값으로 문제 내기',
+      color: Color(0xFFE0661A),
+    ),
+    (
+      id: 'move',
+      path: '/play/move',
+      title: '몸 놀이 큰 화면',
+      who: '4~6세 · 저학년 · 5분',
+      color: AppColors.wind,
+    ),
+    (
+      id: 'water',
+      path: '/play/water',
+      title: '물방울 여행',
+      who: '1 ~ 5학년 · 5분 · 한라산에서 바다까지',
+      color: Color(0xFF1F8AA6),
+    ),
+    (
+      id: 'bio',
+      path: '/play/bio',
+      title: '자연 건강 실험실',
+      who: '1 ~ 5학년 · 5분 · 준비물 없이',
+      color: AppColors.orangeDeep,
+    ),
   ];
 
   @override
@@ -82,6 +154,23 @@ class PlayScreen extends StatelessWidget {
                 ),
               ),
             ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            sliver: SliverToBoxAdapter(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: () => WebPageScreen.open(
+                    context,
+                    title: '제주 놀이터',
+                    url: '${Config.webUrl}/play',
+                  ),
+                  icon: const Icon(Icons.open_in_new, size: 18),
+                  label: const Text('최신 놀이터 화면 열기'),
+                ),
+              ),
+            ),
+          ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             sliver: SliverGrid.builder(

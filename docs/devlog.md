@@ -1101,6 +1101,14 @@
 - `framework.dart:6286 _dependents.isEmpty`는 확보된 이전 로그에서 스택을 찾지 못했고, 새 cold start 및 주요 화면 전환에서도 재현되지 않았습니다. `AppScope.of`는 화면 build 중 사용하며 앱 코드에서 `GlobalKey` 이동은 확인되지 않았습니다. 현재 코드의 재현 가능한 생명주기 오류는 없지만, 원래 오류 로그가 없어 hot reload 문제인지 단정할 수는 없습니다.
 - 검증: `flutter analyze lib` 이상 없음, 전체 `flutter test` 42개 통과, `flutter build apk --release` 성공. APK는 `app/build/app/outputs/flutter-apk/app-release.apk`(76.4 MB)이며 테스트 API 주소가 포함되지 않았습니다. 임시 API·메모리 저장소는 검증용이며 운영 데이터가 아닙니다.
 
+## 2026-12-08 Flutter 최신 웹 동기화
+- 12월 7~8일 웹 변경을 기준으로 Flutter 홈 프로필(날짜·닉네임·설정), 기존 선택 마스코트, 활동 현황·탐구 성향·추천, 도전·놀이터 진행 표시와 3D 관측 탭을 반영했습니다. 도감 진행 수, 놀이터·탐구 노트 배너 및 최신 웹 화면 연결도 추가했습니다.
+- 게시판 Flutter 화면에 게시글 수정·삭제, 상태 변경, 숨김·복원, 댓글·대댓글, 좋아요, 작성 제한 및 운영팀 답변 연동을 반영했습니다. 진행·놀이 기록은 웹뷰와 Flutter 저장소 사이에서 합칩니다.
+- 도감·놀이터의 형제 Sliver를 잘못 중첩하던 구성을 바로잡았습니다. 위젯 테스트에서 드러난 탐구 성향 카드의 `ExpansionTile` 배경/잉크 경고와 프로필 창의 가로 마스코트 목록 intrinsic-layout 오류는 각각 내부 Material과 제한 너비로 수정했습니다.
+- 에뮬레이터에서 release 앱을 완전 종료·재실행하고 홈·프로필 설정·탐구 성향·도감·탐구 노트·놀이터·어른 확인 화면을 확인했습니다. 로컬 웹 서버(3100)를 지정한 임시 debug 빌드로 `/jeju`와 `/play` 웹뷰도 확인했습니다. 최종 설치 앱은 release 빌드입니다. `framework.dart:6286 _dependents.isEmpty`와 빨간 화면은 다시 나타나지 않았습니다.
+- 검증: `flutter analyze lib test` 통과, 전체 `flutter test` 46개 통과, `flutter build apk --release` 성공. APK: `app/build/app/outputs/flutter-apk/app-release.apk` (76.8 MB). API `/health`와 로컬 웹 응답은 200이었습니다.
+- 미확인·남은 일: 호스트에서 `/now` 직접 요청은 30초 안에 응답하지 않았으나, 에뮬레이터 화면에는 `실제 관측 · 10:57`과 값이 표시됐습니다. 실시간 API 안정성은 별도 확인이 필요합니다. 게시판 인증 후 운영 동작은 실제 교사·관리자 자격 정보가 없어 기기에서 확인하지 않았고, 운영 도메인 웹뷰는 배포 금지로 확인하지 않았습니다. WebView는 웹의 자체 프로필 저장소를 사용하므로 Flutter에서 고른 마스코트와 별도로 표시될 수 있습니다. Flutter 관리자 Gemini 초안 UI는 기존 범위 결정대로 미구현입니다.
+
 ## 2026-12-08 로그인 시도 제한 설계 수정 — 막힌 동안은 정답도 429
 - 직전 추가 보안 점검에서 발견한 한계를 고쳤습니다: 기존 구조는 "틀릴 때만 세고, 한도를 넘겨도 다음 요청이 정답이면 바로 통과"였는데, 이러면 제한 시간(15분) 안에 정답을 알아낸 공격자가 그대로 들어올 수 있었습니다.
 - `api/services/auth.py`: `register_login_failure`가 더 이상 "막아야 하는지"를 반환하지 않고 실패만 셉니다. 새 `login_blocked(scope, identifier)`가 Redis를 비파괴적으로 `GET`해 한도(10회/15분) 도달 여부만 확인합니다(Redis 장애 시 `False`로 건너뜀 — fail-open).

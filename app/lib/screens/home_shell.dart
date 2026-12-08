@@ -18,8 +18,12 @@ class HomeShell extends StatelessWidget {
     (icon: Icons.landscape_outlined, selected: Icons.landscape, label: '오늘 제주'),
     (icon: Icons.menu_book_outlined, selected: Icons.menu_book, label: '자연 도감'),
     (icon: Icons.edit_note_outlined, selected: Icons.edit_note, label: '탐구 노트'),
-    (icon: Icons.celebration_outlined, selected: Icons.celebration, label: '놀이터'),
-    (icon: Icons.school_outlined, selected: Icons.school, label: '선생님'),
+    (
+      icon: Icons.celebration_outlined,
+      selected: Icons.celebration,
+      label: '놀이터',
+    ),
+    (icon: Icons.school_outlined, selected: Icons.school, label: '어른 메뉴'),
   ];
 
   @override
@@ -36,7 +40,11 @@ class HomeShell extends StatelessWidget {
             const ChaptersScreen(),
             const DiaryScreen(),
             const PlayScreen(),
-            AdultGate(active: index == 4, onKidExit: () => tab.value = 0, child: const TeacherScreen()),
+            AdultGate(
+              active: index == 4,
+              onKidExit: () => tab.value = 0,
+              child: const TeacherScreen(),
+            ),
           ],
         );
         if (MediaQuery.sizeOf(context).width >= 900) {
@@ -52,15 +60,28 @@ class HomeShell extends StatelessWidget {
                     padding: EdgeInsets.symmetric(vertical: 16),
                     child: Text(
                       Brand.name,
-                      style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary,
+                      ),
                     ),
                   ),
-                  destinations: [for (final t in tabs) NavigationRailDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selected), label: Text(t.label))],
+                  destinations: [
+                    for (final t in tabs)
+                      NavigationRailDestination(
+                        icon: Icon(t.icon),
+                        selectedIcon: Icon(t.selected),
+                        label: Text(t.label),
+                      ),
+                  ],
                 ),
                 const VerticalDivider(width: 1, color: AppColors.line),
                 Expanded(
                   child: Center(
-                    child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 760), child: body),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 760),
+                      child: body,
+                    ),
                   ),
                 ),
               ],
@@ -72,7 +93,14 @@ class HomeShell extends StatelessWidget {
           bottomNavigationBar: NavigationBar(
             selectedIndex: index,
             onDestinationSelected: (i) => tab.value = i,
-            destinations: [for (final t in tabs) NavigationDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selected), label: t.label)],
+            destinations: [
+              for (final t in tabs)
+                NavigationDestination(
+                  icon: Icon(t.icon),
+                  selectedIcon: Icon(t.selected),
+                  label: t.label,
+                ),
+            ],
           ),
         );
       },

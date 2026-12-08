@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
@@ -20,6 +22,7 @@ class _BoardScreenState extends State<BoardScreen> {
   final _search = TextEditingController();
   String _role = 'teacher';
   String _category = '';
+  String _statusFilter = '';
   String _cursor = '';
   Map<String, dynamic>? _session;
   List<Map<String, dynamic>> _posts = [];
@@ -31,6 +34,13 @@ class _BoardScreenState extends State<BoardScreen> {
     'bug': '오류 신고',
     'content': '콘텐츠 요청',
     'other': '기타',
+  };
+  static const _statuses = {
+    'received': '접수',
+    'reviewing': '검토 중',
+    'planned': '반영 예정',
+    'done': '반영 완료',
+    'declined': '반영 어려움',
   };
 
   @override
@@ -100,6 +110,7 @@ class _BoardScreenState extends State<BoardScreen> {
       final page = await _api.fetchBoardPosts(
         query: _search.text.trim(),
         category: _category,
+        status: _statusFilter,
         cursor: append ? _cursor : '',
       );
       final items = (page['items'] as List<dynamic>)
@@ -131,16 +142,16 @@ class _BoardScreenState extends State<BoardScreen> {
     }
   }
 
-  Future<void> _compose() async {
-    final title = TextEditingController();
-    final body = TextEditingController();
-    var category = 'feature';
-    var visibility = 'public';
+  Future<void> _compose({Map<String, dynamic>? post}) async {
+    final title = TextEditingController(text: post?['title'] as String? ?? '');
+    final body = TextEditingController(text: post?['body'] as String? ?? '');
+    var category = post?['category'] as String? ?? 'feature';
+    var visibility = post?['visibility'] as String? ?? 'public';
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, refresh) => AlertDialog(
-          title: const Text('새 제안·요청'),
+          title: Text(post == null ? '새 제안·요청' : '게시글 수정'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -187,7 +198,7 @@ class _BoardScreenState extends State<BoardScreen> {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('등록'),
+              child: Text(post == null ? '등록' : '저장'),
             ),
           ],
         ),
@@ -198,12 +209,22 @@ class _BoardScreenState extends State<BoardScreen> {
         body.text.trim().isNotEmpty) {
       setState(() => _busy = true);
       try {
-        await _api.createBoardPost(
-          title.text.trim(),
-          body.text.trim(),
-          category,
-          visibility,
-        );
+        if (post == null) {
+          await _api.createBoardPost(
+            title.text.trim(),
+            body.text.trim(),
+            category,
+            visibility,
+          );
+        } else {
+          await _api.updateBoardPost(
+            post['id'] as String,
+            title.text.trim(),
+            body.text.trim(),
+            category,
+            visibility,
+          );
+        }
         await _load();
       } catch (error) {
         if (mounted) setState(() => _error = error.toString());
@@ -217,6 +238,8 @@ class _BoardScreenState extends State<BoardScreen> {
 
   Future<void> _open(Map<String, dynamic> post) async {
     final comment = TextEditingController();
+    final officialAnswer = TextEditingController();
+    var detail = Map<String, dynamic>.from(post);
     List<dynamic> comments = [];
     String replyTo = '';
     try {
@@ -224,115 +247,350 @@ class _BoardScreenState extends State<BoardScreen> {
     } catch (error) {
       if (mounted) setState(() => _error = error.toString());
       comment.dispose();
+      officialAnswer.dispose();
       return;
     }
     if (!mounted) {
       comment.dispose();
+      officialAnswer.dispose();
       return;
     }
+    final postId = detail['id'] as String;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (context) => StatefulBuilder(
-        builder: (context, refresh) => Padding(
-          padding: EdgeInsets.fromLTRB(
-            18,
-            18,
-            18,
-            MediaQuery.viewInsetsOf(context).bottom + 18,
-          ),
-          child: SizedBox(
-            height: MediaQuery.sizeOf(context).height * .75,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  post['title'] as String,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Expanded(
-                  child: ListView(
+        builder: (context, refresh) {
+          final isAdmin = _session?['role'] == 'admin';
+          final isAuthor = detail['is_author'] == true;
+
+          Future<void> reloadDetails() async {
+            detail = await _api.getBoardPost(postId);
+            comments = await _api.fetchBoardComments(postId);
+            await _load();
+            refresh(() {});
+          }
+
+          Future<void> adminAction(Future<void> Function() action) async {
+            try {
+              await action();
+              await reloadDetails();
+            } catch (error) {
+              if (mounted) setState(() => _error = error.toString());
+            }
+          }
+
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+              18,
+              18,
+              18,
+              MediaQuery.viewInsetsOf(context).bottom + 18,
+            ),
+            child: SizedBox(
+              height: MediaQuery.sizeOf(context).height * .75,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Text(post['body'] as String),
-                      const Divider(height: 24),
-                      for (final item in comments)
-                        Padding(
-                          padding: EdgeInsets.only(
-                            left: (item['parent_id'] as String? ?? '').isEmpty
-                                ? 0
-                                : 20,
+                      Expanded(
+                        child: Text(
+                          detail['title'] as String,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
                           ),
-                          child: Card(
-                            child: ListTile(
-                              dense: true,
-                              title: Text(
-                                item['author_name'] as String? ?? '작성자',
-                              ),
-                              subtitle: Text(item['body'] as String? ?? ''),
-                              trailing: TextButton(
-                                onPressed: () => refresh(
-                                  () => replyTo = item['id'] as String,
+                        ),
+                      ),
+                      if (isAuthor)
+                        PopupMenuButton<String>(
+                          tooltip: '게시글 관리',
+                          onSelected: (action) async {
+                            if (action == 'edit') {
+                              await _compose(post: detail);
+                              await reloadDetails();
+                            } else if (action == 'delete') {
+                              final confirmed = await showDialog<bool>(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  title: const Text('게시글을 삭제할까요?'),
+                                  content: const Text('삭제하면 되돌릴 수 없어요.'),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context, false),
+                                      child: const Text('취소'),
+                                    ),
+                                    FilledButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context, true),
+                                      child: const Text('삭제'),
+                                    ),
+                                  ],
                                 ),
-                                child: const Text('답글'),
-                              ),
-                            ),
-                          ),
+                              );
+                              if (confirmed != true) return;
+                              try {
+                                await _api.deleteBoardPost(postId);
+                                await _load();
+                                if (context.mounted) Navigator.pop(context);
+                              } catch (error) {
+                                if (mounted) {
+                                  setState(() => _error = error.toString());
+                                }
+                              }
+                            }
+                          },
+                          itemBuilder: (_) => const [
+                            PopupMenuItem(value: 'edit', child: Text('수정')),
+                            PopupMenuItem(value: 'delete', child: Text('삭제')),
+                          ],
                         ),
                     ],
                   ),
-                ),
-                if (replyTo.isNotEmpty)
-                  ListTile(
-                    dense: true,
-                    title: const Text('댓글에 답글을 씁니다.'),
-                    trailing: TextButton(
-                      onPressed: () => refresh(() => replyTo = ''),
-                      child: const Text('취소'),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: ListView(
+                      children: [
+                        Wrap(
+                          spacing: 6,
+                          children: [
+                            Chip(
+                              label: Text(
+                                _categories[detail['category']] ?? '기타',
+                              ),
+                            ),
+                            Chip(
+                              label: Text(_statuses[detail['status']] ?? '접수'),
+                            ),
+                            if (detail['visibility'] == 'private')
+                              const Chip(label: Text('비공개')),
+                            if (detail['hidden'] == true)
+                              const Chip(label: Text('숨김')),
+                          ],
+                        ),
+                        Text(detail['body'] as String? ?? ''),
+                        Text(
+                          detail['author_name'] as String? ?? '작성자',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.black54,
+                          ),
+                        ),
+                        if (isAdmin) ...[
+                          const Divider(height: 24),
+                          DropdownButtonFormField<String>(
+                            initialValue:
+                                detail['status'] as String? ?? 'received',
+                            decoration: const InputDecoration(labelText: '상태'),
+                            items: _statuses.entries
+                                .map(
+                                  (entry) => DropdownMenuItem(
+                                    value: entry.key,
+                                    child: Text(entry.value),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (value) {
+                              if (value == null) return;
+                              unawaited(
+                                adminAction(() async {
+                                  detail = await _api.setBoardStatus(
+                                    postId,
+                                    value,
+                                  );
+                                }),
+                              );
+                            },
+                          ),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              OutlinedButton(
+                                onPressed: () => adminAction(() async {
+                                  detail = await _api.setBoardPostHidden(
+                                    postId,
+                                    detail['hidden'] != true,
+                                  );
+                                }),
+                                child: Text(
+                                  detail['hidden'] == true
+                                      ? '게시글 복원'
+                                      : '게시글 숨기기',
+                                ),
+                              ),
+                              if (detail['author_id'] is String)
+                                OutlinedButton(
+                                  onPressed: () => adminAction(
+                                    () => _api.restrictBoardUser(
+                                      detail['author_id'] as String,
+                                      true,
+                                    ),
+                                  ),
+                                  child: const Text('작성 제한'),
+                                ),
+                            ],
+                          ),
+                          TextField(
+                            controller: officialAnswer,
+                            minLines: 2,
+                            maxLines: 4,
+                            decoration: const InputDecoration(
+                              labelText: '운영팀 공식 답변',
+                            ),
+                          ),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: FilledButton(
+                              onPressed: () async {
+                                if (officialAnswer.text.trim().isEmpty) return;
+                                await adminAction(() async {
+                                  await _api.sendOfficialBoardAnswer(
+                                    postId,
+                                    officialAnswer.text.trim(),
+                                  );
+                                  officialAnswer.clear();
+                                });
+                              },
+                              child: const Text('공식 답변 등록'),
+                            ),
+                          ),
+                        ],
+                        const Divider(height: 24),
+                        for (final item in comments)
+                          Padding(
+                            padding: EdgeInsets.only(
+                              left: (item['parent_id'] as String? ?? '').isEmpty
+                                  ? 0
+                                  : 20,
+                            ),
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: item['official'] == true
+                                    ? const Color(0xFFE9E9E9)
+                                    : Colors.white,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      if (item['official'] == true)
+                                        const CircleAvatar(
+                                          radius: 16,
+                                          backgroundColor: Color(0xFFE9E9E9),
+                                          child: Text(
+                                            'J',
+                                            style: TextStyle(
+                                              color: Color(0xFF555555),
+                                              fontWeight: FontWeight.w900,
+                                            ),
+                                          ),
+                                        ),
+                                      if (item['official'] == true)
+                                        const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          item['official'] == true
+                                              ? '제주 라이브랩 운영팀'
+                                              : item['author_name']
+                                                        as String? ??
+                                                    '작성자',
+                                          style: TextStyle(
+                                            color: item['official'] == true
+                                                ? const Color(0xFF555555)
+                                                : null,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ),
+                                      if (isAdmin && item['official'] != true)
+                                        TextButton(
+                                          onPressed: () => adminAction(
+                                            () async {
+                                              await _api.setBoardCommentHidden(
+                                                postId,
+                                                item['id'] as String,
+                                                item['hidden'] != true,
+                                              );
+                                            },
+                                          ),
+                                          child: Text(
+                                            item['hidden'] == true
+                                                ? '복원'
+                                                : '숨기기',
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(item['body'] as String? ?? ''),
+                                  if (item['official'] != true)
+                                    TextButton(
+                                      onPressed: () => refresh(
+                                        () => replyTo = item['id'] as String,
+                                      ),
+                                      child: const Text('답글'),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: comment,
-                        decoration: const InputDecoration(hintText: '댓글 쓰기'),
+                  if (replyTo.isNotEmpty)
+                    ListTile(
+                      dense: true,
+                      title: const Text('댓글에 답글을 씁니다.'),
+                      trailing: TextButton(
+                        onPressed: () => refresh(() => replyTo = ''),
+                        child: const Text('취소'),
                       ),
                     ),
-                    IconButton(
-                      onPressed: () async {
-                        if (comment.text.trim().isEmpty) return;
-                        try {
-                          await _api.addBoardComment(
-                            post['id'] as String,
-                            comment.text.trim(),
-                            parentId: replyTo,
-                          );
-                          comments = await _api.fetchBoardComments(
-                            post['id'] as String,
-                          );
-                          comment.clear();
-                          refresh(() => replyTo = '');
-                        } catch (error) {
-                          if (mounted) {
-                            setState(() => _error = error.toString());
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: comment,
+                          decoration: const InputDecoration(hintText: '댓글 쓰기'),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () async {
+                          if (comment.text.trim().isEmpty) return;
+                          try {
+                            await _api.addBoardComment(
+                              postId,
+                              comment.text.trim(),
+                              parentId: replyTo,
+                            );
+                            comments = await _api.fetchBoardComments(postId);
+                            comment.clear();
+                            refresh(() => replyTo = '');
+                          } catch (error) {
+                            if (mounted) {
+                              setState(() => _error = error.toString());
+                            }
                           }
-                        }
-                      },
-                      icon: const Icon(Icons.send),
-                    ),
-                  ],
-                ),
-              ],
+                        },
+                        icon: const Icon(Icons.send),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
     comment.dispose();
+    officialAnswer.dispose();
   }
 
   @override
@@ -433,6 +691,24 @@ class _BoardScreenState extends State<BoardScreen> {
           ],
         ),
       ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: DropdownButtonFormField<String>(
+          initialValue: _statusFilter,
+          decoration: const InputDecoration(labelText: '상태 필터'),
+          items: [
+            const DropdownMenuItem(value: '', child: Text('모든 상태')),
+            ..._statuses.entries.map(
+              (entry) =>
+                  DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+            ),
+          ],
+          onChanged: (value) {
+            setState(() => _statusFilter = value ?? '');
+            _load();
+          },
+        ),
+      ),
       Align(
         alignment: Alignment.centerRight,
         child: TextButton.icon(
@@ -461,29 +737,35 @@ class _BoardScreenState extends State<BoardScreen> {
                     child: ListTile(
                       title: Text(post['title'] as String? ?? ''),
                       subtitle: Text(
-                        '${_categories[post['category']] ?? '기타'} · ${post['author_name'] ?? ''}\n${post['body'] ?? ''}',
+                        '${_categories[post['category']] ?? '기타'} · ${_statuses[post['status']] ?? '접수'} · ${post['author_name'] ?? ''}\n${post['body'] ?? ''}',
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                       ),
                       isThreeLine: true,
-                      trailing: IconButton(
-                        icon: Icon(
-                          liked ? Icons.favorite : Icons.favorite_border,
-                        ),
-                        tooltip: liked ? '좋아요 취소' : '좋아요',
-                        onPressed: () async {
-                          try {
-                            await _api.setBoardLike(
-                              post['id'] as String,
-                              !liked,
-                            );
-                            await _load();
-                          } catch (error) {
-                            if (mounted) {
-                              setState(() => _error = error.toString());
-                            }
-                          }
-                        },
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('${post['likes_count'] ?? 0}'),
+                          IconButton(
+                            icon: Icon(
+                              liked ? Icons.favorite : Icons.favorite_border,
+                            ),
+                            tooltip: liked ? '좋아요 취소' : '좋아요',
+                            onPressed: () async {
+                              try {
+                                await _api.setBoardLike(
+                                  post['id'] as String,
+                                  !liked,
+                                );
+                                await _load();
+                              } catch (error) {
+                                if (mounted) {
+                                  setState(() => _error = error.toString());
+                                }
+                              }
+                            },
+                          ),
+                        ],
                       ),
                       onTap: () => _open(post),
                     ),

@@ -8,6 +8,7 @@ import 'package:http/testing.dart';
 import 'package:jeju_live_lab/api/api_client.dart';
 import 'package:jeju_live_lab/app_scope.dart';
 import 'package:jeju_live_lab/art.dart';
+import 'package:jeju_live_lab/controllers/activity_progress.dart';
 import 'package:jeju_live_lab/controllers/diary_controller.dart';
 import 'package:jeju_live_lab/controllers/now_controller.dart';
 import 'package:jeju_live_lab/models/chapter.dart';
@@ -15,11 +16,19 @@ import 'package:jeju_live_lab/models/wonder.dart';
 import 'package:jeju_live_lab/widgets/wonder_box.dart';
 
 List<Chapter> chapters() {
-  final json = jsonDecode(File('assets/data/chapters.json').readAsStringSync()) as Map<String, dynamic>;
-  return [for (final c in json['chapters'] as List) Chapter.fromJson((c as Map).cast<String, dynamic>())];
+  final json =
+      jsonDecode(File('assets/data/chapters.json').readAsStringSync())
+          as Map<String, dynamic>;
+  return [
+    for (final c in json['chapters'] as List)
+      Chapter.fromJson((c as Map).cast<String, dynamic>()),
+  ];
 }
 
-Wonders wonders() => Wonders.fromJson(jsonDecode(File('assets/data/wonders.json').readAsStringSync()) as Map<String, dynamic>);
+Wonders wonders() => Wonders.fromJson(
+  jsonDecode(File('assets/data/wonders.json').readAsStringSync())
+      as Map<String, dynamic>,
+);
 
 /// 궁금증 카드 · 그림 카드 슬롯 — 웹 lib/wonder.test.ts 와 같은 기대값.
 void main() {
@@ -55,11 +64,21 @@ void main() {
   test('그림 슬롯: 준비 목록에 있을 때만 에셋 경로', () {
     ArtManifest.apply({'ext': 'webp', 'ready': []});
     expect(ArtManifest.path('chapter-oreum'), isNull);
-    ArtManifest.apply({'ext': 'webp', 'ready': ['chapter-oreum']});
+    ArtManifest.apply({
+      'ext': 'webp',
+      'ready': ['chapter-oreum'],
+    });
     expect(ArtManifest.path('chapter-oreum'), 'assets/art/chapter-oreum.webp');
-    ArtManifest.apply(jsonDecode(File('assets/data/art.json').readAsStringSync()) as Map<String, dynamic>);
+    ArtManifest.apply(
+      jsonDecode(File('assets/data/art.json').readAsStringSync())
+          as Map<String, dynamic>,
+    );
     for (final s in ArtManifest.ready) {
-      expect(File('assets/art/$s.${ArtManifest.ext}').existsSync(), isTrue, reason: s);
+      expect(
+        File('assets/art/$s.${ArtManifest.ext}').existsSync(),
+        isTrue,
+        reason: s,
+      );
     }
   });
 
@@ -68,6 +87,7 @@ void main() {
       api: api,
       now: NowController(api, demoOnly: true),
       diary: DiaryController(api),
+      activity: ActivityProgress(),
       chapters: chapters(),
       tab: ValueNotifier(0),
       child: Scaffold(body: SingleChildScrollView(child: child)),
@@ -83,11 +103,23 @@ void main() {
       baseUrl: 'http://x',
       client: MockClient((req) async {
         if (req.url.path == '/ai/polish') polishCalls++;
-        return http.Response.bytes(utf8.encode(jsonEncode({'mode': 'rule', 'reason': 'Gemini 오류 (ServerError)', 'items': []})), 200, headers: {'content-type': 'application/json'});
+        return http.Response.bytes(
+          utf8.encode(
+            jsonEncode({
+              'mode': 'rule',
+              'reason': 'Gemini 오류 (ServerError)',
+              'items': [],
+            }),
+          ),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
       }),
     );
     final cs = chapters();
-    await tester.pumpWidget(host(api, WonderBox(chapters: cs, wonders: wonders(), first: 'oreum')));
+    await tester.pumpWidget(
+      host(api, WonderBox(chapters: cs, wonders: wonders(), first: 'oreum')),
+    );
     await tester.pumpAndSettle();
 
     // 카드 고르기 → 저학년 이야기 앞 문장
@@ -97,7 +129,10 @@ void main() {
     expect(find.text(sentences(oreum.story['g12']!).first), findsOneWidget);
 
     // 짧게 묻기 → 찾은 장, 입력 칸은 비워져요
-    await tester.enterText(find.byKey(const ValueKey('wonder-ask')), '돌담은 왜 안 무너져?');
+    await tester.enterText(
+      find.byKey(const ValueKey('wonder-ask')),
+      '돌담은 왜 안 무너져?',
+    );
     await tester.tap(find.byKey(const ValueKey('wonder-send')));
     await tester.pumpAndSettle();
     expect(find.textContaining('제4장'), findsOneWidget);
@@ -107,7 +142,10 @@ void main() {
     expect(polishCalls, 0);
 
     // 모르는 질문 → 선생님께
-    await tester.enterText(find.byKey(const ValueKey('wonder-ask')), '공룡은 왜 사라졌어?');
+    await tester.enterText(
+      find.byKey(const ValueKey('wonder-ask')),
+      '공룡은 왜 사라졌어?',
+    );
     await tester.tap(find.byKey(const ValueKey('wonder-send')));
     await tester.pumpAndSettle();
     expect(find.text('선생님께 같이 물어보자!'), findsOneWidget);

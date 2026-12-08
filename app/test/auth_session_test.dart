@@ -29,10 +29,18 @@ void main() {
       client: MockClient((request) async {
         requests.add(request);
         if (request.url.path == '/auth/teacher') {
-          return http.Response.bytes(utf8.encode('{"ok":true,"role":"teacher","access_token":"session-token"}'), 200);
+          return http.Response.bytes(
+            utf8.encode(
+              '{"ok":true,"role":"teacher","access_token":"session-token"}',
+            ),
+            200,
+          );
         }
         if (request.url.path == '/auth/me') {
-          return http.Response.bytes(utf8.encode('{"role":"teacher","display_name":"선생님"}'), 200);
+          return http.Response.bytes(
+            utf8.encode('{"role":"teacher","display_name":"선생님"}'),
+            200,
+          );
         }
         return http.Response.bytes(utf8.encode('{"ok":true}'), 200);
       }),
@@ -55,11 +63,18 @@ void main() {
       sessions: store,
       client: MockClient((value) async {
         request = value;
-        return http.Response.bytes(utf8.encode('{"items":[],"next_cursor":null}'), 200);
+        return http.Response.bytes(
+          utf8.encode('{"items":[],"next_cursor":null}'),
+          200,
+        );
       }),
     );
 
-    final page = await api.fetchBoardPosts(query: '바람', category: 'bug', cursor: 'next-page');
+    final page = await api.fetchBoardPosts(
+      query: '바람',
+      category: 'bug',
+      cursor: 'next-page',
+    );
     expect(page['next_cursor'], isNull);
     expect(request.headers['authorization'], 'Bearer session-token');
     expect(request.url.queryParameters['limit'], '20');
@@ -83,6 +98,39 @@ void main() {
     await api.addBoardComment('post-1', '답글 내용', parentId: 'comment-1');
     expect(request.url.path, '/board/posts/post-1/comments');
     expect(request.headers['authorization'], 'Bearer session-token');
-    expect(jsonDecode(request.body), {'body': '답글 내용', 'parent_id': 'comment-1'});
+    expect(jsonDecode(request.body), {
+      'body': '답글 내용',
+      'parent_id': 'comment-1',
+    });
+  });
+
+  test('게시판 상태 검색과 수정은 서버 세션 권한으로 보낸다', () async {
+    final store = MemorySessionStore()..token = 'session-token';
+    final requests = <http.Request>[];
+    final api = ApiClient(
+      baseUrl: 'http://api',
+      sessions: store,
+      client: MockClient((request) async {
+        requests.add(request);
+        return http.Response.bytes(utf8.encode('{"ok":true}'), 200);
+      }),
+    );
+
+    await api.fetchBoardPosts(status: 'reviewing');
+    await api.updateBoardPost('post-1', '제목', '내용', 'feature', 'private');
+    await api.setBoardStatus('post-1', 'planned');
+
+    expect(requests[0].url.queryParameters['status'], 'reviewing');
+    expect(requests[0].headers['authorization'], 'Bearer session-token');
+    expect(requests[1].method, 'PATCH');
+    expect(requests[1].url.path, '/board/posts/post-1');
+    expect(jsonDecode(requests[1].body), {
+      'title': '제목',
+      'body': '내용',
+      'category': 'feature',
+      'visibility': 'private',
+    });
+    expect(requests[2].url.path, '/board/admin/posts/post-1/status');
+    expect(jsonDecode(requests[2].body), {'status': 'planned'});
   });
 }

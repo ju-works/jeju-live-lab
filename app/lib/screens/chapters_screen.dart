@@ -3,23 +3,50 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../app_scope.dart';
 import '../art.dart';
+import '../config.dart';
 import '../models/chapter.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../models/crew.dart';
 import '../widgets/crew_card.dart';
 import '../widgets/helper_card.dart';
+import '../widgets/web_frame.dart';
 import '../widgets/wonder_box.dart';
 
 String activityArtFor(String text) {
   const mappings = <String, String>{
-    '준비': 'step-assemble', '세워': 'step-build', '부채질': 'step-feel-wind', '바람': 'step-feel-wind', '물': 'step-water-experiment', '비교': 'step-compare', '예측': 'step-predict',
-    '적어': 'step-record', '기록': 'step-draw-record', '그림': 'step-draw-record', '사진': 'step-photograph',
-    '찾': 'step-locate', '표시': 'step-locate', '관찰': 'step-observe', '하늘 상태': 'step-observe', '별': 'step-stargaze', '우주': 'step-stargaze',
-    '부어': 'step-water-experiment', '실험': 'step-experiment', '측정': 'step-measure', '길이': 'step-measure-leaf',
-    '곤충': 'step-observe-insect', '소리': 'step-listen-nature', '모아': 'step-collect-rocks', '쌓': 'step-build',
-    '분류': 'step-sort', '조사': 'step-research', '검색': 'step-search-online', '설명': 'step-explain-chart',
-    '발표': 'step-present', '가족': 'step-share', '이야기': 'step-share',
+    '준비': 'step-assemble',
+    '세워': 'step-build',
+    '부채질': 'step-feel-wind',
+    '바람': 'step-feel-wind',
+    '물': 'step-water-experiment',
+    '비교': 'step-compare',
+    '예측': 'step-predict',
+    '적어': 'step-record',
+    '기록': 'step-draw-record',
+    '그림': 'step-draw-record',
+    '사진': 'step-photograph',
+    '찾': 'step-locate',
+    '표시': 'step-locate',
+    '관찰': 'step-observe',
+    '하늘 상태': 'step-observe',
+    '별': 'step-stargaze',
+    '우주': 'step-stargaze',
+    '부어': 'step-water-experiment',
+    '실험': 'step-experiment',
+    '측정': 'step-measure',
+    '길이': 'step-measure-leaf',
+    '곤충': 'step-observe-insect',
+    '소리': 'step-listen-nature',
+    '모아': 'step-collect-rocks',
+    '쌓': 'step-build',
+    '분류': 'step-sort',
+    '조사': 'step-research',
+    '검색': 'step-search-online',
+    '설명': 'step-explain-chart',
+    '발표': 'step-present',
+    '가족': 'step-share',
+    '이야기': 'step-share',
   };
   for (final entry in mappings.entries) {
     if (text.contains(entry.key)) return entry.value;
@@ -42,22 +69,78 @@ class ChaptersScreen extends StatelessWidget {
           const SliverPadding(
             padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
             sliver: SliverToBoxAdapter(
-              child: PageHeader(title: '제주 자연 도감', sub: '바다(0m)에서 우주까지, 제주 자연 이야기 12장', crewId: 'sprout'),
+              child: PageHeader(
+                title: '제주 자연 도감',
+                sub: '바다(0m)에서 우주까지, 제주 자연 이야기 12장',
+                crewId: 'sprout',
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: () => WebPageScreen.open(
+                    context,
+                    title: '제주 자연 도감',
+                    url: '${Config.webUrl}/jeju',
+                  ),
+                  icon: const Icon(Icons.open_in_new, size: 18),
+                  label: const Text('최신 도감 화면 열기'),
+                ),
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: ListenableBuilder(
+                listenable: AppScope.of(context).activity,
+                builder: (context, _) {
+                  final activity = AppScope.of(context).activity;
+                  return Text(
+                    '도감 ${activity.chapter.length}/${chapters.length}장 읽었어요',
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.muted,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  );
+                },
+              ),
             ),
           ),
           // 궁금증 카드: 고르거나 짧게 물어보면 도감 이야기로 2줄 답(웹 /jeju 와 같음)
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             sliver: SliverToBoxAdapter(
-              child: WonderBox(chapters: chapters, first: today.id, onOpen: (c) => ChapterDetailScreen.open(context, c)),
+              child: WonderBox(
+                chapters: chapters,
+                first: today.id,
+                onOpen: (c) => ChapterDetailScreen.open(context, c),
+              ),
             ),
           ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             sliver: SliverGrid.builder(
               itemCount: chapters.length,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: wide ? 3 : 2, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 0.78),
-              itemBuilder: (context, i) => PopIn(index: i, child: _ChapterCard(chapter: chapters[i], today: chapters[i].id == today.id)),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: wide ? 3 : 2,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 0.78,
+              ),
+              itemBuilder: (context, i) => PopIn(
+                index: i,
+                child: _ChapterCard(
+                  chapter: chapters[i],
+                  today: chapters[i].id == today.id,
+                ),
+              ),
             ),
           ),
         ],
@@ -74,52 +157,100 @@ class _ChapterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = chapter;
-    return Material(
-      color: AppColors.cream,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.inner),
-        side: today ? const BorderSide(color: AppColors.orange, width: 3) : BorderSide.none,
-      ),
-      child: InkWell(
-        onTap: () => ChapterDetailScreen.open(context, c),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Stack(
+    final activity = AppScope.of(context).activity;
+    return ListenableBuilder(
+      listenable: activity,
+      builder: (context, _) {
+        final done = activity.chapter.containsKey(c.id);
+        return Material(
+          color: AppColors.cream,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.inner),
+            side: today
+                ? const BorderSide(color: AppColors.orange, width: 3)
+                : BorderSide.none,
+          ),
+          child: InkWell(
+            onTap: () => ChapterDetailScreen.open(context, c),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AspectRatio(
-                  aspectRatio: 8 / 5,
-                  child: ArtSlot(slot: artSlot('chapter', c.id), fallbackSvg: 'assets/jeju/${c.id}.svg', emoji: c.emoji),
+                Stack(
+                  children: [
+                    AspectRatio(
+                      aspectRatio: 8 / 5,
+                      child: ArtSlot(
+                        slot: artSlot('chapter', c.id),
+                        fallbackSvg: 'assets/jeju/${c.id}.svg',
+                        emoji: c.emoji,
+                      ),
+                    ),
+                    Positioned(
+                      left: 8,
+                      top: 8,
+                      child: Tag('제${c.no}장', bg: const Color(0xE6FFFFFF)),
+                    ),
+                    if (today)
+                      const Positioned(
+                        left: 8,
+                        bottom: 8,
+                        child: Tag(
+                          '오늘의 한 장',
+                          bg: AppColors.orange,
+                          fg: Colors.white,
+                        ),
+                      ),
+                    if (done)
+                      const Positioned(
+                        right: 8,
+                        top: 8,
+                        child: CircleAvatar(
+                          radius: 14,
+                          backgroundColor: AppColors.orange,
+                          child: Icon(
+                            Icons.check,
+                            color: AppColors.brown,
+                            size: 18,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
-                Positioned(left: 8, top: 8, child: Tag('제${c.no}장', bg: const Color(0xE6FFFFFF))),
-                if (today) const Positioned(left: 8, bottom: 8, child: Tag('오늘의 한 장', bg: AppColors.orange, fg: Colors.white)),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        c.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          height: 1.3,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        c.question,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.muted,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    c.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, height: 1.3),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    c.question,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, color: AppColors.muted, height: 1.4),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -129,7 +260,9 @@ class ChapterDetailScreen extends StatefulWidget {
   const ChapterDetailScreen({super.key, required this.chapter});
   final Chapter chapter;
 
-  static Future<void> open(BuildContext context, Chapter c) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ChapterDetailScreen(chapter: c)));
+  static Future<void> open(BuildContext context, Chapter c) => Navigator.of(
+    context,
+  ).push(MaterialPageRoute(builder: (_) => ChapterDetailScreen(chapter: c)));
 
   @override
   State<ChapterDetailScreen> createState() => _ChapterDetailScreenState();
@@ -159,37 +292,63 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
   Widget _body(Chapter c) {
     switch (step) {
       case 0:
-        return const Text('정답을 보기 전에, 왜 그럴지 친구와 한 가지씩 말해 봐요.', style: TextStyle(fontSize: 16, height: 1.5));
+        return const Text(
+          '정답을 보기 전에, 왜 그럴지 친구와 한 가지씩 말해 봐요.',
+          style: TextStyle(fontSize: 16, height: 1.5),
+        );
       case 1:
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ChoiceChips(
-              items: [for (final a in ages) (key: a.key, emoji: '', label: a.label)],
+              items: [
+                for (final a in ages) (key: a.key, emoji: '', label: a.label),
+              ],
               value: age,
               onChanged: (v) {
                 setState(() => age = v);
               },
             ),
             const SizedBox(height: 4),
-            Text(c.story[age] ?? '', style: TextStyle(fontSize: age == 'k' ? 20 : 16, height: 1.6)),
+            Text(
+              c.story[age] ?? '',
+              style: TextStyle(fontSize: age == 'k' ? 20 : 16, height: 1.6),
+            ),
             if (age != 'k') ...[
               const SizedBox(height: 10),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(16)),
+                decoration: BoxDecoration(
+                  color: AppColors.cream,
+                  borderRadius: BorderRadius.circular(16),
+                ),
                 child: Text.rich(
                   TextSpan(
                     children: [
-                      const TextSpan(text: '이름 붙이기 · ', style: TextStyle(color: AppColors.muted)),
-                      TextSpan(text: c.science, style: const TextStyle(fontWeight: FontWeight.w800)),
+                      const TextSpan(
+                        text: '이름 붙이기 · ',
+                        style: TextStyle(color: AppColors.muted),
+                      ),
+                      TextSpan(
+                        text: c.science,
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: 8),
-              HelperCard(kind: 'book', mascot: crewOfChapter[c.id] ?? 'sprout', topic: c.title, facts: [c.story[age] ?? '', '이름 붙이기: ${c.science}', if (c.jejuFacts.isNotEmpty) c.jejuFacts.first].where((f) => f.isNotEmpty).toList()),
+              HelperCard(
+                kind: 'book',
+                mascot: crewOfChapter[c.id] ?? 'sprout',
+                topic: c.title,
+                facts: [
+                  c.story[age] ?? '',
+                  '이름 붙이기: ${c.science}',
+                  if (c.jejuFacts.isNotEmpty) c.jejuFacts.first,
+                ].where((f) => f.isNotEmpty).toList(),
+              ),
             ],
           ],
         );
@@ -210,8 +369,14 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
                 for (final s in c.sources)
                   ActionChip(
                     backgroundColor: AppColors.tile,
-                    label: Text('출처 · ${s.label}', style: const TextStyle(fontSize: 12)),
-                    onPressed: () => launchUrl(Uri.parse(s.url), mode: LaunchMode.externalApplication),
+                    label: Text(
+                      '출처 · ${s.label}',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    onPressed: () => launchUrl(
+                      Uri.parse(s.url),
+                      mode: LaunchMode.externalApplication,
+                    ),
                   ),
               ],
             ),
@@ -221,13 +386,22 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${c.activityTitle} (${c.activityMinutes}분)', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            Text(
+              '${c.activityTitle} (${c.activityMinutes}분)',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            ),
             const SizedBox(height: 8),
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: c.activitySteps.length == 1 ? 1 : c.activitySteps.length == 2 ? 2 : c.activitySteps.length == 4 ? 2 : 3,
+                crossAxisCount: c.activitySteps.length == 1
+                    ? 1
+                    : c.activitySteps.length == 2
+                    ? 2
+                    : c.activitySteps.length == 4
+                    ? 2
+                    : 3,
                 crossAxisSpacing: 8,
                 mainAxisSpacing: 8,
                 childAspectRatio: 0.72,
@@ -237,14 +411,49 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
                 final art = activityArtFor(c.activitySteps[i]);
                 return Container(
                   padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(color: [AppColors.cream, const Color(0xFFFFF3E6), const Color(0xFFF0F5FF)][i % 3], borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Color(0x0F1C2327), blurRadius: 10, offset: Offset(0, 4))]),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    CircleAvatar(radius: 14, backgroundColor: AppColors.orange, child: Text('${i + 1}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
-                    const SizedBox(height: 6),
-                    Expanded(child: Image.asset('assets/images/cards/activity/step-$art.webp', fit: BoxFit.contain)),
-                    const SizedBox(height: 6),
-                    Text(c.activitySteps[i], style: const TextStyle(height: 1.35)),
-                  ]),
+                  decoration: BoxDecoration(
+                    color: [
+                      AppColors.cream,
+                      const Color(0xFFFFF3E6),
+                      const Color(0xFFF0F5FF),
+                    ][i % 3],
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x0F1C2327),
+                        blurRadius: 10,
+                        offset: Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CircleAvatar(
+                        radius: 14,
+                        backgroundColor: AppColors.orange,
+                        child: Text(
+                          '${i + 1}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Expanded(
+                        child: Image.asset(
+                          'assets/images/cards/activity/step-$art.webp',
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        c.activitySteps[i],
+                        style: const TextStyle(height: 1.35),
+                      ),
+                    ],
+                  ),
                 );
               },
             ),
@@ -252,11 +461,20 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(
+                color: AppColors.cream,
+                borderRadius: BorderRadius.circular(16),
+              ),
               child: const Text.rich(
                 TextSpan(
                   children: [
-                    TextSpan(text: '가족과 함께 · ', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.orangeDeep)),
+                    TextSpan(
+                      text: '가족과 함께 · ',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.orangeDeep,
+                      ),
+                    ),
                     TextSpan(text: '집에 가서 오늘 알게 된 것을 가족에게 한 가지 말해 봐요.'),
                   ],
                 ),
@@ -265,7 +483,10 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
           ],
         );
       default:
-        return Text('${c.future}\n\n이어지는 일 · ${c.career}', style: const TextStyle(fontSize: 16, height: 1.5));
+        return Text(
+          '${c.future}\n\n이어지는 일 · ${c.career}',
+          style: const TextStyle(fontSize: 16, height: 1.5),
+        );
     }
   }
 
@@ -288,16 +509,29 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
                 children: [
                   AspectRatio(
                     aspectRatio: 2 / 1,
-                    child: ArtSlot(slot: artSlot('chapter', c.id), fallbackSvg: 'assets/jeju/${c.id}.svg', emoji: c.emoji),
+                    child: ArtSlot(
+                      slot: artSlot('chapter', c.id),
+                      fallbackSvg: 'assets/jeju/${c.id}.svg',
+                      emoji: c.emoji,
+                    ),
                   ),
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(c.title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                        Text(
+                          c.title,
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
                         const SizedBox(height: 4),
-                        Text(c.question, style: const TextStyle(fontSize: 16, height: 1.4)),
+                        Text(
+                          c.question,
+                          style: const TextStyle(fontSize: 16, height: 1.4),
+                        ),
                       ],
                     ),
                   ),
@@ -309,7 +543,10 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
           // 단계 탭
           Container(
             padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(color: AppColors.panel, borderRadius: BorderRadius.circular(99)),
+            decoration: BoxDecoration(
+              color: AppColors.panel,
+              borderRadius: BorderRadius.circular(99),
+            ),
             child: Row(
               children: [
                 for (final (i, s) in _steps.indexed)
@@ -320,11 +557,24 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
                       child: Container(
                         height: 44,
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(color: step == i ? AppColors.orange : Colors.transparent, borderRadius: BorderRadius.circular(99)),
+                        decoration: BoxDecoration(
+                          color: step == i
+                              ? AppColors.orange
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
                         child: Text(
                           s.label,
                           maxLines: 1,
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: step == i ? Colors.white : (i < step ? AppColors.orangeDeep : AppColors.muted)),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: step == i
+                                ? Colors.white
+                                : (i < step
+                                      ? AppColors.orangeDeep
+                                      : AppColors.muted),
+                          ),
                         ),
                       ),
                     ),
@@ -339,20 +589,46 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
               children: [
                 Row(
                   children: [
-                    IconDot(icon: _steps[step].icon, color: AppColors.orangeDeep, size: 32),
+                    IconDot(
+                      icon: _steps[step].icon,
+                      color: AppColors.orangeDeep,
+                      size: 32,
+                    ),
                     const SizedBox(width: 8),
-                    Text(step == 0 ? '먼저 내 생각' : (step == 2 ? '제주 이야기' : (step == 4 ? '미래 연결' : _steps[step].label)), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                    Text(
+                      step == 0
+                          ? '먼저 내 생각'
+                          : (step == 2
+                                ? '제주 이야기'
+                                : (step == 4 ? '미래 연결' : _steps[step].label)),
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
                 // 단계가 바뀔 때 부드럽게(웹 .swap-in)
                 AnimatedSwitcher(
-                  duration: MediaQuery.maybeDisableAnimationsOf(context) ?? false ? Duration.zero : const Duration(milliseconds: 280),
+                  duration:
+                      MediaQuery.maybeDisableAnimationsOf(context) ?? false
+                      ? Duration.zero
+                      : const Duration(milliseconds: 280),
                   transitionBuilder: (child, a) => FadeTransition(
                     opacity: a,
-                    child: SlideTransition(position: Tween(begin: const Offset(0, 0.05), end: Offset.zero).animate(a), child: child),
+                    child: SlideTransition(
+                      position: Tween(
+                        begin: const Offset(0, 0.05),
+                        end: Offset.zero,
+                      ).animate(a),
+                      child: child,
+                    ),
                   ),
-                  layoutBuilder: (cur, prev) => Stack(alignment: Alignment.topLeft, children: [...prev, ?cur]),
+                  layoutBuilder: (cur, prev) => Stack(
+                    alignment: Alignment.topLeft,
+                    children: [...prev, ?cur],
+                  ),
                   child: KeyedSubtree(key: ValueKey(step), child: _body(c)),
                 ),
               ],
@@ -366,9 +642,21 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
               const SizedBox(width: 8),
               Flexible(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(16)),
-                  child: Text(_cheers[step], style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.brown)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.cream,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(
+                    _cheers[step],
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.brown,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -383,11 +671,21 @@ class _ChapterDetailScreenState extends State<ChapterDetailScreen> {
                 label: const Text('이전'),
               ),
               const Spacer(),
-              Text('${step + 1} / ${_steps.length}', style: const TextStyle(color: AppColors.muted)),
+              Text(
+                '${step + 1} / ${_steps.length}',
+                style: const TextStyle(color: AppColors.muted),
+              ),
               const Spacer(),
               FilledButton.icon(
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-                onPressed: last ? () => Navigator.of(context).pop() : () => setState(() => step++),
+                onPressed: last
+                    ? () async {
+                        await AppScope.of(
+                          context,
+                        ).activity.markChapterDone(c.id);
+                        if (context.mounted) Navigator.of(context).pop();
+                      }
+                    : () => setState(() => step++),
                 icon: Icon(last ? Icons.check : Icons.arrow_forward),
                 label: Text(last ? '도감으로' : (step == 0 ? '이야기 열기' : '다음')),
               ),
