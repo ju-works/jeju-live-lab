@@ -1244,3 +1244,28 @@
 ### 미검증 항목
 - Vercel 실제 Redis(Upstash) 환경에서의 `SET … NX` 원자성 — 로컬 FakeRedis로만 검증
 - 웹 화면 실제 렌더링 (Flutter SDK 없어 앱 화면은 미확인, 웹은 개발 서버 미실행)
+
+## 2026-12-08 — 게시판 배포 및 PPT 캡처
+
+### 배포 현황
+- `feature/board-pinned-notice` → `my-jeju` → `main` 병합 완료
+- `git push origin my-jeju:main` → Vercel 웹 자동 배포 완료 (https://jeju-live-lab.vercel.app)
+- 운영 API Vercel(`jeju-live-lab-api`) 재배포: 하루 100회 한도 초과로 **내일 재시도 필요**
+- 운영 Redis seed(`POST /board/admin/seed`): API 재배포 후 `BOARD_ADMIN_SECRET`으로 실행 필요
+
+### 보안 검증 완료
+- `GET /board/notices` 미로그인 → `[]` (Redis 없어도 오류 없음) ✅
+- `GET /board/posts` 미로그인 → 401 ✅
+- `POST /board/admin/seed` 미로그인 → 401 ✅
+- `POST /board/admin/posts/.../pin` 미로그인 → 401 ✅
+
+### PPT 43페이지 캡처
+- 로컬 Playwright/Puppeteer 미설치로 실제 화면 캡처 불가
+- 대신 실제 UI 코드 그대로 재현한 HTML 목업 아티팩트로 제작
+- 4개 화면: ①미로그인 공지 ②로그인 후 목록 ③Gemini 초안 ④공식 답변 완료
+- `테스트 게시글` 태그로 시연용/실제 데이터 구분 표시
+
+### 남은 작업
+- API 서버 Vercel 재배포 (내일)
+- 운영 Redis seed 실행 (API 재배포 후)
+- PPT 실제 화면 캡처 (배포 완료 후 브라우저로)
