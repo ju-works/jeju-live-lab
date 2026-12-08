@@ -16,7 +16,7 @@ class Crew {
 
 const newCrew = ['gyul', 'lighthouse', 'camellia', 'sprout', 'sallang', 'droplet', 'sumbi', 'doldol', 'hallasan', 'cosmos', 'banjjak', 'byeori'];
 
-/// 고르기 순서: 새 5종 먼저, 그다음 5인방
+/// 탐구 친구 전체 목록
 const crewList = [
   Crew('lighthouse', '말등대', '바다 · 해안 · 오늘의 제주 길잡이', Color(0xFFC8372D), '반짝반짝, 내가 길을 비춰 줄게!', '오늘 제주 바다는 어떤 모습일까?'),
   Crew('sprout', '새싹', '한라산 · 오름 · 숲 · 자연 도감', Color(0xFF5A9A3C), '돋보기로 자세히 들여다보자!', '오름 숲에는 누가 살고 있을까?'),
@@ -32,11 +32,61 @@ const crewList = [
   Crew('hallasan', '한라', '한라산 · 오름 · 제주 자연', Color(0xFF5A9A3C), '한라산 꼭대기를 살펴보자!', '높이가 달라지면 무엇이 달라질까?'),
 ];
 
-final orderedCrewList = newCrew.map(crewById).toList(growable: false);
+/// 웹 CrewPicker와 같은 전체 선택 순서.
+const crewPickerOrder = [
+  'gyul',
+  'lighthouse',
+  'camellia',
+  'sprout',
+  'sallang',
+  'droplet',
+  'sumbi',
+  'doldol',
+  'hallasan',
+  'cosmos',
+  'banjjak',
+  'byeori',
+];
+final orderedCrewList = crewPickerOrder.map(crewById).toList(growable: false);
 
 /// 고른 탐구 친구 id. 기기에 저장해서 앱을 다시 열어도 그대로(웹과 같은 키).
 const mateKey = 'jejulivelab.mate.v1';
+const mateProfileUpdatedAtKey = 'jejulivelab.mate.updated-at.v1';
 final crewPick = ValueNotifier<String>('cosmos');
+
+Future<int> mateProfileUpdatedAt() async {
+  try {
+    return (await SharedPreferences.getInstance()).getInt(mateProfileUpdatedAtKey) ?? 0;
+  } catch (_) {
+    return 0;
+  }
+}
+
+Future<void> applySyncedMateProfile({
+  required String id,
+  required String nickname,
+  required int updatedAt,
+}) async {
+  if (!crewList.any((crew) => crew.id == id)) return;
+  final customName = nickname.trim() == crewById(id).name ? '' : nickname.trim();
+  crewPick.value = id;
+  mateName.value = customName;
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString(mateKey, id);
+  if (customName.isEmpty) {
+    await prefs.remove(mateNameKey);
+  } else {
+    await prefs.setString(mateNameKey, customName);
+  }
+  await prefs.setInt(mateProfileUpdatedAtKey, updatedAt);
+}
+
+void _markMateProfileUpdated() {
+  final now = DateTime.now().millisecondsSinceEpoch;
+  SharedPreferences.getInstance()
+      .then((prefs) => prefs.setInt(mateProfileUpdatedAtKey, now))
+      .catchError((_) => false);
+}
 
 Future<void> loadCrewPick() async {
   try {
@@ -48,6 +98,7 @@ Future<void> loadCrewPick() async {
 void pickCrew(String id) {
   crewPick.value = id;
   SharedPreferences.getInstance().then((p) => p.setString(mateKey, id)).catchError((_) => false);
+  _markMateProfileUpdated();
 }
 
 /// 탐구 친구(나) 닉네임 — 기기에만 저장(웹과 같은 키), AI 로 보내지 않아요.
@@ -72,6 +123,7 @@ void saveMateName(String v) {
   final trimmed = v.trim();
   mateName.value = trimmed;
   SharedPreferences.getInstance().then((p) => trimmed.isEmpty ? p.remove(mateNameKey) : p.setString(mateNameKey, trimmed)).catchError((_) => false);
+  _markMateProfileUpdated();
 }
 
 Crew crewById(String id) => crewList.firstWhere((c) => c.id == id, orElse: () => crewList.first);

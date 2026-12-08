@@ -604,7 +604,11 @@ class _BoardScreenState extends State<BoardScreen> {
   Widget _loginForm() => ListView(
     padding: const EdgeInsets.all(18),
     children: [
-      const PageHeader(title: '어른 인증', sub: '서버에서 확인된 어른만 게시판을 이용해요.'),
+      const PageHeader(
+        title: '어른 인증',
+        sub: '서버에서 확인된 어른만 게시판을 이용해요.',
+        icon: Icons.verified_user_outlined,
+      ),
       if (_error.isNotEmpty) _errorBox(),
       DropdownButtonFormField<String>(
         initialValue: _role,

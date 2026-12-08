@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../models/now.dart';
 import '../theme.dart';
-import 'crew_card.dart';
 import 'mascot.dart';
 
 /// 흰 큰 판(웹 시안의 Panel). 아래쪽에 옅은 주황 그림자로 살짝 떠 보이게.
@@ -47,7 +46,8 @@ class SectionTitle extends StatelessWidget {
           Flexible(
             child: Text(
               sub!,
-              overflow: TextOverflow.ellipsis,
+              maxLines: 2,
+              softWrap: true,
               style: const TextStyle(fontSize: 13, color: AppColors.muted),
             ),
           ),
@@ -98,16 +98,19 @@ class Tag extends StatelessWidget {
 
 /// 화면 맨 위: 안내 친구 + 제목 + 설명.
 class PageHeader extends StatelessWidget {
-  const PageHeader({super.key, required this.title, required this.sub, this.mood = MascotMood.hi, this.crewId});
+  const PageHeader({super.key, required this.title, required this.sub, this.mood = MascotMood.hi, this.crewId, this.icon = Icons.explore_outlined});
   final String title, sub;
   final MascotMood mood;
   final String? crewId;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: Row(
       children: [
+        Icon(icon, size: 25, color: AppColors.orangeDeep),
+        const SizedBox(width: 8),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,16 +124,6 @@ class PageHeader extends StatelessWidget {
             ],
           ),
         ),
-        if (crewId case final id?)
-          CrewTile(id: id, size: 64)
-        else
-          Container(
-            width: 64,
-            height: 64,
-            decoration: const BoxDecoration(color: AppColors.peach, shape: BoxShape.circle),
-            alignment: Alignment.center,
-            child: const CrewTile(id: 'cosmos', size: 60),
-          ),
       ],
     ),
   );

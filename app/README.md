@@ -80,7 +80,7 @@ flutter test
 ```
 
 ## Release APK의 어른 PIN
-- 개발 빌드에서만 설정이 비어 있을 때 데모 PIN `0000`을 허용합니다. Release 빌드에서는 `ADULT_PIN_SHA256`이 유효한 64자리 SHA-256 값이 아니면 PIN 확인을 비활성화합니다.
+- 개발·Release 빌드 모두 `ADULT_PIN_SHA256`에 유효한 64자리 SHA-256 값이 있어야 PIN 입력이 활성화됩니다. 시연에서는 `0000`의 해시를 명시적으로 설정하면 입력칸 아래에 시연용 PIN 안내가 표시됩니다.
 - Release APK를 만들려면 `env.example.json`을 `env.json`으로 복사하고, `ADULT_PIN_SHA256`에 선택한 PIN의 SHA-256 값을 직접 넣은 뒤 아래 명령을 사용합니다. `env.json`은 Git에서 제외됩니다.
   ```
   cd app

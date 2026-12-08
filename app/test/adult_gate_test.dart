@@ -23,11 +23,22 @@ class FakeAuth implements AdultAuth {
 
 final testHash = sha256.convert(utf8.encode('test-only-pin')).toString();
 
-Widget gate(AdultAuth auth, {String? hash, bool active = true, VoidCallback? onKidExit}) => MaterialApp(
-      home: Scaffold(
-        body: AdultGate(auth: auth, active: active, pinHash: hash ?? testHash, onKidExit: onKidExit ?? () {}, child: const Text('선생님 내용')),
-      ),
-    );
+Widget gate(
+  AdultAuth auth, {
+  String? hash,
+  bool active = true,
+  VoidCallback? onKidExit,
+}) => MaterialApp(
+  home: Scaffold(
+    body: AdultGate(
+      auth: auth,
+      active: active,
+      pinHash: hash ?? testHash,
+      onKidExit: onKidExit ?? () {},
+      child: const Text('선생님 내용'),
+    ),
+  ),
+);
 
 void main() {
   test('비밀번호는 SHA-256 값과 비교해요', () {
@@ -69,7 +80,9 @@ void main() {
   });
 
   testWidgets('지문 취소 · 실패면 안내 없이 비밀번호 칸으로', (tester) async {
-    await tester.pumpWidget(gate(FakeAuth(bio: true, result: BioResult.failed)));
+    await tester.pumpWidget(
+      gate(FakeAuth(bio: true, result: BioResult.failed)),
+    );
     await tester.pumpAndSettle();
     expect(find.text('선생님 내용'), findsNothing);
     expect(find.textContaining('지문이 확인되지'), findsNothing);
@@ -79,29 +92,48 @@ void main() {
   });
 
   testWidgets('지문을 쓸 수 없다고 나오면 지문 단추를 숨겨요', (tester) async {
-    await tester.pumpWidget(gate(FakeAuth(bio: true, result: BioResult.unavailable)));
+    await tester.pumpWidget(
+      gate(FakeAuth(bio: true, result: BioResult.unavailable)),
+    );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('adult-bio')), findsNothing);
     expect(find.byKey(const Key('adult-pin')), findsOneWidget);
   });
 
-  test('개발 빌드만 기본 0000을 쓰고 release는 설정 없으면 막아요', () {
-    final demoHash = effectivePinHash('', isRelease: false)!;
-    expect(pinMatches('0000', demoHash), isTrue);
-    expect(effectivePinHash('', isRelease: true), isNull);
-    expect(effectivePinHash('invalid', isRelease: true), isNull);
-    expect(
-      pinMatches('0000', effectivePinHash('', isRelease: true) ?? ''),
-      isFalse,
-    );
-    expect(effectivePinHash(testHash, isRelease: true), testHash);
+  test('설정이 없거나 해시가 잘못되면 PIN을 차단해요', () {
+    expect(effectivePinHash(''), isNull);
+    expect(effectivePinHash('invalid'), isNull);
+    expect(pinMatches('0000', effectivePinHash('') ?? ''), isFalse);
+    expect(effectivePinHash(testHash), testHash);
     expect(pinMatches('test-only-pin', effectivePinHash(testHash)!), isTrue);
   });
 
-  testWidgets('개발용 빈 설정은 데모 0000 으로 통과', (tester) async {
+  testWidgets('빈 설정은 입력과 시연 안내를 차단해요', (tester) async {
     await tester.pumpWidget(gate(FakeAuth(bio: false), hash: ''));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('adult-pin')), '0000');
+    final pin = find.byKey(const Key('adult-pin'));
+    expect(tester.widget<TextField>(pin).enabled, isFalse);
+    expect(find.text('시연용 PIN : 0000'), findsNothing);
+    expect(
+      tester
+          .widget<OutlinedButton>(find.byKey(const Key('adult-enter')))
+          .onPressed,
+      isNull,
+    );
+  });
+
+  testWidgets('명시한 0000 해시만 안내하고 숫자 입력으로 열어요', (tester) async {
+    final hash = sha256.convert(utf8.encode('0000')).toString();
+    await tester.pumpWidget(gate(FakeAuth(bio: false), hash: hash));
+    await tester.pumpAndSettle();
+    expect(find.text('시연용 PIN : 0000'), findsOneWidget);
+    final pin = find.byKey(const Key('adult-pin'));
+    await tester.tap(pin);
+    await tester.pump();
+    final field = tester.widget<TextField>(pin);
+    expect(field.focusNode!.hasFocus, isTrue);
+    expect(field.keyboardType, TextInputType.number);
+    await tester.enterText(pin, '0000');
     await tester.tap(find.byKey(const Key('adult-enter')));
     await tester.pump();
     expect(find.text('선생님 내용'), findsOneWidget);
@@ -109,7 +141,9 @@ void main() {
 
   testWidgets('어린이 단추는 홈으로', (tester) async {
     var exited = false;
-    await tester.pumpWidget(gate(FakeAuth(bio: false), onKidExit: () => exited = true));
+    await tester.pumpWidget(
+      gate(FakeAuth(bio: false), onKidExit: () => exited = true),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('adult-kid-exit')));
     expect(exited, isTrue);

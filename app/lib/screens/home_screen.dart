@@ -17,7 +17,6 @@ import '../models/now.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/web_frame.dart';
-import 'chapters_screen.dart';
 import 'treasure_screen.dart';
 
 /// 오늘의 제주 (홈) — 웹 새 메인 시안(/preview v3)을 앱으로 옮김. 어린이 학습 서비스처럼 "나"를 중심에 둡니다.
@@ -47,6 +46,15 @@ const topics = [
     color: AppColors.space,
   ),
 ];
+
+const _interestIcons = <InterestField, IconData>{
+  InterestField.wind: Icons.air,
+  InterestField.sunlight: Icons.wb_sunny_outlined,
+  InterestField.seaWater: Icons.waves,
+  InterestField.life: Icons.eco_outlined,
+  InterestField.nature: Icons.terrain_outlined,
+  InterestField.space: Icons.satellite_alt_outlined,
+};
 
 /// 주제마다 지도 위 작은 칩: 제목 · 큰 값 · 작은 설명 + 바람귤 한마디. 값이 없으면 "—".
 ({String title, String big, String small, String say}) bubbleFor(
@@ -175,14 +183,20 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tab = AppScope.of(context).tab;
-    Widget pill(IconData icon, String label, int to) => Padding(
+    Widget pill(IconData icon, String label, String path) => Padding(
       padding: const EdgeInsets.only(right: 6),
       child: Material(
         color: Colors.white,
         shape: const StadiumBorder(side: BorderSide(color: AppColors.line)),
         child: InkWell(
           customBorder: const StadiumBorder(),
-          onTap: () => tab.value = to,
+          onTap: () => WebPageScreen.open(
+            context,
+            title: label,
+            url: '${Config.webUrl}$path',
+            hideSiteNavigation: true,
+            hideAppBarTitle: true,
+          ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Row(
@@ -208,27 +222,27 @@ class _TopBar extends StatelessWidget {
       children: [
         Row(
           children: [
-            Container(
-              padding: const EdgeInsets.fromLTRB(6, 4, 14, 4),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(99),
-              ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ActiveCrewTile(size: 32),
-                  SizedBox(width: 2),
-                  Text(
-                    Brand.name,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.orange,
-                    ),
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  Brand.englishName,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.1,
+                    color: AppColors.orangeDeep,
                   ),
-                ],
-              ),
+                ),
+                Text(
+                  Brand.name,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
+                ),
+              ],
             ),
             const Spacer(),
             _RoundIcon(icon: Icons.menu_rounded, onTap: () => tab.value = 4),
@@ -239,9 +253,8 @@ class _TopBar extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              pill(Icons.edit_note, '탐구 노트', 2),
-              pill(Icons.menu_book_outlined, '제주 자연 도감', 1),
-              pill(Icons.celebration_outlined, '제주 놀이터', 3),
+              pill(Icons.science_outlined, '미래 연구소', '/labs'),
+              pill(Icons.track_changes_outlined, '오늘의 도전', '/missions'),
             ],
           ),
         ),
@@ -291,17 +304,7 @@ class _MySpot extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 92,
-                height: 92,
-                decoration: const BoxDecoration(
-                  color: AppColors.peach,
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                // 고른 탐구 친구 얼굴(홈 '누구랑 탐구할까?'와 연동)
-                child: const ActiveCrewTile(size: 92),
-              ),
+              const ActiveCrewTile(size: 92, showBackground: false),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -326,12 +329,6 @@ class _MySpot extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Tag(
-                      '칭호 · ${titleOf(diary.entries.length)}',
-                      bg: Colors.white,
-                      border: AppColors.orange,
-                    ),
-                    const SizedBox(height: 6),
                     if (diary.student != null)
                       Text(
                         diary.student!.nickname,
@@ -352,6 +349,12 @@ class _MySpot extends StatelessWidget {
                           ),
                         ),
                       ),
+                    const SizedBox(height: 4),
+                    Tag(
+                      '칭호 · ${titleOf(diary.entries.length)}',
+                      bg: Colors.white,
+                      border: AppColors.orange,
+                    ),
                   ],
                 ),
               ),
@@ -471,7 +474,7 @@ class _MySpot extends StatelessWidget {
               key: const ValueKey('profile-settings'),
               onPressed: () => editMateProfile(context),
               icon: const Icon(Icons.settings_outlined, size: 18),
-              label: const Text('프로필 설정'),
+              label: const Text('설정'),
               style: TextButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 minimumSize: const Size(0, 38),
@@ -491,17 +494,6 @@ class _InterestSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
     final scores = _interestScores(scope);
-    final top = scores.values
-        .where((score) => score.validActivityCount > 0)
-        .map((score) => score.normalized)
-        .fold<int>(0, (a, b) => a > b ? a : b);
-    final leaders = InterestField.values
-        .where(
-          (field) =>
-              scores[field]!.validActivityCount > 0 &&
-              scores[field]!.normalized == top,
-        )
-        .toList();
     return SoftCard(
       padding: EdgeInsets.zero,
       child: Material(
@@ -523,38 +515,44 @@ class _InterestSummary extends StatelessWidget {
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
           children: [
             SizedBox(
-              height: 154,
-              child: CustomPaint(
-                painter: _InterestRadarPainter(scores),
-                child: const SizedBox.expand(),
+              height: 180,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final center = Offset(
+                    constraints.maxWidth / 2,
+                    constraints.maxHeight / 2,
+                  );
+                  const iconRadius = 70.0;
+                  const iconSize = 20.0;
+                  return Stack(
+                    children: [
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: _InterestRadarPainter(scores),
+                        ),
+                      ),
+                      for (var i = 0; i < InterestField.values.length; i++)
+                        Positioned(
+                          left: center.dx +
+                              iconRadius *
+                                  math.cos((-90 + i * 60) * math.pi / 180) -
+                              iconSize / 2,
+                          top: center.dy +
+                              iconRadius *
+                                  math.sin((-90 + i * 60) * math.pi / 180) -
+                              iconSize / 2,
+                          child: Icon(
+                            _interestIcons[InterestField.values[i]]!,
+                            size: iconSize,
+                            color: Color(
+                              interestInfo[InterestField.values[i]]!.color,
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
               ),
-            ),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 10,
-              runSpacing: 4,
-              children: [
-                for (final field in InterestField.values)
-                  Text(
-                    '${interestInfo[field]!.label} ${scores[field]!.normalized}%',
-                    style: TextStyle(
-                      color: Color(interestInfo[field]!.color),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              leaders.isNotEmpty &&
-                      leaders.every((field) => scores[field]!.isRepresentative)
-                  ? leaders
-                        .map((field) => '${interestInfo[field]!.label} 탐험가')
-                        .join(' · ')
-                  : '탐구 기록을 더 모아 봐요!',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 6),
             OutlinedButton.icon(
@@ -588,6 +586,8 @@ class _InterestDialogState extends State<_InterestDialog> {
     final scores = _interestScores(scope);
     final recommendations = _interestRecommendations(scope);
     return AlertDialog(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
       title: const Text('나의 탐구 성향'),
       content: SizedBox(
         width: 420,
@@ -621,6 +621,12 @@ class _InterestDialogState extends State<_InterestDialog> {
                         children: [
                           Row(
                             children: [
+                              Icon(
+                                _interestIcons[field],
+                                size: 18,
+                                color: Color(interestInfo[field]!.color),
+                              ),
+                              const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
                                   interestInfo[field]!.label,
@@ -686,8 +692,12 @@ class _InterestDialogState extends State<_InterestDialog> {
                         if (chapter != null) {
                           await navigator.push<void>(
                             MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  ChapterDetailScreen(chapter: chapter),
+                              builder: (_) => WebPageScreen(
+                                title: chapter.title,
+                                url: '${Config.webUrl}/jeju/${chapter.id}',
+                                hideSiteNavigation: true,
+                                hideAppBarTitle: true,
+                              ),
                             ),
                           );
                         }
@@ -764,7 +774,7 @@ class _InterestRadarPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    const radius = 62.0;
+    const radius = 48.0;
     Offset point(int index, double r) {
       final angle = (-90 + index * 60) * 3.141592653589793 / 180;
       return center + Offset(r * math.cos(angle), r * math.sin(angle));
@@ -830,9 +840,9 @@ class _NowPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = topics.firstWhere((x) => x.id == topic);
-    final b = bubbleFor(topic, data);
-    final glass = Colors.black.withValues(alpha: 0.4);
+    final windDirection = topic == 'wind' && data?.coast?.windDir != null
+        ? '${compassName(data!.coast!.windDir!)}풍'
+        : null;
     return SoftCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -855,13 +865,13 @@ class _NowPanel extends StatelessWidget {
                 children: [
                   Positioned.fill(
                     child: WebFrame(
-                      url: '${Config.webUrl}/embed/jeju3d?topic=$topic',
+                      url: '${Config.webUrl}/embed/jeju3d?topic=$topic&panel=0&q=low',
                     ),
                   ),
                   Positioned(
                     top: 10,
                     left: 10,
-                    right: 10,
+                    right: 52,
                     child: Center(
                       child: Container(
                         padding: const EdgeInsets.all(4),
@@ -880,7 +890,7 @@ class _NowPanel extends StatelessWidget {
                                   child: AnimatedContainer(
                                     duration: const Duration(milliseconds: 180),
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
+                                      horizontal: 4,
                                       vertical: 6,
                                     ),
                                     decoration: BoxDecoration(
@@ -894,16 +904,16 @@ class _NowPanel extends StatelessWidget {
                                       children: [
                                         Icon(
                                           x.icon,
-                                          size: 14,
+                                          size: 12,
                                           color: topic == x.id
-                                              ? AppColors.ink
+                                              ? x.color
                                               : Colors.white,
                                         ),
-                                        const SizedBox(width: 3),
+                                        const SizedBox(width: 2),
                                         Text(
                                           x.label,
                                           style: TextStyle(
-                                            fontSize: 12,
+                                            fontSize: 11,
                                             fontWeight: FontWeight.w700,
                                             color: topic == x.id
                                                 ? AppColors.ink
@@ -920,70 +930,70 @@ class _NowPanel extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (windDirection != null)
+                    Positioned(
+                      bottom: 10,
+                      right: 10,
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.42),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            child: Text(
+                              windDirection,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   Positioned(
-                    bottom: 10,
-                    right: 10,
-                    child: IgnorePointer(
-                      child: Container(
-                        constraints: const BoxConstraints(maxWidth: 250),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: glass,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                color: t.color,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 7),
-                            Flexible(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    b.title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      color: Colors.white70,
-                                    ),
-                                  ),
-                                  Text(
-                                    b.big,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w800,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  Text(
-                                    b.small,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      color: Colors.white70,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
+                    bottom: 8,
+                    left: 8,
+                    child: FilledButton.tonalIcon(
+                      onPressed: () => WebPageScreen.open(
+                        context,
+                        title: '제주 지도 · 시간 여행',
+                        url: '${Config.webUrl}/map',
+                        hideSiteNavigation: true,
+                        hideAppBarTitle: true,
+                      ),
+                      icon: const Icon(Icons.layers_outlined, size: 16),
+                      label: const Text('데이터 겹 · 시간 이동'),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 36),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        backgroundColor: Colors.black.withValues(alpha: 0.48),
+                        foregroundColor: Colors.white,
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: IconButton.filledTonal(
+                      tooltip: '지도 펼치기',
+                      onPressed: () => WebPageScreen.open(
+                        context,
+                        title: '제주 지도 · 시간 여행',
+                        url: '${Config.webUrl}/map',
+                        hideSiteNavigation: true,
+                        hideAppBarTitle: true,
+                      ),
+                      icon: const Icon(Icons.fullscreen),
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.black.withValues(alpha: 0.48),
+                        foregroundColor: Colors.white,
                       ),
                     ),
                   ),
@@ -991,16 +1001,46 @@ class _NowPanel extends StatelessWidget {
               ),
             ),
           ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () => WebPageScreen.open(
-                context,
-                title: '제주 지도 · 시간 여행',
-                url: '${Config.webUrl}/map',
-              ),
-              icon: const Icon(Icons.map_outlined, size: 18),
-              label: const Text('데이터 겹 · 시간 이동 →'),
+          const SizedBox(height: 10),
+          SoftCard(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              children: [
+                const CrewSay(
+                  id: 'gyul',
+                  lines: (
+                    '바다 · 땅 · 한라산 꼭대기를 눌러 봐!',
+                    '에너지 · 우주 · 바이오로도 갈 수 있어.',
+                  ),
+                  height: 58,
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  children: [
+                    for (final item in [
+                      (label: '에너지', path: '/labs/energy', color: AppColors.wind),
+                      (label: '우주', path: '/labs/space', color: AppColors.space),
+                      (label: '바이오', path: '/labs/bio', color: AppColors.sea),
+                    ])
+                      OutlinedButton(
+                        onPressed: () => WebPageScreen.open(
+                          context,
+                          title: item.label,
+                          url: '${Config.webUrl}${item.path}',
+                          hideSiteNavigation: true,
+                          hideAppBarTitle: true,
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: item.color,
+                          side: BorderSide(color: item.color.withValues(alpha: 0.5)),
+                        ),
+                        child: Text(item.label),
+                      ),
+                  ],
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 14),
@@ -1079,7 +1119,13 @@ class _TodayLessons extends StatelessWidget {
     Widget small(String tag, Chapter c) => Expanded(
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.inner),
-        onTap: () => ChapterDetailScreen.open(context, c),
+        onTap: () => WebPageScreen.open(
+          context,
+          title: c.title,
+          url: '${Config.webUrl}/jeju/${c.id}',
+          hideSiteNavigation: true,
+          hideAppBarTitle: true,
+        ),
         child: Container(
           height: 170,
           padding: const EdgeInsets.all(12),
@@ -1128,7 +1174,13 @@ class _TodayLessons extends StatelessWidget {
           const SectionTitle(title: '오늘의 탐구', sub: '다시 봐도 괜찮아요'),
           InkWell(
             borderRadius: BorderRadius.circular(AppRadius.inner),
-            onTap: () => ChapterDetailScreen.open(context, today),
+            onTap: () => WebPageScreen.open(
+              context,
+              title: today.title,
+              url: '${Config.webUrl}/jeju/${today.id}',
+              hideSiteNavigation: true,
+              hideAppBarTitle: true,
+            ),
             child: Container(
               constraints: const BoxConstraints(minHeight: 190),
               padding: const EdgeInsets.all(16),
@@ -1238,7 +1290,7 @@ class _ChooseGrid extends StatelessWidget {
         icon: Icons.edit_note,
         label: '탐구 노트',
         color: AppColors.orangeDeep,
-        onTap: () => tab.value = 2,
+        onTap: () => tab.value = 3,
       ),
       (
         icon: Icons.rocket_launch_outlined,
@@ -1388,7 +1440,7 @@ class _EventAndBubble extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               GestureDetector(
-                onTap: () => tab.value = 2,
+                onTap: () => tab.value = 3,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -1452,16 +1504,19 @@ Future<void> editMateProfile(BuildContext context) async {
   await showDialog<void>(
     context: context,
     builder: (context) => StatefulBuilder(
-      builder: (context, setLocal) => AlertDialog(
+    builder: (context, setLocal) => AlertDialog(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
         title: const Text('프로필 편집'),
         content: SizedBox(
-          width: math.min(MediaQuery.sizeOf(context).width - 80, 420),
+        width: math.min(MediaQuery.sizeOf(context).width - 48, 420),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextField(
+                  key: const ValueKey('profile-name-field'),
                   controller: ctrl,
                   maxLength: 10,
                   decoration: InputDecoration(
@@ -1477,8 +1532,12 @@ Future<void> editMateProfile(BuildContext context) async {
                 CrewPicker(
                   value: draft,
                   onChanged: (id) => setLocal(() {
+                    final previousName = crewById(draft).name;
+                    final usesDefaultName =
+                        ctrl.text.trim().isEmpty ||
+                        ctrl.text.trim() == previousName;
                     draft = id;
-                    ctrl.text = crewById(id).name;
+                    if (usesDefaultName) ctrl.text = crewById(id).name;
                   }),
                 ),
               ],

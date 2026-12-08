@@ -23,7 +23,11 @@ class TeacherScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
-          const PageHeader(title: '선생님 자리', sub: '수업 준비는 교실 컴퓨터의 웹 화면에서 해요'),
+          const PageHeader(
+            title: '선생님 자리',
+            sub: '수업 준비는 교실 컴퓨터의 웹 화면에서 해요',
+            icon: Icons.school_outlined,
+          ),
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: InkWell(

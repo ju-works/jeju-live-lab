@@ -13,10 +13,11 @@ const faceScale = <String, double>{
 };
 
 class CrewTile extends StatelessWidget {
-  const CrewTile({super.key, required this.id, this.size = 56, this.fullBody = false});
+  const CrewTile({super.key, required this.id, this.size = 56, this.fullBody = false, this.showBackground = true});
   final String id;
   final double size;
   final bool fullBody;
+  final bool showBackground;
 
   @override
   Widget build(BuildContext context) {
@@ -27,11 +28,11 @@ class CrewTile extends StatelessWidget {
       padding: EdgeInsets.all(size * 0.06),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(size * 0.3),
-        gradient: LinearGradient(
+        gradient: showBackground ? LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [c.color.withValues(alpha: 0.08), c.color.withValues(alpha: 0.18)],
-        ),
+        ) : null,
       ),
       alignment: Alignment.bottomCenter,
       child: Transform.scale(scale: fullBody ? 1 : (faceScale[id] ?? 1), child: Image.asset(fullBody ? c.asset : c.faceAsset, fit: BoxFit.contain, semanticLabel: c.name)),
@@ -40,14 +41,15 @@ class CrewTile extends StatelessWidget {
 }
 
 class ActiveCrewTile extends StatelessWidget {
-  const ActiveCrewTile({super.key, this.size = 56, this.fullBody = false});
+  const ActiveCrewTile({super.key, this.size = 56, this.fullBody = false, this.showBackground = true});
   final double size;
   final bool fullBody;
+  final bool showBackground;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<String>(
     valueListenable: crewPick,
-    builder: (_, id, _) => CrewTile(id: id, size: size, fullBody: fullBody),
+    builder: (_, id, _) => CrewTile(id: id, size: size, fullBody: fullBody, showBackground: showBackground),
   );
 }
 
@@ -170,7 +172,7 @@ class _CrewPickerState extends State<CrewPicker> {
                     ),
                     child: Column(
                       children: [
-                        CrewTile(id: c.id, size: 60),
+                        CrewTile(id: c.id, size: 60, showBackground: false),
                         const SizedBox(height: 6),
                         Text(
                           c.name,

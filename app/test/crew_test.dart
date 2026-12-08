@@ -5,15 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_live_lab/models/crew.dart';
 import 'package:jeju_live_lab/widgets/crew_card.dart';
 
-/// 탐구 친구 12명 · 좌우로 넘기는 친구 고르기 — 웹 data/crew.test.ts 와 같은 기대값.
+/// 탐구 친구 12명 · 웹 CrewPicker와 같은 순서로 좌우 선택.
 void main() {
   test('대표 탐구 친구와 기본 닉네임은 우주', () {
     expect(crewPick.value, 'cosmos');
     expect(displayMateName(crewPick.value, mateName.value), '우주');
   });
 
-  test('새 5종이 먼저, 그림 파일 · 이름 · 2줄이 모두 있어요', () {
-    expect(orderedCrewList.map((c) => c.id), newCrew);
+  test('웹과 같은 전체 선택 순서이며 그림 파일 · 이름 · 2줄이 있어요', () {
+    expect(orderedCrewList.map((c) => c.id), crewPickerOrder);
     expect(crewList.map((c) => c.id).toSet().length, 12);
     for (final c in crewList) {
       expect(File(c.asset).existsSync(), isTrue, reason: c.asset);

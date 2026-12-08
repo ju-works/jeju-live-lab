@@ -17,13 +17,29 @@ class DiaryController extends ChangeNotifier {
   ({String code, String name, String nickname})? student;
   String message = '';
   bool busy = false;
+  bool _loaded = false;
 
   Future<void> load() async {
+    if (_loaded) return;
     final prefs = await SharedPreferences.getInstance();
     entries = parseDiary(prefs.getString(diaryKey));
     final s = prefs.getStringList(studentKey);
     student = s != null && s.length == 3 ? (code: s[0], name: s[1], nickname: s[2]) : null;
+    _loaded = true;
     notifyListeners();
+  }
+
+  Future<String> mergeWebStorage(String? raw) async {
+    await load();
+    final merged = mergeDiaryEntries(entries, parseDiary(raw));
+    final nextJson = encodeDiary(merged);
+    if (nextJson != encodeDiary(entries)) {
+      entries = merged;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(diaryKey, nextJson);
+      notifyListeners();
+    }
+    return nextJson;
   }
 
   DiaryEntry? todayEntry(JejuNow now) {
@@ -94,6 +110,42 @@ class DiaryController extends ChangeNotifier {
     message = m;
     notifyListeners();
   }
+}
+
+List<DiaryEntry> mergeDiaryEntries(
+  List<DiaryEntry> current,
+  List<DiaryEntry> incoming,
+) {
+  final byDate = {for (final entry in current) entry.date: entry};
+  for (final entry in incoming) {
+    final previous = byDate[entry.date];
+    if (previous == null) {
+      byDate[entry.date] = entry;
+      continue;
+    }
+    final incomingIsNewer =
+        entry.observedAt.compareTo(previous.observedAt) >= 0;
+    final newer = incomingIsNewer ? entry : previous;
+    final older = incomingIsNewer ? previous : entry;
+    byDate[entry.date] = DiaryEntry(
+      date: entry.date,
+      observedAt: newer.observedAt,
+      demo: newer.demo,
+      values: {
+        for (final meta in valueMeta)
+          meta.key: newer.values[meta.key] ?? older.values[meta.key],
+      },
+      sky: newer.sky ?? older.sky,
+      feel: newer.feel ?? older.feel,
+      predictWind: newer.predictWind ?? older.predictWind,
+      note: newer.note.trim().isNotEmpty ? newer.note : older.note,
+    );
+  }
+  final merged = byDate.values.toList()
+    ..sort((a, b) => a.date.compareTo(b.date));
+  return merged.length > keepDays
+      ? merged.sublist(merged.length - keepDays)
+      : merged;
 }
 
 const codeChars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';

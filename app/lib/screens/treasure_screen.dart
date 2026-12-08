@@ -50,6 +50,7 @@ class TreasureScreen extends StatelessWidget {
                   title: '내 보물 상자',
                   sub: '이 앱에서 적은 탐구 노트로 귤을 모아요.',
                   crewId: id,
+                  icon: Icons.inventory_2_outlined,
                 ),
               ),
               SoftCard(
