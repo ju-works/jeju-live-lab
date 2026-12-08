@@ -1207,3 +1207,40 @@
 ## 2026-12-08 소개영상 최종본
 - 운영 웹 재녹화 → `portfolio/jeju_live_lab_intro.mp4`(2:29, 1080p) 업로드, `portfolio/README.md` 1번 줄에 링크.
 - 영상 제작 스크립트(narr2·record2·build2)와 녹화 원본은 저장소 밖 `C:\Users\user\jll_video_work` 에 있음(용량 때문에 커밋 안 함). 다른 PC 에서 이어가려면 따로 복사 필요.
+
+## 2026-12-08 게시판 고정 게시글·공식 공지 기능
+
+**브랜치**: `feature/board-pinned-notice` (커밋 `027822a`)  
+**main 병합·Vercel 재배포 대기 — 별도 승인 후 진행**
+
+### 원인 분석 (작업 전)
+- `board.py`에 `pinned` 필드 없음, `list_posts` 정렬이 `created_at` 단일 기준
+- Redis에 초기 시드 데이터 없음 (게시판 비어 있음)
+- `/adult/board` 전체가 로그인 필수 → 미로그인 사용자는 아무것도 볼 수 없음
+
+### 구현 내용
+- `api/services/board.py`
+  - `pinned` / `official_post` 필드 추가 (기존 데이터 하위 호환: `get("pinned", False)`)
+  - `list_posts` 정렬: 고정 게시글 최상단 → 나머지 최신순
+  - `list_public_notices()`: 미로그인용, 공식·공개·고정·숨김없음 조건만 반환, 개인정보 필드 제거
+  - `pin_post()`: 관리자 전용 고정/해제
+  - `seed_official_posts()`: 관리자 전용, Redis `SET … NX`로 원자적 중복 방지, 초기 공식 게시글 3개 등록
+- `api/routers/board.py`
+  - `GET /board/notices` — 인증 없음
+  - `POST /board/admin/posts/{id}/pin|unpin` — 관리자
+  - `POST /board/admin/seed` — 관리자
+- `web/src/lib/api.ts`: `fetchBoardNotices`, `pinBoardPost`, `seedBoardPosts` 추가, `BoardPost` 타입에 `pinned`/`official_post` 추가
+- `web/src/app/adult/board/page.tsx`: 미로그인 공지 카드 (접기/펼치기), 고정 뱃지(📌), 공식 안내 뱃지(보라), 관리자 고정·해제 버튼, 초기 게시글 등록 버튼
+
+### 초기 공식 게시글 3개
+1. 📋 제주 라이브랩 게시판 이용 안내
+2. 👩‍🏫 교사·보호자 서비스 이용 안내
+3. 🤖 AI 답변 초안 및 운영팀 검토 절차 안내
+
+### 테스트
+- 기존 76개 → 신규 8개 추가 → **84/84 통과**
+- 신규: 미로그인 notices, 공식만 필터, 숨김 차단, 관리자 핀 목록 순서, 시드 멱등성, 시드 권한, 뱃지 필드, 구버전 호환
+
+### 미검증 항목
+- Vercel 실제 Redis(Upstash) 환경에서의 `SET … NX` 원자성 — 로컬 FakeRedis로만 검증
+- 웹 화면 실제 렌더링 (Flutter SDK 없어 앱 화면은 미확인, 웹은 개발 서버 미실행)
