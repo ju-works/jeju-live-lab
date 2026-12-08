@@ -280,7 +280,10 @@ def list_posts(session: dict, *, query: str = "", category: str = "", status: st
 
 def list_public_notices() -> list[dict]:
     """미로그인 접근용. 공식·공개·고정·숨김 없음 게시글만 반환. 개인정보 필드 제거."""
-    raw = _redis()._cmd("HGETALL", POSTS_KEY) or []
+    try:
+        raw = _redis()._cmd("HGETALL", POSTS_KEY) or []
+    except Exception:
+        return []
     notices = []
     for index in range(0, len(raw) - 1, 2):
         try:
