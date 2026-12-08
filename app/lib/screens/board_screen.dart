@@ -610,6 +610,10 @@ class _BoardScreenState extends State<BoardScreen> {
         icon: Icons.verified_user_outlined,
       ),
       if (_error.isNotEmpty) _errorBox(),
+      const Align(
+        alignment: Alignment.centerRight,
+        child: Text('시연용 PIN = 0000', style: TextStyle(fontSize: 12, color: Color(0xFF7D6456))),
+      ),
       DropdownButtonFormField<String>(
         initialValue: _role,
         decoration: const InputDecoration(labelText: '역할'),
@@ -623,7 +627,7 @@ class _BoardScreenState extends State<BoardScreen> {
       if (_role != 'admin')
         TextField(
           controller: _code,
-          decoration: const InputDecoration(labelText: '학급 코드'),
+          decoration: InputDecoration(labelText: _role == 'guardian' ? '학급 코드 (선택)' : '학급 코드'),
         ),
       if (_role == 'teacher')
         TextField(
@@ -634,7 +638,7 @@ class _BoardScreenState extends State<BoardScreen> {
       if (_role == 'guardian') ...[
         TextField(
           controller: _nickname,
-          decoration: const InputDecoration(labelText: '아이 별명'),
+          decoration: const InputDecoration(labelText: '아이 별명 (선택)'),
         ),
         TextField(
           controller: _invite,

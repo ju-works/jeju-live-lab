@@ -42,3 +42,12 @@ def test_guardian_may_skip_class_code_only_in_demo_mode(db, monkeypatch):
     assert got["code"] == classroom.DEMO_CODE
     with pytest.raises(PermissionError):
         classroom.verify_guardian("", "시연이", "1234")
+
+
+def test_demo_guardian_needs_only_invite(db, monkeypatch):
+    monkeypatch.setenv("DEMO_SIMPLE_KEY", "0000")
+    got = classroom.verify_guardian("", "", "0000")
+    assert got["code"] == classroom.DEMO_CODE and got["nickname"] == "시연이"
+    monkeypatch.delenv("DEMO_SIMPLE_KEY")
+    with pytest.raises(Exception):
+        classroom.verify_guardian("", "", "0000")

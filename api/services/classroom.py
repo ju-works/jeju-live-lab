@@ -371,6 +371,8 @@ def family_invite(code: str, teacher_key: str, nickname: str, path: Path | None 
 def _family_ok(store, code: str, nickname: str, invite: str) -> tuple[str, str, str]:
     if not (code or "").strip() and _demo_key():  # 시연 모드: 보호자는 학급 코드를 비워도 시연 학급으로 들어가요
         code = _ensure_demo_class(store)
+        if not (nickname or "").strip():  # 시연 모드: 별명도 비우면 '시연이'
+            nickname = "시연이"
     code = normalize_code(code)
     nick = clean_nickname(nickname)
     given = (invite or "").strip().upper().replace(" ", "")

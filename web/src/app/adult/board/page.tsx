@@ -244,7 +244,7 @@ export default function AdultBoardPage() {
               <label className="grid gap-1 text-sm font-bold">선생님 열쇠<input className={fieldClass} type="password" value={teacherKey} onChange={(event) => setTeacherKey(event.target.value)} autoComplete="current-password" required /></label>
             ) : (
               <>
-                <label className="grid gap-1 text-sm font-bold">아이 별명<input className={fieldClass} value={nickname} onChange={(event) => setNickname(event.target.value)} required /></label>
+                <label className="grid gap-1 text-sm font-bold">아이 별명 (선택)<input className={fieldClass} value={nickname} onChange={(event) => setNickname(event.target.value)} /></label>
                 <label className="grid gap-1 text-sm font-bold">보호자 초대 코드<input className={fieldClass} type="password" value={invite} onChange={(event) => setInvite(event.target.value)} autoComplete="off" required /></label>
               </>
             )}
