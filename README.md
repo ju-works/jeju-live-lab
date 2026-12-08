@@ -1,89 +1,127 @@
 # 제주 라이브랩 | JEJU LIVE LAB
+
 > 오늘의 제주가 오늘의 교과서가 된다.
 
-공공데이터 기반 제주 자연·미래산업 탐구 웹·앱 · 2026년 12월 2차 중간평가
+공공데이터 기반 제주 자연·미래산업 탐구 웹·앱. 어린이의 일상 관찰을 **에너지·우주·바이오** 탐구와 기록으로 연결합니다.
 
-[서비스 체험](https://jeju-live-lab.vercel.app) · [포트폴리오 PDF](./portfolio/jeju_live_lab_portfolio.pdf) · [PPTX](./portfolio/jeju_live_lab_portfolio.pptx) · [API 문서](https://jeju-live-lab-api.vercel.app/docs)
+[운영 웹](https://jeju-live-lab.vercel.app) · [API 문서](https://jeju-live-lab-api.vercel.app/docs) · [최종 통합 커밋](https://github.com/yyjj9408-crypto/jeju-live-lab/commit/1fa0bedad3e63be4f8dbe71d3753fcb2c43ef8a3)
 
-## 목차
-1. [소개](#1-소개)
-2. [화면](#2-화면)
-3. [주소](#3-주소)
-4. [구조 그림](#4-구조-그림)
-5. [내가 바꾼 것](#5-내가-바꾼-것)
-6. [배운 점](#6-배운-점)
-7. [출처](#7-출처)
+## 제출물 및 체험 링크
 
-## 1. 소개
-제주권 3대 성장엔진(재생에너지 융복합시스템, 소형위성시스템, 청정바이오 웰니스)을 일상 자연 관찰과 연결합니다. 만 5세부터 초등 5학년까지 만나기 → 느끼기 → 관찰하기 → 재고 계산하기로 탐구 깊이를 높입니다.
-
-| 사용자 | 제공 가치 |
+| 제출물 | 위치 및 상태 |
 |---|---|
-| 어린이 | 그림 선택, 예측, 기록, 감귤 보상으로 발견의 즐거움 |
-| 교사 | 오늘의 관측값을 담은 학습지와 학급 관리 |
-| 보호자 | 초대 코드 기반 탐구 기록 열람 |
-
-## 2. 화면
-실제 웹·앱 캡처와 설계도는 [59쪽 포트폴리오](./portfolio/jeju_live_lab_portfolio.pdf)의 구현 화면(30~50쪽)에서 확인할 수 있습니다.
-
-- 오늘 제주, 3D 지도, 에너지·우주·바다와 한라산·바이오 연구소
-- 천리안 위성영상, ISS, 자연 도감, 물 순환 및 놀이
-- 탐구 미션, 연령별 노트, 탐구 친구 10종, 보물 상자
-- 교사용 학습지, 학급 코드, 투표·칭찬, 보호자 연계
-- Flutter 앱 및 모바일 반응형 웹
-
-## 3. 주소
-| 산출물 | 링크 |
-|---|---|
-| 운영 웹 | [Vercel](https://jeju-live-lab.vercel.app) |
-| 서버 | [Swagger](https://jeju-live-lab-api.vercel.app/docs) |
-| PDF | [보기](./portfolio/jeju_live_lab_portfolio.pdf) |
-| PPTX | [파일](./portfolio/jeju_live_lab_portfolio.pptx) |
-| 소개 영상 | 최종 제출 시 추가 예정 |
+| 웹 서비스 | [jeju-live-lab.vercel.app](https://jeju-live-lab.vercel.app) |
+| API 문서 | [Swagger](https://jeju-live-lab-api.vercel.app/docs) |
+| 모바일 접속 QR | [QR 이미지](portfolio/qr_web.png) |
+| 포트폴리오 PPTX·PDF | [저장소 파일](portfolio/); 현재 파일은 중간산출물이며 최종본으로 교체 예정 |
+| 소개 영상 | 최종 영상은 별도 제출 경로에 준비됨 |
+| Flutter 릴리스 APK | 최종 제출 폴더의 `04_APK/jeju-live-lab-release.apk` |
 
 <img src="portfolio/qr_web.png" alt="제주 라이브랩 웹 접속 QR" width="180">
 
-## 4. 구조 그림
+## 프로젝트 소개
+
+제주에서 실제로 관측되는 자연 데이터를 아이들이 직접 살펴보고, 질문·예측·탐구·기록을 이어가도록 만든 교육 서비스입니다. 유아부터 초등 고학년까지 5단계 학년 선택 체계를 제공하며, 어린이·교사·보호자 경험을 웹과 Flutter 앱으로 구성했습니다.
+
+| 사용자 | 주요 경험 |
+|---|---|
+| 어린이 | 마스코트 선택, 자연 관찰, 미션, 탐구 노트, 기기별 보상 기록 |
+| 교사 | 관측 데이터 학습지, 수업 화면, 학급 탐구 기록 |
+| 보호자 | 초대 코드로 연결된 아이의 탐구 기록 확인 |
+| 운영자 | 게시글·댓글 관리, 상태 관리, 공식 답변 지원 |
+
+## 주요 기능
+
+- **오늘, 제주**: 3D 제주 지도, 관측 레이어 8종, 관측 시각·출처 표시, 시간 이동과 최근 30일 탐색
+- **개인화**: 마스코트 12종, 닉네임·학급 코드, 5단계 ageBand 선택, 탐구 성향 6개 분야와 맞춤 추천
+- **자연 도감**: 연령별 자연 콘텐츠, 상세 탐구와 음성 읽기
+- **미래 연구소**: 에너지·우주·바이오 주제의 탐구 콘텐츠
+- **오늘의 도전**: 주제별 미션과 20종 그림카드, 관찰·예측·기록 흐름
+- **제주 놀이터**: 자연과 과학을 체험하는 놀이 콘텐츠
+- **탐구 노트**: 관찰 기록, 단계별 진행과 활동 현황
+- **게이미피케이션**: 감귤, 배지·스탬프, 보물찾기·상자, 미래 조각 등 구현된 수집·보상
+- **선생님·보호자 공간**: 학습 지원, 학급·가정의 탐구 기록 연결, 개인정보 보호 안내
+- **제안·요청 게시판**: 공개·비공개 글, 댓글·답글, 공감, 처리 상태와 운영자 권한 관리
+
+개인 탐구 기록과 보상은 사용자 기기에 저장됩니다. 학급·게시판 기능은 서버의 역할 및 소유권 검증을 거칩니다. 사용하지 못한 관측값을 임의로 만들어 표시하지 않습니다.
+
+## 시스템 구조
+
 ```mermaid
 flowchart LR
- W[Next.js 웹] --> A[FastAPI]
- F[Flutter 앱] --> A
- F -->|WebView| W
- A --> D[공공데이터 및 기상청 API허브]
- A --> S[SQLite / Upstash Redis]
- A --> G[Gemini 선택 호출 / 규칙 대체]
+  W[Next.js 웹 · Three.js] -->|HTTPS API| A[FastAPI]
+  F[Flutter 앱] -->|네이티브 기능·API| A
+  F -->|일부 화면 재사용| W
+  A --> P[공공데이터포털]
+  A --> K[기상청 API허브]
+  A --> G[Gemini 선택 호출]
+  A --> D[Upstash Redis 또는 SQLite]
+  W --> L[브라우저 기기별 저장]
+  F --> M[앱 기기별 저장]
 ```
 
-웹: Next.js, React, TypeScript, Tailwind CSS, Three.js. 앱: Flutter. 서버: FastAPI. 학급 데이터는 로컬 SQLite 또는 운영 Redis에 저장하며 개인 노트와 보상은 기기별로 저장합니다. SQLite의 classes, diary, votes, praise 관계는 논리적 관계이며 FK 제약은 없습니다.
+웹과 API는 Vercel에 배포되어 있습니다. Flutter는 네이티브 화면과 웹뷰를 함께 사용합니다. 학급·게시판 저장소는 환경 설정에 따라 Upstash Redis 또는 SQLite를 사용하며 개인 기록은 웹 브라우저와 앱의 각 기기에 보관합니다.
 
-| 데이터 출처 | 활용 |
+## 프로젝트 폴더
+
+| 경로 | 내용 |
 |---|---|
-| 공공데이터포털 신청 6종 | 단기예보, 수온, 부이, 조위, 월령, 출몰 정보 |
-| 기상청 API허브 추가 6종 | 위성 목록·다운로드, AWS 기온, ASOS 일사량, 자외선, 특보 |
+| `web/` | Next.js 웹 화면, API 클라이언트와 Three.js 지도 |
+| `app/` | Flutter 앱 화면, 웹뷰 브리지 및 기기별 기능 |
+| `api/` | FastAPI 라우터·서비스·인증·저장소와 테스트 |
+| `docs/` | 설계, API·보안·실행 문서 및 개발 로그 |
+| `portfolio/` | 제출용 PPTX·PDF, QR 및 포트폴리오 자료 |
+| `backup/` | 이미지·자산 백업 |
 
-신청과 실제 호출 성공은 구분합니다. 관측 실패 시 임의 값을 생성하지 않습니다.
+## 공공데이터와 AI
 
-## 5. 내가 바꾼 것
-강사 샘플의 3D 지도 기반을 확장하여 에너지·물 순환·우주 탐구 겹과 시점을 추가했습니다. 연령별 UX, 탐구 루프, 탭 기반 화면, 실제 관측값 연계, 학급 기능과 Flutter 앱을 구현했습니다.
+공공데이터포털 6종과 기상청 API허브 7종을 신청·연동 대상으로 관리합니다. 서비스는 단기예보, 해양 관측, 천문 정보, AWS·ASOS 관측, 위성 자료와 기상특보 등 실제 제공되는 데이터에 연결됩니다. **신청 건수는 해당 API의 모든 호출 성공을 뜻하지 않으며**, 데이터 종류별 제공 시각·결측·외부 응답 상태를 구분합니다.
 
-AI 협업: Claude·Claude Code(교육기관 Team), Gemini·Antigravity(학생 혜택), ChatGPT·Codex(개인 Plus), Orca 작업 환경. 서비스 내부 Gemini API와 개발 도구 구독은 별개입니다.
+Gemini는 운영자가 요청할 때 공식 답변 초안을 만드는 서버 기능에 사용합니다. 운영자가 직접 검토·수정·승인하며 AI 없이 작성할 수도 있습니다. API 키는 서버 환경변수에 두고, 어린이 개인 활동 정보를 AI 요청에 보내지 않도록 범위를 제한합니다. 개발 에이전트의 사용과 서비스 내 Gemini 호출은 별개입니다.
 
-## 6. 배운 점
-외부 데이터 결측 처리, 웹·앱 연동, 인증과 저장 구조, 운영 검증의 중요성을 경험했습니다. FastAPI 모듈 누락 오류는 API 루트 배포로 수정했습니다.
+## 개발 문서와 실행
 
-| 2026.12.04 테스트 로그 기준 | 통과 |
-|---|---:|
-| 웹 Vitest | 177 |
-| 서버 pytest | 60 |
-| Flutter | 41 |
-| 합계 | 278 |
+주요 문서: [개발 이력](docs/devlog.md) · [API](docs/api.md) · [보안](docs/security-owasp.md) · [설정 및 실행](docs/setup.md) · [배포](docs/deploy.md)
 
-운영 웹·API 배포 완료 보고. 실기기·물리 프린터·보호자 기록 연결 검증, 위성·ISS 간헐적 시간 초과 개선은 남아 있습니다. Supabase는 도입 보류이며 Gemini 생성 응답 캡처는 미확보입니다. 2027년 이후 사용자 검증과 데이터·콘텐츠 확장을 검토합니다.
+로컬 실행은 API, 웹, 앱을 각 디렉터리에서 준비합니다. 비밀 키는 저장소에 넣지 말고 각 개발·배포 환경의 서버 환경변수로 설정하세요.
 
-## 7. 출처
-- [강사 샘플 및 3D 지도 기반](https://github.com/lsy3709/jeju-hanbakwi)
+```bash
+# API
+cd api
+python -m uvicorn main:app --reload --port 8100
+
+# 웹 (별도 터미널)
+cd web
+npm install
+npm run dev -- -p 3100
+
+# Flutter (별도 터미널)
+cd app
+flutter pub get
+flutter run
+```
+
+검사 명령과 환경 설정은 위 실행 문서 및 `AGENTS.md`를 확인하세요.
+
+## 개발·검증·운영
+
+최종 통합 기준 커밋은 `1fa0bed`입니다. 2026-12-08 최종 통합 검수 기록 기준 자동화 테스트 **API 76개, 웹 199개, Flutter 49개(총 324개)** 통과, Flutter 분석 지적 0건, 웹 타입 검사와 프로덕션 빌드 통과로 기록되어 있습니다. API와 웹의 최종 운영 배포도 완료된 것으로 확인했습니다. 이는 교육 효과나 사용자 만족도 측정 결과를 뜻하지 않습니다.
+
+보안 측면에서는 역할별 서버 인증, 해시 기반 PIN·교사 자격 검증, 운영자 별도 권한, 게시판 접근 제한, 비밀 환경변수 관리, 입력·호출 제한을 적용합니다. SQLite의 테이블 간 학급 코드 연결은 논리 관계이며 외래 키 제약과 구분합니다.
+
+## 기술 스택 및 출처
+
+| 영역 | 기술 |
+|---|---|
+| 웹 | Next.js, React, TypeScript, Tailwind CSS, Three.js |
+| 앱 | Flutter, Dart, WebView |
+| API | Python, FastAPI, Pydantic |
+| 저장 | Upstash Redis, SQLite, 브라우저·기기별 저장소 |
+| AI | Google Gemini API(서버에서 선택 호출) |
+| 배포 | Vercel |
+
+- [강사 샘플 — 제주 한 바퀴](https://github.com/lsy3709/jeju-hanbakwi)
 - [공공데이터포털](https://www.data.go.kr/)
 - [기상청 API허브](https://apihub.kma.go.kr/)
-- [제주 정책보도](https://www.nabis.go.kr/etcDetailView.do?gbnCode=P50&menucd=50&poIdx=24026&refCode=50)
-- [연합뉴스](https://www.yna.co.kr/view/AKR20261203071200056)
-- 산업통상부 5극3특 권역별 성장엔진(안), p.12 (포트폴리오 5쪽)
+- [제주특별자치도 정책 자료](https://www.nabis.go.kr/etcDetailView.do?gbnCode=P50&menucd=50&poIdx=24026&refCode=50)
+- [정부 5극3특 성장엔진 자료](https://www.motir.go.kr/attach/down/c26df36c4f964b1523b31be51e734922/dcedbf490fa74eb8a9388655321518c3/778bdbf5db9ced7c8fd52756c00bf0cd#page=12)
