@@ -1146,3 +1146,12 @@
 - **Vercel 연결·배포 순서**: 웹 Production에 `ADULT_PIN_SHA256`(Secret)만 있고 기존 `ADULT_PIN`은 삭제 반영됨. API Production에 `BOARD_ADMIN_SECRET`·`KV_REST_API_*`·`ALLOWED_ORIGINS`·`GEMINI_API_KEY`·`DATA_GO_KR_KEY` 모두 존재. 두 프로젝트 모두 git 미연동 수동 배포 방식이며, 현재 운영 배포는 여전히 오늘자 보안 수정 이전 버전(이전 점검과 동일) — **병합 후 API→웹 순서로 수동 재배포 필요**.
 - **공공데이터·실시간 관측·30일 시간여행**: `api/routers/now.py`·`web/src/app/map/page.tsx`에 기능 코드 존재 확인. 다만 이 기능을 직접 검증하는 자동 테스트 파일이 없어(`api/tests/`에 `test_now.py` 상당 파일 없음) 회귀 테스트로는 보장되지 않음(향후 개선 후보, 기존부터 있던 공백).
 - **중복 검증 최소화**: 인증·레이트리밋·PII 마스킹·게시판 권한·Redis 영속성은 직전 두 세션에서 이미 상세 검증·pytest로 고정되어 있어 이번에는 테스트 재실행 결과(76개 통과)만 재확인하고 코드 재검토는 생략함.
+
+## 2026-12-08 부트캠프 시연용 안내: ADULT_PIN_SHA256을 0000 해시로 설정 시 안내 문구
+- `ADULT_PIN_SHA256`에 "0000"의 SHA-256 값을 그대로 넣어도(운영 환경에서도) `pinIsConfigured`가 "정함"으로 보고 fail-closed 차단을 건너뛰어 정상 인증됨을 확인했습니다(기존 로직 그대로, 코드 변경 없음).
+- `web/src/lib/adultPin.ts`에 `isDemoPin(env)`를 추가했습니다 — 지금 설정된 해시가 "0000"의 해시와 같은지만 비교합니다(비밀번호 값 자체는 어디에도 노출하지 않음).
+- `api/adult`에 `GET`을 추가해 `{ demoPin: boolean }`만 응답합니다(운영에서 미설정이면 항상 false). `AdultGate.tsx`가 화면이 뜬 뒤 이 값을 한 번 받아와, 비밀번호 입력칸 바로 아래에 작은 회색 글씨로 "시연용 PIN : 0000"을 보여 줍니다(막힌 동안에는 숨김).
+- **인증 우회·기본값 하드코딩 없음**: 실제 인증은 기존 해시 비교(`/api/adult` POST)만 그대로 쓰고, 안내 문구는 그 결과를 읽기만 합니다. 나중에 `ADULT_PIN_SHA256`을 실제 비밀번호의 해시로 바꾸면 `isDemoPin`이 자동으로 false가 되어 안내 문구도 자동으로 사라집니다(별도 끄기 설정 불필요 — 값 하나 바꾸면 끝).
+- 보호자·교사·운영자 로그인(서버 세션, `teacher_key`·초대코드·`BOARD_ADMIN_SECRET`)은 `AdultGate`와 별개 화면이라 이 안내 문구가 나타나지 않습니다(코드도 건드리지 않음).
+- **검증**: `tsc --noEmit`·변경 파일 `eslint` 통과, `vitest run` 199개(신규 2개 포함) 전체 통과, `npm run build` 통과. API·Flutter 코드는 건드리지 않았습니다.
+- **미검증**: 실제 브라우저에서 안내 문구 표시 여부는 로컬 서버 실행 환경이 아니라 직접 확인하지 못했습니다(코드 리뷰·단위 테스트로만 확인).

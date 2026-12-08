@@ -22,6 +22,11 @@ export function expectedHash(env: Record<string, string | undefined>): string {
   return sha256Hex(pin || DEFAULT_PIN);
 }
 
+/** 지금 설정된 비밀번호가 시연용 기본값(0000)인지. 실제 비밀번호로 바꾸면 자동으로 false 가 됩니다. */
+export function isDemoPin(env: Record<string, string | undefined>): boolean {
+  return expectedHash(env) === sha256Hex(DEFAULT_PIN);
+}
+
 /** 운영(Vercel production) 환경인지. 로컬 `next dev`·미리보기 배포는 아님 */
 export function isProductionEnv(env: Record<string, string | undefined>): boolean {
   if (env.VERCEL_ENV) return env.VERCEL_ENV === "production";

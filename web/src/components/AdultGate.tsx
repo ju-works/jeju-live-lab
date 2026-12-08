@@ -20,6 +20,24 @@ export default function AdultGate({ children }: { children: React.ReactNode }) {
   const [wrong, setWrong] = useState(0);
   const [waitUntil, setWaitUntil] = useState(0);
   const [left, setLeft] = useState(0); // 쉬는 시간(초)
+  const [demoPin, setDemoPin] = useState(false);
+
+  useEffect(() => {
+    // 지금 비밀번호가 시연용 기본값(0000)인지 서버에 물어봐요(값 자체는 받지 않음).
+    // 실제 서비스로 바꾸면(ADULT_PIN_SHA256을 다른 값으로) 이 안내는 자동으로 사라져요.
+    let alive = true;
+    fetch("/api/adult")
+      .then((r) => r.json())
+      .then((d: { demoPin?: boolean }) => {
+        if (alive) setDemoPin(!!d.demoPin);
+      })
+      .catch(() => {
+        /* 못 받아 오면 안내를 보여 주지 않아요(안전 쪽) */
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     // 브라우저에만 있는 값이라 화면이 뜬 뒤에 정해요.
@@ -121,6 +139,7 @@ export default function AdultGate({ children }: { children: React.ReactNode }) {
             className="min-h-11 rounded-2xl border border-[#d8dcf0] px-3 text-center disabled:bg-[#f3f4f9]"
             autoFocus
           />
+          {demoPin && !waiting && <span className="text-xs font-normal text-muted">시연용 PIN : 0000</span>}
         </label>
         {waiting ? (
           <p className="text-sm font-bold text-[#d64545]" role="status">
