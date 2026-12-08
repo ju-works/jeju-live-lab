@@ -60,15 +60,16 @@ def _client_id(request: Request) -> str:
 
 
 def _guarded(scope: str, identifier: str, attempt):
-    """attempt() 를 부르고, 틀렸으면 횟수를 센 뒤 429 또는 원래 오류로 답합니다."""
+    """자격 증명을 보기 전에 먼저 막혔는지 확인합니다. 막혔으면 비밀번호가 맞아도 429 로 답합니다."""
+    if auth.login_blocked(scope, identifier):
+        raise HTTPException(status_code=429, detail="로그인 시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.")
     try:
         identity = attempt()
     except RuntimeError as error:
         _login_error(error)  # 서비스 자체 문제는 시도 횟수에 넣지 않음
         return
     except (classroom.ClassError, LookupError, PermissionError) as error:
-        if auth.register_login_failure(scope, identifier):
-            raise HTTPException(status_code=429, detail="로그인 시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.") from error
+        auth.register_login_failure(scope, identifier)
         _login_error(error)
         return
     auth.clear_login_failures(scope, identifier)

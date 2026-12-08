@@ -13,8 +13,10 @@ SESSION_TTL = 12 * 60 * 60
 SESSION_PREFIX = "auth:session:"
 SESSION_ROLES = {"teacher", "guardian", "admin"}
 
-# 로그인 시도 횟수 제한(무차별 대입 방지). Redis 를 쓸 수 없으면 횟수 제한만 건너뛰고,
-# 비밀번호 확인 자체는 그대로 막습니다(실패로 열리지 않음).
+# 로그인 시도 횟수 제한(무차별 대입 방지). 15분 안에 10번 틀리면, 그 시간이 끝날 때까지
+# 맞는 비밀번호를 보내도 비밀번호를 보기 "전"에 먼저 막습니다(실패 횟수만 셈 — 성공은 절대 세지 않아
+# 같은 학급 코드로 여러 사람이 동시에 정상 로그인해도 잘못 막히지 않습니다).
+# Redis 를 쓸 수 없으면 횟수 제한만 건너뛰고(fail-open), 비밀번호 확인 자체는 그대로 막힙니다(fail-closed).
 LOGIN_ATTEMPT_LIMIT = 10
 LOGIN_ATTEMPT_WINDOW = 15 * 60
 ATTEMPT_PREFIX = "auth:attempts:"
@@ -24,16 +26,24 @@ def _attempt_key(scope: str, identifier: str) -> str:
     return f"{ATTEMPT_PREFIX}{scope}:{hashlib.sha256(identifier.encode()).hexdigest()}"
 
 
-def register_login_failure(scope: str, identifier: str) -> bool:
-    """로그인 실패를 하나 세고, 정해진 시간 안에 너무 많이 틀렸으면 True(막아야 함)."""
+def login_blocked(scope: str, identifier: str) -> bool:
+    """이번 요청의 비밀번호를 보기 전에, 이미 너무 많이 틀려서 막아야 하는지 확인합니다."""
+    try:
+        count = int(_redis()._cmd("GET", _attempt_key(scope, identifier)) or 0)
+    except RuntimeError:
+        return False
+    return count >= LOGIN_ATTEMPT_LIMIT
+
+
+def register_login_failure(scope: str, identifier: str) -> None:
+    """로그인이 틀렸을 때만 하나 셉니다(성공은 세지 않음)."""
     try:
         key = _attempt_key(scope, identifier)
         count = int(_redis()._cmd("INCR", key) or 0)
         if count == 1:
             _redis()._cmd("EXPIRE", key, LOGIN_ATTEMPT_WINDOW)
     except RuntimeError:
-        return False
-    return count > LOGIN_ATTEMPT_LIMIT
+        return
 
 
 def clear_login_failures(scope: str, identifier: str) -> None:
