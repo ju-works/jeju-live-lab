@@ -79,12 +79,12 @@ export default function AdultGate({ children }: { children: React.ReactNode }) {
   if (ok)
     return (
       <>
-        <div className="sticky top-0 z-40 flex flex-wrap items-center justify-between gap-2 bg-[#2f3a8f] px-4 py-1.5 text-sm text-white print:hidden">
-          <span className="flex items-center gap-1.5 font-bold">
-            <Lock size={14} aria-hidden="true" /> 어른 메뉴 · 선생님 · 보호자만 써요
+        <div className="sticky top-0 z-40 flex items-center justify-between gap-2 bg-[#2f3a8f] px-4 py-1.5 text-sm text-white print:hidden">
+          <span className="flex min-w-0 items-center gap-1.5 font-bold">
+            <Lock size={14} className="shrink-0" aria-hidden="true" /> 어른 확인 완료
           </span>
-          <button type="button" onClick={leave} className="flex min-h-9 items-center gap-1 rounded-full bg-white/15 px-3 font-bold hover:bg-white/25">
-            <LogOut size={14} aria-hidden="true" /> 어른 메뉴 나가기(잠그기)
+          <button type="button" onClick={leave} className="flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-white/15 px-3 font-bold hover:bg-white/25">
+            <LogOut size={14} aria-hidden="true" /> 나가기 · 잠그기
           </button>
         </div>
         {children}

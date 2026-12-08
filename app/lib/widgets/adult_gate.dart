@@ -233,7 +233,7 @@ class _AdultGateState extends State<AdultGate> {
                     const SizedBox(width: 6),
                     const Expanded(
                       child: Text(
-                        '어른 메뉴 · 선생님 · 보호자만 써요',
+                        '어른 확인 완료',
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
@@ -252,7 +252,7 @@ class _AdultGateState extends State<AdultGate> {
                         color: Colors.white,
                       ),
                       label: const Text(
-                        '어른 메뉴 나가기(잠그기)',
+                        '나가기 · 잠그기',
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
