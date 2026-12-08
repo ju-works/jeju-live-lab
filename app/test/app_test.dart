@@ -43,8 +43,14 @@ void main() {
     await tester.pumpAndSettle();
     pickCrew('camellia');
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('crew-role')), findsOneWidget);
-    expect(find.textContaining(crewById('camellia').role), findsOneWidget);
+    final selectedMascot = find.byWidgetPredicate(
+      (widget) =>
+          widget is Image &&
+          widget.image is AssetImage &&
+          (widget.image as AssetImage).assetName == crewById('camellia').faceAsset &&
+          widget.semanticLabel == crewById('camellia').name,
+    );
+    expect(selectedMascot, findsWidgets);
     await tester.tap(find.text('탐구 노트').last);
     await tester.pumpAndSettle();
     final header = find.byWidgetPredicate((widget) => widget is PageHeader && widget.title == '탐구 노트');

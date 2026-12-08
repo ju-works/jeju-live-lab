@@ -1047,7 +1047,7 @@ Future<void> editMateName(BuildContext context) async {
               final v = ctrl.text.trim();
               final problem = v.isEmpty ? null : nicknameProblem(v);
               if (problem != null) return setLocal(() => err = problem);
-              saveMateName(v.isEmpty ? crewById(draft).name : v);
+              saveMateName(v.isEmpty ? crewById(crewPick.value).name : v);
               Navigator.pop(context);
             },
             child: const Text('저장'),

@@ -456,6 +456,7 @@ class _BoardScreenState extends State<BoardScreen> {
                     );
                   }
                   final post = _posts[index];
+                  final liked = post['liked_by_me'] as bool? ?? false;
                   return Card(
                     child: ListTile(
                       title: Text(post['title'] as String? ?? ''),
@@ -466,12 +467,15 @@ class _BoardScreenState extends State<BoardScreen> {
                       ),
                       isThreeLine: true,
                       trailing: IconButton(
-                        icon: const Icon(Icons.favorite_border),
+                        icon: Icon(
+                          liked ? Icons.favorite : Icons.favorite_border,
+                        ),
+                        tooltip: liked ? '좋아요 취소' : '좋아요',
                         onPressed: () async {
                           try {
                             await _api.setBoardLike(
                               post['id'] as String,
-                              !(post['liked_by_me'] as bool? ?? false),
+                              !liked,
                             );
                             await _load();
                           } catch (error) {

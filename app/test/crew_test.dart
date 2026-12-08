@@ -8,8 +8,8 @@ import 'package:jeju_live_lab/widgets/crew_card.dart';
 /// 탐구 친구 12명 · 좌우로 넘기는 친구 고르기 — 웹 data/crew.test.ts 와 같은 기대값.
 void main() {
   test('대표 탐구 친구와 기본 닉네임은 우주', () {
-    expect(crewPick.value, 'gyul');
-    expect(mateNameDefault, '우주');
+    expect(crewPick.value, 'cosmos');
+    expect(displayMateName(crewPick.value, mateName.value), '우주');
   });
 
   test('새 5종이 먼저, 그림 파일 · 이름 · 2줄이 모두 있어요', () {

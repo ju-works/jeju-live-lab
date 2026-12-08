@@ -1093,3 +1093,10 @@
 - 어린이 로그인 없는 기기별 프로필 구조, 교사·보호자·운영자 기존 인증·학급 연동 흐름은 그대로 두었습니다. Google 로그인 등 확장 사항은 이번에 만들지 않았습니다.
 - **검증**: 서버 `pytest` 73개(신규 5개: 요청 제한 3개·설정 1개·개인정보 마스킹 1개) 통과. 웹 `tsc --noEmit`·변경 파일 `eslint`·`vitest run` 197개·`npm run build` 모두 통과. 로컬에서 모의 Upstash Redis + 실제 uvicorn 서버로 `/auth/admin`에 10회 연속 오답 뒤 11번째 429, 올바른 비밀값은 200(기록 삭제)을 실제 HTTP로 재확인했습니다. 사용자의 기존 3100·8100 개발 서버는 건드리지 않았고 검증용 서버는 모두 종료했습니다. Copilot이 수정 중인 `app/` Flutter 파일은 건드리지 않았고 stash도 그대로 보존했습니다.
 - **미검증**: 운영 Vercel 환경변수(`ALLOWED_ORIGINS`·`ADULT_PIN`/`ADULT_PIN_SHA256`·`BOARD_ADMIN_SECRET`)의 실제 설정값은 이 세션에서 접근 권한이 없어 직접 확인하지 못했습니다 — 배포 전 Vercel 대시보드에서 사용자가 직접 확인 필요. ADULT_PIN 운영 차단 로직은 단위 테스트(`isProductionEnv`·`pinIsConfigured`)로만 검증했고, 실제 Vercel production 배포 환경에서 `/api/adult`를 직접 호출해 보지는 않았습니다(진행 중인 웹 개발 서버를 건드리지 않기 위함).
+
+## 2026-12-08 Flutter 동기화·런타임 검증 마무리
+- 기본 탐구 친구 `cosmos` 기준 테스트와 선택한 친구 얼굴 이미지 검증을 현재 UI에 맞췄습니다. 빈 별명 저장 때 잘못 참조하던 `draft`도 현재 선택값 `crewPick.value`로 복원하도록 수정했습니다.
+- Flutter 게시판 좋아요 아이콘이 서버의 `liked_by_me` 상태를 반영하고, 접근성 툴팁에 좋아요/취소를 표시하도록 했습니다.
+- 에뮬레이터에서 앱을 완전히 종료한 뒤 최신 코드로 재설치·실행했습니다. 홈·도감·탐구 노트·놀이터·어른 확인·선생님 게시판 전환을 확인했고, 임시 메모리 API에서 좋아요 토글(HTTP 200)과 20개 다음 커서 페이지(HTTP 200, 추가 게시글 표시)를 확인했습니다. 기존 댓글·대댓글 등록은 앞선 임시 API 검증에서 확인했습니다.
+- `framework.dart:6286 _dependents.isEmpty`는 확보된 이전 로그에서 스택을 찾지 못했고, 새 cold start 및 주요 화면 전환에서도 재현되지 않았습니다. `AppScope.of`는 화면 build 중 사용하며 앱 코드에서 `GlobalKey` 이동은 확인되지 않았습니다. 현재 코드의 재현 가능한 생명주기 오류는 없지만, 원래 오류 로그가 없어 hot reload 문제인지 단정할 수는 없습니다.
+- 검증: `flutter analyze lib` 이상 없음, 전체 `flutter test` 42개 통과, `flutter build apk --release` 성공. APK는 `app/build/app/outputs/flutter-apk/app-release.apk`(76.4 MB)이며 테스트 API 주소가 포함되지 않았습니다. 임시 API·메모리 저장소는 검증용이며 운영 데이터가 아닙니다.
