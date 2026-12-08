@@ -185,7 +185,7 @@ class _TopBar extends StatelessWidget {
       url: '${Config.webUrl}$path',
       hideAppBarTitle: true,
     );
-    Widget pill(String label, VoidCallback onTap) => Expanded(
+    Widget pill(IconData icon, String label, VoidCallback onTap) => Expanded(
       child: OutlinedButton(
         onPressed: onTap,
         style: OutlinedButton.styleFrom(
@@ -196,7 +196,20 @@ class _TopBar extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
           textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
         ),
-        child: Text(label, textAlign: TextAlign.center),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 16, color: AppColors.orange),
+            const SizedBox(width: 4),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(label, maxLines: 1),
+              ),
+            ),
+          ],
+        ),
       ),
     );
     return Column(
@@ -240,11 +253,19 @@ class _TopBar extends StatelessWidget {
         const SizedBox(height: 10),
         Row(
           children: [
-            pill('지금, 제주', onMap),
+            pill(Icons.layers_outlined, '지금, 제주', onMap),
             const SizedBox(width: 6),
-            pill('미래 연구소', () => open('미래 연구소', '/labs')),
+            pill(
+              Icons.science_outlined,
+              '미래 연구소',
+              () => open('미래 연구소', '/labs'),
+            ),
             const SizedBox(width: 6),
-            pill('오늘의 도전', () => open('오늘의 도전', '/missions')),
+            pill(
+              Icons.track_changes_outlined,
+              '오늘의 도전',
+              () => open('오늘의 도전', '/missions'),
+            ),
           ],
         ),
         const SizedBox(height: 12),
@@ -293,23 +314,7 @@ class _MySpot extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
-                child: Text(
-                  '나의 탐구 친구',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
-                ),
-              ),
-              TextButton.icon(
-                key: const ValueKey('profile-settings'),
-                onPressed: () => editMateProfile(context),
-                icon: const Icon(Icons.edit_outlined, size: 15),
-                label: const Text('프로필 편집', style: TextStyle(fontSize: 11)),
-              ),
-            ],
-          ),
-          Row(
-            children: [
-              const ActiveCrewTile(size: 56, showBackground: false),
+              const ActiveCrewTile(size: 92, showBackground: false),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -391,36 +396,6 @@ class _MySpot extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          ValueListenableBuilder<String>(
-            valueListenable: crewPick,
-            builder: (_, id, _) {
-              final crew = crewById(id);
-              return Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 9,
-                ),
-                decoration: BoxDecoration(
-                  color: crew.color.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Text.rich(
-                  TextSpan(
-                    style: const TextStyle(fontSize: 12, color: AppColors.ink),
-                    children: [
-                      TextSpan(
-                        text: crew.line1,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      TextSpan(text: '\n${crew.line2}'),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -500,6 +475,19 @@ class _MySpot extends StatelessWidget {
                       ),
                     ),
                 ],
+              ),
+            ),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              key: const ValueKey('profile-settings'),
+              onPressed: () => editMateProfile(context),
+              icon: const Icon(Icons.settings_outlined, size: 18),
+              label: const Text('설정'),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                minimumSize: const Size(0, 38),
               ),
             ),
           ),
