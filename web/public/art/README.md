@@ -12,6 +12,7 @@
 | `wonder-<장 id>` (12개) | 궁금증 카드 | 640×400 (8:5) |
 | `note-sky-<sunny·cloudy·overcast·rain·snow>` | 탐구 노트 일기 카드 | 256×256 |
 | `note-play-<windmill·iss>` | 탐구 노트 놀이 기록 | 256×256 |
+| `banner-research-<energy·space·earth·bio>` | 미래 연구소 탭 배너 | 1920×640 (3:1) |
 
 장 id: haenyeo-tide, offshore-wind, basalt-holes, stone-wall, spring-water, oreum, gotjawal, solar-island, korean-fir, canopus, iss-over-jeju, small-satellite
 5인방(숨비 · 살랑 · 뀰 · 반짝 · 돌돌) 그림은 `public/crew/` 그대로 써요(여기서 바꾸지 않음).

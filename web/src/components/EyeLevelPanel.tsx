@@ -2,12 +2,12 @@
 
 // 오늘 제주 이야기: 같은 실제 값을 나이에 맞는 말로 보여 줍니다.
 // 문장은 미리 검토한 눈높이 문장 사전(data/eyelevel.json)에서만 고르고, 숫자만 오늘 값으로 채웁니다.
-import { ChevronRight, Sparkles, Tag, Volume2, X } from "lucide-react";
+import { ChevronRight, Square, Tag, Volume2, X } from "lucide-react";
 import { InlineIcon } from "@/components/kid/KidUI";
 import { useEffect, useState } from "react";
-import { DEMO_ONLY, polishCards } from "@/lib/api";
 import { AGES, factsFrom, speakable, stories, TOPICS, type Facts, type Story } from "@/lib/eyeLevel";
 import type { JejuNow } from "@/lib/now";
+import { canSpeak, useReadAloud } from "@/lib/speech";
 
 const ENGINE: Record<Story["engine"], { label: string; color: string }> = {
   energy: { label: "에너지", color: "var(--color-energy)" },
@@ -81,19 +81,6 @@ function StoryImage({ topic, wide = false }: { topic: string; wide?: boolean }) 
   );
 }
 
-function canSpeak() {
-  return typeof window !== "undefined" && "speechSynthesis" in window;
-}
-
-function speak(text: string) {
-  if (!canSpeak()) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(speakable(text));
-  u.lang = "ko-KR";
-  u.rate = 0.9;
-  window.speechSynthesis.speak(u);
-}
-
 export default function EyeLevelPanel({
   data,
   sunAltitude,
@@ -110,39 +97,16 @@ export default function EyeLevelPanel({
   // 다른 메뉴의 연령 선택이나 기기 저장 상태와 연결하지 않습니다.
   const age = (() => "g12" as "k" | "g12")();
   const [voice, setVoice] = useState(false);
+  const read = useReadAloud();
   useEffect(() => {
     // 읽어 주기는 브라우저 기능이라 화면이 뜬 뒤에 확인합니다. 소리는 저장하거나 보내지 않습니다.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setVoice(canSpeak());
-    return () => {
-      if (canSpeak()) window.speechSynthesis.cancel();
-    };
-  }, []);
+    return () => read.stop();
+  }, [read]);
 
   const base = stories(data, age, sunAltitude).map((s) => ({ ...s, id: s.id })).filter((s) => !engine || s.engine === engine);
-  // AI 다듬기: 선생님이 켰을 때만. 서버가 검사한 문장만 바꿔 끼우고, 아니면 사전 문장 그대로.
-  const [useAi, setUseAi] = useState(false);
-  const [polished, setPolished] = useState<{ key: string; texts: Record<string, string>; mode: "ai" | "rule" } | null>(null);
-  const [aiNote, setAiNote] = useState("");
-  const polishKey = `${age}|${base.map((s) => `${s.id}:${s.text}`).join("|")}`;
-  useEffect(() => {
-    if (!useAi || polished?.key === polishKey) return;
-    let alive = true;
-    polishCards(age, base.map((s) => ({ id: s.id, text: s.text })))
-      .then((r) => {
-        if (!alive) return;
-        setPolished({ key: polishKey, mode: r.mode, texts: Object.fromEntries(r.items.filter((i) => i.polished).map((i) => [i.id, i.text])) });
-        setAiNote(r.mode === "ai" ? "" : `AI를 쓸 수 없어서 검토한 문장 그대로 보여 줘요. (${r.reason || "이유 모름"})`);
-      })
-      .catch((e) => alive && setAiNote(e instanceof Error ? e.message : String(e)));
-    return () => {
-      alive = false;
-    };
-    // base 는 polishKey 에 담겨 있어요.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [useAi, polishKey]);
-  const aiTexts = useAi && polished?.key === polishKey ? polished.texts : {};
-  const list = base.map((s) => (aiTexts[s.id] ? { ...s, text: aiTexts[s.id], ai: true } : { ...s, ai: false }));
+  const list = base;
   const plannedMissing = engine === "energy"
     ? ["windDirection", "windForecast", "solarPower"].filter((topic) => !list.some((story) => story.topic === topic))
     : [];
@@ -192,8 +156,13 @@ export default function EyeLevelPanel({
                 </span>
               </button>
               {voice && (
-                <button type="button" onClick={() => speak(s.text)} aria-label={`${s.title} 읽어 주기`} className="absolute bottom-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-white text-[#e8621a] shadow-sm">
-                  <Volume2 size={18} aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={() => read.toggle(s.id, speakable(s.text))}
+                  aria-label={read.speakingId === s.id ? `${s.title} 그만 읽기` : `${s.title} 읽어 주기`}
+                  className="absolute bottom-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-white text-[#e8621a] shadow-sm"
+                >
+                  {read.speakingId === s.id ? <Square size={16} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
                 </button>
               )}
             </li>
@@ -212,7 +181,16 @@ export default function EyeLevelPanel({
       )}
 
       {shown && (
-        <div role="dialog" aria-modal="true" aria-label={`${shown.title} 자세히`} className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={() => setOpen(null)}>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${shown.title} 자세히`}
+          className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4"
+          onClick={() => {
+            read.stop();
+            setOpen(null);
+          }}
+        >
           <div className="grid max-h-[90vh] w-full max-w-lg overflow-auto rounded-[28px] bg-white" onClick={(e) => e.stopPropagation()}>
             <StoryImage topic={shown.topic} wide />
             <div className="grid gap-3 p-5">
@@ -223,7 +201,15 @@ export default function EyeLevelPanel({
                   </span>
                   <h3 className="text-2xl font-bold">{shown.title}</h3>
                 </div>
-                <button type="button" onClick={() => setOpen(null)} aria-label="닫기" className="grid h-11 w-11 place-items-center rounded-full bg-[#f7f2ea]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    read.stop();
+                    setOpen(null);
+                  }}
+                  aria-label="닫기"
+                  className="grid h-11 w-11 place-items-center rounded-full bg-[#f7f2ea]"
+                >
                   <X size={20} aria-hidden="true" />
                 </button>
               </div>
@@ -232,11 +218,22 @@ export default function EyeLevelPanel({
               </p>
               <p className={kinder ? "text-xl leading-relaxed" : "text-lg font-light leading-relaxed"}>{shown.text}</p>
               {voice && (
-                <button type="button" onClick={() => speak(shown.text)} className="flex min-h-11 w-fit items-center gap-1.5 rounded-full bg-[#ff8a3d] px-4 text-sm font-bold text-white">
-                  <Volume2 size={16} aria-hidden="true" /> 읽어 주기
+                <button
+                  type="button"
+                  onClick={() => read.toggle(shown.id, speakable(shown.text))}
+                  className="flex min-h-11 w-fit items-center gap-1.5 rounded-full bg-[#ff8a3d] px-4 text-sm font-bold text-white"
+                >
+                  {read.speakingId === shown.id ? (
+                    <>
+                      <Square size={14} aria-hidden="true" /> 정지
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 size={16} aria-hidden="true" /> 읽어 주기
+                    </>
+                  )}
                 </button>
               )}
-              {shown.ai && <p className="text-xs font-bold text-space">AI가 다듬은 말이에요 · 숫자는 오늘 관측값 그대로</p>}
               {!kinder && (
                 <p className="text-sm">
                   <span className="text-muted">
@@ -263,19 +260,8 @@ export default function EyeLevelPanel({
         </div>
       )}
 
-      {!DEMO_ONLY && (
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          <label className="flex items-center gap-1.5">
-            <input type="checkbox" checked={useAi} onChange={(e) => setUseAi(e.target.checked)} />
-            <InlineIcon icon={Sparkles} size={14} color="currentColor" />AI(Gemini)로 말투 다듬기
-          </label>
-          <span className="text-xs text-muted">사실·숫자는 바꾸지 않고 말투만. 서버가 검사해서 통과한 문장만 바뀌어요.</span>
-          {useAi && !aiNote && polished?.key !== polishKey && <span role="status" className="text-xs text-muted">AI가 다듬는 중… (30초쯤 걸릴 수 있어요)</span>}
-          {useAi && aiNote && <span role="status" className="text-xs">{aiNote}</span>}
-        </div>
-      )}
       <p className="text-xs text-muted">
-        문장은 미리 검토한 &lsquo;눈높이 문장 사전&rsquo;에서 고르고, 숫자만 오늘의 실제 관측값으로 채웠어요. {useAi ? "AI가 다듬은 카드는 따로 표시했어요." : "AI가 지어낸 문장이 아니에요."}
+        문장은 미리 검토한 &lsquo;눈높이 문장 사전&rsquo;에서 고르고, 숫자는 오늘의 실제 관측값을 보여 줘요.
         {voice && " 읽어 주기는 이 컴퓨터의 브라우저 음성을 써요(소리는 저장하지 않아요)."}
       </p>
     </section>

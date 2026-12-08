@@ -11,7 +11,7 @@ import TeacherToday from "@/components/TeacherToday";
 import TopicCardCatalog from "@/components/TopicCardCatalog";
 import { CHAPTERS } from "@/data/jeju";
 import { MISSIONS, type Age } from "@/data/missions";
-import { BAND_LABEL, BANDS, bandOf, highAge, type Band } from "@/lib/ageBand";
+import { BAND_LABEL, BANDS, bandOf, contentBandForSelection, highAge, type Band } from "@/lib/ageBand";
 import { useNow } from "@/hooks/useNow";
 import { sunAltitudeAt } from "@/lib/sun";
 import { buildChapterWorksheet, buildWorksheet, outdoorNote } from "@/lib/worksheet";
@@ -38,9 +38,9 @@ export default function TeacherPage() {
   const now = useNow();
   const data = now.status === "ready" ? now.data : null;
   // 연령은 유아 · 저학년 · 고학년. 고학년은 기본 3~4학년 수준, '한 걸음 더'를 켜면 5학년 수준 학습지.
-  const [band, setBand] = useState<Band>("high");
+  const [band, setBand] = useState<Band>("g34");
   const [deeper, setDeeper] = useState(false);
-  const choices = useMemo(() => MISSIONS.filter((m) => m.ages.some((a) => bandOf(a) === band)), [band]);
+  const choices = useMemo(() => MISSIONS.filter((m) => contentBandForSelection(band) === "all" || m.ages.some((a) => bandOf(a) === contentBandForSelection(band))), [band]);
   const [missionId, setMissionId] = useState<string>(choices[0]?.id ?? MISSIONS[0].id);
   const [withKey, setWithKey] = useState(true);
   const [kind, setKind] = useState<"mission" | "chapter">("mission");
@@ -48,11 +48,11 @@ export default function TeacherPage() {
   const mission = choices.find((m) => m.id === missionId) ?? choices[0];
   const sun = data ? sunAltitudeAt(data.updated_at) : null;
   const chapter = CHAPTERS.find((c) => c.id === chapterId) ?? CHAPTERS[0];
-  const age: Age = band === "kid" ? "유치원" : band === "low" ? "1~2학년" : highAge(kind === "chapter" || !mission ? ["3~4학년", "5학년"] : mission.ages, deeper);
+  const age: Age = band === "k" ? "유치원" : (band === "all" || band === "g12") ? "1~2학년" : highAge(kind === "chapter" || !mission ? ["3~4학년", "5학년"] : mission.ages, deeper);
   const ws = kind === "chapter" ? buildChapterWorksheet(chapter, age, data, sun) : mission ? buildWorksheet(mission, age, data, sun) : null;
   const note = outdoorNote(data);
   const warnings = data?.jeju_warnings?.filter((item) => item.place && item.kind).sort((a, b) => Number(a.place.includes("바다")) - Number(b.place.includes("바다")));
-  const kinder = band === "kid";
+  const kinder = band === "k";
 
   return (
     <KidPage me={false}>
@@ -88,13 +88,13 @@ export default function TeacherPage() {
                 on={band === b.id}
                 onClick={() => {
                   setBand(b.id);
-                  setMissionId(MISSIONS.find((m) => m.ages.some((a) => bandOf(a) === b.id))?.id ?? MISSIONS[0].id);
+                  setMissionId(MISSIONS.find((m) => m.ages.some((a) => bandOf(a) === contentBandForSelection(b.id)))?.id ?? MISSIONS[0].id);
                 }}
               >
                 {b.label} <span className="text-xs font-normal opacity-80">{b.sub}</span>
               </Pill>
             ))}
-            {band === "high" && (
+            {(band === "g34" || band === "g56") && (
               <label className="flex min-h-11 items-center gap-2 rounded-full bg-[#f7f2ea] px-4 text-sm font-bold">
                 <input type="checkbox" checked={deeper} onChange={(e) => setDeeper(e.target.checked)} className="h-4 w-4 accent-[#ff8a3d]" />
                 한 걸음 더(5학년)
@@ -173,7 +173,7 @@ export default function TeacherPage() {
       ws && (
         <article className="grid gap-4 rounded-card border border-line bg-surface p-6 print:rounded-none print:border-0 print:p-0" aria-label="학습지 미리 보기">
           <header className="grid gap-1 border-b-2 border-ink pb-3">
-            <p className="font-mono text-xs tracking-widest text-muted">JEJU LIVE LAB · 오늘의 제주 학습지 · {BAND_LABEL[band]}{band === "high" && age === "5학년" ? " · 한 걸음 더" : ""}</p>
+            <p className="font-mono text-xs tracking-widest text-muted">JEJU LIVE LAB · 오늘의 제주 학습지 · {BAND_LABEL[band]}{(band === "g34" || band === "g56") && age === "5학년" ? " · 한 걸음 더" : ""}</p>
             <h2 className="text-2xl font-bold">{ws.title}</h2>
             <div className="flex flex-wrap gap-6 text-sm">
               <span>날짜: ______________</span>

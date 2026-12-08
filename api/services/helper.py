@@ -15,14 +15,14 @@ import logging
 import re
 from collections import OrderedDict
 
-from services.polish import BANNED, numbers
-
 KINDS = ("note", "book", "wonder")
 MAX_FACTS = 4
 MAX_FACT = 160
 LIMIT = {"title": 24, "body": 120, "tip": 60}
+BANNED = ("명소", "포구", "가 볼 곳", "구매", "사세요", "할인", "광고", "http", "www.", "위험하니 나가지", "확실히 안전")
 NO_TRIP = ("여행", "방문", "가 보세요", "가 봐", "찾아가")  # 관광 안내처럼 보이는 말(CLAUDE.md 1장)
 log = logging.getLogger("uvicorn.error")
+NUM = re.compile(r"\d+(?:\.\d+)?")
 
 # 지시문은 짧게(120 단어 미만, 테스트로 확인)
 SYSTEM = (
@@ -55,6 +55,10 @@ TIP = {
     "book": "오늘 제주 값과 이어서 한 번 더 살펴보자!",
     "wonder": "더 궁금하면 선생님께 같이 물어보자!",
 }
+
+
+def numbers(text: str) -> list[str]:
+    return [n.rstrip("0").rstrip(".") if "." in n else n for n in NUM.findall(text)]
 
 
 def clean(body: dict) -> tuple[str, str, str, list[str]]:
@@ -108,8 +112,8 @@ def check(reply: str, topic: str, facts: list[str]) -> dict | None:
     return out
 
 
-def gemini_call(api_key: str, model: str, timeout_ms: int = 15_000, max_tokens: int = 160):
-    """실제 Gemini 를 부르는 함수(테스트에서는 가짜 함수로 바꿉니다)."""
+def gemini_call(api_key: str, model: str, timeout_ms: int = 15_000, max_tokens: int = 160, system: str = SYSTEM):
+    """실제 Gemini 를 부르는 함수(테스트에서는 가짜 함수로 바꿉니다). system 을 바꾸면 다른 지시문으로도 씁니다."""
 
     def call(prompt: str) -> str:
         from google import genai
@@ -123,7 +127,7 @@ def gemini_call(api_key: str, model: str, timeout_ms: int = 15_000, max_tokens: 
             model=model,
             contents=prompt,
             config=types.GenerateContentConfig(
-                system_instruction=SYSTEM,
+                system_instruction=system,
                 temperature=0.3,
                 max_output_tokens=max_tokens,
                 response_mime_type="application/json",

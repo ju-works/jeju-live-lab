@@ -24,7 +24,7 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 import JejuSceneView from "@/components/JejuSceneView";
 import CrewAvatar from "@/components/CrewAvatar";
-import { useMate } from "@/hooks/useMate";
+import { useProfileMate } from "@/hooks/useMate";
 import { CREW_OF_CHAPTER } from "@/data/crew";
 import { artSrc } from "@/lib/art";
 import { CHAPTERS } from "@/data/jeju";
@@ -40,7 +40,7 @@ import type { LayerId } from "@/lib/timeline";
 const C = {
   bg: "#f7f2ea", // 아이보리~베이지 사이 연한 바탕
   panel: "#ffffff",
-  orange: "#ff8a3d",
+  orange: "#F6B47F",
   orangeDeep: "#e8621a",
   peach: "#ffe2cc",
   cream: "#fff3e6",
@@ -67,7 +67,7 @@ function bubble(topic: TopicId, d: JejuNow | null): { title: string; big: string
   const iss = d?.layers.space?.iss;
   switch (topic) {
     case "wind":
-      return { title: "지금 제주 바람", big: num(c?.wind, " m/s"), small: `${c?.wind_dir != null ? compassName(c.wind_dir) : "—"}쪽에서 불어와요`, say: (c?.wind ?? 0) >= 4 ? "풍력발전기가 힘차게 돌 바람이야!" : "살랑살랑, 풍차가 쉬엄쉬엄 돌아." };
+      return { title: "지금 제주 바람", big: num(c?.wind, " m/s"), small: `${c?.wind_dir != null ? compassName(c.wind_dir) : "—"}쪽에서 불어와요`, say: c?.wind_dir != null ? `바람이 ${compassName(c.wind_dir)}쪽에서 불어와요.` : "바람 방향 자료를 기다리고 있어요." };
     case "sun": {
       const alt = d ? sunAltitudeAt(d.updated_at) : null;
       return { title: "오늘의 해", big: alt != null ? `${Math.round(alt)}°` : "—", small: `뜸 ${sky?.sunrise ?? "—"} · 짐 ${sky?.sunset ?? "—"}`, say: "해가 높을수록 햇빛 전기가 많이 생겨!" };
@@ -114,7 +114,7 @@ function SectionTitle({ title, sub, right }: { title: string; sub?: string; righ
 }
 
 export default function PreviewHome() {
-  const mate = useMate();
+  const mate = useProfileMate();
   const now = useNow();
   const data = now.status === "ready" ? now.data : null;
   const [topic, setTopic] = useState<TopicId>("wind");
@@ -184,14 +184,13 @@ export default function PreviewHome() {
                       );
                     })}
                   </div>
-                  {/* 지금 값: 작은 반투명 칩 */}
-                  <div className="pointer-events-none absolute left-3 top-14 flex items-center gap-2 rounded-xl bg-black/40 px-3 py-1.5 text-white backdrop-blur-md">
-                    <span className="h-2 w-2 rounded-full" style={{ background: t.color, boxShadow: `0 0 0 3px ${t.color}55` }} />
-                    <span className="text-[11px] text-white/75">{b.title}</span>
-                    <b className="text-sm">{b.big}</b>
-                    <span className="hidden text-[11px] text-white/75 sm:inline">· {b.small}</span>
+                  {/* 지금 값: 우측 하단 작은 반투명 칩 */}
+                  <div className="pointer-events-none absolute bottom-3 right-3 flex max-w-[calc(100%-11.5rem)] items-center gap-2 rounded-xl bg-black/40 px-3 py-1.5 text-white backdrop-blur-md">
+                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: t.color, boxShadow: `0 0 0 3px ${t.color}55` }} />
+                    <span className="truncate text-[11px] text-white/75">{b.title}</span>
+                    <b className="shrink-0 text-sm">{b.big}</b>
+                    <span className="hidden truncate text-[11px] text-white/75 sm:inline">· {b.small}</span>
                   </div>
-                  <p className="pointer-events-none absolute bottom-3 right-3 max-w-[60%] rounded-xl bg-black/40 px-3 py-1.5 text-xs text-white backdrop-blur-md">🍊 {b.say}</p>
                   <Link href="/map" className="absolute bottom-3 left-3 rounded-full bg-black/40 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md hover:bg-black/55">
                     데이터 겹 · 시간 이동 →
                   </Link>
@@ -336,7 +335,7 @@ export default function PreviewHome() {
                 <span className="absolute -bottom-2 right-10 h-4 w-4 rotate-45 border-b-2 border-r-2 bg-white" style={{ borderColor: "#f0c9ad" }} />
               </div>
               <span className="mt-1 justify-self-end">
-                <CrewAvatar id={mate} size={110} fullBody />
+                {mate ? <CrewAvatar id={mate} size={110} fullBody /> : <span aria-hidden="true" className="mt-1 h-[110px] w-[110px]" />}
               </span>
             </div>
           </div>

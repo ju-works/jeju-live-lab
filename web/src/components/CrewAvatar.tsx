@@ -7,14 +7,14 @@ export const FACE_SCALE: Record<CrewId, number> = {
   sumbi: 0.95, doldol: 0.96, hallasan: 1, cosmos: 0.95, banjjak: 0.95, byeori: 1,
 };
 
-export default function CrewAvatar({ id, size = 48, className = "", alt, fullBody = false }: { id: CrewId; size?: number; className?: string; alt?: string; fullBody?: boolean }) {
+export default function CrewAvatar({ id, size = 48, className = "", alt, fullBody = false, portrait = false, fullBodySrc }: { id: CrewId; size?: number; className?: string; alt?: string; fullBody?: boolean; portrait?: boolean; fullBodySrc?: string }) {
   const c = CREW[id];
   return (
     <span
-      className={`grid shrink-0 place-items-end justify-items-center overflow-hidden rounded-[30%] ${className}`}
-      style={{ width: size, height: size, background: `linear-gradient(180deg, ${c.color}14, ${c.color}2e)`, padding: Math.max(2, size * 0.06) }}
+      className={`grid min-h-0 min-w-0 shrink-0 ${portrait ? "place-items-center justify-items-center" : "place-items-end justify-items-center"} ${fullBody && !portrait ? "overflow-visible rounded-none" : portrait ? "overflow-hidden rounded-none" : "overflow-hidden rounded-[30%]"} ${className}`}
+      style={{ width: size, height: portrait ? size * 1.4 : size, aspectRatio: portrait ? "auto" : "1 / 1", background: fullBody ? "transparent" : `linear-gradient(180deg, ${c.color}14, ${c.color}2e)`, padding: fullBody ? 0 : Math.max(2, size * 0.06) }}
     >
-      <img src={fullBody ? c.img : faceImg(id)} alt={alt ?? c.name} className="h-full w-full object-contain object-bottom drop-shadow-[0_2px_3px_rgba(0,0,0,0.12)]" style={fullBody ? undefined : { transform: `scale(${FACE_SCALE[id]})` }} draggable={false} />
+      <img src={fullBody ? (fullBodySrc ?? c.img) : faceImg(id)} alt={alt ?? c.name} className={`h-full w-full object-contain ${portrait ? "max-h-full max-w-full min-h-0 min-w-0" : "object-bottom"} ${fullBody ? "" : "drop-shadow-[0_2px_3px_rgba(0,0,0,0.12)]"}`} style={fullBody && portrait ? { width: "100%", height: "100%", maxWidth: "100%", maxHeight: "100%", objectFit: "contain" } : fullBody ? undefined : { transform: `scale(${FACE_SCALE[id]})` }} draggable={false} />
     </span>
   );
 }

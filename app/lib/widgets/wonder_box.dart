@@ -1,12 +1,10 @@
 // 궁금증 카드 상자 — 웹 components/WonderBox.tsx 와 같은 흐름.
 // 카드를 고르거나(모든 나이) 짧게 물어보면(저학년 · 고학년, 40자까지) 도감 이야기 안에서 2줄로 답해요.
-// 'AI로 말투 다듬기'를 켜면 답 문장만 서버 /ai/polish 로(횟수 제한 · 본인 키 없음). 안 되면 원래 문장 그대로.
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
-import '../app_scope.dart';
 import '../art.dart';
 import '../models/chapter.dart';
 import '../models/crew.dart';
@@ -35,9 +33,6 @@ class _WonderBoxState extends State<WonderBox> {
   WonderCard? card;
   int n = 0; // 답이 바뀔 때마다 늘려서 등장 모션
   final ask = TextEditingController();
-  bool useAi = false;
-  final Map<String, List<String>?> polished = {};
-  String aiNote = '';
 
   @override
   void initState() {
@@ -64,7 +59,6 @@ class _WonderBoxState extends State<WonderBox> {
       card = w;
       n++;
     });
-    _polish();
   }
 
   void submit() {
@@ -75,32 +69,6 @@ class _WonderBoxState extends State<WonderBox> {
     pick(found);
   }
 
-  Future<void> _polish() async {
-    final w = card;
-    final c = chapterOf(w);
-    if (!useAi || w == null || c == null) return;
-    final key = '${w.chapter}|$band';
-    if (polished.containsKey(key)) return;
-    final lines = wonderLines(c, storyKey, wonders!.fallback);
-    List<String>? out;
-    var note = '';
-    try {
-      final r = await AppScope.of(context).api.polishCards(storyKey, [for (var i = 0; i < lines.length; i++) (id: '${w.chapter}-$i', text: lines[i])]);
-      if (r.mode == 'ai' && r.texts.isNotEmpty) {
-        out = [for (var i = 0; i < lines.length; i++) r.texts['${w.chapter}-$i'] ?? lines[i]];
-      } else {
-        note = 'AI를 쓸 수 없어서 검토한 문장 그대로 보여 줘요. (${r.reason.isEmpty ? '이유 모름' : r.reason})';
-      }
-    } catch (e) {
-      note = 'AI를 쓸 수 없어서 검토한 문장 그대로 보여 줘요. ($e)';
-    }
-    if (!mounted) return;
-    setState(() {
-      polished[key] = out;
-      aiNote = note;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final w = wonders;
@@ -108,8 +76,7 @@ class _WonderBoxState extends State<WonderBox> {
     final cards = [...w.cards]..sort((a, b) => (b.chapter == widget.first ? 1 : 0) - (a.chapter == widget.first ? 1 : 0));
     final c = chapterOf(card);
     final base = card == null ? w.fallback : wonderLines(c, storyKey, w.fallback);
-    final aiLines = useAi && card != null ? polished['${card!.chapter}|$band'] : null;
-    final lines = (aiLines ?? base).take(2).toList();
+    final lines = base.take(2).toList();
     final crew = (card != null ? crewOfChapter[card!.chapter] : null) ?? 'sprout';
 
     return SoftCard(
@@ -120,10 +87,7 @@ class _WonderBoxState extends State<WonderBox> {
           ChoiceChips(
             items: [for (final b in bands) (key: b.key, emoji: '', label: b.label)],
             value: band,
-            onChanged: (v) {
-              setState(() => band = v);
-              _polish();
-            },
+            onChanged: (v) => setState(() => band = v),
           ),
           const SizedBox(height: 10),
           SizedBox(
@@ -236,31 +200,15 @@ class _WonderBoxState extends State<WonderBox> {
                             spacing: 8,
                             children: [
                               if (widget.onOpen != null) TextButton(onPressed: () => widget.onOpen!(c), child: const Text('도감에서 더 보기 →')),
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Switch(
-                                    key: const ValueKey('wonder-ai'),
-                                    value: useAi,
-                                    onChanged: (v) {
-                                      setState(() => useAi = v);
-                                      _polish();
-                                    },
-                                  ),
-                                  const Text('AI로 말투 다듬기', style: TextStyle(fontSize: 12)),
-                                ],
-                              ),
                             ],
                           ),
-                          if (aiLines != null) const Text('🤖 AI가 다듬은 말이에요 · 내용은 도감 문장 그대로', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                          if (useAi && aiLines == null && aiNote.isNotEmpty) Text(aiNote, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                         ],
                       ],
                     ),
                   ),
           ),
           const SizedBox(height: 6),
-          const Text('물어본 글은 저장하지 않고, AI에도 보내지 않아요.', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+          const Text('물어본 글은 저장하지 않아요. 답은 도감 이야기에서만 골라요.', style: TextStyle(fontSize: 11, color: AppColors.muted)),
         ],
       ),
     );

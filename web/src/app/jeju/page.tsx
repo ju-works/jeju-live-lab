@@ -6,7 +6,7 @@ import { Award, BookOpen, ChevronRight, Hand, Lightbulb, Rocket, Tag } from "luc
 import Link from "next/link";
 import ArtCard from "@/components/ArtCard";
 import DemoBanner from "@/components/DemoBanner";
-import { AgeSwitch, FlowSteps, KidCard, KidPage, PageHead, KidTabs, SectionTitle, Stamp, useAgeBand, WhereBar } from "@/components/kid/KidUI";
+import { FlowSteps, KidCard, KidPage, PageHead, KidTabs, SectionTitle, Stamp, useAgeBand } from "@/components/kid/KidUI";
 import { LAB_COLOR } from "@/components/MissionCard";
 import WonderBox from "@/components/WonderBox";
 import TopicCardCatalog from "@/components/TopicCardCatalog";
@@ -69,13 +69,13 @@ export default function JejuBookPage() {
   return (
     <KidPage>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <WhereBar trail={[{ label: "제주 자연 도감", icon: BookOpen }]} back="/" big={band === "low"} />
-        <AgeSwitch />
+
+
       </div>
       {band === "low" ? (
-        <PageHead icon={BookOpen} crew="sprout" title="제주 자연 도감" say="오늘은 어떤 제주 이야기를 볼까?" />
+        <PageHead icon={BookOpen} crew="sprout" theme="jeju" title="제주 자연 도감" say="오늘은 어떤 제주 이야기를 볼까?" />
       ) : (
-        <PageHead icon={BookOpen} crew="sprout" title="제주 자연 도감" sub="바다(0m)에서 우주까지, 제주에만 있는 자연과 과학 이야기 12장. 장마다 오늘의 실제 제주 값이 함께 나와요." say="높이별로 골라서 탐구해 보자!" mood="think" />
+        <PageHead icon={BookOpen} crew="sprout" theme="jeju" title="제주 자연 도감" sub="바다(0m)에서 우주까지, 제주에만 있는 자연과 과학 이야기 12장. 장마다 오늘의 실제 제주 값이 함께 나와요." say="높이별로 골라서 탐구해 보자!" mood="think" />
       )}
       <DemoBanner data={data} />
       <KidTabs

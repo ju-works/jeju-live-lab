@@ -9,7 +9,7 @@ import ArtCard from "@/components/ArtCard";
 import TopicCardCatalog from "@/components/TopicCardCatalog";
 import { artSrc } from "@/lib/art";
 import { CREW, type CrewId } from "@/data/crew";
-import { AgeSwitch, FlowSteps, KidCard, KidPage, KidTabs, PageHead, SectionTitle, Stamp, useAgeBand, WhereBar } from "@/components/kid/KidUI";
+import { FlowSteps, KidCard, KidPage, KidTabs, PageHead, SectionTitle, Stamp, WhereBar, type AgeBand, useAgeBand } from "@/components/kid/KidUI";
 import { useNow } from "@/hooks/useNow";
 import { useProgress } from "@/hooks/useProgress";
 import { num } from "@/lib/format";
@@ -227,15 +227,8 @@ export default function PlayPage() {
 
   return (
     <KidPage>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <WhereBar trail={[{ label: "제주 놀이터", icon: Sparkles }]} back="/" big={band === "low"} />
-        <AgeSwitch />
-      </div>
-      {band === "low" ? (
-        null /* 저학년: 제목은 위 "지금 여기" 띠에 있고, 바람귤은 추천 칸에 있어서 한 화면에 들어가게 뺐어요 */
-      ) : (
-        <PageHead icon={Sparkles} crew="gyul" title="제주 놀이터" sub="오늘의 실제 제주 데이터로 하는 짧은 놀이예요. 선생님이 큰 화면에 띄우고 함께 해요." say="예측하고, 놀고, 오늘 값과 비교해 보자!" mood="think" />
-      )}
+      <div className="flex flex-wrap items-center justify-between gap-2 print:hidden"><WhereBar trail={[]} back="/" /></div>
+      <PageHead icon={Sparkles} crew="gyul" theme="play" title="제주 놀이터" sub="오늘의 실제 제주 데이터로 하는 짧은 놀이예요. 선생님이 큰 화면에 띄우고 함께 해요." say="예측하고, 놀고, 오늘 값과 비교해 보자!" mood="think" />
 
       {pick && (
         <Link href={pick.href} className="flex items-center gap-3 rounded-[24px] px-3 py-2 shadow-[0_8px_30px_rgba(28,35,39,0.08)] transition hover:-translate-y-0.5" style={{ background: pick.bg }}>
@@ -254,7 +247,7 @@ export default function PlayPage() {
         </Link>
       )}
 
-      <ArtCard slot="banner-playground" fit="cover" className="order-last h-[clamp(90px,17dvh,150px)] w-full rounded-2xl sm:order-none" />
+      <ArtCard slot="banner-playground" alt="제주 놀이터" className="aspect-[3/1] w-full rounded-2xl" />
       <KidTabs
         label="놀이 고르기"
         tabs={[
@@ -283,9 +276,9 @@ const PLAY_CREW: Record<Game["id"], CrewId> = {
   sky: "banjjak", diary: "camellia", missions: "cosmos", labs: "sprout",
 };
 
-function GameList({ band, games, done }: { band: "low" | "high"; games: readonly Game[]; done: Record<string, unknown> }) {
-  return band === "low" ? (
-        /* 저학년: 그림 카드 · 말 한 줄 · 시작 단추(2~3열, 한 화면에) */
+function GameList({ band, games, done }: { band: AgeBand; games: readonly Game[]; done: Record<string, unknown> }) {
+  return band !== "high" ? (
+        /* 유아·저학년: 그림 카드 · 말 한 줄 · 시작 단추(2~3열, 한 화면에) */
         <div className="grid gap-3">
           <p className="text-xs font-bold text-muted">활동 방법: 카드를 골라 직접 해 본 뒤, 오늘의 실제 제주 값과 비교해 봐요.</p>
           <ul className="grid gap-3 sm:grid-cols-3">

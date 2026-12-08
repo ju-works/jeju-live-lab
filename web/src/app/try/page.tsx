@@ -11,6 +11,7 @@ import Windmill from "@/components/Windmill";
 import { useNow } from "@/hooks/useNow";
 import { buildQuests, finishLine, pickRound, TOPICS, type Quest, type Topic } from "@/lib/quest";
 import { windToSpin } from "@/lib/scene";
+import { pickKoreanVoice, stopSpeaking } from "@/lib/speech";
 
 type Phase = "predict" | "reveal" | "name";
 const STEPS: { id: Phase; label: string }[] = [
@@ -38,11 +39,14 @@ function saveStamp(name: string) {
 }
 
 function speak(text: string, on: boolean) {
-  if (!on || typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel(); // 꺼도 읽던 소리를 바로 멈춰요
+  if (!on) return;
   const u = new SpeechSynthesisUtterance(text.replace(/\n/g, " "));
   u.lang = "ko-KR";
   u.rate = 0.95;
+  const voice = pickKoreanVoice(window.speechSynthesis.getVoices());
+  if (voice) u.voice = voice;
   window.speechSynthesis.speak(u);
 }
 
@@ -111,6 +115,7 @@ export default function TryPage() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setStamps(loadStamps());
+    return stopSpeaking; // 화면을 나가면 멈춰요
   }, []);
 
   const q = topic ? round[i] : undefined;

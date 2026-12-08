@@ -9,11 +9,10 @@ import { Target } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import DemoBanner from "@/components/DemoBanner";
-import { KidCard, KidPage, KidTabs, PageHead, Pill, Stamp } from "@/components/kid/KidUI";
-import CrewBubble from "@/components/CrewBubble";
+import { KidCard, KidPage, KidTabs, PageHead, Pill, Stamp, WhereBar } from "@/components/kid/KidUI";
 import { LAB_COLOR } from "@/components/MissionCard";
 import { MISSIONS, type Lab } from "@/data/missions";
-import { BAND_LABEL, BANDS, bandOf, bandText, type Band } from "@/lib/ageBand";
+import { BAND_LABEL, BANDS, bandOf, contentBandForSelection, bandText, type Band } from "@/lib/ageBand";
 import { useNow } from "@/hooks/useNow";
 import { useProgress } from "@/hooks/useProgress";
 import { LABS } from "@/lib/labs";
@@ -41,12 +40,13 @@ export default function MissionsPage() {
   const p = useProgress();
   const [age, setAge] = useState<Band | "all">("all");
   const today = missionOfDay(data ? new Date(data.updated_at) : new Date());
-  const young = age === "kid" || age === "low";
+  const young = age === "k" || age === "all" || age === "g12";
 
 
   return (
     <KidPage>
-      <PageHead icon={Target} crew={crewOfMission(today.id)} title="오늘의 도전" sub="예측하고 실제 제주 값으로 확인해요." say="예측이 맞았는지는 오늘 제주가 알려 줘!" mood="think" />
+      <div className="flex flex-wrap items-center justify-between gap-2 print:hidden"><WhereBar trail={[]} back="/" /><div className="no-scrollbar flex gap-2 overflow-x-auto" role="group" aria-label="연령 고르기">{AGES.map((a) => <Pill key={a} on={age === a} onClick={() => setAge(a)}>{a === "all" ? "모든 연령" : BAND_LABEL[a]}</Pill>)}</div></div>
+      <PageHead icon={Target} crew={crewOfMission(today.id)} theme="missions" title="오늘의 도전" sub="예측하고 실제 제주 값으로 확인해요." say="예측이 맞았는지는 오늘 제주가 알려 줘!" mood="think" />
       <DemoBanner data={data} />
 
       <KidTabs
@@ -58,11 +58,10 @@ export default function MissionsPage() {
             label: "오늘",
             panel: (
               <>
-                <CrewBubble id={crewOfMission(today.id)} size={56} face />
-                <Link href={`/missions/${today.id}`} className="grid overflow-hidden rounded-[28px] bg-[#ff8a3d] text-white shadow-[0_12px_40px_rgba(255,138,61,0.3)] transition hover:-translate-y-0.5 sm:grid-cols-[minmax(0,1fr)_320px]">
+                <Link href={`/missions/${today.id}`} className="grid overflow-hidden rounded-[28px] bg-[#F6B47F] text-[#5a2a10] shadow-[0_12px_40px_rgba(246,180,127,0.3)] transition hover:-translate-y-0.5 sm:grid-cols-[minmax(0,1fr)_320px]">
                   <div className="grid content-center gap-1.5 p-4 sm:gap-2 sm:p-5">
                     <span className="flex items-center gap-2">
-                      <span className="w-fit rounded-full bg-white/25 px-2.5 py-0.5 text-xs font-bold">오늘의 도전</span>
+                      <span className="w-fit rounded-full bg-white/45 px-2.5 py-0.5 text-xs font-bold text-[#5a2a10]">오늘의 도전</span>
                       <Stamp done={!!p.mission[today.id]} small />
                     </span>
                     <b className="text-xl sm:text-2xl">{today.title}</b>
@@ -70,7 +69,7 @@ export default function MissionsPage() {
                     <span className="text-sm opacity-90">
                       {today.kind} · {bandText(today.ages)} · {today.minutes}분
                     </span>
-                    <span className="mt-1 w-fit rounded-full bg-[#5a2a10] px-4 py-1.5 text-sm font-bold">도전 시작 →</span>
+                    <span className="mt-1 w-fit rounded-full bg-[#5a2a10] px-4 py-1.5 text-sm font-bold text-white">도전 시작 →</span>
                   </div>
                   <img src={today.image} alt="" className="aspect-[8/5] w-full object-contain sm:aspect-auto sm:h-full sm:min-h-28" />
                 </Link>
@@ -92,7 +91,7 @@ export default function MissionsPage() {
                 tabs={LAB_PILLS.filter((l) => l.id !== "all").map((l) => {
             const list = MISSIONS.filter((m) => m.lab === l.id);
             const done = list.filter((m) => p.mission[m.id]).length;
-            const shown = list.filter((m) => age === "all" || m.ages.some((a) => bandOf(a) === age));
+            const shown = list.filter((m) => age === "all" || m.ages.some((a) => bandOf(a) === contentBandForSelection(age)));
             return {
               id: l.id,
               emoji: LABS[l.id as Lab].emoji,
@@ -106,13 +105,6 @@ export default function MissionsPage() {
                     <p className="text-sm text-muted">
                       {list.length}개 중 <b className="text-ink">{done}개</b> 해 봤어요
                     </p>
-                  </div>
-                  <div className="no-scrollbar flex gap-2 overflow-x-auto" role="group" aria-label="연령 고르기">
-                    {AGES.map((a) => (
-                      <Pill key={a} on={age === a} onClick={() => setAge(a)}>
-                        {a === "all" ? "모든 연령" : BAND_LABEL[a]}
-                      </Pill>
-                    ))}
                   </div>
                   <p className="text-sm text-muted" aria-live="polite">
                     {shown.length}개의 도전

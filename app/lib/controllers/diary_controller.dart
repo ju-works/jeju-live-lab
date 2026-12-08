@@ -12,18 +12,59 @@ class DiaryController extends ChangeNotifier {
 
   static const diaryKey = 'jll-diary-v1';
   static const studentKey = 'jll-class-student-v1';
+  static const profileClassPendingKey = 'jll-profile-class-pending-v1';
 
   List<DiaryEntry> entries = [];
   ({String code, String name, String nickname})? student;
   String message = '';
   bool busy = false;
+  bool _loaded = false;
+
+  /// Transfers only an explicit profile save to this installation's diary WebView.
+  Future<void> saveProfileClass(String code, String nickname) async {
+    final existing = student;
+    final name = existing?.code == code
+        ? existing!.name
+        : (await api.getClass(code)).name;
+    final prefs = await SharedPreferences.getInstance();
+    final fields = [code, name, nickname];
+    await prefs.setStringList(studentKey, fields);
+    await prefs.setStringList(profileClassPendingKey, fields);
+    student = (code: code, name: name, nickname: nickname);
+    notifyListeners();
+  }
+
+  Future<List<String>?> pendingProfileClass() async =>
+      (await SharedPreferences.getInstance()).getStringList(profileClassPendingKey);
+
+  Future<void> clearPendingProfileClass(List<String> sent) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (listEquals(prefs.getStringList(profileClassPendingKey), sent)) {
+      await prefs.remove(profileClassPendingKey);
+    }
+  }
 
   Future<void> load() async {
+    if (_loaded) return;
     final prefs = await SharedPreferences.getInstance();
     entries = parseDiary(prefs.getString(diaryKey));
     final s = prefs.getStringList(studentKey);
     student = s != null && s.length == 3 ? (code: s[0], name: s[1], nickname: s[2]) : null;
+    _loaded = true;
     notifyListeners();
+  }
+
+  Future<String> mergeWebStorage(String? raw) async {
+    await load();
+    final merged = mergeDiaryEntries(entries, parseDiary(raw));
+    final nextJson = encodeDiary(merged);
+    if (nextJson != encodeDiary(entries)) {
+      entries = merged;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(diaryKey, nextJson);
+      notifyListeners();
+    }
+    return nextJson;
   }
 
   DiaryEntry? todayEntry(JejuNow now) {
@@ -94,6 +135,42 @@ class DiaryController extends ChangeNotifier {
     message = m;
     notifyListeners();
   }
+}
+
+List<DiaryEntry> mergeDiaryEntries(
+  List<DiaryEntry> current,
+  List<DiaryEntry> incoming,
+) {
+  final byDate = {for (final entry in current) entry.date: entry};
+  for (final entry in incoming) {
+    final previous = byDate[entry.date];
+    if (previous == null) {
+      byDate[entry.date] = entry;
+      continue;
+    }
+    final incomingIsNewer =
+        entry.observedAt.compareTo(previous.observedAt) >= 0;
+    final newer = incomingIsNewer ? entry : previous;
+    final older = incomingIsNewer ? previous : entry;
+    byDate[entry.date] = DiaryEntry(
+      date: entry.date,
+      observedAt: newer.observedAt,
+      demo: newer.demo,
+      values: {
+        for (final meta in valueMeta)
+          meta.key: newer.values[meta.key] ?? older.values[meta.key],
+      },
+      sky: newer.sky ?? older.sky,
+      feel: newer.feel ?? older.feel,
+      predictWind: newer.predictWind ?? older.predictWind,
+      note: newer.note.trim().isNotEmpty ? newer.note : older.note,
+    );
+  }
+  final merged = byDate.values.toList()
+    ..sort((a, b) => a.date.compareTo(b.date));
+  return merged.length > keepDays
+      ? merged.sublist(merged.length - keepDays)
+      : merged;
 }
 
 const codeChars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';

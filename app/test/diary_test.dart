@@ -42,6 +42,45 @@ void main() {
     expect(parseDiary('{망가짐'), isEmpty);
   });
 
+  test('웹과 앱 일기를 날짜별로 합치고 최신 값과 빠진 기록을 보존해요', () {
+    final Map<String, double?> appValues = {
+      for (final meta in valueMeta) meta.key: null,
+    };
+    appValues['wind'] = 2;
+    appValues['temp'] = 10;
+    final Map<String, double?> webValues = {
+      for (final meta in valueMeta) meta.key: null,
+    };
+    webValues['temp'] = 12;
+    final appEntry = DiaryEntry(
+      date: '2026-12-03',
+      observedAt: '2026-12-03 10:00',
+      demo: false,
+      values: appValues,
+      sky: 'clear',
+      feel: '바람이 시원했어요',
+      predictWind: 'same',
+      note: '앱 메모',
+    );
+    final webEntry = DiaryEntry(
+      date: '2026-12-03',
+      observedAt: '2026-12-03 11:00',
+      demo: false,
+      values: webValues,
+    );
+
+    final merged = mergeDiaryEntries([appEntry], [webEntry]);
+
+    expect(merged, hasLength(1));
+    expect(merged.single.observedAt, '2026-12-03 11:00');
+    expect(merged.single.values['temp'], 12);
+    expect(merged.single.values['wind'], 2);
+    expect(merged.single.sky, 'clear');
+    expect(merged.single.feel, '바람이 시원했어요');
+    expect(merged.single.predictWind, 'same');
+    expect(merged.single.note, '앱 메모');
+  });
+
   test('어제 바람 예측을 오늘 실제 값으로 채점', () {
     final checks = checkPredictions([
       entry('2026-12-01', {'wind': 2}, predict: 'more'),

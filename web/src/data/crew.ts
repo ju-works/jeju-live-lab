@@ -39,8 +39,9 @@ export const CREW_OF_TOPIC: Record<string, CrewId> = {
 /** 고른 탐구 친구(이 기기에만). 홈의 '누구랑 탐구할까?'와 프로필 얼굴이 같이 바뀌어요. */
 const MATE_KEY = "jejulivelab.mate.v1";
 export const PROFILE_KEY = "jeju_live_lab_profile";
+export const MATE_NAME_KEY = "jejulivelab.mateName.v1";
 /** 처음 쓰는 기기의 기본 친구: 대표 안내 친구 우주 */
-export const DEFAULT_MATE: CrewId = "gyul";
+export const DEFAULT_MATE: CrewId = "cosmos";
 export const MATE_CHANGE = "jejulivelab:mate-change";
 let unsavedMate: CrewId | null = null;
 export function loadMate(): CrewId {
@@ -49,18 +50,27 @@ export function loadMate(): CrewId {
     if (profile?.crewId && Object.prototype.hasOwnProperty.call(CREW, profile.crewId)) return profile.crewId as CrewId;
     const v = window.localStorage.getItem(MATE_KEY);
     if (v && Object.prototype.hasOwnProperty.call(CREW, v)) return unsavedMate ?? (v as CrewId);
-    const initial = randomCrewId();
-    window.localStorage.setItem(PROFILE_KEY, JSON.stringify({ crewId: initial }));
-    return unsavedMate ?? initial;
+    const initial = unsavedMate ?? DEFAULT_MATE;
+    window.localStorage.setItem(PROFILE_KEY, JSON.stringify({ crewId: initial, nickname: CREW[initial].name }));
+    window.localStorage.setItem(MATE_NAME_KEY, CREW[initial].name);
+    return initial;
   } catch {
     return unsavedMate ?? DEFAULT_MATE;
   }
 }
 export function saveMate(id: CrewId) {
+  const previousMate = loadMate();
   try {
     window.localStorage.setItem(MATE_KEY, id);
-    const profile = JSON.parse(window.localStorage.getItem(PROFILE_KEY) || "{}") as Record<string, unknown>;
-    window.localStorage.setItem(PROFILE_KEY, JSON.stringify({ ...profile, crewId: id }));
+    const profile = (JSON.parse(window.localStorage.getItem(PROFILE_KEY) || "{}") || {}) as Record<string, unknown>;
+    const profileName = typeof profile.nickname === "string" && profile.nickname ? profile.nickname : window.localStorage.getItem(MATE_NAME_KEY);
+    const usesMateName = !profileName || profileName === "탐험가" || profileName === CREW[previousMate].name;
+    const updatedProfile: Record<string, unknown> = { ...profile, crewId: id };
+    if (usesMateName) {
+      updatedProfile.nickname = CREW[id].name;
+      window.localStorage.setItem(MATE_NAME_KEY, CREW[id].name);
+    }
+    window.localStorage.setItem(PROFILE_KEY, JSON.stringify(updatedProfile));
     unsavedMate = null;
   } catch {
     unsavedMate = id;

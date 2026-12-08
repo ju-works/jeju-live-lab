@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { KidCard, KidPage, KidTabs, PageHead } from "@/components/kid/KidUI";
 import TopicCardCatalog from "@/components/TopicCardCatalog";
 import { loadMateName } from "@/components/kid/MateName";
-import { useMate } from "@/hooks/useMate";
+import { useProfileMate } from "@/hooks/useMate";
 import { useProgress } from "@/hooks/useProgress";
 import { checkPredictions, loadDiary, type DiaryEntry } from "@/lib/diary";
 import { nextReward, opened, orangeCount, REWARDS } from "@/lib/oranges";
@@ -22,7 +22,7 @@ const TREASURE_CATALOG = [
 
 export default function TreasurePage() {
   const p = useProgress();
-  const mate = useMate();
+  const mate = useProfileMate();
   const [diary, setDiary] = useState<DiaryEntry[]>([]);
   const [name, setName] = useState("");
   useEffect(() => {

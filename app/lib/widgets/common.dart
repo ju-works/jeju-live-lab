@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../models/now.dart';
 import '../theme.dart';
-import 'crew_card.dart';
 import 'mascot.dart';
 
 /// 흰 큰 판(웹 시안의 Panel). 아래쪽에 옅은 주황 그림자로 살짝 떠 보이게.
@@ -47,7 +46,8 @@ class SectionTitle extends StatelessWidget {
           Flexible(
             child: Text(
               sub!,
-              overflow: TextOverflow.ellipsis,
+              maxLines: 2,
+              softWrap: true,
               style: const TextStyle(fontSize: 13, color: AppColors.muted),
             ),
           ),
@@ -98,16 +98,19 @@ class Tag extends StatelessWidget {
 
 /// 화면 맨 위: 안내 친구 + 제목 + 설명.
 class PageHeader extends StatelessWidget {
-  const PageHeader({super.key, required this.title, required this.sub, this.mood = MascotMood.hi, this.crewId});
+  const PageHeader({super.key, required this.title, required this.sub, this.mood = MascotMood.hi, this.crewId, this.icon = Icons.explore_outlined});
   final String title, sub;
   final MascotMood mood;
   final String? crewId;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: Row(
       children: [
+        Icon(icon, size: 25, color: AppColors.orangeDeep),
+        const SizedBox(width: 8),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,16 +124,6 @@ class PageHeader extends StatelessWidget {
             ],
           ),
         ),
-        if (crewId case final id?)
-          CrewTile(id: id, size: 64)
-        else
-          Container(
-            width: 64,
-            height: 64,
-            decoration: const BoxDecoration(color: AppColors.peach, shape: BoxShape.circle),
-            alignment: Alignment.center,
-            child: const CrewTile(id: 'cosmos', size: 60),
-          ),
       ],
     ),
   );
@@ -138,8 +131,9 @@ class PageHeader extends StatelessWidget {
 
 /// 데모 데이터일 때 작게 알립니다(지금 값처럼 보이지 않게).
 class DemoBanner extends StatelessWidget {
-  const DemoBanner({super.key, required this.data});
+  const DemoBanner({super.key, required this.data, this.showClock = false});
   final JejuNow? data;
+  final bool showClock;
 
   @override
   Widget build(BuildContext context) {
@@ -153,7 +147,10 @@ class DemoBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0x66E8621A)),
       ),
-      child: Text('※ 데모 화면: ${d.demoRecorded} 에 실제로 받은 공공데이터를 다시 보여 주고 있어요. 지금 제주의 값이 아니에요.', style: const TextStyle(fontSize: 12, color: AppColors.brown, fontWeight: FontWeight.w600)),
+      child: Text(
+        '※ 데모 화면: ${d.demoRecorded}${showClock && d.clock.isNotEmpty ? ' ${d.clock}' : ''} 관측 자료를 다시 보여 줘요. 지금 제주의 값이 아니에요.',
+        style: const TextStyle(fontSize: 12, color: AppColors.brown, fontWeight: FontWeight.w600),
+      ),
     );
   }
 }
@@ -181,11 +178,10 @@ class ValueRow extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(label, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.ink),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(value, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.ink)),
               ),
             ],
           ),

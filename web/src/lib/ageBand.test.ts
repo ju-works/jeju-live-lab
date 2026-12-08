@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { bandOf, bandText, highAge } from "./ageBand";
+import { bandOf, bandText, highAge, contentBandForSelection, BANDS } from "./ageBand";
 
-describe("연령 구분(유아 · 저학년 · 고학년)", () => {
+describe("연령 구분과 콘텐츠 매핑", () => {
+  it("Flutter와 같은 선택 ID를 쓴다", () => { expect(BANDS.map((b) => b.id)).toEqual(["all", "k", "g12", "g34", "g56"]); expect(contentBandForSelection("g56")).toBe("high"); });
   it("5학년은 고학년으로 묶어요", () => {
     expect(bandOf("유치원")).toBe("kid");
     expect(bandOf("1~2학년")).toBe("low");

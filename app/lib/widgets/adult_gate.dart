@@ -10,14 +10,12 @@ import 'common.dart';
 
 /// 어른 메뉴(선생님 · 보호자) 비밀번호의 SHA-256 값(16진수 64자).
 /// 비밀번호 그대로는 코드 · 앱에 넣지 않고, 실행할 때 env.json(또는 --dart-define)의 ADULT_PIN_SHA256 으로 넣어요.
-/// 값을 넣지 않으면 기본 비밀번호 0000 (교실 시연용. 실제로 쓸 때는 env.json 에 꼭 바꿔 넣어요).
 const String adultPinSha256 = String.fromEnvironment('ADULT_PIN_SHA256');
-const String defaultPin = '0000';
 
-/// 쓸 비밀번호 해시: 올바른 ADULT_PIN_SHA256 이 있으면 그 값, 없으면 0000 의 해시
-String effectivePinHash(String defined) {
+/// 개발·제출 빌드 모두 명시적으로 설정한 해시만 사용합니다.
+String? effectivePinHash(String defined) {
   final h = defined.trim().toLowerCase();
-  return RegExp(r'^[0-9a-f]{64}$').hasMatch(h) ? h : sha256.convert(utf8.encode(defaultPin)).toString();
+  return RegExp(r'^[0-9a-f]{64}$').hasMatch(h) ? h : null;
 }
 
 /// 세 번 틀리면 30초 쉬어요(웹 AdultGate 와 같은 규칙).
@@ -27,7 +25,9 @@ const Duration waitTime = Duration(seconds: 30);
 /// 입력한 비밀번호가 설정된 SHA-256 값과 같은지. 설정 값이 올바르지 않으면 언제나 false.
 bool pinMatches(String input, String sha256Hex) {
   final want = sha256Hex.trim().toLowerCase();
-  if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(want) || input.trim().isEmpty) return false;
+  if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(want) || input.trim().isEmpty) {
+    return false;
+  }
   final got = sha256.convert(utf8.encode(input.trim())).toString();
   var diff = 0; // 같은 길이를 끝까지 비교(시간 차로 알아내지 못하게)
   for (var i = 0; i < want.length; i++) {
@@ -64,11 +64,17 @@ class DeviceAdultAuth implements AdultAuth {
   @override
   Future<BioResult> authenticate() async {
     try {
-      final ok = await _auth.authenticate(localizedReason: '어른 메뉴를 열려면 지문을 대 주세요', biometricOnly: true);
+      final ok = await _auth.authenticate(
+        localizedReason: '어른 메뉴를 열려면 지문을 대 주세요',
+        biometricOnly: true,
+      );
       return ok ? BioResult.ok : BioResult.failed;
     } on LocalAuthException catch (e) {
       return switch (e.code) {
-        LocalAuthExceptionCode.userCanceled || LocalAuthExceptionCode.systemCanceled || LocalAuthExceptionCode.userRequestedFallback || LocalAuthExceptionCode.timeout => BioResult.failed,
+        LocalAuthExceptionCode.userCanceled ||
+        LocalAuthExceptionCode.systemCanceled ||
+        LocalAuthExceptionCode.userRequestedFallback ||
+        LocalAuthExceptionCode.timeout => BioResult.failed,
         _ => BioResult.unavailable, // 미등록 · 하드웨어 없음 · 잠김 등: 이번엔 지문 단추를 숨겨요
       };
     } catch (_) {
@@ -79,9 +85,17 @@ class DeviceAdultAuth implements AdultAuth {
 
 /// 어른 확인 문: 지문은 선택이에요. 기기에 지문이 등록돼 있고 쓸 수 있을 때만 탭에 들어오면 지문 창을 띄우고,
 /// 미등록 · 미지원이면 지문 창 · 안내 없이 바로 비밀번호 칸, 취소 · 실패해도 안내 없이 비밀번호 칸으로 이어져요.
-/// 다른 탭으로 나가면 다시 잠겨요. '어린이는 여기! 처음 화면으로'는 홈 탭으로 보내요.
+/// 다른 탭으로 나가면 다시 잠겨요. 서버 권한은 부여하지 않으며, 민감한 작업은 서버 세션 인증을 따라요.
+/// '어린이는 여기! 처음 화면으로'는 홈 탭으로 보내요.
 class AdultGate extends StatefulWidget {
-  const AdultGate({super.key, required this.child, required this.active, required this.onKidExit, this.auth, this.pinHash = adultPinSha256});
+  const AdultGate({
+    super.key,
+    required this.child,
+    required this.active,
+    required this.onKidExit,
+    this.auth,
+    this.pinHash = adultPinSha256,
+  });
 
   final Widget child;
   final bool active;
@@ -105,8 +119,9 @@ class _AdultGateState extends State<AdultGate> {
   String? _note;
   Timer? _timer;
 
-  String get _hash => effectivePinHash(widget.pinHash);
-  bool get _pinReady => true; // 설정이 없으면 기본 0000 이라 언제나 비밀번호로 열 수 있어요
+  String? get _hash => effectivePinHash(widget.pinHash);
+  bool get _pinReady => _hash != null;
+  bool get _demoPin => pinMatches('0000', _hash ?? '');
 
   @override
   void initState() {
@@ -121,7 +136,10 @@ class _AdultGateState extends State<AdultGate> {
   @override
   void didUpdateWidget(AdultGate old) {
     super.didUpdateWidget(old);
-    if (old.active && !widget.active) _lock();
+    if (old.active && !widget.active) {
+      _pinFocus.unfocus();
+      _lock();
+    }
     if (!old.active && widget.active && !_open && _bio == true) _tryBio();
   }
 
@@ -134,10 +152,10 @@ class _AdultGateState extends State<AdultGate> {
   }
 
   void _lock() => setState(() {
-        _open = false;
-        _pin.clear();
-        _note = null;
-      });
+    _open = false;
+    _pin.clear();
+    _note = null;
+  });
 
   Future<void> _tryBio() async {
     if (_asking) return;
@@ -154,12 +172,16 @@ class _AdultGateState extends State<AdultGate> {
       }
     });
     // 취소 · 실패 · 쓸 수 없음: 실패 안내 없이 바로 비밀번호 칸으로
-    if (r != BioResult.ok && _pinReady) _pinFocus.requestFocus();
+    if (r != BioResult.ok && widget.active && _pinReady) {
+      _pinFocus.requestFocus();
+    }
   }
 
   void _tryPin() {
-    if (_left > 0 || !_pinReady) return;
-    if (pinMatches(_pin.text, _hash)) {
+    final hash = _hash;
+    if (!widget.active || _left > 0 || hash == null) return;
+    if (pinMatches(_pin.text, hash)) {
+      _pinFocus.unfocus();
       setState(() {
         _open = true;
         _wrong = 0;
@@ -203,18 +225,39 @@ class _AdultGateState extends State<AdultGate> {
                 padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
                 child: Row(
                   children: [
-                    const Icon(Icons.lock_outline, color: Colors.white, size: 16),
+                    const Icon(
+                      Icons.lock_outline,
+                      color: Colors.white,
+                      size: 16,
+                    ),
                     const SizedBox(width: 6),
                     const Expanded(
-                      child: Text('어른 메뉴 · 선생님 · 보호자만 써요', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
+                      child: Text(
+                        '어른 확인 완료',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                        ),
+                      ),
                     ),
                     TextButton.icon(
                       onPressed: () {
                         _lock();
                         widget.onKidExit();
                       },
-                      icon: const Icon(Icons.logout, size: 16, color: Colors.white),
-                      label: const Text('어른 메뉴 나가기(잠그기)', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                      icon: const Icon(
+                        Icons.logout,
+                        size: 16,
+                        color: Colors.white,
+                      ),
+                      label: const Text(
+                        '나가기 · 잠그기',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -238,26 +281,55 @@ class _AdultGateState extends State<AdultGate> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Center(child: IconDot(icon: Icons.lock_outline, color: AppColors.teacher, size: 56)),
+                  const Center(
+                    child: IconDot(
+                      icon: Icons.lock_outline,
+                      color: AppColors.teacher,
+                      size: 56,
+                    ),
+                  ),
                   const SizedBox(height: 10),
-                  const Text('어른 메뉴 · 선생님 · 보호자 확인', textAlign: TextAlign.center, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+                  const Text(
+                    '어른 메뉴 · 선생님 · 보호자 확인',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+                  ),
                   const SizedBox(height: 6),
                   Text(
-                    _bio == true ? '여기는 어른이 쓰는 화면이에요. 지문을 대거나 비밀번호를 적어 주세요.' : '여기는 어른이 쓰는 화면이에요. 어른 · 선생님 비밀번호를 적어 주세요.',
+                    !_pinReady
+                        ? (_bio == true
+                              ? '운영용 비밀번호가 설정되지 않았어요. 지문 확인을 이용하거나 앱 관리자에게 문의해 주세요.'
+                              : '운영용 비밀번호가 설정되지 않았어요. 앱 관리자에게 문의해 주세요.')
+                        : (_bio == true
+                              ? '여기는 어른이 쓰는 화면이에요. 지문을 대거나 비밀번호를 적어 주세요.'
+                              : '여기는 어른이 쓰는 화면이에요. 어른 · 선생님 비밀번호를 적어 주세요.'),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.muted,
+                    ),
                   ),
                   const SizedBox(height: 14),
                   if (_bio == true) ...[
                     FilledButton.icon(
                       key: const Key('adult-bio'),
                       onPressed: _asking ? null : _tryBio,
-                      style: FilledButton.styleFrom(backgroundColor: AppColors.teacher, minimumSize: const Size.fromHeight(52)),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.teacher,
+                        minimumSize: const Size.fromHeight(52),
+                      ),
                       icon: const Icon(Icons.fingerprint, size: 26),
-                      label: Text(_asking ? '지문 확인 중…' : '지문으로 열기', style: const TextStyle(fontWeight: FontWeight.w800)),
+                      label: Text(
+                        _asking ? '지문 확인 중…' : '지문으로 열기',
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
                     ),
                     const SizedBox(height: 12),
-                    const Text('지문은 선택이에요 · 또는 비밀번호', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                    const Text(
+                      '지문은 선택이에요 · 또는 비밀번호',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 12, color: AppColors.muted),
+                    ),
                     const SizedBox(height: 6),
                   ],
                   TextField(
@@ -265,7 +337,11 @@ class _AdultGateState extends State<AdultGate> {
                     controller: _pin,
                     focusNode: _pinFocus,
                     obscureText: true,
-                    enabled: !waiting && _pinReady,
+                    enabled: widget.active && !waiting && _pinReady,
+                    keyboardType: _demoPin
+                        ? TextInputType.number
+                        : TextInputType.text,
+                    textInputAction: TextInputAction.done,
                     maxLength: 64,
                     textAlign: TextAlign.center,
                     onSubmitted: (_) => _tryPin(),
@@ -274,35 +350,80 @@ class _AdultGateState extends State<AdultGate> {
                       counterText: '',
                       filled: true,
                       fillColor: Colors.white,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                     ),
                   ),
+                  if (_demoPin && !waiting)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 4),
+                      child: Text(
+                        '시연용 PIN : 0000',
+                        style: TextStyle(fontSize: 11, color: AppColors.muted),
+                      ),
+                    ),
                   const SizedBox(height: 8),
                   OutlinedButton(
                     key: const Key('adult-enter'),
                     onPressed: waiting || !_pinReady ? null : _tryPin,
-                    style: OutlinedButton.styleFrom(foregroundColor: AppColors.teacher, minimumSize: const Size.fromHeight(46)),
-                    child: const Text('들어가기', style: TextStyle(fontWeight: FontWeight.w800)),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.teacher,
+                      minimumSize: const Size.fromHeight(46),
+                    ),
+                    child: const Text(
+                      '들어가기',
+                      style: TextStyle(fontWeight: FontWeight.w800),
+                    ),
                   ),
                   if (waiting)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
-                      child: Text('$maxTries번 틀렸어요. $_left초 뒤에 다시 적을 수 있어요.', textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.coral)),
+                      child: Text(
+                        '$maxTries번 틀렸어요. $_left초 뒤에 다시 적을 수 있어요.',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.coral,
+                        ),
+                      ),
                     ),
                   if (_note != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
-                      child: Text(_note!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.coral)),
+                      child: Text(
+                        _note!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.coral,
+                        ),
+                      ),
                     ),
                   const SizedBox(height: 12),
                   FilledButton(
                     key: const Key('adult-kid-exit'),
                     onPressed: widget.onKidExit,
-                    style: FilledButton.styleFrom(backgroundColor: AppColors.orange, minimumSize: const Size.fromHeight(56)),
-                    child: const Text('어린이는 여기! 처음 화면으로', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.orange,
+                      minimumSize: const Size.fromHeight(56),
+                    ),
+                    child: const Text(
+                      '어린이는 여기! 처음 화면으로',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 8),
-                  const Text('다른 탭으로 나가면 다시 잠겨요.', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                  const Text(
+                    '다른 탭으로 나가면 다시 잠겨요.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 11, color: AppColors.muted),
+                  ),
                 ],
               ),
             ),

@@ -20,6 +20,24 @@ export default function AdultGate({ children }: { children: React.ReactNode }) {
   const [wrong, setWrong] = useState(0);
   const [waitUntil, setWaitUntil] = useState(0);
   const [left, setLeft] = useState(0); // 쉬는 시간(초)
+  const [demoPin, setDemoPin] = useState(false);
+
+  useEffect(() => {
+    // 지금 비밀번호가 시연용 기본값(0000)인지 서버에 물어봐요(값 자체는 받지 않음).
+    // 실제 서비스로 바꾸면(ADULT_PIN_SHA256을 다른 값으로) 이 안내는 자동으로 사라져요.
+    let alive = true;
+    fetch("/api/adult")
+      .then((r) => r.json())
+      .then((d: { demoPin?: boolean }) => {
+        if (alive) setDemoPin(!!d.demoPin);
+      })
+      .catch(() => {
+        /* 못 받아 오면 안내를 보여 주지 않아요(안전 쪽) */
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     // 브라우저에만 있는 값이라 화면이 뜬 뒤에 정해요.
@@ -61,12 +79,12 @@ export default function AdultGate({ children }: { children: React.ReactNode }) {
   if (ok)
     return (
       <>
-        <div className="sticky top-0 z-40 flex flex-wrap items-center justify-between gap-2 bg-[#2f3a8f] px-4 py-1.5 text-sm text-white print:hidden">
-          <span className="flex items-center gap-1.5 font-bold">
-            <Lock size={14} aria-hidden="true" /> 어른 메뉴 · 선생님 · 보호자만 써요
+        <div className="sticky top-0 z-40 flex items-center justify-between gap-2 bg-[#2f3a8f] px-4 py-1.5 text-sm text-white print:hidden">
+          <span className="flex min-w-0 items-center gap-1.5 font-bold">
+            <Lock size={14} className="shrink-0" aria-hidden="true" /> 어른 확인 완료
           </span>
-          <button type="button" onClick={leave} className="flex min-h-9 items-center gap-1 rounded-full bg-white/15 px-3 font-bold hover:bg-white/25">
-            <LogOut size={14} aria-hidden="true" /> 어른 메뉴 나가기(잠그기)
+          <button type="button" onClick={leave} className="flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-white/15 px-3 font-bold hover:bg-white/25">
+            <LogOut size={14} aria-hidden="true" /> 나가기 · 잠그기
           </button>
         </div>
         {children}
@@ -121,6 +139,7 @@ export default function AdultGate({ children }: { children: React.ReactNode }) {
             className="min-h-11 rounded-2xl border border-[#d8dcf0] px-3 text-center disabled:bg-[#f3f4f9]"
             autoFocus
           />
+          {demoPin && !waiting && <span className="text-xs font-normal text-muted">시연용 PIN : 0000</span>}
         </label>
         {waiting ? (
           <p className="text-sm font-bold text-[#d64545]" role="status">

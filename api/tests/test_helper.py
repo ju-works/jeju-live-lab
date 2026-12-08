@@ -43,6 +43,10 @@ def test_good_reply_is_used_and_cached():
     assert "새싹" in calls[0] and "368" in calls[0]  # 최소 문맥: 친구 · 주제 · 사실
 
 
+def test_shared_number_check_normalizes_decimal_zeroes():
+    assert helper.numbers("1.0m, 18.30℃") == ["1", "18.3"]
+
+
 @pytest.mark.parametrize(
     "call,reason",
     [
@@ -87,3 +91,18 @@ def test_route_without_key():
     r = client.post("/ai/helper", json=BODY)
     assert r.status_code == 200 and r.json()["mode"] == "rule"
     assert client.post("/ai/helper", json={**BODY, "kind": "chat"}).status_code == 400
+
+
+def test_removed_ai_routes_return_not_found():
+    client = TestClient(main.app)
+    assert client.post("/ai/ask", json={"question": "제주 날씨"}).status_code == 404
+    assert client.post("/ai/polish", json={"age": "g12", "items": []}).status_code == 404
+
+
+def test_cors_allows_emulator_web():
+    """앱(에뮬레이터) 안에서 연 웹 화면(http://10.0.2.2:3100)이 서버를 부를 수 있어요."""
+    client = TestClient(main.app)
+    r = client.get("/health", headers={"Origin": "http://10.0.2.2:3100"})
+    assert r.headers.get("access-control-allow-origin") == "http://10.0.2.2:3100"
+    r = client.get("/health", headers={"Origin": "http://evil.example"})
+    assert "access-control-allow-origin" not in r.headers

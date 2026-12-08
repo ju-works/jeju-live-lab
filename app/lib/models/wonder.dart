@@ -8,7 +8,7 @@ export 'crew.dart' show crewOfChapter;
 
 const maxAsk = 40;
 
-/// 나이 구분(유아 · 저학년 · 고학년) → 도감 이야기 칸(= /ai/polish 의 age)
+/// 나이 구분(유아 · 저학년 · 고학년) → 도감 이야기 칸
 const bands = [(key: 'kid', label: '유아', story: 'k'), (key: 'low', label: '저학년', story: 'g12'), (key: 'high', label: '고학년', story: 'g34')];
 
 

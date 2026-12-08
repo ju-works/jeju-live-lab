@@ -255,6 +255,13 @@ def _store(path: Path | None = None):
     return _Sqlite(path)
 
 
+def redis_store():
+    url, token = os.environ.get("KV_REST_API_URL"), os.environ.get("KV_REST_API_TOKEN")
+    if not url or not token:
+        raise RuntimeError("Upstash Redis 설정이 필요합니다.")
+    return _Redis(url, token)
+
+
 def _class_or_404(store, code, msg="그런 학급 코드가 없어요."):
     row = store.get_class(code)
     if not row:
@@ -298,6 +305,12 @@ def _teacher_ok(store, code, teacher_key):
     return name, key_hash
 
 
+def verify_teacher(code: str, teacher_key: str, path: Path | None = None) -> dict:
+    code = normalize_code(code)
+    name, _ = _teacher_ok(_store(path), code, teacher_key)
+    return {"code": code, "name": name}
+
+
 def class_diary(code: str, teacher_key: str, path: Path | None = None) -> dict:
     code = normalize_code(code)
     store = _store(path)
@@ -337,17 +350,27 @@ def family_invite(code: str, teacher_key: str, nickname: str, path: Path | None 
     return {"code": code, "nickname": nick, "invite": _invite_for(key_hash, code, nick)}
 
 
-def family_diary(code: str, nickname: str, invite: str, path: Path | None = None) -> dict:
-    """보호자: 초대 코드가 맞으면 그 아이(별명) 기록만 돌려줍니다."""
+def _family_ok(store, code: str, nickname: str, invite: str) -> tuple[str, str, str]:
     code = normalize_code(code)
     nick = clean_nickname(nickname)
     given = (invite or "").strip().upper().replace(" ", "")
     if "-" not in given and len(given) == INVITE_LEN:
         given = f"{given[:4]}-{given[4:]}"
-    store = _store(path)
     name, key_hash = _class_or_404(store, code)
     if not secrets.compare_digest(_invite_for(key_hash, code, nick), given):
         raise PermissionError("초대 코드가 맞지 않아요. 선생님께 받은 코드를 확인해 주세요.")
+    return code, name, nick
+
+
+def verify_guardian(code: str, nickname: str, invite: str, path: Path | None = None) -> dict:
+    code, name, nick = _family_ok(_store(path), code, nickname, invite)
+    return {"code": code, "name": name, "nickname": nick}
+
+
+def family_diary(code: str, nickname: str, invite: str, path: Path | None = None) -> dict:
+    """보호자: 초대 코드가 맞으면 그 아이(별명) 기록만 돌려줍니다."""
+    store = _store(path)
+    code, name, nick = _family_ok(store, code, nickname, invite)
     return {"code": code, "name": name, "nickname": nick, "entries": [json.loads(e) for n, _d, e in store.list_diary(code) if n == nick]}
 
 

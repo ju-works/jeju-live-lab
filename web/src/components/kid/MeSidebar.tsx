@@ -3,7 +3,7 @@
 // "나" 칸 — 어느 메뉴에서나 왼쪽에 붙어 있는 내 자리(초등 학습 서비스의 공통 구성).
 // 바람귤 · 내 별명(학급 코드로 들어왔을 때만) · 오늘 날짜 · 이번 달 나의 탐구 · 나의 탐구 노트.
 // 모든 값은 이 기기(브라우저)에만 있는 기록이에요. 서버로 보내지 않아요.
-import { BookOpen, CalendarDays, ChevronRight, Compass, Leaf, Mountain, NotebookPen, Orbit, Pencil, Sparkles, Sun, Target, Waves, Wind, X, type LucideIcon } from "lucide-react";
+import { BookOpen, CalendarDays, ChevronRight, Compass, Leaf, Mountain, NotebookPen, Pencil, Satellite, Sparkles, Sun, Target, Waves, Wind, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import MateName, { loadMateName } from "@/components/kid/MateName";
 import { useEffect, useMemo, useState } from "react";
@@ -11,7 +11,7 @@ import CrewAvatar from "@/components/CrewAvatar";
 import { CREW, CREW_ORDER, saveMate, type CrewId } from "@/data/crew";
 import CrewPicker from "@/components/CrewPicker";
 import ProfileEditModal from "@/components/kid/ProfileEditModal";
-import { useMate } from "@/hooks/useMate";
+import { useProfileMate } from "@/hooks/useMate";
 import { loadStudent, type StudentClass } from "@/lib/classroom";
 import { checkPredictions, loadDiary, type DiaryEntry } from "@/lib/diary";
 import { kstDate, stampCount, TOTALS } from "@/lib/progress";
@@ -23,7 +23,7 @@ const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 
 export default function MeSidebar() {
   const p = useProgress();
-  const mate = useMate();
+  const mate = useProfileMate();
   const [profileOpen, setProfileOpen] = useState(false);
   const [student, setStudent] = useState<StudentClass | null>(null);
   const [diary, setDiary] = useState<DiaryEntry[]>([]);
@@ -59,8 +59,8 @@ export default function MeSidebar() {
   return (
     <>
       {/* 휴대폰: 얇은 띠 */}
-      <div className="flex items-center gap-3 rounded-[24px] border border-[#f3e4cf]/60 bg-white/95 px-3.5 py-2.5 shadow-[0_8px_30px_rgba(28,35,39,0.08)] lg:hidden print:hidden">
-        <button type="button" onClick={() => setProfileOpen(true)} aria-label="캐릭터 설정" className="shrink-0 rounded-full transition active:scale-95"><CrewAvatar id={mate} size={44} /></button>
+      <div className="flex items-center gap-3 rounded-[24px] border border-[#f3e4cf]/60 bg-white px-3.5 py-2.5 shadow-[0_8px_30px_rgba(28,35,39,0.08)] lg:hidden print:hidden">
+        <button type="button" onClick={() => setProfileOpen(true)} aria-label="캐릭터 설정" className="shrink-0 rounded-full transition active:scale-95"><ProfileAvatar mate={mate} size={44} /></button>
         <div className="min-w-0 flex-1 text-sm">
           {student ? <b>{student.nickname}</b> : <MateName />}
           <span className="block truncate text-xs text-muted">
@@ -70,41 +70,51 @@ export default function MeSidebar() {
         <Link href="/treasure" aria-label="내 보물 상자" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#fff3e6] text-base transition hover:bg-[#ffe2cc]">
           🍊
         </Link>
-        <Link href="/diary" className="inline-flex min-h-10 shrink-0 items-center rounded-full bg-[#ff8a3d] px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#e8621a]">
+        <Link href="/diary" className="inline-flex min-h-10 shrink-0 items-center rounded-full bg-[#F6B47F] px-3.5 py-1.5 text-xs font-bold text-[#5a2a10] shadow-sm transition hover:bg-[#efb479]">
           탐구 노트
         </Link>
       </div>
+      <details className="group lg:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full border border-[#f3e4cf]/60 bg-white px-4 text-sm font-bold shadow-sm [&::-webkit-details-marker]:hidden">
+          <Compass size={17} className="text-[#ff8a3d]" aria-hidden="true" />
+          탐구 성향 보기
+          <ChevronRight size={16} className="ml-auto transition group-open:rotate-90" aria-hidden="true" />
+        </summary>
+        <div className="mt-2">
+          <InterestRadar progress={p} diary={diary} playLog={playLog} onDetails={() => setInterestOpen(true)} />
+        </div>
+      </details>
 
       {/* 넓은 화면: 왼쪽 칸 */}
       <aside className="hidden content-start gap-3 lg:grid print:hidden" aria-label="나의 탐구">
-        <section className="flex items-center gap-3 rounded-[24px] border border-[#f3e4cf]/60 bg-white/95 p-3 shadow-[0_8px_30px_rgba(28,35,39,0.08)]" style={{ background: `linear-gradient(180deg, ${CREW[mate].color}20 0%, rgba(255,255,255,.96) 62%)` }}>
-          <button type="button" onClick={() => setProfileOpen(true)} aria-label="캐릭터 설정" className="shrink-0 rounded-full transition hover:scale-105 active:scale-95"><CrewAvatar id={mate} size={68} /></button>
-          <div className="grid min-w-0 flex-1 gap-1.5">
+        <section className="flex items-center gap-2.5 rounded-[24px] border border-[#f3e4cf]/60 bg-white p-3 shadow-[0_8px_30px_rgba(28,35,39,0.08)]" style={mate ? { background: `linear-gradient(180deg, ${CREW[mate].color}20 0%, #ffffff 62%)` } : undefined}>
+          <button type="button" onClick={() => setProfileOpen(true)} aria-label="캐릭터 설정" className="shrink-0 rounded-full transition hover:scale-105 active:scale-95"><ProfileAvatar mate={mate} size={56} /></button>
+          <div className="grid min-w-0 flex-1 gap-1">
           {student ? (
-            <p className="whitespace-nowrap text-sm">
+            <p className="truncate text-sm">
               <b className="text-base">{student.nickname}</b>
-              <span className="ml-2 text-xs text-muted">{student.name}</span>
+              <span className="ml-1.5 text-xs text-muted">{student.name}</span>
             </p>
           ) : (
-            <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap"><MateName className="text-base" /><Link href="/diary" aria-label="학급 코드로 들어가기" className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full bg-[#ff9f2e] px-2.5 py-1 text-xs font-bold text-white shadow-sm transition hover:bg-[#e8621a]">
-              학급 코드 <ChevronRight size={14} aria-hidden="true" />
-            </Link></div>
+            <>
+              <div className="flex min-w-0 items-center gap-1"><MateName className="truncate text-base" /></div>
+            </>
           )}
-          {today && <p className="flex items-center gap-1 whitespace-nowrap text-xs text-muted"><CalendarDays size={14} aria-hidden="true" />오늘은 {today}</p>}
+          {today && <p className="flex items-center gap-1 truncate text-[11px] text-muted"><CalendarDays size={13} className="shrink-0" aria-hidden="true" />오늘은 {today}</p>}
           </div>
         </section>
 
-        <section className="grid gap-1.5 rounded-[24px] border border-[#f3e4cf]/60 bg-white/95 p-3 shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
-          <h2 className="text-sm font-bold">이번 달 나의 탐구</h2>
+        <section className="grid gap-2 rounded-[24px] border border-[#f3e4cf]/60 bg-white p-3 shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
+          <h2 className="text-xs font-bold">이번 달 나의 탐구</h2>
           <div className="grid grid-cols-2 gap-2">
-            <div className="grid min-w-0 gap-1 rounded-2xl bg-[#fff0dc] p-2 text-sm"><span className="flex items-center gap-1 whitespace-nowrap"><NotebookPen size={17} className="shrink-0 text-[#e8621a]" aria-hidden="true" />데이터 일기</span><b className="text-xl text-[#e8621a]">{diary.length}일</b></div>
-            <div className="grid min-w-0 gap-1 rounded-2xl bg-[#e5f5fa] p-2 text-sm"><span className="flex items-center gap-1 whitespace-nowrap"><Wind size={17} className="shrink-0 text-[#1f8aa6]" aria-hidden="true" />바람 예측</span><b className="text-xl text-[#1f8aa6]">{hits}/{checks.length}</b></div>
+            <div className="grid min-w-0 gap-0.5 rounded-2xl bg-[#fff0dc] px-2.5 py-2 text-xs"><span className="flex items-center gap-1 whitespace-nowrap font-medium"><NotebookPen size={14} className="shrink-0 text-[#555555]" aria-hidden="true" />데이터 일기</span><b className="text-lg text-[#e8621a]">{diary.length}일</b></div>
+            <div className="grid min-w-0 gap-0.5 rounded-2xl bg-[#e5f5fa] px-2.5 py-2 text-xs"><span className="flex items-center gap-1 whitespace-nowrap font-medium"><Wind size={14} className="shrink-0 text-[#555555]" aria-hidden="true" />바람 예측</span><b className="text-lg text-[#1f8aa6]">{hits}/{checks.length}</b></div>
           </div>
           {rows.map(([Icon, k, v]) => (
-            <div key={k} className="grid gap-1 px-1 text-sm">
+            <div key={k} className="grid gap-1 px-1 text-xs">
             <p className="flex justify-between">
-              <span className="flex items-center gap-1.5">
-                <Icon size={15} className="text-[#ff8a3d]" aria-hidden="true" /> {k}
+              <span className="flex items-center gap-1.5 font-medium">
+                <Icon size={14} className="text-[#555555]" aria-hidden="true" /> {k}
               </span>
               <b>{v}</b>
             </p><span className="h-2 overflow-hidden rounded-full bg-[#eee5d9]"><span className="block h-full rounded-full" style={{ width: `${Math.min(100, (parseInt(v.split("/")[0], 10) / Math.max(1, parseInt(v.split("/")[1], 10))) * 100)}%`, background: k === "놀이터" ? "#9b77d4" : k === "자연 도감" ? "#71b84a" : "#ff8a3d" }} /></span></div>
@@ -113,18 +123,18 @@ export default function MeSidebar() {
 
         <InterestRadar progress={p} diary={diary} playLog={playLog} onDetails={() => setInterestOpen(true)} />
 
-        <div className="overflow-hidden rounded-[24px] border border-[#f3e4cf]/60 bg-white/95 shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
-        <Link href="/diary" className="flex min-h-11 items-center justify-between px-4 py-2 font-bold transition hover:bg-[#fff8ee]">
+        <div className="overflow-hidden rounded-[24px] border border-[#f3e4cf]/60 bg-white shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
+        <Link href="/diary" className="flex min-h-11 items-center justify-between px-4 py-2 text-sm font-bold transition hover:bg-[#fff8ee]">
           <span className="flex items-center gap-2">
-            <NotebookPen size={18} className="text-[#ff8a3d]" aria-hidden="true" /> 나의 탐구 노트
+            <NotebookPen size={16} className="text-[#555555]" aria-hidden="true" /> 나의 탐구 노트
           </span>
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#ff8a3d] text-white" aria-hidden="true">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F6B47F] text-[#5a2a10]" aria-hidden="true">
             <ChevronRight size={18} />
           </span>
         </Link>
-        <Link href="/treasure" className="flex min-h-11 items-center justify-between border-t border-[#f3e4cf]/60 px-4 py-2 font-bold transition hover:bg-[#fff8ee]">
+        <Link href="/treasure" className="flex min-h-11 items-center justify-between border-t border-[#f3e4cf]/60 px-4 py-2 text-sm font-bold transition hover:bg-[#fff8ee]">
           <span className="flex items-center gap-2">🍊 내 보물 상자</span>
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#ff8a3d] text-white" aria-hidden="true">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F6B47F] text-[#5a2a10]" aria-hidden="true">
             <ChevronRight size={18} />
           </span>
         </Link>
@@ -137,43 +147,92 @@ export default function MeSidebar() {
   );
 }
 
+function ProfileAvatar({ mate, size }: { mate: CrewId | null; size: number }) {
+  return mate
+    ? <CrewAvatar id={mate} size={size} />
+    : <span aria-hidden="true" className="shrink-0 rounded-[30%] bg-[#f7f2ea]" style={{ width: size, height: size }} />;
+}
+
 const INTEREST_META: Record<InterestField, { label: string; title: string; crew: CrewId; href: string; color: string; Icon: LucideIcon }> = {
   wind: { label: "바람", title: "바람 탐험가", crew: "sallang", href: "/play/windmill", color: "#3a9bd5", Icon: Wind },
   sunlight: { label: "햇빛", title: "햇빛 탐험가", crew: "droplet", href: "/labs/energy", color: "#f2a51a", Icon: Sun },
   seaWater: { label: "바다·물", title: "바다 탐험가", crew: "sumbi", href: "/jeju/haenyeo-tide", color: "#2b9db8", Icon: Waves },
   life: { label: "생명", title: "생명 탐험가", crew: "sprout", href: "/jeju/gotjawal", color: "#69a84f", Icon: Leaf },
   nature: { label: "제주 자연", title: "제주 자연 탐험가", crew: "hallasan", href: "/jeju/oreum", color: "#7aab52", Icon: Mountain },
-  space: { label: "우주", title: "우주 탐험가", crew: "cosmos", href: "/play/iss", color: "#6553b8", Icon: Orbit },
+  space: { label: "우주", title: "우주 탐험가", crew: "cosmos", href: "/play/iss", color: "#6553b8", Icon: Satellite },
 };
 const FIELD_ORDER = INTEREST_FIELDS;
+const FIELD_LABEL_LINES: Record<InterestField, string[]> = {
+  wind: ["바람"],
+  sunlight: ["햇빛"],
+  seaWater: ["바다 · 물"],
+  life: ["생명"],
+  nature: ["제주 자연"],
+  space: ["우주"],
+};
+const RADAR_CENTER = { x: 110, y: 135 };
+const RADAR_RADIUS = 74;
+
+function radarPoint(index: number, radius: number) {
+  const angle = (-90 + index * 60) * Math.PI / 180;
+  return {
+    x: RADAR_CENTER.x + Math.cos(angle) * radius,
+    y: RADAR_CENTER.y + Math.sin(angle) * radius,
+  };
+}
+
+function radarPoints(radius: number) {
+  return FIELD_ORDER.map((_, index) => {
+    const point = radarPoint(index, radius);
+    return `${point.x},${point.y}`;
+  }).join(" ");
+}
 
 function InterestRadar({ progress, diary, playLog, onDetails }: { progress: ReturnType<typeof useProgress>; diary: DiaryEntry[]; playLog: ReturnType<typeof loadPlayLog>; onDetails: () => void }) {
-  const fields = [[Wind, "바람"], [Sun, "햇빛"], [Waves, "바다\n물"], [Leaf, "생명"], [Mountain, "제주\n자연"], [Orbit, "우주"]] as const;
-  const points = "110,22 186,66 186,154 110,198 34,154 34,66";
   const profile = useMemo(() => buildInterestProfile(progress, diary, playLog), [progress, diary, playLog]);
   const ranked = FIELD_ORDER.map((field, index) => ({ field, index, score: profile[field] })).sort((a, b) => b.score.normalized - a.score.normalized);
   const top = ranked[0].score.validActivityCount > 0 ? ranked[0].score.normalized : 0;
   const leaders = top ? ranked.filter((item) => item.score.normalized === top && item.score.validActivityCount > 0) : [];
   const representative = leaders.length && leaders.every((item) => item.score.isRepresentative) ? leaders : [];
-  const polygon = FIELD_ORDER.map((field, i) => {
-    const angle = (-90 + i * 60) * Math.PI / 180;
-    const radius = 88 * profile[field].normalized / 100;
-    return `${110 + Math.cos(angle) * radius},${110 + Math.sin(angle) * radius}`;
+  const polygon = FIELD_ORDER.map((field, index) => {
+    const point = radarPoint(index, RADAR_RADIUS * profile[field].normalized / 100);
+    return `${point.x},${point.y}`;
   }).join(" ");
-  return <section className="grid gap-2 rounded-[28px] border border-[#f3e4cf]/60 bg-white/95 p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
-    <h2 className="flex items-center gap-2 text-base font-extrabold"><Compass size={20} className="text-[#ff8a3d]" aria-hidden="true" />나의 탐구 성향</h2>
-    <p className="text-sm text-muted">나는 무엇을 탐구하는 걸 좋아할까요?</p>
-    <div className="relative mx-auto h-64 w-full max-w-[250px] -my-2">
-      <svg viewBox="0 0 220 220" className="h-full w-full" role="img" aria-label="실제 탐구 기록을 반영한 육각형 차트">
-        <polygon points={points} fill="none" stroke="#d9cdbd" strokeWidth="1.2" />
-        <polygon points="110,52 160,81 160,139 110,168 60,139 60,81" fill="none" stroke="#d9cdbd" strokeDasharray="3 3" />
-        <polygon points="110,82 134,96 134,124 110,138 86,124 86,96" fill="none" stroke="#d9cdbd" strokeDasharray="2 3" />
+  return <section className="grid gap-2 rounded-[28px] border border-[#f3e4cf]/60 bg-white p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)]">
+    <h2 className="flex items-center gap-2 text-sm font-extrabold"><Compass size={18} className="text-[#555555]" aria-hidden="true" />나의 탐구 성향</h2>
+    <p className="text-xs text-muted">나는 무엇을 탐구하는 걸 좋아할까요?</p>
+    <svg viewBox="0 0 220 270" preserveAspectRatio="xMidYMid meet" className="mx-auto block h-auto w-full max-w-[238px]" role="img" aria-label="실제 탐구 기록을 반영한 육각형 차트: 바람, 햇빛, 바다와 물, 생명, 제주 자연, 우주">
+        <polygon points={radarPoints(RADAR_RADIUS)} fill="none" stroke="#d9cdbd" strokeWidth="1.2" />
+        <polygon points={radarPoints(RADAR_RADIUS * 2 / 3)} fill="none" stroke="#d9cdbd" strokeDasharray="3 3" />
+        <polygon points={radarPoints(RADAR_RADIUS / 3)} fill="none" stroke="#d9cdbd" strokeDasharray="2 3" />
+        {FIELD_ORDER.map((_, index) => {
+          const point = radarPoint(index, RADAR_RADIUS);
+          return <line key={index} x1={RADAR_CENTER.x} y1={RADAR_CENTER.y} x2={point.x} y2={point.y} stroke="#e9e1d5" strokeDasharray="2 3" />;
+        })}
         {top > 0 && <polygon points={polygon} fill={`${leaders.length === 1 ? INTEREST_META[leaders[0].field].color : "#ff8a3d"}30`} stroke={leaders.length === 1 ? INTEREST_META[leaders[0].field].color : "#ff8a3d"} strokeWidth="2" />}
-      </svg>
-      {fields.map(([Icon, label], i) => <span key={label} className={`absolute text-xs font-bold leading-tight ${i === 0 ? "left-1/2 top-1 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap" : i === 3 ? "bottom-1 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap" : i === 1 ? "right-1 top-7 flex w-14 flex-col items-center gap-1 text-center whitespace-nowrap" : i === 5 ? "left-1 top-7 flex w-14 flex-col items-center gap-1 text-center whitespace-nowrap" : i === 2 ? "bottom-10 right-1 flex w-14 flex-col items-center gap-1 whitespace-pre-line text-center" : "bottom-10 left-1 flex w-14 flex-col items-center gap-1 whitespace-pre-line text-center"}`}><Icon size={30} className="shrink-0 text-[#55a7bd]" aria-hidden="true" />{label}</span>)}
-    </div>
+        {FIELD_ORDER.map((field, index) => {
+          const { x, y } = radarPoint(index, 102);
+          const { Icon } = INTEREST_META[field];
+          const horizontal = index === 0 || index === 3;
+          return <g key={field} fontWeight="700" fill="#5a5148">
+            {horizontal ? (
+              <>
+                <Icon x={x - 32} y={y - 10} size={20} color="#55a7bd" strokeWidth={2} />
+                <text x={x - 6} y={y + 1} fontSize="11" dominantBaseline="middle">{FIELD_LABEL_LINES[field][0]}</text>
+              </>
+            ) : (
+              <>
+                <Icon x={x - 10} y={y - 22} size={20} color="#55a7bd" strokeWidth={2} />
+                <text x={x} y={y + 11} textAnchor="middle" fontSize="10">
+                  {FIELD_LABEL_LINES[field][0]}
+                </text>
+              </>
+            )}
+          </g>;
+        })}
+    </svg>
     <div className="rounded-2xl bg-[#fff6e9] p-3 text-center">
-      {representative.length ? <div className="flex flex-wrap justify-center gap-1">{representative.map(({ field }) => <span key={field} className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-bold" style={{ color: INTEREST_META[field].color }}><CrewAvatar id={INTEREST_META[field].crew} size={24} />{INTEREST_META[field].title}</span>)}</div> : <b className="text-sm">탐구 기록을 더 모아 봐요!</b>}
+      {representative.length ? <div className="flex flex-wrap justify-center gap-1">{representative.map(({ field }) => <span key={field} className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-bold" style={{ color: INTEREST_META[field].color }}><CrewAvatar id={INTEREST_META[field].crew} size={22} />{INTEREST_META[field].title}</span>)}</div> : <b className="text-sm">탐구 기록을 더 모아 봐요!</b>}
     </div>
     <button type="button" onClick={onDetails} className="flex items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#eadccc] px-3 py-2 text-sm font-bold text-[#725246] hover:bg-[#fff8ee]">자세히 보기 · 맞춤 추천 <ChevronRight size={16} /></button>
   </section>;

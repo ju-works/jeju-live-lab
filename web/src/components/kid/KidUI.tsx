@@ -2,17 +2,17 @@
 
 // 어린이 화면 공통 틀 — 새 메인 시안(/preview)과 같은 모양: 아이보리 바탕, 둥근 흰 카드, 감귤 단추, 바람귤.
 // KidPage: 넓은 화면은 왼쪽 "나" 칸 + 가운데 내용, 휴대폰은 위에 얇은 "나" 띠.
-import { Check, ChevronLeft, ChevronRight, House, type LucideIcon } from "lucide-react";
+import { BookOpen, Check, ChevronLeft, ChevronRight, FlaskConical, Gamepad2, House, NotebookPen, Target, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import CrewAvatar from "@/components/CrewAvatar";
 import type { CrewId } from "@/data/crew";
-import { BANDS, type Band } from "@/lib/ageBand";
+import { BANDS, type Band, contentBandForSelection } from "@/lib/ageBand";
 import MeSidebar from "./MeSidebar";
 
 export const KID = {
-  tangerine: "#ff8a3d",
-  orange: "#ff9f2e",
+  tangerine: "#F6B47F",
+  orange: "#F6B47F",
   cream: "#fff4e2",
   peach: "#fff1e4",
   cocoa: "#5a2a10",
@@ -24,7 +24,7 @@ export const BG = "bg-[radial-gradient(circle_at_20%_0%,#fff3dc_0,#fef8ef_35%,#e
 export function KidPage({ children, me = true, wide = false }: { children: React.ReactNode; me?: boolean; wide?: boolean }) {
   return (
     <main className={`min-h-screen ${BG} px-4 py-5 print:bg-none print:p-0`}>
-      <div className={`mx-auto grid gap-4 ${wide ? "max-w-7xl" : "max-w-6xl"} ${me ? "lg:grid-cols-[230px_minmax(0,1fr)]" : ""} print:block`}>
+      <div className={`mx-auto grid items-start gap-4 ${wide ? "max-w-7xl" : "max-w-6xl"} ${me ? "lg:grid-cols-[230px_minmax(0,1fr)]" : ""} print:block`}>
         {me && <MeSidebar />}
         <div className="grid min-w-0 content-start gap-4">{children}</div>
       </div>
@@ -34,7 +34,7 @@ export function KidPage({ children, me = true, wide = false }: { children: React
 
 export function KidCard({ children, className = "", as: Tag = "section", ...rest }: { children: React.ReactNode; className?: string; as?: "section" | "div" | "article" | "li" } & React.HTMLAttributes<HTMLElement>) {
   return (
-    <Tag className={`rounded-[28px] border border-[#f3e4cf]/60 bg-white/95 p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)] sm:p-5 ${className}`} {...rest}>
+    <Tag className={`rounded-[28px] border border-[#f3e4cf]/60 bg-white p-4 shadow-[0_8px_30px_rgba(28,35,39,0.08)] sm:p-5 ${className}`} {...rest}>
       {children}
     </Tag>
   );
@@ -54,13 +54,13 @@ export function KidTabs({ tabs, label, value, onChange, initial = 0, activeColor
     <>
       <div role="tablist" aria-label={label} className="no-scrollbar flex gap-1 overflow-x-auto rounded-full border border-[#f3e4cf]/70 bg-white p-1 shadow-sm print:hidden">
         {tabs.map((t, i) => (
-          <button key={t.id} type="button" role="tab" aria-selected={tab === i} onClick={() => pick(i)} style={tab === i && activeColors?.[i] ? { background: activeColors[i] } : undefined} className={`flex min-h-11 min-w-[4.25rem] flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-bold transition ${tab === i ? `${activeColors?.[i] ? "" : "bg-[#ff8a3d]"} text-white shadow-sm` : "text-muted hover:bg-[#fff8ee] hover:text-ink"}`}>
+          <button key={t.id} type="button" role="tab" aria-selected={tab === i} onClick={() => pick(i)} style={tab === i && activeColors?.[i] ? { background: activeColors[i] } : undefined} className={`flex min-h-11 min-w-[4.25rem] flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-bold transition ${tab === i ? `${activeColors?.[i] ? "text-white" : "bg-[#F6B47F] text-[#5a2a10]"} shadow-sm` : "text-muted hover:bg-[#fff8ee] hover:text-ink"}`}>
             {t.emoji && <span aria-hidden="true">{t.emoji}</span>} {t.label}
           </button>
         ))}
       </div>
       {tabs.map((t, i) => (
-        <div key={t.id} role="tabpanel" aria-label={t.label} className={`min-w-0 content-start gap-4 print:grid ${tab === i ? "grid swap-in" : "hidden"}`}>
+        <div key={t.id} role="tabpanel" aria-label={t.label} className={`min-w-0 content-start gap-4 print:grid ${tab === i ? "grid" : "hidden"}`}>
           {t.panel}
         </div>
       ))}
@@ -90,20 +90,44 @@ export function SectionTitle({ title, sub, right, icon }: { title: string; sub?:
 }
 
 /** 화면 머리: 탐구 친구 한마디 + 제목(선 아이콘 또는 강조 이모지 하나) */
-export function PageHead({ emoji, icon, title, sub, say, right, crew }: { emoji?: string; icon?: LucideIcon; title: string; sub?: string; say: string; mood?: "hi" | "wow" | "think"; right?: React.ReactNode; crew?: CrewId }) {
+type PageHeadTheme = "jeju" | "labs" | "missions" | "play" | "diary";
+const PAGE_HEAD_THEMES: Record<PageHeadTheme, { icon: LucideIcon; bg: string; color: string }> = {
+  jeju: { icon: BookOpen, bg: "#F5F0E4", color: "#806F52" },
+  labs: { icon: FlaskConical, bg: "#F0ECFA", color: "#7765A8" },
+  missions: { icon: Target, bg: "#FFF0E5", color: "#C87942" },
+  play: { icon: Gamepad2, bg: "#EAF5EF", color: "#54836B" },
+  diary: { icon: NotebookPen, bg: "#EAF1FA", color: "#5C78A0" },
+};
+export function PageHead({ emoji, icon, title, sub, say, right, crew, theme }: { emoji?: string; icon?: LucideIcon; title: string; sub?: string; say: string; mood?: "hi" | "wow" | "think"; right?: React.ReactNode; crew?: CrewId | null; theme?: PageHeadTheme }) {
+  const mate = crew === null ? null : crew ?? "cosmos";
+  const themed = theme ? PAGE_HEAD_THEMES[theme] : null;
+  const HeadIcon = themed?.icon;
   return (
-    // 폰에서는 낮게(세로로 길어지지 않게): 탐구 친구 작게, 설명은 한 줄로 줄임
-    <header className="flex flex-wrap items-center gap-2 sm:gap-3 print:hidden">
-      <CrewAvatar id={crew ?? "cosmos"} size={48} className="shrink-0" />
-      <div className="grid min-w-[200px] flex-1 gap-0.5 sm:gap-1">
-        <p className="w-fit rounded-2xl rounded-bl-sm bg-[#fff4e2] px-3 py-0.5 text-xs sm:py-1 sm:text-sm">{say}</p>
-        <h1 className="flex items-center gap-2 text-xl font-extrabold sm:text-2xl">
+    // 오늘의 제주 제목 기준과 맞춰 페이지 배경 위에 간결하게 배치
+    <header className="flex flex-wrap items-start gap-3 print:hidden">
+      {themed && HeadIcon ? (
+        <div className="grid min-w-[200px] flex-1 gap-1 text-left">
+          <div className="flex items-center gap-2">
+            <span aria-hidden="true" className="shrink-0" style={{ color: themed.color }}><HeadIcon size={25} strokeWidth={1.8} /></span>
+            <h1 className="text-lg font-extrabold">{title}</h1>
+          </div>
+          {sub && <p className="line-clamp-1 text-sm text-muted sm:line-clamp-none">{sub}</p>}
+          <p className="w-fit text-xs text-[#c87942] sm:text-sm">{say}</p>
+        </div>
+      ) : <>
+      {mate ? <CrewAvatar id={mate} size={48} className="shrink-0" /> : <span aria-hidden="true" className="h-12 w-12 shrink-0" />}
+      <div className="grid min-w-[200px] flex-1 content-center gap-2 text-left">
+        <div className="grid gap-1">
+        <h1 className="flex items-center gap-2 text-lg font-extrabold">
           {icon && <IconDot icon={icon} size={30} />}
           {emoji && <span aria-hidden="true">{emoji}</span>}
           {title}
         </h1>
         {sub && <p className="line-clamp-1 text-sm text-muted sm:line-clamp-none">{sub}</p>}
+        <p className="w-fit rounded-2xl bg-[#fff4e2] px-3 py-1 text-xs sm:text-sm">{say}</p>
+        </div>
       </div>
+      </>}
       {right}
     </header>
   );
@@ -130,7 +154,7 @@ export function Pill({ on, onClick, children, color = KID.tangerine, role, ...re
 /** 감귤색 주 단추(링크) */
 export function MainLink({ href, children, dark = false }: { href: string; children: React.ReactNode; dark?: boolean }) {
   return (
-    <Link href={href} className={`inline-flex min-h-11 w-fit items-center justify-center gap-1.5 rounded-full px-5 py-2 text-sm font-bold text-white shadow-sm transition active:scale-[0.98] ${dark ? "bg-[#5a2a10] hover:bg-[#46200c]" : "bg-[#ff8a3d] hover:bg-[#e8621a]"}`}>
+    <Link href={href} className={`inline-flex min-h-11 w-fit items-center justify-center gap-1.5 rounded-full px-5 py-2 text-sm font-bold shadow-sm transition active:scale-[0.98] ${dark ? "bg-[#5a2a10] text-white hover:bg-[#46200c]" : "bg-[#F6B47F] text-[#5a2a10] hover:bg-[#efb479]"}`}>
       {children}
     </Link>
   );
@@ -140,7 +164,7 @@ export function MainLink({ href, children, dark = false }: { href: string; child
 export function Stamp({ done, small = false }: { done: boolean; small?: boolean }) {
   if (!done) return null;
   return (
-    <span className={`inline-flex items-center justify-center rounded-full bg-[#ff8a3d] font-bold text-white ${small ? "h-5 w-5 text-[10px]" : "h-7 w-7 text-xs"}`} title="해 봤어요" aria-label="해 봤어요">
+    <span className={`inline-flex items-center justify-center rounded-full bg-[#F6B47F] font-bold text-[#5a2a10] ${small ? "h-5 w-5 text-[10px]" : "h-7 w-7 text-xs"}`} title="해 봤어요" aria-label="해 봤어요">
       <Check size={small ? 12 : 16} strokeWidth={3} aria-hidden="true" />
     </span>
   );
@@ -164,31 +188,9 @@ export function WhereBar({ trail, back, big = false }: { trail: { label: string;
       <Link href={parent} className={`flex items-center gap-1 rounded-full border border-[#f1e6d8] bg-white font-bold text-ink shadow-sm transition hover:bg-[#fff3e6] ${btn}`}>
         <ChevronLeft size={big ? 22 : 18} className="text-[#ff8a3d]" aria-hidden="true" /> 뒤로
       </Link>
-      {big ? (
-        <Link href="/" className={`flex items-center gap-1.5 rounded-full bg-[#ff8a3d] font-bold text-white shadow-sm transition hover:bg-[#e8621a] ${btn}`}>
-          <House size={20} aria-hidden="true" /> 처음으로
-        </Link>
-      ) : (
-        <Link href="/" aria-label="처음 화면(오늘의 제주)" className="grid h-11 w-11 place-items-center rounded-full border border-[#f1e6d8] bg-white shadow-sm transition hover:bg-[#fff3e6]">
-          <House size={18} className="text-[#ff8a3d]" aria-hidden="true" />
-        </Link>
-      )}
-      <span className={`flex min-w-0 flex-wrap items-center gap-1 rounded-full bg-[#fff3e6] text-muted ${big ? "px-3 py-2" : "px-3 py-1.5"}`}>
-        <span className="hidden text-xs font-bold text-[#e8621a] sm:inline">지금 여기</span>
-        {trail.map((t, i) => (
-          <span key={t.label} className="flex min-w-0 items-center gap-1">
-            {i > 0 && <ChevronRight size={14} aria-hidden="true" />}
-            {t.icon && <t.icon size={14} aria-hidden="true" />}
-            {t.href ? (
-              <Link href={t.href} className="truncate underline-offset-2 hover:underline">
-                {t.label}
-              </Link>
-            ) : (
-              <b className="truncate text-ink">{t.label}</b>
-            )}
-          </span>
-        ))}
-      </span>
+      <Link href="/" aria-label="처음으로" className={`flex items-center gap-1.5 rounded-full bg-[#F6B47F] font-bold text-[#5a2a10] shadow-sm transition hover:bg-[#efb479] ${btn}`}>
+        <House size={20} aria-hidden="true" /> 처음으로
+      </Link>
     </nav>
   );
 }
@@ -200,42 +202,72 @@ export function WhereBar({ trail, back, big = false }: { trail: { label: string;
  * - 고학년(3~5학년, 5학년은 '한 걸음 더'): 탐구 흐름 띠(단계 번호) → 주제별로 묶은 한 줄 목록(번호 · 제목 · 질문 · 오늘 값 · 도장).
  * 고른 연령은 이 기기에만 저장되고, 다른 탭에서도 같은 연령으로 열려요.
  */
-export type AgeBand = "low" | "high";
-const AGE_KEY = "jejulivelab.age.v1";
-function readAge(): Band {
-  try {
-    const v = window.localStorage.getItem(AGE_KEY);
-    return v === "kid" || v === "high" ? v : "low";
-  } catch {
-    return "low"; // 못 읽으면 저학년
-  }
-}
-function subscribeAge(cb: () => void) {
-  window.addEventListener("jejulivelab-age", cb);
-  window.addEventListener("storage", cb);
-  return () => {
-    window.removeEventListener("jejulivelab-age", cb);
-    window.removeEventListener("storage", cb);
-  };
-}
-function saveAge(b: Band) {
-  try {
-    window.localStorage.setItem(AGE_KEY, b);
-  } catch {
-    /* 저장 못 해도 아래 알림으로 화면은 다시 읽어요 */
-  }
-  window.dispatchEvent(new Event("jejulivelab-age"));
-}
-/** 유아 · 저학년 · 고학년 중 고른 것 */
-export function useAge(): [Band, (b: Band) => void] {
-  return [useSyncExternalStore(subscribeAge, readAge, () => "low" as Band), saveAge];
-}
-/** 화면 틀: 유아 · 저학년은 큰 카드(low), 고학년은 목록(high) */
-export function useAgeBand(): [AgeBand, (b: Band) => void] {
-  const [age, set] = useAge();
-  return [age === "high" ? "high" : "low", set];
+export type AgeBand = "kid" | "low" | "high";
+const AGE_KEY = "jeju.age.v1";
+const LEGACY_AGE_KEY = "jejulivelab.age.v1";
+const AGE_CHANGE = "jejulivelab-age";
+let selectedAge: Band | null = null;
+
+function isBand(value: string | null): value is Band {
+  return BANDS.some(({ id }) => id === value);
 }
 
+function readAge(): Band {
+  if (selectedAge) return selectedAge;
+  try {
+    const queryAge = new URLSearchParams(window.location.search).get("age");
+    if (isBand(queryAge)) return queryAge;
+    const storedAge = localStorage.getItem(AGE_KEY) ?? localStorage.getItem(LEGACY_AGE_KEY);
+    return isBand(storedAge) ? storedAge : "all";
+  } catch {
+    return "all";
+  }
+}
+
+function subscribeAge(callback: () => void) {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key && event.key !== AGE_KEY && event.key !== LEGACY_AGE_KEY) return;
+    selectedAge = null;
+    callback();
+  };
+  window.addEventListener(AGE_CHANGE, callback);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(AGE_CHANGE, callback);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function persistAge(age: Band) {
+  try {
+    localStorage.setItem(AGE_KEY, age);
+    localStorage.setItem(LEGACY_AGE_KEY, age);
+  } catch {}
+}
+
+function saveAge(age: Band) {
+  selectedAge = age;
+  persistAge(age);
+  window.dispatchEvent(new Event(AGE_CHANGE));
+}
+
+function getServerAge(): Band {
+  return "all";
+}
+
+export function useAge(): [Band, (b: Band) => void] {
+  const age = useSyncExternalStore(subscribeAge, readAge, getServerAge);
+  useEffect(() => {
+    const queryAge = new URLSearchParams(window.location.search).get("age");
+    if (isBand(queryAge)) persistAge(queryAge);
+  }, []);
+  return [age, saveAge];
+}
+export function useAgeBand(): [AgeBand, (b: Band) => void] {
+  const [age, set] = useAge();
+  const content = contentBandForSelection(age);
+  return [content === "all" ? "low" : content, set];
+}
 export function AgeSwitch() {
   const [age, setAge] = useAge();
   return (
