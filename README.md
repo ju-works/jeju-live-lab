@@ -14,7 +14,7 @@
 | API 문서 | [Swagger](https://jeju-live-lab-api.vercel.app/docs) |
 | 모바일 접속 QR | [QR 이미지](portfolio/qr_web.png) |
 | 포트폴리오 PPTX·PDF | [저장소 파일](portfolio/); 현재 파일은 중간산출물이며 최종본으로 교체 예정 |
-| 소개 영상 | 최종 영상은 별도 제출 경로에 준비됨 |
+| 소개 영상 | [최종 웹 시연 영상 보기](portfolio/jeju_live_lab_intro.mp4) |
 | Flutter 릴리스 APK | 최종 제출 폴더의 `04_APK/jeju-live-lab-release.apk` |
 
 <img src="portfolio/qr_web.png" alt="제주 라이브랩 웹 접속 QR" width="180">
