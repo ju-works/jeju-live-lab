@@ -1294,3 +1294,9 @@
 
 - 공개용 최종 PPTX 파일명을 `portfolio/jeju_live_lab_portfolio.pptx`로 정리하고 README 두 곳의 링크를 갱신했습니다.
 - 기존 중간 PPTX는 `portfolio/deliverables/jeju_live_lab_portfolio_midterm_2026-12-05.pptx`로 옮겨 보존했습니다.
+
+
+## 2026-12-09 — 최종 포트폴리오 PDF 반영
+
+- 제공된 PDF를 `portfolio/jeju_live_lab_portfolio.pdf`에 반영하고 루트 README와 포트폴리오 README에 링크를 추가했습니다.
+- 이전 PDF는 `portfolio/deliverables/jeju_live_lab_portfolio_midterm.pdf`로 보존했습니다.

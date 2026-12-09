@@ -15,7 +15,8 @@
 | 모바일 접속 QR | [QR 이미지](portfolio/qr_web.png) |
 | 최종 포트폴리오 PPTX | [최종 발표용 PPTX](portfolio/jeju_live_lab_portfolio.pptx) |
 | 소개 영상 | [최종 웹·앱 시연 영상](portfolio/jeju_live_lab_intro.mp4) · [디스코드 공유용](portfolio/jeju_live_lab_intro_discord_10MB_new.mp4) |
-| 기존 PDF·PPTX | `portfolio/`에 이전 제출 자료로 보존 (이번 업로드에 최종 PDF는 포함되지 않음) |
+| 최종 포트폴리오 PDF | [jeju_live_lab_portfolio.pdf](portfolio/jeju_live_lab_portfolio.pdf) |
+| 중간 제출물 보관 | [portfolio/deliverables](portfolio/deliverables/) | 이전 PDF·PPTX 보존 |
 | Flutter 릴리스 APK | 최종 제출 폴더의 `04_APK/jeju-live-lab-release.apk` |
 
 <img src="portfolio/qr_web.png" alt="제주 라이브랩 웹 접속 QR" width="180">

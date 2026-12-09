@@ -7,10 +7,11 @@
 | 최종 소개 영상 | [jeju_live_lab_intro.mp4](jeju_live_lab_intro.mp4) | 웹·앱 서비스 소개 및 시연 영상 |
 | 디스코드 공유용 영상 | [jeju_live_lab_intro_discord_10MB_new.mp4](jeju_live_lab_intro_discord_10MB_new.mp4) | 공유용 압축본 |
 | 최종 포트폴리오 PPTX | [jeju_live_lab_portfolio.pptx](jeju_live_lab_portfolio.pptx) | 공개용 최종 발표 자료 |
+| 최종 포트폴리오 PDF | [jeju_live_lab_portfolio.pdf](jeju_live_lab_portfolio.pdf) | 최종 제출용 PDF |
 | 운영 웹 · API | [웹 서비스](https://jeju-live-lab.vercel.app) · [API 문서](https://jeju-live-lab-api.vercel.app/docs) · [QR 이미지](qr_web.png) | 서비스 체험 및 API 문서 |
 | 소스 코드 | [GitHub 저장소](https://github.com/yyjj9408-crypto/jeju-live-lab) | 웹 · Flutter 앱 · FastAPI |
 
-기존 중간 제출용 PPTX는 `deliverables/jeju_live_lab_portfolio_midterm_2026-12-05.pptx`로 보존했습니다. 기존 PDF는 이번 업데이트에 최종본이 제공되지 않아 그대로 두었습니다.
+기존 중간 제출용 PPTX는 `deliverables/jeju_live_lab_portfolio_midterm_2026-12-05.pptx`, 이전 PDF는 `deliverables/jeju_live_lab_portfolio_midterm.pdf`로 보존했습니다.
 
 <img src="qr_web.png" alt="제주 라이브랩 웹 접속 QR" width="220">
 
