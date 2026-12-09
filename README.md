@@ -4,7 +4,7 @@
 
 공공데이터 기반 제주 자연·미래산업 탐구 웹·앱. 어린이의 일상 관찰을 **에너지·우주·바이오** 탐구와 기록으로 연결합니다.
 
-[운영 웹](https://jeju-live-lab.vercel.app) · [API 문서](https://jeju-live-lab-api.vercel.app/docs) · [최종 통합 커밋](https://github.com/yyjj9408-crypto/jeju-live-lab/commit/1fa0bedad3e63be4f8dbe71d3753fcb2c43ef8a3)
+[운영 웹](https://jeju-live-lab.vercel.app) · [API 문서](https://jeju-live-lab-api.vercel.app/docs) · [GitHub main](https://github.com/yyjj9408-crypto/jeju-live-lab/tree/main)
 
 ## 제출물 및 체험 링크
 
@@ -13,8 +13,9 @@
 | 웹 서비스 | [jeju-live-lab.vercel.app](https://jeju-live-lab.vercel.app) |
 | API 문서 | [Swagger](https://jeju-live-lab-api.vercel.app/docs) |
 | 모바일 접속 QR | [QR 이미지](portfolio/qr_web.png) |
-| 포트폴리오 PPTX·PDF | [저장소 파일](portfolio/); 현재 파일은 중간산출물이며 최종본으로 교체 예정 |
-| 소개 영상 | [최종 웹 시연 영상 보기](portfolio/jeju_live_lab_intro.mp4) |
+| 최종 포트폴리오 PPTX | [공개용 최종본 v26](portfolio/jeju_live_lab_portfolio_public_v26.pptx) |
+| 소개 영상 | [최종 웹·앱 시연 영상](portfolio/jeju_live_lab_intro.mp4) · [디스코드 공유용](portfolio/jeju_live_lab_intro_discord_10MB_new.mp4) |
+| 기존 PDF·PPTX | `portfolio/`에 이전 제출 자료로 보존 (이번 업로드에 최종 PDF는 포함되지 않음) |
 | Flutter 릴리스 APK | 최종 제출 폴더의 `04_APK/jeju-live-lab-release.apk` |
 
 <img src="portfolio/qr_web.png" alt="제주 라이브랩 웹 접속 QR" width="180">

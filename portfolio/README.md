@@ -1,20 +1,18 @@
-# 제출물 — 「제주 라이브랩」
+# 제출물 — 제주 라이브랩 최종 산출물
 
-제주 라이브랩 프로젝트의 소개 영상, 포트폴리오, 배포 주소 및 QR 코드를 모아 둔 공간입니다.
+최종 제출용 발표 자료와 소개 영상을 제공합니다. 기존 중간산출물 파일은 Git 이력 및 폴더에 보존되어 있습니다.
 
-| 번호 | 제출 항목 | 파일 · 주소 | 설명 |
-|---|---|---|---|
-| 1 | 기능 구현 · 소개 영상 | [jeju_live_lab_intro.mp4](jeju_live_lab_intro.mp4) | 최종 웹 소개·시연 영상 |
-| 2 | 포트폴리오 PDF | [jeju_live_lab_portfolio.pdf](jeju_live_lab_portfolio.pdf) | 59쪽. 기획 배경 · 시스템 구조 · 기능 · 화면 · DB · API · 테스트 · 배포 |
-| 3 | Vercel 배포 주소와 QR 코드 | 웹 <https://jeju-live-lab.vercel.app> · 서버 <https://jeju-live-lab-api.vercel.app/docs> · [qr_web.png](qr_web.png) | QR을 휴대폰 카메라로 찍으면 웹이 열립니다. |
-| 4 | 포트폴리오 PPTX | [jeju_live_lab_portfolio.pptx](jeju_live_lab_portfolio.pptx) | 16:9, 59장. 수정 가능한 발표용 원본 |
-| 5 | GitHub 코드 | <https://github.com/yyjj9408-crypto/jeju-live-lab> | 웹(Next.js) · 앱(Flutter) · 서버(FastAPI) 소스 |
+| 제출 항목 | 최종 파일 · 주소 | 설명 |
+|---|---|---|
+| 최종 소개 영상 | [jeju_live_lab_intro.mp4](jeju_live_lab_intro.mp4) | 웹·앱 서비스 소개 및 시연 영상 |
+| 디스코드 공유용 영상 | [jeju_live_lab_intro_discord_10MB_new.mp4](jeju_live_lab_intro_discord_10MB_new.mp4) | 공유용 압축본 |
+| 최종 포트폴리오 PPTX | [jeju_live_lab_portfolio_public_v26.pptx](jeju_live_lab_portfolio_public_v26.pptx) | 공개용 최종 발표 자료 |
+| 운영 웹 · API | [웹 서비스](https://jeju-live-lab.vercel.app) · [API 문서](https://jeju-live-lab-api.vercel.app/docs) · [QR 이미지](qr_web.png) | 서비스 체험 및 API 문서 |
+| 소스 코드 | [GitHub 저장소](https://github.com/yyjj9408-crypto/jeju-live-lab) | 웹 · Flutter 앱 · FastAPI |
 
-<img src="qr_web.png" alt="제주 라이브랩 웹 접속 QR" width="250">
+기존 `jeju_live_lab_portfolio.pptx` 및 PDF는 이전 제출 자료로 보존했습니다. 이번 업데이트에는 새 PDF가 포함되지 않았습니다.
 
-## 자료 업데이트
-
-소개 영상은 최종본을 등록했습니다. 포트폴리오 PPTX·PDF는 현재 등록된 자료를 유지하며, 최종본 제작 완료 후 교체할 예정입니다.
+<img src="qr_web.png" alt="제주 라이브랩 웹 접속 QR" width="220">
 
 ## 프로젝트 개요
 
