@@ -1288,3 +1288,9 @@
 - 공개용 최종 PPT v26을 `portfolio/jeju_live_lab_portfolio_public_v26.pptx`에 추가했습니다.
 - 제공받은 최종 소개 영상을 `portfolio/jeju_live_lab_intro.mp4`에 반영하고 디스코드 공유본을 추가했습니다.
 - 루트 README와 포트폴리오 README를 최종 제출물 기준으로 갱신했습니다. 기존 PPTX·PDF는 보존했고, 새 PDF는 제공되지 않아 변경하지 않았습니다.
+
+
+## 2026-12-09 — 최종 포트폴리오 파일명 정리
+
+- 공개용 최종 PPTX 파일명을 `portfolio/jeju_live_lab_portfolio.pptx`로 정리하고 README 두 곳의 링크를 갱신했습니다.
+- 기존 중간 PPTX는 `portfolio/deliverables/jeju_live_lab_portfolio_midterm_2026-12-05.pptx`로 옮겨 보존했습니다.

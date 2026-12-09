@@ -13,7 +13,7 @@
 | 웹 서비스 | [jeju-live-lab.vercel.app](https://jeju-live-lab.vercel.app) |
 | API 문서 | [Swagger](https://jeju-live-lab-api.vercel.app/docs) |
 | 모바일 접속 QR | [QR 이미지](portfolio/qr_web.png) |
-| 최종 포트폴리오 PPTX | [공개용 최종본 v26](portfolio/jeju_live_lab_portfolio_public_v26.pptx) |
+| 최종 포트폴리오 PPTX | [최종 발표용 PPTX](portfolio/jeju_live_lab_portfolio.pptx) |
 | 소개 영상 | [최종 웹·앱 시연 영상](portfolio/jeju_live_lab_intro.mp4) · [디스코드 공유용](portfolio/jeju_live_lab_intro_discord_10MB_new.mp4) |
 | 기존 PDF·PPTX | `portfolio/`에 이전 제출 자료로 보존 (이번 업로드에 최종 PDF는 포함되지 않음) |
 | Flutter 릴리스 APK | 최종 제출 폴더의 `04_APK/jeju-live-lab-release.apk` |
